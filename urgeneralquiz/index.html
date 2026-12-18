@@ -131,8 +131,11 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .pbtn.done{--c:#ffc93c;--edge:#d98c00;background:conic-gradient(#ffb300 100%,#ffb300 0)}
 .pck{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;font-size:15px;display:grid;place-items:center;border:3px solid var(--bg)}
 .ptag{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--bg);color:var(--acc);border:2px solid var(--line);border-radius:10px;padding:2px 8px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap;animation:bob 1.4s ease-in-out infinite}
-.pnode.sel .pbtn{outline:3px solid var(--acc);outline-offset:4px}
-.pbub{transform:translateX(calc(var(--x) * -1));margin:12px 0 8px;width:min(300px,82vw);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:4px;text-align:center;box-shadow:0 5px 0 var(--line)}
+.pbtn.on{outline:3px solid var(--acc);outline-offset:4px}
+.path{position:relative}
+.pbub{position:absolute;z-index:5;width:min(300px,82vw);transform-origin:var(--ax) top;box-shadow:0 5px 0 var(--line),0 18px 40px -12px rgba(40,10,90,.35);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:4px;text-align:center;box-shadow:0 5px 0 var(--line)}
+.pbub[hidden]{display:none}.pbub.up{transform-origin:var(--ax) bottom}.pbub::before{content:"";position:absolute;left:calc(var(--ax) - 9px);width:16px;height:16px;background:var(--card);border:2px solid var(--line);transform:rotate(45deg)}
+.pbub.down::before{top:-10px;border-right:0;border-bottom:0}.pbub.up::before{bottom:-10px;border-left:0;border-top:0}
 .pbub b{font-size:18px}.pbub span{font-size:13px;color:var(--mute)}.pbub .btn{margin-top:8px}
 .pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pop),var(--acc))}
 .pend{font-size:34px;margin-top:14px}
@@ -147,12 +150,12 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .typed{margin:12px 0 0;font-size:14px;color:var(--mute)}.typed s{color:var(--bad)}
 .pbtn.tap{animation:tapPop .45s cubic-bezier(.3,1.6,.5,1)}
 .pbtn.tap::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--acc);animation:ring .55s ease-out forwards;pointer-events:none}
-.pnode.sel .pbub{animation:bubIn .28s cubic-bezier(.3,1.4,.5,1)}
+.pbub:not([hidden]){animation:bubIn .22s cubic-bezier(.3,1.4,.5,1)}
 @keyframes tapPop{0%{transform:scale(.86)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
-@keyframes bubIn{from{opacity:0;transform:translateX(calc(var(--x) * -1)) translateY(-10px) scale(.92)}}
+@keyframes bubIn{from{opacity:0;transform:scale(.9)}}
 @keyframes pulse{50%{transform:scale(1.07)}}@keyframes bob{50%{transform:translate(-50%,-4px)}}
-@media (prefers-reduced-motion:reduce){.pbtn.cur,.ptag,.pbtn.tap,.pbtn.tap::after,.pnode.sel .pbub{animation:none}}
+@media (prefers-reduced-motion:reduce){.pbtn.cur,.ptag,.pbtn.tap,.pbtn.tap::after,.pbub:not([hidden]){animation:none}}
 .unitdone{background:linear-gradient(135deg,#ffc93c,#ff8a3d);color:#3a2200;font-weight:800;font-size:18px;text-align:center;margin-bottom:10px}
 /* 3D buttons: a solid "edge" below that collapses when pressed */
 .btn,.catb,.opt,.choice,.tchip,.crsb,.sayb{--edge:rgba(0,0,0,.22);box-shadow:0 5px 0 var(--edge),0 9px 18px -8px rgba(40,10,90,.35);transition:transform .08s,box-shadow .08s,border-color .15s,background-color .15s}
@@ -966,29 +969,48 @@ function renderWordsHome(keep){
     if (u.lvl !== last) { last = u.lvl; const idx = us.map((v,k)=>k).filter(k => us[k].lvl===u.lvl), dn = idx.filter(k => prog[k][0]===prog[k][1]).length;
       html += `<div class="lvh"><b>${x.lv[u.lvl][0]}</b><span>${x.lv[u.lvl][1]}</span><em>${x.unitsDone(dn, idx.length)}</em></div>`; }
     const [a, n] = prog[i], done = a===n, st = done ? "done" : i===cur ? "cur" : a ? "part" : "", t = B.topics[u.top] || {g:"•"};
-    html += `<div class="pnode ${i===pathSel?"sel":""}" style="--x:${ZIG[i%ZIG.length]}px">
-      <button class="pbtn ${st}" data-u="${i}" style="--p:${Math.round(100*a/n)}" aria-label="${esc(topName(u.top))}: ${x.learnedN(a,n)}" aria-expanded="${i===pathSel}">${i===cur?`<i class="ptag">${x.startTag}</i>`:""}<span>${t.g}</span>${done?'<b class="pck">✓</b>':""}</button>
-      ${i===pathSel ? `<div class="pbub"><b>${esc(topName(u.top).replace(/^\S+\s/,""))}</b><span>${x.lv[u.lvl][0]} · ${x.learnedN(a,n)}</span><div class="pbar"><i style="width:${Math.round(100*a/n)}%"></i></div><button class="btn acc" id="ugo">${done ? x.repeatU : a ? x.contU : x.startU}</button>${wordListHtml(L, u, ok)}</div>` : ""}</div>`;
+    html += `<div class="pnode" style="--x:${ZIG[i%ZIG.length]}px">
+      <button class="pbtn ${st}" data-u="${i}" style="--p:${Math.round(100*a/n)}" aria-label="${esc(topName(u.top))}: ${x.learnedN(a,n)}" aria-expanded="false" aria-controls="pbub">${i===cur?`<i class="ptag">${x.startTag}</i>`:""}<span>${t.g}</span>${done?'<b class="pck">✓</b>':""}</button></div>`;
   });
   const dTot = prog.filter(([a,n]) => a===n).length;
   $("v-words").innerHTML = `${goalHtml()}
     <div class="phead"><b>${esc(x.langN[L])}</b><span>${x.unitsDone(dTot, us.length)}</span></div>
     ${nDue ? `<div class="hero due"><h2>${x.due(nDue)}</h2><p>${x.dueD}</p><button class="btn acc" id="wdue">${x.start}</button></div>` : ""}
     ${myWmiss().length ? `<button class="btn" id="wmiss">${x.missW(myWmiss().length)}</button>` : ""}
-    <div class="path">${html}<div class="pend">🏁</div></div>
+    <div class="path" id="path">${html}<div class="pend">🏁</div><div class="pbub" id="pbub" role="dialog" hidden></div></div>
     <p class="note" id="novoice" hidden>🔇 ${x.noVoice}</p>
     ${partyHtml()}`;
   voiceCss(); wireParty($("v-words"));
-  $("v-words").querySelectorAll("[data-u]").forEach(b => b.onclick = () => {
-    // keep the tapped stop exactly where it was on screen: redraw, then scroll by however far it moved
-    const i = +b.dataset.u, v = $("v-words"), y0 = b.getBoundingClientRect().top;
-    pathSel = pathSel === i ? -1 : i; renderWordsHome(true);
-    const nb = v.querySelector(`[data-u="${i}"]`); v.scrollTop += nb.getBoundingClientRect().top - y0; nb.classList.add("tap");
-  });
-  if ($("ugo")) $("ugo").onclick = () => { const u = us[pathSel]; wSel.lvl = u.lvl; wSel.top = u.top; startWords(); };
+  // the topic card floats over the path: opening, switching or closing it never moves anything on screen
+  const openBub = (i, fx) => {
+    const bub = $("pbub"), path = $("path");
+    path.querySelectorAll(".pbtn").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); });
+    if (i < 0) { bub.hidden = true; pathSel = -1; return; }
+    pathSel = i; const u = us[i], [a, n] = prog[i], done = a===n, btn = path.querySelector(`[data-u="${i}"]`);
+    btn.classList.add("on"); btn.setAttribute("aria-expanded", "true");
+    if (fx) { btn.classList.remove("tap"); void btn.offsetWidth; btn.classList.add("tap"); }
+    bub.innerHTML = `<b>${esc(topName(u.top).replace(/^\S+\s/,""))}</b><span>${x.lv[u.lvl][0]} · ${x.learnedN(a,n)}</span><div class="pbar"><i style="width:${Math.round(100*a/n)}%"></i></div><button class="btn acc" id="ugo">${done ? x.repeatU : a ? x.contU : x.startU}</button>${wordListHtml(L, u, ok)}`;
+    bub.hidden = false;
+    const place = () => {   // below the stop when it fits (or has more room than above), otherwise above it
+      const pr = path.getBoundingClientRect(), br = btn.getBoundingClientRect(), vr = $("v-words").getBoundingClientRect();
+      const w = bub.offsetWidth, h = bub.offsetHeight + 24, cx = br.left + br.width/2 - pr.left, left = Math.max(0, Math.min(pr.width - w, cx - w/2));
+      const roomB = vr.bottom - 64 - br.bottom, roomA = br.top - vr.top, below = roomB >= h || roomB >= roomA;
+      bub.className = "pbub " + (below ? "down" : "up");
+      bub.style.left = left + "px"; bub.style.setProperty("--ax", (cx - left) + "px");
+      if (below) { bub.style.top = (br.bottom - pr.top + 18) + "px"; bub.style.bottom = ""; }
+      else { bub.style.bottom = (pr.bottom - br.top + 18) + "px"; bub.style.top = ""; }
+    };
+    place(); bub.querySelector(".wlist").addEventListener("toggle", place);
+    $("ugo").onclick = () => { wSel.lvl = u.lvl; wSel.top = u.top; startWords(); };
+  };
+  $("path").querySelectorAll("[data-u]").forEach(b => b.onclick = e => { e.stopPropagation(); const i = +b.dataset.u; openBub(pathSel === i && !$("pbub").hidden ? -1 : i, true); });
+  $("pbub").onclick = e => e.stopPropagation();
+  $("v-words").onclick = e => { if (e.target.isConnected && $("pbub") && !$("pbub").hidden) openBub(-1); };   // tap anywhere else closes it (not the tap that just redrew the page)
   if ($("wmiss")) $("wmiss").onclick = startMissWords;
   if ($("wdue")) $("wdue").onclick = startDue;
-  const sel = $("v-words").querySelector(".pnode.sel"); if (!keep && !nDue && sel && !$("v-words").hidden) sel.scrollIntoView({block:"center"});
+  if ($("v-words").hidden) return;
+  const sel = $("path").querySelector(`[data-u="${pathSel}"]`);
+  if (sel && !nDue) { if (!keep) sel.scrollIntoView({block:"center"}); openBub(pathSel, false); }   // with reviews due, the card waits for a tap so it never covers them
 }
 // spaced review: a right answer on a due (or new) word moves it up a box; a wrong one sends it back to box 1
 const BOX_DAYS = [1, 3, 7, 16, 35];
@@ -1038,7 +1060,7 @@ function renderWords(){
   const i = wr.shown ? n-1 : n, it = wr.items[i], picked = wr.shown ? wr.ans[i] : null;
   const dots = wr.items.map((_,k)=>`<i class="${k<n?(wr.gain[k]>0?"ok":"bad"):(k===i?"now":"")}"></i>`).join("");
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
-    <div class="qcard"><span class="cat">${it.dir?x.howSay(it.lang):x.meaning} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${esc(it.ask)}</p>${picked!==null?`<button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}">🔊 ${esc(it.dir ? it.opts[it.a] : it.ask)}</button>`:""}</div>
+    <div class="qcard"><span class="cat">${it.dir?x.howSay(it.lang):x.meaning} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
     `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
