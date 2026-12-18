@@ -142,10 +142,44 @@ function findBoardWith(px, w, h, [kr, kg, kb]) {
       if (px.length > big) for (const j of px) { col[j] = 0; n--; sx -= j % w; sy -= (j / w) | 0; }
     }
   }
+  // camera noise breaks a wall into specks that the step above misses; the board's rings
+  // are thin, so a window that is mostly one colour is a wall: clear around it
+  {
+    const R = Math.max(8, Math.round(w / 32)), S = 2 * R + 1, wide = new Uint8Array(w * h);
+    for (const c of [1, 2]) {
+      const I = new Uint32Array((w + 1) * (h + 1));
+      for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += col[y*w + x] === c; I[(y+1)*(w+1) + x+1] = I[y*(w+1) + x+1] + row; } }
+      const box = (x0, y0, x1, y1) => I[y1*(w+1) + x1] - I[y0*(w+1) + x1] - I[y1*(w+1) + x0] + I[y0*(w+1) + x0];
+      // windows that are mostly this colour; a small cluster of them is the bull, not a wall
+      const d = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(w, x + R + 1), y1 = Math.min(h, y + R + 1);
+        if (box(x0, y0, x1, y1) > 0.6 * (x1 - x0) * (y1 - y0)) d[y*w + x] = 1;
+      }
+      let any = false;
+      for (let i = 0; i < w * h; i++) {
+        if (d[i] !== 1) continue;
+        const st = [i], cl = [i]; d[i] = 2; let edge = false;
+        while (st.length) { const j = st.pop(), xx = j % w, yy = (j / w) | 0;
+          if (xx <= R || yy <= R || xx >= w - 1 - R || yy >= h - 1 - R) edge = true;
+          for (const k of [xx > 0 ? j - 1 : -1, xx < w - 1 ? j + 1 : -1, j - w, j + w])
+            if (k >= 0 && k < w * h && d[k] === 1) { d[k] = 2; st.push(k); cl.push(k); } }
+        if (edge || cl.length > S * S) any = true; else for (const j of cl) d[j] = 3;
+      }
+      const D = new Uint32Array((w + 1) * (h + 1));
+      for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += d[y*w + x] === 2; D[(y+1)*(w+1) + x+1] = D[y*(w+1) + x+1] + row; } }
+      if (!any) continue;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(w, x + R + 1), y1 = Math.min(h, y + R + 1);
+        if (D[y1*(w+1) + x1] - D[y0*(w+1) + x1] - D[y1*(w+1) + x0] + D[y0*(w+1) + x0]) wide[y*w + x] = 1;
+      }
+    }
+    for (let i = 0; i < w * h; i++) if (wide[i] && col[i]) { col[i] = 0; n--; sx -= i % w; sy -= (i / w) | 0; }
+  }
   if (n < w * h * 0.004) return null;
   let cx = sx / n, cy = sy / n, fit = null, used = 0;
   // the red/green rings cover about 0.47·R² of a board of radius R
-  const RAYS = 90, maxR = Math.hypot(w, h), minGap = 0.5 * Math.sqrt(n / 0.47);
+  const RAYS = 90, maxR = Math.hypot(w, h), minGap = 0.65 * Math.sqrt(n / 0.47);
   let cut = 0;
   for (let it = 0; it < 3; it++) {
     const pts = [];
