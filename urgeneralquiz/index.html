@@ -102,6 +102,8 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .hero{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:4px;margin-top:4px}
 .hero h2{margin:0;font-size:20px;letter-spacing:-.02em}
 .hero p{margin:0;font-size:14px;color:var(--mute)}
+.hero.more{margin-top:18px;padding:12px 16px;gap:8px}.more summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--mute)}.more[open] summary{color:inherit}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}.tchip{border:1.5px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}.tchip span{color:var(--mute);font-size:12px}.tchip[aria-pressed="true"]{border-color:var(--acc);background:var(--accbg);font-weight:700}
 .hero .btn{margin-top:8px}
 .duel{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;margin-top:6px;font-size:14px}
 .duel b{font-weight:700}.duel span{color:var(--mute);font-size:13px}
@@ -293,7 +295,7 @@ const TX = {
   streak:n=>`Sorozat: ${n} nap`,xpGot:"Szerzett XP",levelUp:n=>`Szintlépés! ${n}. szint`,toNext:n=>`még ${n} XP a következő szintig`,
   again:"Még egy kör",party:"Közös játék",partyDesc:"Hozz létre egy partit, és küldd el a kódot a többieknek. Fiók és barátlista nem kell.",nick:"Beceneved",partyNew:"Parti létrehozása",code:"KÓD",join:"Csatlakozás",player:"Játékos",badCode:"A kód 5 karakter.",connecting:"Kapcsolódás…",noHost:"Nincs ilyen parti. Ellenőrizd a kódot.",partyFail:"Most nem sikerült kapcsolódni. Próbáld újra.",partyCode:"Parti kód",partyShare:"Ezzel a kóddal csatlakozhatnak a többiek.",inParty:n=>`Résztvevők (${n})`,chooseCat:"Téma",partyStart:"Kör indítása",waitHost:"Várd meg, amíg a házigazda elindítja a kört.",hostGone:"A házigazda kilépett.",oldVersion:"A házigazdánál más verzió fut. Frissítsétek az oldalt.",leave:"Kilépés a partiból",missQ:"Hibáim gyakorlása",missQd:n=>`${n} kérdés, amit elrontottál. Ha eltalálod, lekerül a listáról.`,missW:n=>`Hibás szavak gyakorlása (${n})`,back:"Vissza",toFeed:"Érdekességek böngészése",
   duelSent:"Kihívás elküldve. Ha a barátod is lejátszotta, itt látod az eredményt.",duelOver:(r,a,b)=>`${r} · ${a} : ${b}`,
-  whichLang:"Melyik nyelv?",level:"Szint",lv:{A:["Alap","hétköznapi szavak"],B:["Közép","igék, melléknevek"],C:["Haladó","választékos szavak"]},
+  whichLang:"Melyik nyelv?",level:"Szint",lv:{A:["B1","alapfok · hétköznapi szavak"],B:["B2","középfok · igék, jellem, társadalom"],C:["C1","felsőfok · választékos szavak"]},topic:"Témakör",allT:"Összes",
   langN:{en:"Angol",de:"Német",es:"Spanyol",fr:"Francia",it:"Olasz",pt:"Portugál",ru:"Orosz",zh:"Kínai",ja:"Japán",ar:"Arab"},nWords:n=>`${n} szó`,best:n=>`legjobb: ${n}/10`,go:"Indulhat a kör (10 szó)",
   wordsNote:"A pontokat a kör végén váltjuk XP-re. A gyors válasz több pontot ér.",
   howSay:l=>`Hogy mondod ${({en:"angolul",de:"németül",es:"spanyolul",fr:"franciául",it:"olaszul",pt:"portugálul",ru:"oroszul",zh:"kínaiul",ja:"japánul",ar:"arabul"})[l]}?`,meaning:"Mit jelent magyarul?",review:"Ezeket érdemes átismételni:",perfectRound:"Hibátlan kör!",otherLevel:"Másik szint",
@@ -326,7 +328,7 @@ const TX = {
   streak:n=>`Streak: ${n} day${n===1?"":"s"}`,xpGot:"XP earned",levelUp:n=>`Level up! Level ${n}`,toNext:n=>`${n} XP to the next level`,
   again:"Another round",party:"Play together",partyDesc:"Create a party and send the code to others. No account or friends list needed.",nick:"Your nickname",partyNew:"Create party",code:"CODE",join:"Join",player:"Player",badCode:"The code has 5 characters.",connecting:"Connecting…",noHost:"No party with that code. Check it and try again.",partyFail:"Couldn't connect right now. Try again.",partyCode:"Party code",partyShare:"Others join with this code.",inParty:n=>`Players (${n})`,chooseCat:"Topic",partyStart:"Start round",waitHost:"Wait for the host to start the round.",hostGone:"The host has left.",oldVersion:"The host runs a different version. Reload the page.",leave:"Leave party",missQ:"Practise my mistakes",missQd:n=>`${n} questions you got wrong. Answer one right and it leaves the list.`,missW:n=>`Practise missed words (${n})`,back:"Back",toFeed:"Browse facts",
   duelSent:"Challenge sent. Once your friend has played, the result shows up here.",duelOver:(r,a,b)=>`${r} · ${a} : ${b}`,
-  whichLang:"Which language?",level:"Level",lv:{A:["Basic","everyday words"],B:["Intermediate","verbs, adjectives"],C:["Advanced","refined words"]},
+  whichLang:"Which language?",level:"Level",lv:{A:["B1","everyday words"],B:["B2","verbs, character, society"],C:["C1","refined words"]},topic:"Topic",allT:"All",
   langN:{en:"English",de:"German",es:"Spanish",fr:"French",it:"Italian",pt:"Portuguese",ru:"Russian",zh:"Chinese",ja:"Japanese",ar:"Arabic"},nWords:n=>`${n} words`,best:n=>`best: ${n}/10`,go:"Start round (10 words)",
   wordsNote:"Points turn into XP at the end of the round. Quick answers score more.",
   howSay:l=>`How do you say it in ${tx().langN[l]}?`,meaning:"What is it in Hungarian?",review:"Worth reviewing:",perfectRound:"Perfect round!",otherLevel:"Other level",
@@ -359,7 +361,7 @@ const TX = {
   streak:n=>`Serie: ${n} Tag${n===1?"":"e"}`,xpGot:"Erhaltene XP",levelUp:n=>`Level-Up! Level ${n}`,toNext:n=>`noch ${n} XP bis zum nächsten Level`,
   again:"Noch eine Runde",party:"Gemeinsam spielen",partyDesc:"Erstelle eine Party und schick den Code an die anderen. Kein Konto und keine Freundesliste nötig.",nick:"Dein Spitzname",partyNew:"Party erstellen",code:"CODE",join:"Beitreten",player:"Spieler",badCode:"Der Code hat 5 Zeichen.",connecting:"Verbinde…",noHost:"Keine Party mit diesem Code. Prüfe ihn bitte.",partyFail:"Verbindung gerade nicht möglich. Versuch es nochmal.",partyCode:"Party-Code",partyShare:"Mit diesem Code treten die anderen bei.",inParty:n=>`Mitspieler (${n})`,chooseCat:"Thema",partyStart:"Runde starten",waitHost:"Warte, bis der Gastgeber die Runde startet.",hostGone:"Der Gastgeber ist gegangen.",oldVersion:"Beim Gastgeber läuft eine andere Version. Ladet die Seite neu.",leave:"Party verlassen",missQ:"Meine Fehler üben",missQd:n=>`${n} Fragen, die du falsch hattest. Richtig beantwortet, verschwinden sie aus der Liste.`,missW:n=>`Falsche Wörter üben (${n})`,back:"Zurück",toFeed:"Wissen durchstöbern",
   duelSent:"Herausforderung gesendet. Sobald dein Freund gespielt hat, siehst du hier das Ergebnis.",duelOver:(r,a,b)=>`${r} · ${a} : ${b}`,
-  whichLang:"Welche Sprache?",level:"Stufe",lv:{A:["Grundstufe","Alltagswörter"],B:["Mittelstufe","Verben, Adjektive"],C:["Fortgeschritten","gehobene Wörter"]},
+  whichLang:"Welche Sprache?",level:"Stufe",lv:{A:["B1","Alltagswörter"],B:["B2","Verben, Charakter, Gesellschaft"],C:["C1","gehobene Wörter"]},topic:"Thema",allT:"Alle",
   langN:{en:"Englisch",de:"Deutsch",es:"Spanisch",fr:"Französisch",it:"Italienisch",pt:"Portugiesisch",ru:"Russisch",zh:"Chinesisch",ja:"Japanisch",ar:"Arabisch"},nWords:n=>`${n} Wörter`,best:n=>`Bestwert: ${n}/10`,go:"Runde starten (10 Wörter)",
   wordsNote:"Die Punkte werden am Ende der Runde in XP umgewandelt. Schnelle Antworten bringen mehr.",
   howSay:l=>`Wie sagt man das auf ${tx().langN[l]}?`,meaning:"Was heißt das auf Ungarisch?",review:"Zum Wiederholen:",perfectRound:"Fehlerfreie Runde!",otherLevel:"Andere Stufe",
@@ -738,15 +740,15 @@ function renderHome(){
     <h2 class="sec">${x.practice}</h2>
     <div class="cats">${cats.map(c=>`<button class="catb" data-cat="${c}" style="background:${catColor(c)}"><b>${esc(catName(c))}</b><span>${x.nq(POOL[c].length)}</span></button>`).join("")}</div>
     ${myMiss().length ? `<div class="hero miss"><h2>${x.missQ}</h2><p>${x.missQd(myMiss().length)}</p><button class="btn acc" id="mgo">${x.start}</button></div>` : ""}
-    <div class="hero"><h2>${x.party}</h2><p style="margin:0 0 6px">${x.partyDesc}</p>
+    <details class="hero more" ${badgeN() ? "open" : ""}><summary>👥 ${x.party}${WEB ? "" : ` · ${x.duel}`}</summary><p style="margin:0 0 6px">${x.partyDesc}</p>
       <input id="pnick" class="pin" maxlength="16" autocomplete="nickname" aria-label="${x.nick}" placeholder="${x.nick}" value="${esc(S.nick || (meProfile && meProfile.name) || "")}">
       <button class="btn acc" id="pnew">${x.partyNew}</button>
       <div class="pjoin"><input id="pcode" class="pin" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="${x.code}" placeholder="${x.code}"><button class="btn small" id="pjoin">${x.join}</button></div>
-      <p class="perr" id="perr" role="status"></p></div>
+      <p class="perr" id="perr" role="status"></p>
     ${WEB ? "" : `<h2 class="sec">${x.duel}</h2>
     <p style="margin:0;font-size:14px;color:var(--mute)">${x.duelDesc}</p>
     ${rows}
-    ${!db || !uid ? `<p class="note">${x.needLogin}</p>` : readOnly ? `<p class="note">${x.needEdit}</p>` : `<button class="btn" id="challenge">${x.challenge}</button>`}`}`;
+    ${!db || !uid ? `<p class="note">${x.needLogin}</p>` : readOnly ? `<p class="note">${x.needEdit}</p>` : `<button class="btn" id="challenge">${x.challenge}</button>`}`}</details>`;
   $("pnew").onclick = () => openParty(newCode(), true);
   $("pjoin").onclick = () => openParty(cleanCode($("pcode").value), false);
   $("pcode").onkeydown = e => { if (e.key === "Enter") $("pjoin").click(); };
@@ -756,7 +758,8 @@ function renderHome(){
   $("v-quiz").querySelectorAll("[data-duel]").forEach(b=>b.onclick=()=>{ const dd = duelList().find(z=>z.id===b.dataset.duel && z.role===b.dataset.role); if (dd) startDuel(dd); });
   badge();
 }
-function badge(){ const n = duelList().filter(d=>d.role==="res" && !(d.me && d.me.fin)).length, b = $("badge"); b.hidden = !n; b.textContent = n; }
+const badgeN = () => duelList().filter(d=>d.role==="res" && !(d.me && d.me.fin)).length;
+function badge(){ const n = badgeN(), b = $("badge"); b.hidden = !n; b.textContent = n; }
 
 // ---------- party: play together with a 5-letter code, no friends list needed ----------
 // claude.ai: the platform's live room (presence only, so view-only viewers can play too).
@@ -900,7 +903,9 @@ document.addEventListener("click", e => { const sy = e.target.closest("#v-quiz [
 
 // ---------- vocabulary ----------
 const WL = {en:"English", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano", pt:"Português", ru:"Русский", zh:"中文", ja:"日本語", ar:"العربية"};
-let wSel = {lang:"en", lvl:"A"}, wr = null;
+let wSel = {lang:"en", lvl:"A", top:""}, wr = null;
+const wpool = (lang, lvl, top) => B.vocab[lang][lvl].filter(p => !top || p[3]===top);
+const topName = k => { const t = B.topics && B.topics[k]; return t ? `${t.g} ${t[S.lang] || t.hu}` : k; };
 function renderWordsHome(){
   wSel.lang = CL();
   wr = null; const x = tx(), best = S.stats.levels;
@@ -908,28 +913,32 @@ function renderWordsHome(){
     <p class="word" style="font-size:28px">${esc(x.langN[wSel.lang])} <span style="font-size:16px;color:var(--mute)">${esc(WL[wSel.lang])}</span></p>
     <h2 class="sec">${x.level}</h2>
     <div style="display:grid;gap:8px">${Object.entries(x.lv).map(([k,[a,b]])=>`<button class="choice" data-wv="${k}" aria-pressed="${wSel.lvl===k}"><b>${a}</b><span>${b} · ${x.nWords(B.vocab[wSel.lang][k].length)}${best[wSel.lang+k]!=null?` · ${x.best(best[wSel.lang+k])}`:""}</span></button>`).join("")}</div>
+    <h2 class="sec">${x.topic}</h2>
+    <div class="tchips"><button class="tchip" data-wt="" aria-pressed="${!wSel.top}">${x.allT}</button>${[...new Set(B.vocab[wSel.lang][wSel.lvl].map(p=>p[3]))].filter(Boolean).map(k=>`<button class="tchip" data-wt="${k}" aria-pressed="${wSel.top===k}">${esc(topName(k))} <span>${wpool(wSel.lang,wSel.lvl,k).length}</span></button>`).join("")}</div>
     <button class="btn acc" id="wgo">${x.go}</button>
     ${myWmiss().length ? `<button class="btn" id="wmiss">${x.missW(myWmiss().length)}</button>` : ""}
     <p class="note">${x.wordsNote}</p>`;
-  $("v-words").querySelectorAll("[data-wv]").forEach(b=>b.onclick=()=>{wSel.lvl=b.dataset.wv;renderWordsHome();});
+  $("v-words").querySelectorAll("[data-wv]").forEach(b=>b.onclick=()=>{wSel.lvl=b.dataset.wv;wSel.top="";renderWordsHome();});
+  $("v-words").querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{wSel.top=b.dataset.wt;renderWordsHome();});
   $("wgo").onclick = () => startWords();
   if ($("wmiss")) $("wmiss").onclick = startMissWords;
 }
 function startMissWords(){
   startWords(shuffle(myWmiss()).slice(0,10).map(k => { const [lang,lvl,w] = k.split("|"); return {lang, lvl, p:B.vocab[lang][lvl].find(p=>p[0]===w)}; }), true);
 }
-function freshWords(lang, lvl){
-  // words asked recently are skipped until the whole level has been through
-  const pool = B.vocab[lang][lvl], pre = `${lang}|${lvl}|`, recent = new Set(S.wseen);
+function freshWords(lang, lvl, top){
+  // words asked recently are skipped until the whole level (or topic) has been through
+  const pool = wpool(lang, lvl, top), pre = `${lang}|${lvl}|`, recent = new Set(S.wseen), keys = new Set(pool.map(p => pre+p[0]));
   let un = pool.filter(p => !recent.has(pre+p[0]));
-  if (un.length < 10) { S.wseen = S.wseen.filter(k => !k.startsWith(pre)); un = pool; }
+  if (un.length < Math.min(10, pool.length)) { S.wseen = S.wseen.filter(k => !keys.has(k)); un = pool; }
   return shuffle(un).slice(0,10);
 }
 function startWords(list, review=false){
-  list = list || freshWords(wSel.lang, wSel.lvl).map(p=>({lang:wSel.lang, lvl:wSel.lvl, p}));
+  list = list || freshWords(wSel.lang, wSel.lvl, wSel.top).map(p=>({lang:wSel.lang, lvl:wSel.lvl, p}));
   S.wseen = [...S.wseen, ...list.map(({lang,lvl,p}) => `${lang}|${lvl}|${p[0]}`)].slice(-4000); save();
   const items = list.map(({lang,lvl,p})=>{ const pool = B.vocab[lang][lvl], dir = Math.random()<.5 ? 0 : 1;   // 0: foreign → Hungarian, 1: Hungarian → foreign
-    const same = pool.filter(x => x!==p && x[2]===p[2]), others = same.length >= 3 ? same : pool.filter(x=>x!==p);   // same word class makes it harder
+    const same = pool.filter(x => x!==p && x[2]===p[2]), sameT = same.filter(x => x[3]===p[3]);   // same topic and word class makes it harder
+    const others = sameT.length >= 3 ? sameT : same.length >= 3 ? same : pool.filter(x=>x!==p);
     const opts = shuffle([p,...shuffle(others).slice(0,3)]);
     return {lang, lvl, key:`${lang}|${lvl}|${p[0]}`, ask:p[dir], opts:opts.map(o=>o[1-dir]), a:opts.indexOf(p), dir}; });
   wr = {items, review, ans:[], gain:[], pts:0, shown:false, t0:performance.now()}; renderWords();

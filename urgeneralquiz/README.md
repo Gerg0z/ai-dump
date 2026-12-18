@@ -1,10 +1,10 @@
 # urgeneralquiz
 
-Nyelvtanuló app magyaroknak (és angolul vagy németül beszélőknek): 10 nyelv, több mint 11 000 szó három szinten.
+Nyelvtanuló app magyaroknak (és angolul vagy németül beszélőknek): 10 nyelv, több mint 11 000 szó B1, B2 és C1 szinten, azon belül témakörökre bontva (állatok, otthon, étel, utazás…).
 
 - **Tanfolyamok:** az elején kiválasztod, milyen nyelven beszélsz (magyar, angol, német) és mit tanulsz (angol, német, spanyol, francia, olasz, portugál, orosz, kínai, japán, arab). Bármikor hozzáadhatsz újat.
 - **Kvíz:** gyakorló körök, hibák újragyakorlása, közös játék kóddal.
-- **Szavak:** szintenkénti körök. Az app megjegyzi, mit kérdezett már, és a rossz válaszok ugyanolyan szófajúak, mint a jó.
+- **Szavak:** szint (B1/B2/C1) és témakör szerinti körök. Az app megjegyzi, mit kérdezett már, és a rossz válaszok ugyanabból a témakörből és szófajból jönnek.
 - **Érdekességek:** Reels-szerű tanulókártyák képpel és kiejtéssel, plusz nyelvi érdekességek.
 - Napi cél, sorozat, XP, szintek, kiejtés a telefon beépített hangjával.
 

@@ -2,12 +2,13 @@
 Question row: [cat=language, tpl, subject, None, options (correct first)].
   tpl "mean": subject = foreign word, options = meanings [hu, en, de]
   tpl "say_xx": subject = meaning [hu, en, de], options = foreign words
-Vocab row: [foreign, hu, word class]. Distractors always share level and word class when possible."""
+Vocab row: [foreign, hu, word class, topic]. Distractors always share level and word class when possible."""
 import importlib.util, json, random, re
 from collections import Counter
 from pathlib import Path
 from lang_facts import FACTS
 from pics import PICS
+from topics import TOPICS, topic_of
 
 HERE = Path(__file__).parent
 spec = importlib.util.spec_from_file_location("wc", HERE / "words" / "check.py"); wc = importlib.util.module_from_spec(spec); spec.loader.exec_module(wc)
@@ -50,14 +51,15 @@ def word_class(hu, ws):
     if any(ART.match(ws.get(l, "")) for l in ("de", "es", "fr", "it", "pt")): return "n"
     return "a"
 
-rows = [(lvl, hu, ws, word_class(hu, ws)) for lvl, f, n, hu, ws in wc.load()]
+rows = [(lvl, hu, ws, word_class(hu, ws), topic_of(f, n)) for lvl, f, n, hu, ws in wc.load()]
 assert all(sum(1 for r in rows if r[1] == w) == 1 for w in GROUP_OF), "hand-grouped word missing or doubled"
 print("word classes:", Counter(r[3] for r in rows))
 
 vocab = {l: {"A": [], "B": [], "C": []} for l in wc.LANGS}
-for lvl, hu, ws, pos in rows:
+for lvl, hu, ws, pos, top in rows:
     for l, w in ws.items():
-        vocab[l][lvl].append([w, hu, pos])
+        vocab[l][lvl].append([w, hu, pos, top])
+print("topics per level:", {lvl: dict(Counter(r[4] for r in rows if r[0] == lvl)) for lvl in "ABC"})
 for lang in vocab:
     for lvl, rs in vocab[lang].items():
         assert len({r[1] for r in rs}) == len(rs), (lang, lvl, "duplicate meaning")
@@ -73,7 +75,7 @@ def distractors(lang, lvl, pos, hu):
     return R.sample(same, 3)
 
 Q = []
-for lvl, hu, ws, pos in rows:
+for lvl, hu, ws, pos, _ in rows:
     for lang, w in ws.items():
         for kind in ("mean", "say"):
             for _ in range(20):                                         # retry until all options differ in every language
@@ -93,7 +95,8 @@ for lvl, hu, ws, pos in rows:
 feed = [{"cat": c, "t": [hu, en, de]} for c, hu, en, de in FACTS]
 assert all(f["cat"] in CATS for f in feed)
 assert all(any(r[1] == k for r in rows) for k in PICS), [k for k in PICS if not any(r[1] == k for r in rows)]
-out = {"v": 5, "cats": CATS, "tpl": TPL, "q": Q, "facts": feed, "pics": PICS, "vocab": vocab}
+out = {"v": 5, "cats": CATS, "tpl": TPL, "q": Q, "facts": feed, "pics": PICS, "vocab": vocab,
+       "topics": {k: {"hu": a, "en": b, "de": c, "g": g} for k, (a, b, c, g) in TOPICS.items()}}
 (HERE / "bank.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 print("ok:", len(Q), "questions", dict(Counter(q[0] for q in Q)), "| facts:", len(feed),
       "| words:", sum(len(r) for l in vocab.values() for r in l.values()), "| bank.json", (HERE / "bank.json").stat().st_size // 1024, "KB")
