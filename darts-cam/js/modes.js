@@ -1,0 +1,266 @@
+/* Darts cam — game modes.
+   Each mode keeps its own state in G.st. The app owns whose turn it is (G.cur),
+   the round number (G.round) and the darts of the current turn (G.turn).
+   preview(G, darts) is pure: it says what the turn so far would do.
+   commit(G, darts) applies a finished turn and may return {winner}, {leg} or {say}. */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sumV = ds => ds.reduce((a, d) => a + d.v, 0);
+const avg3 = (pts, n) => n ? (pts / n * 3).toFixed(1) : '–';
+
+function x01Eval(start, dout, darts) {
+  let s = start;
+  for (let i = 0; i < darts.length; i++) {
+    const d = darts[i], ns = s - d.v;
+    if (ns < 0 || (dout && ns === 1) || (ns === 0 && dout && d.m !== 2)) return {left:start, bust:true, at:i, done:true};
+    if (ns === 0) return {left:0, win:true, at:i, done:true};
+    s = ns;
+  }
+  return {left:s, done:darts.length >= 3};
+}
+
+/* best checkout route */
+const SET = [], DBL = [];
+{
+  let r = 0;
+  for (let n = 20; n >= 10; n--) SET.push({l:'T'+n, v:3*n, r:r++});
+  for (let n = 20; n >= 1; n--) SET.push({l:String(n), v:n, r:r++});
+  SET.push({l:'25', v:25, r:r++}, {l:'Bull', v:50, r:r++});
+  for (let n = 9; n >= 1; n--) SET.push({l:'T'+n, v:3*n, r:r++});
+  for (let n = 20; n >= 1; n--) SET.push({l:'D'+n, v:2*n, r:r++});
+  [20,16,8,18,12,10,4,6,14,2,19,17,15,13,11,9,7,5,3,1].forEach((n, i) => DBL.push({l:'D'+n, v:2*n, r:i}));
+  DBL.splice(10, 0, {l:'Bull', v:50, r:9.5});
+}
+const coMemo = {};
+function checkout(s, k) {
+  const key = s + '_' + k;
+  if (key in coMemo) return coMemo[key];
+  let best = null, bs = 1e9;
+  const tryc = (sc, list) => { if (sc < bs) { bs = sc; best = list.map(d => d.l); } };
+  for (let c = 1; c <= k && !best; c++) for (const d of DBL) {
+    const rest = s - d.v;
+    if (c === 1 && rest === 0) tryc(d.r*2, [d]);
+    if (c === 2) for (const a of SET) if (a.v === rest) tryc(a.r + d.r*2, [a, d]);
+    if (c === 3) for (const a of SET) { const r2 = rest - a.v; if (r2 <= 0) continue; for (const b of SET) if (b.v === r2) tryc(a.r + b.r + d.r*2, [a, b, d]); }
+  }
+  return coMemo[key] = best;
+}
+function coHint(left, dartsLeft) {
+  if (left > 170 || dartsLeft < 1) return '';
+  const c = checkout(left, dartsLeft);
+  return c ? 'Checkout: ' + c.join(' · ') : `No finish from ${left} with ${dartsLeft} dart${dartsLeft > 1 ? 's' : ''}`;
+}
+
+// one player card
+const card = (G, i, big, sub, tag) =>
+  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}"><div class="nm">${esc(G.names[i])}${tag ? `<span>${tag}</span>` : ''}</div><div class="sc">${big}</div><div class="st">${sub}</div></div>`;
+
+// index of the highest score, or -1 for a tie
+function best(arr) {
+  const m = Math.max(...arr);
+  return arr.filter(v => v === m).length > 1 ? -1 : arr.indexOf(m);
+}
+
+const CN = [20,19,18,17,16,15,25];
+function cricketRun(G, darts) {
+  const ps = JSON.parse(JSON.stringify(G.st.p)), me = ps[G.cur];
+  let win = false, at = -1;
+  darts.forEach((d, i) => {
+    if (win || !CN.includes(d.n) || !d.m) return;
+    for (let k = 0; k < d.m; k++) {
+      if (me.marks[d.n] < 3) me.marks[d.n]++;
+      else if (ps.some((q, j) => j !== G.cur && q.marks[d.n] < 3)) me.pts += d.n;
+    }
+    if (CN.every(n => me.marks[n] >= 3) && ps.every((q, j) => j === G.cur || me.pts >= q.pts)) { win = true; at = i; }
+  });
+  return {ps, win, at, done:win || darts.length >= 3};
+}
+
+const HT = [15, 16, 'D', 17, 18, 'T', 19, 20, 'B'];
+const hName = t => t === 'D' ? 'any double' : t === 'T' ? 'any treble' : t === 'B' ? 'the bull' : String(t);
+const hHit = (t, d) => t === 'D' ? d.m === 2 : t === 'T' ? d.m === 3 : t === 'B' ? d.n === 25 : d.n === t;
+
+const FIN = {low:[2, 60], mid:[61, 100], high:[101, 170], all:[2, 170]};
+function rndFinish(range) {
+  const [a, b] = FIN[range] || FIN.mid;
+  for (;;) { const s = a + Math.floor(Math.random() * (b - a + 1)); if (checkout(s, 3)) return s; }
+}
+
+const MODES = {
+  x01: {
+    name:'X01', group:'main', min:1, max:4,
+    desc:'301, 501 or 701. Count down to exactly zero.',
+    opts:[
+      {id:'start', label:'Start score', ch:[['301','301'],['501','501'],['701','701']], def:'501'},
+      {id:'out', label:'Finish', ch:[['double','On a double'],['single','Any dart']], def:'double'},
+      {id:'legs', label:'Legs to win', ch:[['1','1'],['2','2'],['3','3'],['5','5']], def:'1'},
+    ],
+    title: G => String(G.st.start),
+    init: (o, names) => ({start:+o.start, dout:o.out === 'double', legsTo:+o.legs, p:names.map(() => ({score:+o.start, legs:0, thrown:0, pts:0, last:null}))}),
+    preview: (G, d) => x01Eval(G.st.p[G.cur].score, G.st.dout, d),
+    commit(G, d) {
+      const s = G.st, p = s.p[G.cur], e = x01Eval(p.score, s.dout, d), t = sumV(d);
+      p.thrown += e.win ? e.at + 1 : Math.max(3, d.length);
+      if (!e.bust) { p.pts += p.score - e.left; p.score = e.left; }
+      p.last = e.bust ? 'bust' : String(t);
+      if (e.win) { p.legs++; return p.legs >= s.legsTo ? {winner:G.cur} : {leg:G.cur}; }
+      return {say:e.bust ? 'Bust' : t === 180 ? 'One hundred and eighty' : String(t)};
+    },
+    newLeg(G) { G.st.p.forEach(p => { p.score = G.st.start; p.last = null; }); },
+    next: G => `${G.names[G.cur]}, you require ${G.st.p[G.cur].score}`,
+    board: (G, pv) => G.st.p.map((p, i) => card(G, i, i === G.cur && G.over == null ? pv.left : p.score,
+      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}`, G.st.legsTo > 1 ? `Legs ${p.legs}` : '')).join(''),
+    hint: (G, pv) => G.st.dout && !pv.done ? coHint(pv.left, 3 - G.turn.length) : '',
+    result: G => G.st.p.map((p, i) => `${G.names[i]}: avg ${avg3(p.pts, p.thrown)}`).join(' · '),
+  },
+
+  cricket: {
+    name:'Cricket', group:'main', min:1, max:4,
+    desc:'Close 15 to 20 and the bull with three marks each. Extra hits score points while an opponent still has the number open.',
+    opts:[{id:'rounds', label:'Round limit', ch:[['0','None'],['15','15 rounds'],['20','20 rounds']], def:'0'}],
+    title: () => 'Cricket',
+    init: (o, names) => ({rounds:+o.rounds, p:names.map(() => ({marks:Object.fromEntries(CN.map(n => [n, 0])), pts:0}))}),
+    preview: (G, d) => cricketRun(G, d),
+    commit(G, d) {
+      const r = cricketRun(G, d);
+      G.st.p = r.ps;
+      return r.win ? {winner:G.cur} : {say:`${r.ps[G.cur].pts} points`};
+    },
+    roundEnd(G) {
+      if (!G.st.rounds || G.round <= G.st.rounds) return null;
+      return best(G.st.p.map(p => p.pts * 1000 + CN.reduce((a, n) => a + Math.min(3, p.marks[n]), 0)));
+    },
+    board(G, pv) {
+      const ps = pv.ps, mk = m => m <= 0 ? '' : m === 1 ? '/' : m === 2 ? '✕' : '⊗';
+      const on = i => i === G.cur && G.over == null ? ' class="on"' : '';
+      return `<div class="ctab"><table><thead><tr><th></th>${ps.map((p, i) => `<th${on(i)}>${esc(G.names[i])}</th>`).join('')}</tr></thead><tbody>` +
+        CN.map(n => `<tr><th>${n === 25 ? 'Bull' : n}</th>${ps.map((p, i) => `<td${on(i)}>${mk(p.marks[n])}</td>`).join('')}</tr>`).join('') +
+        `<tr class="pts"><th>Points</th>${ps.map((p, i) => `<td${on(i)}>${p.pts}</td>`).join('')}</tr></tbody></table></div>`;
+    },
+    hint(G, pv) {
+      const open = CN.filter(n => pv.ps[G.cur].marks[n] < 3).map(n => n === 25 ? 'Bull' : n);
+      return open.length ? 'Still open: ' + open.join(', ') : 'All closed. Score more points than your opponents.';
+    },
+    result: G => G.st.p.map((p, i) => `${G.names[i]}: ${p.pts} points`).join(' · '),
+  },
+
+  atw: {
+    name:'Around the World', group:'training', min:1, max:4,
+    desc:'Hit 1 to 20 in order, then the bull. Single, double or treble all count.',
+    opts:[],
+    title: () => 'Around the World',
+    init: (o, names) => ({p:names.map(() => ({t:1, thrown:0}))}),
+    preview(G, d) {
+      let t = G.st.p[G.cur].t, win = false, at = -1;
+      for (let i = 0; i < d.length; i++) {
+        if ((t <= 20 && d[i].n === t) || (t === 21 && d[i].n === 25)) t++;
+        if (t > 21) { win = true; at = i; break; }
+      }
+      return {t, win, at, done:win || d.length >= 3};
+    },
+    commit(G, d) {
+      const p = G.st.p[G.cur], e = this.preview(G, d);
+      p.thrown += e.win ? e.at + 1 : Math.max(3, d.length);
+      p.t = e.t;
+      return e.win ? {winner:G.cur} : {say:`Next ${e.t === 21 ? 'bull' : e.t}`};
+    },
+    board: (G, pv) => G.st.p.map((p, i) => {
+      const t = i === G.cur && G.over == null ? pv.t : p.t;
+      return card(G, i, t > 21 ? 'Done' : t === 21 ? 'Bull' : t, `${p.thrown} darts · ${Math.min(t - 1, 21)} of 21 hit`);
+    }).join(''),
+    hint: (G, pv) => pv.t > 21 ? '' : `Aim for ${pv.t === 21 ? 'the bull' : pv.t}`,
+    result: G => G.st.p.map((p, i) => `${G.names[i]}: ${p.thrown} darts`).join(' · '),
+  },
+
+  ckt: {
+    name:'Checkout practice', group:'training', min:1, max:1,
+    desc:'You get a random finish. Check it out with 3 darts, ending on a double.',
+    opts:[{id:'range', label:'Finishes', ch:[['low','2–60'],['mid','61–100'],['high','101–170'],['all','2–170']], def:'mid'}],
+    title: () => 'Checkout practice',
+    init: o => ({range:o.range, t:rndFinish(o.range), att:0, ok:0}),
+    preview: (G, d) => x01Eval(G.st.t, true, d),
+    commit(G, d) {
+      const s = G.st, e = x01Eval(s.t, true, d);
+      s.att++;
+      if (e.win) s.ok++;
+      s.t = rndFinish(s.range);
+      return {say:(e.win ? 'Checked out. ' : 'Missed. ') + 'Next, ' + s.t};
+    },
+    next: () => '',
+    board: (G, pv) => card(G, 0, pv.left, `${G.st.ok} of ${G.st.att} checked out${G.st.att ? ` (${Math.round(G.st.ok / G.st.att * 100)}%)` : ''}`, 'Finish'),
+    hint: (G, pv) => pv.done ? '' : coHint(pv.left, 3 - G.turn.length),
+    result: G => `${G.st.ok} of ${G.st.att} checked out`,
+  },
+
+  c121: {
+    name:'121 Checkout', group:'training', min:1, max:1,
+    desc:'Start on 121 with 9 darts to check out. Make it and the target goes up by one; miss and it drops by one, never below 121.',
+    opts:[],
+    title: () => '121',
+    init: () => ({t:121, left:121, used:0, top:121, att:0, ok:0}),
+    preview: (G, d) => x01Eval(G.st.left, true, d),
+    commit(G, d) {
+      const s = G.st, e = x01Eval(s.left, true, d);
+      s.used += e.win ? e.at + 1 : 3;
+      if (e.win) { s.ok++; s.att++; s.t++; s.top = Math.max(s.top, s.t); s.left = s.t; s.used = 0; return {say:`Checked out. Next target ${s.t}`}; }
+      if (!e.bust) s.left = e.left;
+      if (s.used >= 9) { s.att++; s.t = Math.max(121, s.t - 1); s.left = s.t; s.used = 0; return {say:`Out of darts. Next target ${s.t}`}; }
+      return {say:`${s.left} left`};
+    },
+    next: () => '',
+    board: (G, pv) => card(G, 0, pv.left, `Target ${G.st.t} · dart ${Math.min(9, G.st.used + G.turn.length)} of 9 · best ${G.st.top}`, `${G.st.ok} of ${G.st.att}`),
+    hint: (G, pv) => pv.done ? '' : coHint(pv.left, Math.min(3 - G.turn.length, 9 - G.st.used - G.turn.length)),
+    result: G => `Reached ${G.st.top}`,
+  },
+
+  shanghai: {
+    name:'Shanghai', group:'party', min:1, max:4,
+    desc:'Round 1 only 1s score, round 2 only 2s, and so on. A single, double and treble of the number in one turn wins on the spot.',
+    opts:[{id:'rounds', label:'Rounds', ch:[['7','7'],['10','10'],['20','20']], def:'7'}],
+    title: () => 'Shanghai',
+    init: (o, names) => ({rounds:+o.rounds, p:names.map(() => ({pts:0}))}),
+    preview(G, d) {
+      const t = G.round, on = d.filter(x => x.n === t), ms = new Set(on.map(x => x.m));
+      const win = ms.has(1) && ms.has(2) && ms.has(3);
+      return {add:sumV(on), win, at:d.length - 1, done:win || d.length >= 3};
+    },
+    commit(G, d) {
+      const e = this.preview(G, d);
+      G.st.p[G.cur].pts += e.add;
+      return e.win ? {winner:G.cur} : {say:`${e.add} scored`};
+    },
+    roundEnd: G => G.round > G.st.rounds ? best(G.st.p.map(p => p.pts)) : null,
+    board: (G, pv) => G.st.p.map((p, i) => card(G, i, p.pts + (i === G.cur && G.over == null ? pv.add : 0), `Round ${Math.min(G.round, G.st.rounds)} of ${G.st.rounds}`)).join(''),
+    hint: G => `Round ${G.round}: only ${G.round}s score`,
+    result: G => G.st.p.map((p, i) => `${G.names[i]}: ${p.pts}`).join(' · '),
+  },
+
+  halveit: {
+    name:'Halve-It', group:'party', min:1, max:4,
+    desc:'9 rounds, each with its own target. Hit it to score; miss with all three darts and your score is halved.',
+    opts:[],
+    title: () => 'Halve-It',
+    init: (o, names) => ({p:names.map(() => ({pts:0}))}),
+    preview(G, d) {
+      const t = HT[G.round - 1];
+      const on = d.filter(x => hHit(t, x));
+      return {add:sumV(on), hit:on.length > 0, done:d.length >= 3};
+    },
+    commit(G, d) {
+      const p = G.st.p[G.cur], e = this.preview(G, d);
+      if (e.hit) p.pts += e.add; else p.pts = Math.floor(p.pts / 2);
+      return {say:e.hit ? `${e.add} scored` : 'Halved'};
+    },
+    roundEnd: G => G.round > HT.length ? best(G.st.p.map(p => p.pts)) : null,
+    board: (G, pv) => G.st.p.map((p, i) => card(G, i, p.pts + (i === G.cur && G.over == null ? pv.add : 0), `Round ${Math.min(G.round, HT.length)} of ${HT.length}`)).join(''),
+    hint: G => G.round <= HT.length ? `Round ${G.round}: hit ${hName(HT[G.round - 1])}` : '',
+    result: G => G.st.p.map((p, i) => `${G.names[i]}: ${p.pts}`).join(' · '),
+  },
+};
+
+const GROUPS = {
+  x01: {name:'X01', modes:['x01']},
+  cricket: {name:'Cricket', modes:['cricket']},
+  training: {name:'Training', modes:['ckt', 'atw', 'c121']},
+  party: {name:'Party games', modes:['shanghai', 'halveit']},
+};

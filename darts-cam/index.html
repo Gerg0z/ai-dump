@@ -3,767 +3,366 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1a15">
+<meta name="theme-color" content="#0c1511">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Darts cam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f1a15;--panel:#18271f;--line:#2a3d33;--ink:#f3ead2;--mute:#b9b49f;--red:#d8322f;--grn:#1f8f4e;--cream:#efe2bd}
+:root{color-scheme:dark;--bg:#0c1511;--panel:#16241d;--panel2:#1c2e25;--line:#2a3d33;--ink:#f3ead2;--mute:#b3ae99;--red:#d8322f;--grn:#1f8f4e;--cream:#efe2bd;--teal:#2bb5a8;--blue:#4b8df0;--gold:#e8b23a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
-h1,h2,.sc,.big,.chip,.kp button{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:32px;line-height:1.05;margin-right:auto}
-.pill{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
-.pill.ok{color:#fff;background:var(--grn);border-color:var(--grn)}
-.pill.warn{color:#1a1712;background:var(--cream);border-color:var(--cream)}
-button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+h1,h2,h3,.sc,.chip,.kp button,.mc b,.brand{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05}
+h2{margin:0;font-size:34px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--mute)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.on{background:var(--cream);color:#1a1712;border-color:var(--cream)}
-main{display:grid;gap:16px;padding:14px 16px 32px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;max-width:1500px;margin:0 auto}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;background:#000;border-radius:14px;overflow:hidden}
-#view{width:100%;height:auto;display:block;touch-action:manipulation}
-#view.cal{touch-action:none;cursor:crosshair}
-.intro{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#1d3328,#0a120e)}
-.intro div{max-width:440px;display:grid;gap:12px;justify-items:center}
-.intro p{margin:0;color:var(--mute);font-size:15px}
-.calbar{margin-top:10px;background:var(--panel);border:1px solid #ffd400;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
-.calbar span{flex:1 1 220px}
-.camrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 16px 110px}
+.pill{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.pill.ok{color:#fff;background:var(--grn);border-color:var(--grn)}
+.pill.warn{color:#1a1712;background:var(--cream);border-color:var(--cream)}
+
+/* header + tabs */
+#top{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:1100px;margin:0 auto}
+.brand{font-size:34px;font-weight:700;display:flex;align-items:center;gap:10px;margin:0}
+.brand svg{width:40px;height:40px}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#08100c;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:3}
+#tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mute);min-height:54px;padding:4px}
+#tabs button svg{width:26px;height:26px}
+#tabs button.on{color:var(--red)}
+
+/* home */
+.resume{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:16px}
+.resume .row{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px}
+.live{color:var(--red);font-weight:600}
+.live::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px}
+.resume h3{margin:0;font-size:30px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.modes{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mc{position:relative;text-align:left;display:grid;align-content:start;gap:6px;padding:18px;min-height:150px;border-radius:18px;border:1px solid;overflow:hidden;font-weight:400}
+.mc b{font-size:clamp(40px,7vw,60px);font-weight:700}
+.mc span{color:var(--ink);opacity:.85;font-size:15px;line-height:1.35;position:relative}
+.mc svg{position:absolute;right:-18px;bottom:-18px;width:120px;height:120px;opacity:.22}
+.mc.x01{background:#2a1110;border-color:#5a1f1c}.mc.x01 b{color:#ff5a4f}
+.mc.cri{background:#0f2418;border-color:#1e5634}.mc.cri b{color:#3fd17a}
+.mc.trn{background:#0b2422;border-color:#1b4f4a}.mc.trn b{color:var(--teal)}
+.mc.par{background:#2a210c;border-color:#5a4718}.mc.par b{color:var(--gold)}
+.list{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.li{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:0;background:none;padding:12px 16px;min-height:64px;border-bottom:1px solid var(--line);font-weight:400}
+.li:last-child{border-bottom:0}
+.li i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-style:normal;background:var(--panel2)}
+.li i svg{width:24px;height:24px}
+.li span{flex:1}.li b{display:block;font-weight:600}.li small{color:var(--mute);font-size:14px}
+.li::after{content:"›";color:var(--mute);font-size:24px}
+
+/* sub bars */
+.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.bar h2{font-size:28px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{width:44px;padding:0;display:grid;place-items:center;border:0;background:none}
+.icon svg{width:26px;height:26px}
+
+/* camera */
+.camwrap{position:relative;background:#000;border-radius:14px;overflow:hidden}
+#view{display:block;width:100%;height:auto;touch-action:none}
+.camoff{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:16px;background:radial-gradient(circle at 50% 40%,#1d3328,#08100c)}
+.camoff div{display:grid;gap:10px;justify-items:center;max-width:360px}
+.camoff p{margin:0;color:var(--mute);font-size:14px}
+.banner{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.banner.warn{border-color:#a88a1c;background:#231d08}
+.banner.ok{border-color:var(--grn);background:#0d2116}
+.banner svg{flex:none;width:28px;height:28px}
+.zoom{display:flex;align-items:center;gap:12px;margin:14px 0}
+.zoom input{flex:1;accent-color:var(--red);min-height:36px}
+.zoom b{font-family:"Barlow Condensed",sans-serif;font-size:22px;width:3em;text-align:right}
+.note{color:var(--mute);font-size:14px;text-align:center;margin:12px 0}
+.stack{display:grid;gap:10px}
+.stack .pri{min-height:56px;font-size:20px}
+
+/* game */
+.game{display:grid;gap:14px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;max-width:1300px;margin:0 auto;padding:12px 12px 40px}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
+.camrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.warnline{color:var(--cream);font-size:14px;margin:8px 0 0}
 #sb{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .pc{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px}
 .pc.on{background:var(--cream);border-color:var(--cream);color:#1a1712}
 .pc.on .st{color:#5b5444}
 .nm{font-weight:600;display:flex;justify-content:space-between;gap:8px}
 .nm span{font-size:14px;opacity:.75;white-space:nowrap}
-.sc{font-size:clamp(52px,9vw,88px);line-height:1;font-weight:700}
+.sc{font-size:clamp(52px,9vw,88px);font-weight:700}
 .st{font-size:14px;color:var(--mute)}
+.ctab{grid-column:1/-1;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.ctab table{width:100%;border-collapse:collapse;text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:26px}
+.ctab th,.ctab td{padding:4px 8px;border-bottom:1px solid var(--line)}
+.ctab thead th{font:600 15px Inter,sans-serif}
+.ctab tbody th{color:var(--mute);width:4em}
+.ctab .on{background:rgba(239,226,189,.12)}
+.ctab .pts td{font-weight:700;font-size:30px}
 .turn{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
-.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.chip{font-size:34px;font-weight:700;min-height:64px;padding:0}
-.chip.empty{color:var(--mute);font-size:20px}
-.chip.bust{color:var(--red)}
-.chip small{display:block;font:400 12px Inter,sans-serif;color:var(--mute);line-height:1}
 .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 .row b{font-family:"Barlow Condensed",sans-serif;font-size:28px}
-.co{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--grn);color:#fff;font-weight:600}
-.co.no{background:transparent;border:1px dashed var(--line);color:var(--mute);font-weight:400}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.chip{font-size:34px;font-weight:700;min-height:64px;padding:0;background:var(--bg)}
+.chip.empty{color:var(--mute);font-size:20px}
+.chip.bust{color:var(--red)}
+.chip small{display:block;font:400 12px Inter,sans-serif;color:var(--mute)}
+.hint{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--grn);color:#fff;font-weight:600}
 .msg{margin-top:8px;font-weight:600;color:var(--cream);min-height:1.5em}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.note{font-size:14px;color:var(--mute)}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(460px,100%);display:grid;gap:12px}
-.card h2{margin:0;font-size:36px;line-height:1.05}
-.card p{margin:0;color:var(--mute)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+
+/* history & settings */
+.hrow{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;min-height:64px}
+.hrow small{color:var(--mute)}
+.hres{text-align:right;white-space:nowrap}
+.hres.live::before{display:none}
+.empty{color:var(--mute);padding:16px;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px;margin-bottom:14px}
+.panel h3{margin:0;font-size:26px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-input[type=text],select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
-.chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)}
-.chk input{width:22px;height:22px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--ink)}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.guide{max-width:720px}
+.guide h3{font-size:26px;margin:22px 0 6px}
+.guide p,.guide li{color:#d9d2bb}
+.guide li{margin-bottom:6px}
+
+/* sheets */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(460px,100%);display:grid;gap:12px}
+.card p{margin:0;color:var(--mute)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1}
 .kp{display:grid;gap:8px}
 .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .k5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .kp button{font-size:22px;font-weight:700;padding:0}
-details{border-top:1px solid var(--line);padding-top:10px}
-summary{cursor:pointer;font-weight:600;min-height:32px}
-.tips{font-size:14px;color:var(--mute);margin-top:16px}
-.tips li{margin-bottom:4px}
 </style>
 </head>
 <body>
-<header>
-  <h1>Darts cam</h1>
-  <span id="status" class="pill">Camera off</span>
-  <button id="calbtn" type="button">Calibrate</button>
-  <button id="setbtn" type="button">Game &amp; settings</button>
+
+<header id="top">
+  <h1 class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#111"/><circle cx="20" cy="20" r="16" fill="#d8322f"/><circle cx="20" cy="20" r="13.5" fill="#efe2bd"/><circle cx="20" cy="20" r="9" fill="#1f8f4e"/><circle cx="20" cy="20" r="6.5" fill="#111"/><circle cx="20" cy="20" r="2.6" fill="#d8322f"/></svg>Darts cam</h1>
 </header>
 
-<main>
-  <section>
-    <div class="stage" id="stage">
-      <canvas id="view" width="1280" height="720"></canvas>
-      <div class="intro" id="intro">
-        <div>
-          <h2 style="margin:0;font-size:36px">Point your phone at the board</h2>
-          <p>Fix the phone on a stand beside or above the board, angled at about 45°, so every dart shows as a clear line and not end-on.</p>
-          <button id="startcam" type="button" class="pri">Start camera</button>
-          <p id="camerr"></p>
+<!-- HOME -->
+<section id="s-home" class="screen wrap">
+  <div class="resume" id="resume" hidden>
+    <div class="row"><span class="live">In progress</span><span id="rwhen"></span></div>
+    <h3 id="rtitle"></h3>
+    <div style="color:var(--mute)" id="rwho"></div>
+    <div class="two"><button id="rgo" type="button" class="pri">Continue</button><button id="rdrop" type="button">Discard</button></div>
+  </div>
+  <div class="modes">
+    <button type="button" class="mc x01" data-group="x01"><b>X01</b><span>301, 501 or 701. Count down to zero.</span>
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#ff5a4f" stroke-width="8"/><circle cx="50" cy="50" r="26" fill="none" stroke="#ff5a4f" stroke-width="8"/><circle cx="50" cy="50" r="8" fill="#ff5a4f"/></svg></button>
+    <button type="button" class="mc cri" data-group="cricket"><b>Cricket</b><span>Close 15 to 20 and the bull before your opponent.</span>
+      <svg viewBox="0 0 100 100"><path d="M20 20 80 80M80 20 20 80" stroke="#3fd17a" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="#3fd17a" stroke-width="8"/></svg></button>
+    <button type="button" class="mc trn" data-group="training"><b>Training</b><span>Checkout practice<br>Around the World<br>121 Checkout</span>
+      <svg viewBox="0 0 100 100"><path d="M10 70 35 45 55 62 90 25" fill="none" stroke="#2bb5a8" stroke-width="9"/><path d="M70 25h20v20" fill="none" stroke="#2bb5a8" stroke-width="9"/></svg></button>
+    <button type="button" class="mc par" data-group="party"><b>Party</b><span>Shanghai<br>Halve-It</span>
+      <svg viewBox="0 0 100 100"><path d="M50 8 62 38 94 40 69 60 78 92 50 74 22 92 31 60 6 40 38 38Z" fill="#e8b23a"/></svg></button>
+  </div>
+  <div class="list">
+    <button type="button" class="li" data-go="guide"><i><svg viewBox="0 0 24 24" fill="none" stroke="#e8b23a" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3z"/><path d="M12 6v14"/></svg></i><span><b>How to set up</b><small>Phone position, light and tips</small></span></button>
+    <button type="button" class="li" data-go="set"><i><svg viewBox="0 0 24 24" fill="none" stroke="#b3ae99" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i><span><b>Settings</b><small>Voice, camera and detection</small></span></button>
+  </div>
+</section>
+
+<!-- CALIBRATION -->
+<section id="s-cal" class="screen" hidden>
+  <div class="bar">
+    <button type="button" class="icon" id="calback" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5 8 12l7 7"/></svg></button>
+    <h2>Calibration</h2>
+    <button type="button" class="icon" id="calhelp" aria-label="How to set up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></button>
+  </div>
+  <div class="wrap" style="padding-bottom:30px;max-width:760px">
+    <div class="banner warn" id="calbanner"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span id="calmsg">Board not found.</span></div>
+    <div class="camwrap" id="calview">
+      <div class="camoff"><div><p>The camera is off.</p><button type="button" class="pri" data-act="startcam">Start camera</button><p class="camerr"></p></div></div>
+      <canvas id="view" width="1280" height="720" hidden></canvas>
+    </div>
+    <div class="zoom"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b3ae99" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
+      <input id="zoom" type="range" min="1" max="3" step="0.1" value="1" aria-label="Zoom">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b3ae99" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg><b id="zoomv">1.0×</b></div>
+    <div class="stack">
+      <button type="button" id="calfind">Find board</button>
+      <p class="note">It finds the board by itself; drag the four dots onto the outer edge of the double ring (20|1 top, 6|10 right, 3|19 bottom, 11|14 left) if the rings are off. These are suggestions: you can start at any time.</p>
+      <button type="button" id="calplay" class="pri">Play ›</button>
+      <button type="button" id="calx">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="s-game" class="screen" hidden>
+  <div class="bar">
+    <button type="button" class="icon" id="gback" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5 8 12l7 7"/></svg></button>
+    <h2 id="gtitle">Game</h2>
+    <span class="status pill">Ready</span>
+  </div>
+  <div class="game">
+    <div id="gamecam">
+      <div class="camwrap" id="gameview">
+        <div class="camoff"><div><p>Turn the camera on to score darts automatically.</p><button type="button" class="pri" data-act="startcam">Start camera</button><p class="camerr"></p></div></div>
+      </div>
+      <p class="warnline" id="calwarn" hidden>The board isn’t calibrated yet, so darts can’t be scored from the camera. Tap “Calibrate”.</p>
+      <div class="camrow">
+        <button type="button" id="emptyb">Board is empty now</button>
+        <button type="button" id="grecal">Calibrate</button>
+      </div>
+    </div>
+    <div>
+      <div id="sb"></div>
+      <div class="turn">
+        <div class="row"><b id="who" style="font-size:24px"></b><span id="round" style="color:var(--mute)"></span></div>
+        <div class="chips" id="chips"></div>
+        <div class="row"><span>This turn <b id="tt">0</b></span></div>
+        <div class="hint" id="hint" hidden></div>
+        <div class="msg" id="msg" aria-live="polite"></div>
+        <div class="acts">
+          <button id="add" type="button">Enter dart</button>
+          <button id="undo" type="button">Undo</button>
+          <button id="next" type="button" class="pri">Next</button>
         </div>
       </div>
     </div>
-    <div class="calbar" id="calbar" hidden>
-        <span>Drag the 4 dots onto the <b>outer edge of the double ring</b> where the wires meet: 20|1 at the top, 6|10 right, 3|19 bottom, 11|14 left. The drawn rings should then sit on the real board.</span>
-        <button id="caldone" type="button" class="pri">Done</button>
-      </div>
-    <div class="camrow">
-      <button id="emptybtn" type="button">Board is empty now</button>
-      <button id="voicebtn" type="button">Voice off</button>
-    </div>
-    <ul class="tips">
-      <li>Start with an empty board. After you throw, the score appears when the dart stops moving.</li>
-      <li>Pull your darts and the turn moves on to the next player by itself.</li>
-      <li>Wrong score? Tap that dart to fix it. Missed dart? Use “Add dart”.</li>
-    </ul>
-  </section>
+  </div>
+</section>
 
-  <section>
-    <div id="sb"></div>
-    <div class="turn">
-      <div class="row"><b id="who" style="font-size:22px"></b><span id="left"></span></div>
-      <div class="chips" id="chips"></div>
-      <div class="row"><span>This turn <b id="tt">0</b></span></div>
-      <div id="co"></div>
-      <div class="msg" id="msg" aria-live="polite"></div>
-      <div class="acts">
-        <button id="addbtn" type="button">Add dart</button>
-        <button id="undobtn" type="button">Undo</button>
-        <button id="nextbtn" type="button" class="pri">Next player</button>
-      </div>
-    </div>
-  </section>
-</main>
+<!-- HISTORY -->
+<section id="s-hist" class="screen wrap" hidden>
+  <h2 style="margin:6px 0 14px">My games</h2>
+  <div class="list" id="histlist" style="margin-top:0"></div>
+  <p><button type="button" id="histclear">Clear finished games</button></p>
+</section>
 
+<!-- SETTINGS -->
+<section id="s-set" class="screen wrap" hidden>
+  <h2 style="margin:6px 0 14px">Settings</h2>
+  <div class="panel">
+    <h3>Sound</h3>
+    <label class="chk" for="voice"><input id="voice" type="checkbox">Call out each dart and the score</label>
+  </div>
+  <div class="panel">
+    <h3>Camera</h3>
+    <label for="cam">Camera<select id="cam"><option value="">Back camera</option></select></label>
+    <button type="button" id="setcal">Camera &amp; calibration</button>
+  </div>
+  <div class="panel">
+    <h3>Detection</h3>
+    <label for="sens">Sensitivity: <span id="sensv"></span><input id="sens" type="range" min="1" max="10" step="1"></label>
+    <label for="tip">Where is the dart tip in the picture?<select id="tip">
+      <option value="auto">Work it out (thin end of the dart)</option>
+      <option value="low">Lowest end of the dart</option>
+      <option value="high">Highest end of the dart</option>
+      <option value="left">Left end of the dart</option>
+      <option value="right">Right end of the dart</option>
+    </select></label>
+    <label class="chk" for="dbg"><input id="dbg" type="checkbox">Show what the camera sees changing (red)</label>
+  </div>
+  <div class="list"><button type="button" class="li" data-go="guide"><i>?</i><span><b>How to set up</b><small>Phone position, light and tips</small></span></button></div>
+</section>
+
+<!-- GUIDE -->
+<section id="s-guide" class="screen wrap guide" hidden>
+  <h2 style="margin:6px 0 4px">How to set up</h2>
+  <h3>Where to put the phone</h3>
+  <ul>
+    <li>Fix it on a stand or clamp, beside or above the board, about 45° off the front and 50–100 cm away. It must not move during a game.</li>
+    <li>Don’t put it straight in front of the board: from there darts are seen end-on and the tip is hidden behind the flight.</li>
+    <li>The whole board, including the double ring, should be in the picture. Use the zoom slider to fill the frame.</li>
+  </ul>
+  <h3>Light</h3>
+  <ul>
+    <li>Even light from above or a ring light works best. Avoid sunlight that moves across the board, and strong shadows of the darts.</li>
+    <li>Turn off auto-lock on the phone, or keep this page open: it asks the phone to stay awake while the camera runs.</li>
+  </ul>
+  <h3>Calibration</h3>
+  <ul>
+    <li>The app looks for the red and green rings and lines up its drawn rings with them. It assumes the 20 is at the top.</li>
+    <li>If the drawn rings are off, drag the four dots onto the outer edge of the double ring where the wires meet: 20|1, 6|10, 3|19 and 11|14. A magnifier appears while you drag.</li>
+    <li>Recalibrate whenever the phone or the board moves.</li>
+  </ul>
+  <h3>Playing</h3>
+  <ul>
+    <li>Start with an empty board (or tap “Board is empty now”). After each throw the score appears when the dart stops moving.</li>
+    <li>Pull your darts: the turn passes to the next player by itself.</li>
+    <li>Tap a dart’s score to fix it, or use “Enter dart” for one the camera missed. Everything also works without the camera.</li>
+    <li>If darts are often misread, open Settings: change the sensitivity, say which end of the dart is the tip in your view, and turn on the red view to see what the camera picks up.</li>
+  </ul>
+  <p><button type="button" data-go="home">Back to games</button></p>
+</section>
+
+<nav id="tabs" aria-label="Main">
+  <button type="button" data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Play</button>
+  <button type="button" data-go="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>My games</button>
+  <button type="button" data-go="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
+</nav>
+
+<!-- new game sheet -->
+<div id="setup" class="ov" hidden>
+  <form class="card" id="suform">
+    <h2 id="sutitle">New game</h2>
+    <label for="sumode" id="sumodew">Game<select id="sumode"></select></label>
+    <p id="sudesc"></p>
+    <div class="g2" id="suopts"></div>
+    <label for="np" id="npw">Players<select id="np"></select></label>
+    <div style="display:grid;gap:8px">
+      <label for="p1">Player 1<input id="p1" type="text" maxlength="20" autocomplete="off"></label>
+      <label for="p2">Player 2<input id="p2" type="text" maxlength="20" autocomplete="off"></label>
+      <label for="p3">Player 3<input id="p3" type="text" maxlength="20" autocomplete="off"></label>
+      <label for="p4">Player 4<input id="p4" type="text" maxlength="20" autocomplete="off"></label>
+    </div>
+    <label class="chk" for="sucam"><input id="sucam" type="checkbox" checked>Score with the camera</label>
+    <div class="btns"><button type="submit" class="pri">Start</button><button type="button" id="sux">Cancel</button></div>
+  </form>
+</div>
+
+<!-- dart picker -->
 <div id="pick" class="ov" hidden>
   <div class="card">
-    <h2 id="picktitle">Set dart</h2>
+    <h2 id="picktitle">Enter a dart</h2>
     <div class="kp">
-      <div class="k3" id="mult">
-        <button type="button" data-k="1">Single</button><button type="button" data-k="2">Double</button><button type="button" data-k="3">Treble</button>
-      </div>
+      <div class="k3" id="mult"><button type="button" data-k="1">Single</button><button type="button" data-k="2">Double</button><button type="button" data-k="3">Treble</button></div>
       <div class="k5" id="nums"></div>
-      <div class="k3">
-        <button type="button" data-n="25">25</button><button type="button" data-n="50">Bull</button><button type="button" data-n="0">Miss</button>
-      </div>
+      <div class="k3"><button type="button" data-n="25">25</button><button type="button" data-n="50">Bull</button><button type="button" data-n="0">Miss</button></div>
     </div>
     <div class="btns"><button id="pickdel" type="button">Remove dart</button><button id="pickx" type="button">Cancel</button></div>
   </div>
 </div>
 
-<div id="win" class="ov" hidden>
+<!-- leg won -->
+<div id="legov" class="ov" hidden>
   <div class="card">
-    <h2 id="wt"></h2>
-    <p id="ws"></p>
+    <h2 id="lt"></h2>
+    <p id="ls"></p>
     <p>Pull your darts, then start the next leg.</p>
     <div class="btns"><button id="nl" type="button" class="pri">Next leg</button><button id="wu" type="button">Undo last dart</button></div>
   </div>
 </div>
 
-<div id="setup" class="ov" hidden>
-  <form class="card" id="sf">
-    <h2>Game &amp; settings</h2>
-    <div class="two">
-      <label for="sg">Game<select id="sg"><option>301</option><option>501</option><option>701</option></select></label>
-      <label for="np">Players<select id="np"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-    </div>
-    <div id="names" style="display:grid;gap:8px">
-      <label for="p1">Player 1<input id="p1" type="text" maxlength="20"></label>
-      <label for="p2">Player 2<input id="p2" type="text" maxlength="20"></label>
-      <label for="p3">Player 3<input id="p3" type="text" maxlength="20"></label>
-      <label for="p4">Player 4<input id="p4" type="text" maxlength="20"></label>
-    </div>
-    <label class="chk" for="dout"><input id="dout" type="checkbox">Finish on a double</label>
-    <div class="btns"><button type="submit" class="pri">Start new game</button><button type="button" id="setx">Close</button></div>
-    <details>
-      <summary>Detection settings</summary>
-      <div style="display:grid;gap:12px;margin-top:8px">
-        <label for="cam">Camera<select id="cam"><option value="">Back camera</option></select></label>
-        <label for="sens">Sensitivity: <span id="sensv"></span><input id="sens" type="range" min="1" max="10" step="1"></label>
-        <label for="tip">Where is the dart tip in the picture?<select id="tip">
-          <option value="auto">Work it out (thin end of the dart)</option>
-          <option value="low">Lowest end of the dart</option>
-          <option value="high">Highest end of the dart</option>
-          <option value="left">Left end of the dart</option>
-          <option value="right">Right end of the dart</option>
-        </select></label>
-        <label class="chk" for="dbg"><input id="dbg" type="checkbox">Show what the camera sees changing (red)</label>
-      </div>
-    </details>
-  </form>
+<!-- game over -->
+<div id="overov" class="ov" hidden>
+  <div class="card">
+    <h2 id="ot"></h2>
+    <p id="os"></p>
+    <div class="btns"><button id="rematch" type="button" class="pri">Play again</button><button id="ohome" type="button">Home</button></div>
+  </div>
 </div>
 
 <video id="vid" playsinline muted hidden></video>
-
-<script>
-{
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TEST = new URLSearchParams(location.search).has('test');
-
-/* ===== Board geometry (mm) ===== */
-const ORD = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-const RAD = {bull:6.35, obull:15.9, tin:99, tout:107, din:162, dout:170};
-const P = (r, a) => { a = a * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; };
-const CAL_ANG = [9, 99, 189, 279];
-const CAL_LBL = ['20|1', '6|10', '3|19', '11|14'];
-const CAL_B = CAL_ANG.map(a => P(RAD.dout, a));
-function scoreAt(x, y) {
-  const r = Math.hypot(x, y);
-  if (r > RAD.dout) return [0, 0];
-  if (r <= RAD.bull) return [25, 2];
-  if (r <= RAD.obull) return [25, 1];
-  let a = Math.atan2(x, -y) * 180 / Math.PI;
-  a = ((a + 9) % 360 + 360) % 360;
-  const n = ORD[Math.floor(a / 18) % 20];
-  const m = r >= RAD.din ? 2 : (r >= RAD.tin && r <= RAD.tout) ? 3 : 1;
-  return [n, m];
-}
-const lab = (n, m) => n === 0 ? 'Miss' : n === 25 ? (m === 2 ? 'Bull' : '25') : (m === 3 ? 'T' : m === 2 ? 'D' : '') + n;
-const words = l => l === 'Bull' ? 'bull' : l === 'Miss' ? 'miss' : l[0] === 'T' ? 'treble ' + l.slice(1) : l[0] === 'D' ? 'double ' + l.slice(1) : l;
-
-/* ===== Homography ===== */
-function solve(A, b) {
-  const n = b.length;
-  for (let c = 0; c < n; c++) {
-    let p = c;
-    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
-    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
-    for (let r = 0; r < n; r++) {
-      if (r === c) continue;
-      const f = A[r][c] / A[c][c];
-      for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
-      b[r] -= f * b[c];
-    }
-  }
-  return b.map((v, i) => v / A[i][i]);
-}
-function homog(s, d) {
-  const A = [], b = [];
-  for (let i = 0; i < 4; i++) {
-    const [x, y] = s[i], [u, v] = d[i];
-    A.push([x, y, 1, 0, 0, 0, -u*x, -u*y]); b.push(u);
-    A.push([0, 0, 0, x, y, 1, -v*x, -v*y]); b.push(v);
-  }
-  return [...solve(A, b), 1];
-}
-const ap = (H, x, y) => { const w = H[6]*x + H[7]*y + H[8]; return [(H[0]*x + H[1]*y + H[2]) / w, (H[3]*x + H[4]*y + H[5]) / w]; };
-
-/* ===== Settings & storage ===== */
-const LS = k => { try { return JSON.parse(localStorage.getItem('dcam-' + k)); } catch (e) { return null; } };
-const SV = (k, v) => { try { localStorage.setItem('dcam-' + k, JSON.stringify(v)); } catch (e) {} };
-const CFG = Object.assign({sens:5, tip:'auto', dbg:false, voice:false, cam:''}, LS('cfg') || {});
-let cal = LS('cal') || CAL_B.map(([x, y]) => [0.5 + x / 170 * 0.2, 0.5 + y / 170 * 0.34]);
-let Hb2i, Hi2b;
-function setH() { Hb2i = homog(CAL_B, cal); Hi2b = homog(cal, CAL_B); }
-setH();
-const thr = () => 46 - CFG.sens * 3.5;   // per-pixel grey difference
-
-/* ===== Game state ===== */
-let G, U = [];
-const blank = (names, start, dout) => ({start, dout, cur:0, starter:0, turn:[], over:null, msg:'',
-  players: names.map(n => ({name:n, score:start, legs:0, thrown:0, pts:0, last:null}))});
-G = LS('game') || blank(['Player 1', 'Player 2'], 501, true);
-const saveG = () => SV('game', G);
-const push = () => { U.push(JSON.stringify(G)); if (U.length > 200) U.shift(); };
-
-function ev() {
-  const p = G.players[G.cur];
-  let s = p.score;
-  for (let i = 0; i < G.turn.length; i++) {
-    const d = G.turn[i], ns = s - d.v;
-    if (ns < 0 || (G.dout && ns === 1) || (ns === 0 && G.dout && d.m !== 2)) return {s:p.score, bust:true, at:i, done:true};
-    if (ns === 0) return {s:0, win:true, at:i, done:true};
-    s = ns;
-  }
-  return {s, done:G.turn.length >= 3};
-}
-
-function addDart(n, m, extra) {
-  if (G.over !== null) return false;
-  if (ev().done) { status('Turn finished: pull your darts', 'warn'); return false; }
-  if (n === 25 && m === 3) m = 1;
-  push();
-  G.turn.push(Object.assign({n, m, v:n*m, l:lab(n, m)}, extra || {}));
-  const e = ev(), p = G.players[G.cur];
-  let say = words(lab(n, m));
-  if (e.bust) { G.msg = 'Bust!'; say += '. Bust'; }
-  else if (e.win) { win(); say += `. Game shot. ${p.name} wins the leg`; }
-  else if (e.done) { const t = p.score - e.s; G.msg = t === 180 ? 'One hundred and eighty!' : `${t} scored`; say += `. ${t === 180 ? 'One hundred and eighty' : t}. ${e.s} left`; }
-  else G.msg = '';
-  speak(say);
-  saveG(); render();
-  return true;
-}
-
-function commit() {
-  if (G.over !== null) return;
-  const p = G.players[G.cur], e = ev();
-  p.thrown += Math.max(3, G.turn.length);
-  if (!e.bust) { p.pts += p.score - e.s; p.score = e.s; }
-  p.last = {l:G.turn.map(d => d.l), t:e.bust ? 0 : G.turn.reduce((a, d) => a + d.v, 0), b:!!e.bust};
-  G.cur = (G.cur + 1) % G.players.length;
-  G.turn = [];
-  G.msg = `${G.players[G.cur].name} to throw`;
-  speak(`${G.players[G.cur].name}, you require ${G.players[G.cur].score}`);
-  saveG(); render();
-}
-
-function win() {
-  const p = G.players[G.cur], e = ev();
-  p.thrown += e.at + 1;
-  p.pts += p.score;
-  p.score = 0;
-  p.legs++;
-  p.last = {l:G.turn.map(d => d.l), t:G.turn.reduce((a, d) => a + d.v, 0), b:false};
-  G.over = G.cur;
-}
-
-function newLeg() {
-  push();
-  G.players.forEach(p => { p.score = G.start; p.last = null; });
-  G.starter = (G.starter + 1) % G.players.length;
-  G.cur = G.starter; G.turn = []; G.over = null;
-  G.msg = `New leg: ${G.players[G.cur].name} throws first`;
-  D.resetRef();
-  saveG(); render();
-}
-
-function undo() { if (!U.length) return; G = JSON.parse(U.pop()); saveG(); render(); }
-
-/* ===== Checkout finder ===== */
-const SET = [], DBL = [];
-{
-  let r = 0;
-  for (let n = 20; n >= 10; n--) SET.push({l:'T'+n, v:3*n, r:r++});
-  for (let n = 20; n >= 1; n--) SET.push({l:String(n), v:n, r:r++});
-  SET.push({l:'25', v:25, r:r++}, {l:'Bull', v:50, r:r++});
-  for (let n = 9; n >= 1; n--) SET.push({l:'T'+n, v:3*n, r:r++});
-  for (let n = 20; n >= 1; n--) SET.push({l:'D'+n, v:2*n, r:r++});
-  [20,16,8,18,12,10,4,6,14,2,19,17,15,13,11,9,7,5,3,1].forEach((n, i) => DBL.push({l:'D'+n, v:2*n, r:i}));
-  DBL.splice(10, 0, {l:'Bull', v:50, r:9.5});
-}
-const memo = {};
-function checkout(s, k) {
-  const key = s + '_' + k;
-  if (key in memo) return memo[key];
-  let best = null, bs = 1e9;
-  const tryc = (sc, list) => { if (sc < bs) { bs = sc; best = list.map(d => d.l); } };
-  for (let c = 1; c <= k && !best; c++) for (const d of DBL) {
-    const rest = s - d.v;
-    if (c === 1 && rest === 0) tryc(d.r*2, [d]);
-    if (c === 2) for (const a of SET) if (a.v === rest) tryc(a.r + d.r*2, [a, d]);
-    if (c === 3) for (const a of SET) { const r2 = rest - a.v; if (r2 <= 0) continue; for (const b of SET) if (b.v === r2) tryc(a.r + b.r + d.r*2, [a, b, d]); }
-  }
-  return memo[key] = best;
-}
-
-/* ===== Speech ===== */
-function speak(t) {
-  if (!CFG.voice || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(t)); } catch (e) {}
-}
-
-/* ===== Status ===== */
-let lastStatus = '';
-function status(t, kind) {
-  if (t === lastStatus) return;
-  lastStatus = t;
-  const s = $('status');
-  s.textContent = t;
-  s.className = 'pill' + (kind ? ' ' + kind : '');
-}
-
-/* ===== Detector ===== */
-const D = (() => {
-  const PW = 480;
-  let PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null;
-  const STABLE = 4;
-  function size(w, h) {
-    PH = Math.round(PW * h / w); N = PW * PH;
-    pc = document.createElement('canvas'); pc.width = PW; pc.height = PH;
-    pctx = pc.getContext('2d', {willReadFrequently:true});
-    bin = new Uint8Array(N); dil = new Uint8Array(N); lab32 = new Int32Array(N);
-    buildMask();
-    ref = empty = prev = null;
-  }
-  function buildMask() {
-    if (!pc) return;
-    mask = new Uint8Array(N); maskN = 0;
-    const lim = RAD.dout * 1.45;
-    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-      const [bx, by] = ap(Hi2b, (x + .5) / PW, (y + .5) / PH);
-      if (Math.hypot(bx, by) < lim) { mask[y*PW + x] = 1; maskN++; }
-    }
-  }
-  function grab(src) {
-    pctx.drawImage(src, 0, 0, PW, PH);
-    const d = pctx.getImageData(0, 0, PW, PH).data;
-    const g = new Float32Array(N), t = new Float32Array(N);
-    for (let i = 0; i < N; i++) g[i] = (d[4*i] + 2*d[4*i+1] + d[4*i+2]) / 4;
-    for (let y = 0; y < PH; y++) { const o = y*PW; for (let x = 1; x < PW - 1; x++) t[o+x] = (g[o+x-1] + g[o+x] + g[o+x+1]) / 3; }
-    for (let y = 1; y < PH - 1; y++) { const o = y*PW; for (let x = 0; x < PW; x++) g[o+x] = (t[o+x-PW] + t[o+x] + t[o+x+PW]) / 3; }
-    let s = 0; for (let i = 0; i < N; i++) if (mask[i]) s += g[i];
-    g.mean = s / maskN;
-    return g;
-  }
-  function count(a, b, out) {
-    const T = thr(), off = (a.mean || 0) - (b.mean || 0);
-    let c = 0;
-    if (out) out.fill(0);
-    for (let i = 0; i < N; i++) if (mask[i]) { const d = a[i] - b[i] - off; if (d > T || d < -T) { c++; if (out) out[i] = 1; } }
-    return c;
-  }
-  function locate(b) {
-    dil.fill(0);
-    for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
-      const i = y*PW + x;
-      if (b[i]) { dil[i] = dil[i-1] = dil[i+1] = dil[i-PW] = dil[i+PW] = dil[i-PW-1] = dil[i-PW+1] = dil[i+PW-1] = dil[i+PW+1] = 1; }
-    }
-    lab32.fill(0);
-    // A dart often breaks into pieces where it matches the board colour behind it,
-    // so take the biggest piece plus every other piece close enough to belong to it.
-    let id = 0;
-    const st = [], comps = [];
-    for (let i = 0; i < N; i++) {
-      if (!dil[i] || lab32[i]) continue;
-      id++; const px = []; st.push(i); lab32[i] = id;
-      while (st.length) {
-        const j = st.pop(); px.push(j);
-        const x = j % PW;
-        const nb = [x > 0 ? j-1 : -1, x < PW-1 ? j+1 : -1, j-PW, j+PW];
-        for (const k of nb) if (k >= 0 && k < N && dil[k] && !lab32[k]) { lab32[k] = id; st.push(k); }
-      }
-      if (px.length >= 6) comps.push(px);
-    }
-    if (!comps.length) return null;
-    comps.sort((a, b) => b.length - a.length);
-    const reach = PW * 0.1;
-    const near = (a, b) => { for (let i = 0; i < a.length; i += 3) for (let k = 0; k < b.length; k += 3) { const p = a[i], q = b[k]; if (Math.abs(p % PW - q % PW) < reach && Math.abs(((p / PW) | 0) - ((q / PW) | 0)) < reach) return true; } return false; };
-    const keep = [comps[0]];
-    for (const c of comps.slice(1, 12)) if (keep.some(k => near(k, c))) keep.push(c);
-    const best = keep.flat();
-    if (best.length < 30) return null;
-    let mx = 0, my = 0;
-    for (const j of best) { mx += j % PW; my += (j / PW) | 0; }
-    mx /= best.length; my /= best.length;
-    let sxx = 0, syy = 0, sxy = 0;
-    for (const j of best) { const dx = j % PW - mx, dy = ((j / PW) | 0) - my; sxx += dx*dx; syy += dy*dy; sxy += dx*dy; }
-    const th = 0.5 * Math.atan2(2*sxy, sxx - syy), ux = Math.cos(th), uy = Math.sin(th);
-    let tmin = 1e9, tmax = -1e9;
-    const ts = best.map(j => { const t = (j % PW - mx)*ux + (((j / PW) | 0) - my)*uy; if (t < tmin) tmin = t; if (t > tmax) tmax = t; return t; });
-    const len = tmax - tmin || 1;
-    const endPt = lo => {
-      let sx = 0, sy = 0, c = 0;
-      best.forEach((j, k) => { if (lo ? ts[k] <= tmin + Math.max(2, len*.04) : ts[k] >= tmax - Math.max(2, len*.04)) { sx += j % PW; sy += (j / PW) | 0; c++; } });
-      return [sx / c, sy / c];
-    };
-    const A = endPt(true), B = endPt(false);
-    let nA = 0, nB = 0;
-    ts.forEach(t => { if (t <= tmin + len*.25) nA++; if (t >= tmax - len*.25) nB++; });
-    let tip;
-    switch (CFG.tip) {
-      case 'low': tip = A[1] > B[1] ? A : B; break;
-      case 'high': tip = A[1] < B[1] ? A : B; break;
-      case 'left': tip = A[0] < B[0] ? A : B; break;
-      case 'right': tip = A[0] > B[0] ? A : B; break;
-      default: tip = nA <= nB ? A : B;
-    }
-    lastBlob = {A, B, tip};
-    return {x:(tip[0] + .5) / PW, y:(tip[1] + .5) / PH, n:best.length};
-  }
-  function step(src, paused) {
-    if (!pc) return;
-    const g = grab(src);
-    if (!ref) { ref = g; empty = g; prev = g; stable = 0; return; }
-    const minPx = 25, mv = count(g, prev);
-    prev = g;
-    if (paused) return;
-    if (mv > minPx) { stable = 0; status('Movement…'); return; }
-    stable++;
-    if (stable === STABLE) evaluate(g, minPx);
-    else if (stable > STABLE && stable % 20 === 0) drift(g, minPx);
-  }
-  function evaluate(g, minPx) {
-    const dRef = count(g, ref, bin);
-    lastBin = bin.slice();
-    if (dRef < minPx) { status('Watching', 'ok'); return; }
-    const dEmpty = count(g, empty);
-    if (dEmpty < minPx * 2) {
-      ref = g; empty = g;
-      status('Darts pulled', 'ok');
-      if (G.turn.length && G.over === null) commit();
-      return;
-    }
-    if (dRef > maskN * 0.12) { status('Something is in front of the board', 'warn'); return; }
-    const t = locate(bin);
-    ref = g;
-    if (!t) { status('Watching', 'ok'); return; }
-    const [bx, by] = ap(Hi2b, t.x, t.y);
-    const [n, m] = scoreAt(bx, by);
-    status('Dart: ' + lab(n, m), 'ok');
-    addDart(n, m, {ix:t.x, iy:t.y});
-  }
-  function drift(g, minPx) {
-    if (count(g, ref) < minPx / 2) { for (let i = 0; i < N; i++) ref[i] = ref[i]*0.75 + g[i]*0.25; ref.mean = ref.mean*0.75 + g.mean*0.25; }
-    if (!G.turn.length && count(g, empty) < minPx / 2) { for (let i = 0; i < N; i++) empty[i] = empty[i]*0.75 + g[i]*0.25; empty.mean = empty.mean*0.75 + g.mean*0.25; }
-  }
-  return {
-    size, buildMask, step,
-    resetRef() { ref = null; lastBin = null; lastBlob = null; },
-    debug: () => ({bin:lastBin, PW, PH, blob:lastBlob}),
-  };
-})();
-
-/* ===== Camera & drawing ===== */
-const view = $('view'), vctx = view.getContext('2d'), vid = $('vid');
-let src = null, calMode = false, drag = -1, running = false, maskCanvas = null;
-
-async function startCam() {
-  $('camerr').textContent = '';
-  try {
-    if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop());
-    const video = CFG.cam ? {deviceId:{exact:CFG.cam}, width:{ideal:1280}, height:{ideal:720}} : {facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}};
-    const st = await navigator.mediaDevices.getUserMedia({video, audio:false});
-    vid.srcObject = st;
-    await vid.play();
-    useSource(vid, vid.videoWidth, vid.videoHeight);
-    try { await navigator.wakeLock?.request('screen'); } catch (e) {}
-    listCams();
-  } catch (e) {
-    $('camerr').textContent = 'Could not open the camera: ' + (e.message || e.name) + '. Allow camera access and open this page over https.';
-  }
-}
-async function listCams() {
-  try {
-    const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-    $('cam').innerHTML = '<option value="">Back camera</option>' + ds.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Camera ' + (i + 1))}</option>`).join('');
-    $('cam').value = CFG.cam;
-  } catch (e) {}
-}
-function useSource(s, w, h) {
-  src = s;
-  view.width = w; view.height = h;
-  $('intro').hidden = true;
-  D.size(w, h);
-  running = true;
-  status('Watching', 'ok');
-  if (!LS('cal')) setCal(true);
-}
-
-function loop() {
-  if (running && src) D.step(src, calMode);
-  setTimeout(loop, 90);
-}
-
-function draw() {
-  requestAnimationFrame(draw);
-  if (!src) return;
-  const W = view.width, H = view.height;
-  vctx.drawImage(src, 0, 0, W, H);
-  const pt = (bx, by) => { const [u, v] = ap(Hb2i, bx, by); return [u * W, v * H]; };
-  vctx.lineWidth = Math.max(1.5, W / 640);
-  vctx.strokeStyle = calMode ? 'rgba(255,212,0,.95)' : 'rgba(255,255,255,.45)';
-  for (const r of [RAD.bull, RAD.obull, RAD.tin, RAD.tout, RAD.din, RAD.dout]) {
-    vctx.beginPath();
-    for (let a = 0; a <= 360; a += 5) { const [x, y] = pt(...P(r, a)); a ? vctx.lineTo(x, y) : vctx.moveTo(x, y); }
-    vctx.stroke();
-  }
-  if (calMode) {
-    vctx.beginPath();
-    for (let i = 0; i < 20; i++) { const [x1, y1] = pt(...P(RAD.obull, i*18 + 9)), [x2, y2] = pt(...P(RAD.dout, i*18 + 9)); vctx.moveTo(x1, y1); vctx.lineTo(x2, y2); }
-    vctx.stroke();
-    vctx.font = `700 ${Math.round(W / 40)}px Barlow Condensed, sans-serif`;
-    vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
-    ORD.forEach((n, i) => { const [x, y] = pt(...P(192, i*18)); vctx.fillStyle = '#ffd400'; vctx.fillText(n, x, y); });
-    cal.forEach(([u, v], i) => {
-      const x = u * W, y = v * H, r = W / 70;
-      vctx.fillStyle = i === drag ? '#ffd400' : 'rgba(216,50,47,.9)';
-      vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill();
-      vctx.strokeStyle = '#fff'; vctx.lineWidth = 2; vctx.stroke();
-      vctx.fillStyle = '#fff'; vctx.fillText(CAL_LBL[i], x, y - r * 2);
-    });
-    if (drag >= 0) {
-      const [u, v] = cal[drag], R = W / 9, z = 3, cx = u < .5 ? W - R - 10 : R + 10, cy = R + 10;
-      vctx.save(); vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.clip();
-      vctx.drawImage(src, u*W - R/z, v*H - R/z, 2*R/z, 2*R/z, cx - R, cy - R, 2*R, 2*R);
-      vctx.restore();
-      vctx.strokeStyle = '#ffd400'; vctx.lineWidth = 2;
-      vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.moveTo(cx - R, cy); vctx.lineTo(cx + R, cy); vctx.moveTo(cx, cy - R); vctx.lineTo(cx, cy + R); vctx.stroke();
-    }
-  }
-  if (CFG.dbg) {
-    const d = D.debug();
-    if (d.bin) {
-      if (!maskCanvas || maskCanvas.width !== d.PW) { maskCanvas = document.createElement('canvas'); maskCanvas.width = d.PW; maskCanvas.height = d.PH; }
-      const mc = maskCanvas.getContext('2d'), im = mc.createImageData(d.PW, d.PH);
-      for (let i = 0; i < d.bin.length; i++) if (d.bin[i]) { im.data[4*i] = 255; im.data[4*i+3] = 170; }
-      mc.putImageData(im, 0, 0);
-      vctx.drawImage(maskCanvas, 0, 0, W, H);
-    }
-    if (d.blob) {
-      const s = W / d.PW;
-      vctx.strokeStyle = '#00e0ff'; vctx.lineWidth = 2;
-      vctx.beginPath(); vctx.moveTo(d.blob.A[0]*s, d.blob.A[1]*s); vctx.lineTo(d.blob.B[0]*s, d.blob.B[1]*s); vctx.stroke();
-    }
-  }
-  G.turn.forEach((d, i) => {
-    if (d.ix == null) return;
-    const x = d.ix * W, y = d.iy * H, r = W / 80;
-    vctx.fillStyle = '#ffd400'; vctx.strokeStyle = '#111'; vctx.lineWidth = 2;
-    vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill(); vctx.stroke();
-    vctx.fillStyle = '#111'; vctx.font = `700 ${Math.round(r * 1.3)}px Inter, sans-serif`; vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
-    vctx.fillText(i + 1, x, y + 1);
-    vctx.fillStyle = '#ffd400'; vctx.font = `700 ${Math.round(W / 34)}px Barlow Condensed, sans-serif`;
-    vctx.fillText(d.l, x, y - r * 2.4);
-  });
-}
-
-function setCal(on) {
-  calMode = on;
-  view.classList.toggle('cal', on);
-  $('calbar').hidden = !on;
-  $('calbtn').classList.toggle('on', on);
-  if (on) status('Calibrating', 'warn');
-}
-function pointerPos(e) { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; }
-view.addEventListener('pointerdown', e => {
-  if (!calMode) return;
-  const [u, v, r] = pointerPos(e);
-  let bi = -1, bd = 1e9;
-  cal.forEach(([x, y], i) => { const d = Math.hypot((x - u) * r.width, (y - v) * r.height); if (d < bd) { bd = d; bi = i; } });
-  if (bd < 60) { drag = bi; view.setPointerCapture(e.pointerId); e.preventDefault(); }
-});
-view.addEventListener('pointermove', e => {
-  if (drag < 0) return;
-  const [u, v] = pointerPos(e);
-  cal[drag] = [Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v))];
-  setH();
-});
-const endDrag = () => { if (drag >= 0) { drag = -1; SV('cal', cal); } };
-view.addEventListener('pointerup', endDrag);
-view.addEventListener('pointercancel', endDrag);
-
-/* ===== UI ===== */
-function render() {
-  const p = G.players[G.cur], e = ev(), left = 3 - G.turn.length;
-  $('sb').innerHTML = G.players.map((q, i) => {
-    const avg = q.thrown ? (q.pts / q.thrown * 3).toFixed(1) : '–';
-    const sc = i === G.cur && G.over === null ? e.s : q.score;
-    const last = q.last ? ` · last ${q.last.b ? 'bust' : q.last.t}` : '';
-    return `<div class="pc${i === G.cur ? ' on' : ''}"><div class="nm">${esc(q.name)}<span>Legs ${q.legs}</span></div><div class="sc">${sc}</div><div class="st">Avg ${avg}${last}</div></div>`;
-  }).join('');
-  $('who').textContent = p.name + ' to throw';
-  $('left').textContent = e.bust ? 'Bust' : '';
-  $('chips').innerHTML = [0,1,2].map(i => {
-    const d = G.turn[i];
-    if (!d) return `<button type="button" class="chip empty" data-i="${i}" disabled>·</button>`;
-    const bust = e.bust && i >= e.at;
-    return `<button type="button" class="chip${bust ? ' bust' : ''}" data-i="${i}" aria-label="Dart ${i+1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
-  }).join('');
-  $('tt').textContent = G.turn.reduce((a, d) => a + d.v, 0);
-  let co = '';
-  if (G.dout && G.over === null && !e.done) {
-    if (e.s <= 170) {
-      const c = checkout(e.s, left);
-      co = c ? `<div class="co">Checkout: ${c.join(' · ')}</div>` : `<div class="co no">No finish from ${e.s} with ${left} dart${left > 1 ? 's' : ''}</div>`;
-    }
-  }
-  if (e.done && G.over === null) co = '<div class="co no">Turn over. Pull your darts, or tap Next player.</div>';
-  $('co').innerHTML = co;
-  $('msg').textContent = G.msg || '';
-  $('undobtn').disabled = !U.length;
-  $('wu').disabled = !U.length;
-  $('addbtn').disabled = e.done || G.over !== null;
-  $('voicebtn').textContent = CFG.voice ? 'Voice on' : 'Voice off';
-  $('voicebtn').classList.toggle('on', CFG.voice);
-  if (G.over !== null) {
-    const w = G.players[G.over];
-    $('wt').textContent = `${w.name} wins the leg!`;
-    $('ws').textContent = (w.last ? `Finished with ${w.last.l.join(' ')}. ` : '') + 'Legs: ' + G.players.map(q => `${q.name} ${q.legs}`).join(', ');
-    $('win').hidden = false;
-  } else $('win').hidden = true;
-}
-
-/* dart picker */
-let pickIdx = -1, K = 1;
-$('nums').innerHTML = Array.from({length:20}, (_, i) => `<button type="button" data-n="${i+1}">${i+1}</button>`).join('');
-function openPick(i) {
-  pickIdx = i; K = 1; paintK();
-  $('picktitle').textContent = i < G.turn.length ? `Fix dart ${i + 1}` : 'Add a dart';
-  $('pickdel').hidden = i >= G.turn.length;
-  $('pick').hidden = false;
-}
-const paintK = () => document.querySelectorAll('#mult button').forEach(b => b.classList.toggle('on', +b.dataset.k === K));
-$('pick').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) { if (e.target.id === 'pick') $('pick').hidden = true; return; }
-  if (b.dataset.k) { K = +b.dataset.k; paintK(); return; }
-  if (b.id === 'pickx') { $('pick').hidden = true; return; }
-  if (b.id === 'pickdel') { push(); G.turn.splice(pickIdx, 1); G.msg = ''; saveG(); render(); $('pick').hidden = true; return; }
-  if (b.dataset.n === undefined) return;
-  let n = +b.dataset.n, m = K;
-  if (n === 50) { n = 25; m = 2; } else if (n === 0) m = 0; else if (n === 25 && m === 3) m = 1;
-  $('pick').hidden = true;
-  if (pickIdx < G.turn.length) {
-    push();
-    const d = G.turn[pickIdx];
-    Object.assign(d, {n, m, v:n*m, l:lab(n, m)});
-    const e2 = ev();
-    G.msg = e2.bust ? 'Bust!' : '';
-    if (e2.win) win();
-    saveG(); render();
-  } else addDart(n, m);
-});
-$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) openPick(+b.dataset.i); });
-$('addbtn').addEventListener('click', () => openPick(G.turn.length));
-$('undobtn').addEventListener('click', undo);
-$('wu').addEventListener('click', undo);
-$('nextbtn').addEventListener('click', () => { if (G.over !== null) return; push(); commit(); });
-$('nl').addEventListener('click', newLeg);
-$('startcam').addEventListener('click', startCam);
-$('calbtn').addEventListener('click', () => { if (!src) { startCam(); return; } setCal(!calMode); if (!calMode) { D.buildMask(); D.resetRef(); } });
-$('caldone').addEventListener('click', () => { setCal(false); SV('cal', cal); D.buildMask(); D.resetRef(); status('Watching', 'ok'); });
-$('emptybtn').addEventListener('click', () => { D.resetRef(); status('Empty board captured', 'ok'); });
-$('voicebtn').addEventListener('click', () => { CFG.voice = !CFG.voice; SV('cfg', CFG); if (CFG.voice) speak('Voice on'); render(); });
-
-/* settings */
-function showNames() { const n = +$('np').value; [1,2,3,4].forEach(i => { $('p' + i).parentNode.hidden = i > n; }); }
-$('setbtn').addEventListener('click', () => {
-  $('sg').value = String(G.start); $('np').value = String(G.players.length); $('dout').checked = G.dout;
-  [1,2,3,4].forEach(i => { $('p' + i).value = G.players[i-1] ? G.players[i-1].name : 'Player ' + i; });
-  $('sens').value = CFG.sens; $('sensv').textContent = CFG.sens; $('tip').value = CFG.tip; $('dbg').checked = CFG.dbg; $('cam').value = CFG.cam;
-  showNames(); $('setup').hidden = false;
-});
-$('np').addEventListener('change', showNames);
-$('setx').addEventListener('click', () => { $('setup').hidden = true; });
-$('sens').addEventListener('input', () => { CFG.sens = +$('sens').value; $('sensv').textContent = CFG.sens; SV('cfg', CFG); });
-$('tip').addEventListener('change', () => { CFG.tip = $('tip').value; SV('cfg', CFG); });
-$('dbg').addEventListener('change', () => { CFG.dbg = $('dbg').checked; SV('cfg', CFG); });
-$('cam').addEventListener('change', () => { CFG.cam = $('cam').value; SV('cfg', CFG); if (src === vid) startCam(); });
-$('sf').addEventListener('submit', e => {
-  e.preventDefault();
-  const n = +$('np').value;
-  G = blank([1,2,3,4].slice(0, n).map(i => $('p' + i).value.trim() || 'Player ' + i), +$('sg').value, $('dout').checked);
-  U = [];
-  $('setup').hidden = true;
-  D.resetRef();
-  saveG(); render();
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { $('setup').hidden = true; $('pick').hidden = true; }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
-});
-
-render();
-if (!TEST) loop();
-draw();
-
-/* test hook: ?test lets a script feed frames from a canvas */
-if (TEST) window.__dc = {
-  useCanvas(c) { useSource(c, c.width, c.height); setCal(false); },
-  setCal(pts) { cal = pts; setH(); D.buildMask(); D.resetRef(); },
-  step(c) { D.step(c, false); },
-  state: () => G, scoreAt, ap: (x, y) => ap(Hi2b, x, y), dbg: () => D.debug(),
-};
-}
-</script>
+<script src="js/vision.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

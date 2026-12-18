@@ -1,0 +1,293 @@
+/* Darts cam — board geometry, board finder and dart detector. */
+
+const ORD = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const RAD = {bull:6.35, obull:15.9, tin:99, tout:107, din:162, dout:170};
+const P = (r, a) => { a = a * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; };
+const CAL_ANG = [9, 99, 189, 279];
+const CAL_LBL = ['20|1', '6|10', '3|19', '11|14'];
+const CAL_B = CAL_ANG.map(a => P(RAD.dout, a));
+
+function scoreAt(x, y) {
+  const r = Math.hypot(x, y);
+  if (r > RAD.dout) return [0, 0];
+  if (r <= RAD.bull) return [25, 2];
+  if (r <= RAD.obull) return [25, 1];
+  let a = Math.atan2(x, -y) * 180 / Math.PI;
+  a = ((a + 9) % 360 + 360) % 360;
+  const n = ORD[Math.floor(a / 18) % 20];
+  const m = r >= RAD.din ? 2 : (r >= RAD.tin && r <= RAD.tout) ? 3 : 1;
+  return [n, m];
+}
+const lab = (n, m) => n === 0 ? 'Miss' : n === 25 ? (m === 2 ? 'Bull' : '25') : (m === 3 ? 'T' : m === 2 ? 'D' : '') + n;
+const words = l => l === 'Bull' ? 'bull' : l === 'Miss' ? 'miss' : l[0] === 'T' ? 'treble ' + l.slice(1) : l[0] === 'D' ? 'double ' + l.slice(1) : l;
+
+/* ---------- homography ---------- */
+function solve(A, b) {
+  const n = b.length;
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    if (Math.abs(A[c][c]) < 1e-12) return null;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = A[r][c] / A[c][c];
+      for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  return b.map((v, i) => v / A[i][i]);
+}
+function homog(s, d) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = s[i], [u, v] = d[i];
+    A.push([x, y, 1, 0, 0, 0, -u*x, -u*y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v*x, -v*y]); b.push(v);
+  }
+  return [...solve(A, b), 1];
+}
+const ap = (H, x, y) => { const w = H[6]*x + H[7]*y + H[8]; return [(H[0]*x + H[1]*y + H[2]) / w, (H[3]*x + H[4]*y + H[5]) / w]; };
+
+/* ---------- automatic board finder ----------
+   Looks for the red and green rings, traces their outer edge (the double ring)
+   and fits an ellipse to it. Assumes the 20 is roughly at the top. */
+function fitEllipse(pts) {
+  let mx = 0, my = 0;
+  for (const [x, y] of pts) { mx += x; my += y; }
+  mx /= pts.length; my /= pts.length;
+  let s = 0;
+  for (const [x, y] of pts) s += Math.hypot(x - mx, y - my);
+  s = s / pts.length || 1;
+  const M = Array.from({length:5}, () => [0, 0, 0, 0, 0]), v = [0, 0, 0, 0, 0];
+  for (const [x0, y0] of pts) {
+    const x = (x0 - mx) / s, y = (y0 - my) / s, row = [x*x, x*y, y*y, x, y];
+    for (let i = 0; i < 5; i++) { v[i] += row[i]; for (let j = 0; j < 5; j++) M[i][j] += row[i] * row[j]; }
+  }
+  const q = solve(M, v);
+  if (!q) return null;
+  const [A, B, C, D, E] = q;
+  if (4*A*C - B*B <= 0) return null;
+  const det = 4*A*C - B*B, x0 = (-2*C*D + B*E) / det, y0 = (B*D - 2*A*E) / det;
+  const k = A*x0*x0 + B*x0*y0 + C*y0*y0 + D*x0 + E*y0 - 1;
+  const th = 0.5 * Math.atan2(B, A - C);
+  const la = A*Math.cos(th)**2 + B*Math.sin(th)*Math.cos(th) + C*Math.sin(th)**2, lb = A + C - la;
+  if (-k / la <= 0 || -k / lb <= 0) return null;
+  return {cx:mx + x0*s, cy:my + y0*s, a:Math.sqrt(-k / la) * s, b:Math.sqrt(-k / lb) * s, th};
+}
+
+function findBoard(px, w, h) {
+  const col = new Uint8Array(w * h);
+  let n = 0, sx = 0, sy = 0;
+  for (let i = 0, j = 0; i < w * h; i++, j += 4) {
+    const r = px[j], g = px[j+1], b = px[j+2];
+    if ((r > 80 && r > g * 1.7 && r > b * 1.5) || (g > 60 && g > r * 1.3 && g > b * 1.05)) { col[i] = 1; n++; sx += i % w; sy += (i / w) | 0; }
+  }
+  if (n < w * h * 0.004) return null;
+  let cx = sx / n, cy = sy / n, fit = null, used = 0;
+  // the red/green rings cover about 0.47·R² of a board of radius R
+  const RAYS = 90, maxR = Math.hypot(w, h), minGap = 0.5 * Math.sqrt(n / 0.47);
+  for (let it = 0; it < 3; it++) {
+    const pts = [];
+    for (let k = 0; k < RAYS; k++) {
+      const a = k / RAYS * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a);
+      let far = -1, gap = 0;
+      for (let r = 2; r < maxR; r++) {
+        const x = Math.round(cx + dx * r), y = Math.round(cy + dy * r);
+        if (x < 0 || y < 0 || x >= w || y >= h) break;
+        if (col[y*w + x]) { far = r; gap = 0; } else if (far > 0 && ++gap > Math.max(far * 0.7, minGap) + 3) break;
+      }
+      if (far > 0) pts.push([cx + dx * far, cy + dy * far, far]);
+    }
+    if (pts.length < RAYS * 0.55) return null;
+    const ds = pts.map(p => p[2]).sort((a, b) => a - b), med = ds[ds.length >> 1];
+    const keep = pts.filter(p => p[2] > med * 0.55 && p[2] < med * 1.6);
+    if (keep.length < RAYS * 0.5) return null;
+    fit = fitEllipse(keep);
+    if (!fit) return null;
+    cx = fit.cx; cy = fit.cy; used = keep.length;
+  }
+  const lo = Math.min(fit.a, fit.b), hi = Math.max(fit.a, fit.b);
+  if (lo / hi < 0.3 || hi < w * 0.06 || hi > w * 1.2) return null;
+  fit.quality = used / RAYS;
+  fit.rot = findRotation(px, w, h, fit);
+  return fit;
+}
+
+// The rings alternate red (even segments: 20, 18, 13 …) and green, which repeats
+// every 36°. Assuming the 20 is within ±18° of the top, the colour pattern
+// gives the exact rotation of the board in the picture.
+function findRotation(px, w, h, f) {
+  const M = stretch(f);
+  const col = (x, y) => {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+    const j = (y * w + x) * 4, r = px[j], g = px[j+1], b = px[j+2];
+    return r > 80 && r > g * 1.5 && r > b * 1.4 ? 1 : g > 60 && g > r * 1.2 && g > b * 1.05 ? 2 : 0;
+  };
+  // score each rotation; samples near the segment edges make the best range narrow,
+  // and the middle of that range is the answer
+  const ds = [], sc = [];
+  for (let d = -18; d <= 18; d += 0.5) {
+    let s = 0;
+    for (let i = 0; i < 20; i++) for (const o of [-7.5, -4, 0, 4, 7.5]) for (const r of [103, 166]) {
+      const a = (i * 18 + o + d) * Math.PI / 180, ux = Math.sin(a) * r / RAD.dout, uy = -Math.cos(a) * r / RAD.dout;
+      if (col(f.cx + M[0]*ux + M[1]*uy, f.cy + M[1]*ux + M[2]*uy) === (i % 2 ? 2 : 1)) s++;
+    }
+    ds.push(d); sc.push(s);
+  }
+  // the pattern repeats every 36°, so average on a circle of that period
+  const top = Math.max(...sc), at = ds.filter((d, i) => sc[i] >= top - 1);
+  let sx = 0, sy = 0;
+  for (const d of at) { sx += Math.cos(d * Math.PI / 18); sy += Math.sin(d * Math.PI / 18); }
+  return Math.atan2(sy, sx) * 18 / Math.PI;
+}
+// symmetric matrix that stretches the unit circle onto the ellipse
+function stretch(f) {
+  const c = Math.cos(f.th), s = Math.sin(f.th);
+  return [f.a*c*c + f.b*s*s, (f.a - f.b)*c*s, f.a*s*s + f.b*c*c];
+}
+
+// ellipse in pixels -> the four calibration points, normalised 0..1
+function boardCal(f, w, h) {
+  const [m11, m12, m22] = stretch(f);
+  return CAL_ANG.map(a => {
+    a = (a + (f.rot || 0)) * Math.PI / 180;
+    const ux = Math.sin(a), uy = -Math.cos(a);
+    return [(f.cx + m11*ux + m12*uy) / w, (f.cy + m12*ux + m22*uy) / h];
+  });
+}
+
+/* ---------- dart detector ----------
+   Compares still frames: a new dart is what changed since the last still frame;
+   the board going back to how it looked empty means the darts were pulled.
+   opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
+function makeDetector(opt) {
+  const PW = 480, STABLE = 4, MINPX = 25;
+  let PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null;
+
+  function size(w, h) {
+    PH = Math.round(PW * h / w); N = PW * PH;
+    pc = document.createElement('canvas'); pc.width = PW; pc.height = PH;
+    pctx = pc.getContext('2d', {willReadFrequently:true});
+    bin = new Uint8Array(N); dil = new Uint8Array(N); lab32 = new Int32Array(N);
+    buildMask();
+  }
+  function buildMask() {
+    if (!pc) return;
+    const H = opt.H();
+    mask = new Uint8Array(N); maskN = 0;
+    if (!H) return;
+    const lim = RAD.dout * 1.45;
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+      const [bx, by] = ap(H, (x + .5) / PW, (y + .5) / PH);
+      if (Math.hypot(bx, by) < lim) { mask[y*PW + x] = 1; maskN++; }
+    }
+    reset();
+  }
+  function reset() { ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; }
+  function grab(src, crop) {
+    pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
+    const d = pctx.getImageData(0, 0, PW, PH).data;
+    const g = new Float32Array(N), t = new Float32Array(N);
+    for (let i = 0; i < N; i++) g[i] = (d[4*i] + 2*d[4*i+1] + d[4*i+2]) / 4;
+    for (let y = 0; y < PH; y++) { const o = y*PW; for (let x = 1; x < PW - 1; x++) t[o+x] = (g[o+x-1] + g[o+x] + g[o+x+1]) / 3; }
+    for (let y = 1; y < PH - 1; y++) { const o = y*PW; for (let x = 0; x < PW; x++) g[o+x] = (t[o+x-PW] + t[o+x] + t[o+x+PW]) / 3; }
+    let s = 0;
+    for (let i = 0; i < N; i++) if (mask[i]) s += g[i];
+    g.mean = s / maskN;
+    return g;
+  }
+  function count(a, b, out) {
+    const T = opt.thr(), off = (a.mean || 0) - (b.mean || 0);
+    let c = 0;
+    if (out) out.fill(0);
+    for (let i = 0; i < N; i++) if (mask[i]) { const d = a[i] - b[i] - off; if (d > T || d < -T) { c++; if (out) out[i] = 1; } }
+    return c;
+  }
+  function locate(b) {
+    dil.fill(0);
+    for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
+      const i = y*PW + x;
+      if (b[i]) { dil[i] = dil[i-1] = dil[i+1] = dil[i-PW] = dil[i+PW] = dil[i-PW-1] = dil[i-PW+1] = dil[i+PW-1] = dil[i+PW+1] = 1; }
+    }
+    // a dart often breaks into pieces where it matches the board behind it:
+    // take the biggest piece plus every piece close enough to belong to it
+    lab32.fill(0);
+    let id = 0;
+    const st = [], comps = [];
+    for (let i = 0; i < N; i++) {
+      if (!dil[i] || lab32[i]) continue;
+      id++; const px = []; st.push(i); lab32[i] = id;
+      while (st.length) {
+        const j = st.pop(); px.push(j);
+        const x = j % PW;
+        const nb = [x > 0 ? j-1 : -1, x < PW-1 ? j+1 : -1, j-PW, j+PW];
+        for (const k of nb) if (k >= 0 && k < N && dil[k] && !lab32[k]) { lab32[k] = id; st.push(k); }
+      }
+      if (px.length >= 6) comps.push(px);
+    }
+    if (!comps.length) return null;
+    comps.sort((a, b) => b.length - a.length);
+    const reach = PW * 0.1;
+    const near = (a, b) => { for (let i = 0; i < a.length; i += 3) for (let k = 0; k < b.length; k += 3) { const p = a[i], q = b[k]; if (Math.abs(p % PW - q % PW) < reach && Math.abs(((p / PW) | 0) - ((q / PW) | 0)) < reach) return true; } return false; };
+    const keep = [comps[0]];
+    for (const c of comps.slice(1, 12)) if (keep.some(k => near(k, c))) keep.push(c);
+    const best = keep.flat();
+    if (best.length < 30) return null;
+    let mx = 0, my = 0;
+    for (const j of best) { mx += j % PW; my += (j / PW) | 0; }
+    mx /= best.length; my /= best.length;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (const j of best) { const dx = j % PW - mx, dy = ((j / PW) | 0) - my; sxx += dx*dx; syy += dy*dy; sxy += dx*dy; }
+    const th = 0.5 * Math.atan2(2*sxy, sxx - syy), ux = Math.cos(th), uy = Math.sin(th);
+    let tmin = 1e9, tmax = -1e9;
+    const ts = best.map(j => { const t = (j % PW - mx)*ux + (((j / PW) | 0) - my)*uy; if (t < tmin) tmin = t; if (t > tmax) tmax = t; return t; });
+    const len = tmax - tmin || 1;
+    const endPt = lo => {
+      let sx = 0, sy = 0, c = 0;
+      best.forEach((j, k) => { if (lo ? ts[k] <= tmin + Math.max(2, len*.04) : ts[k] >= tmax - Math.max(2, len*.04)) { sx += j % PW; sy += (j / PW) | 0; c++; } });
+      return [sx / c, sy / c];
+    };
+    const A = endPt(true), B = endPt(false);
+    let nA = 0, nB = 0;
+    ts.forEach(t => { if (t <= tmin + len*.25) nA++; if (t >= tmax - len*.25) nB++; });
+    let tip;
+    switch (opt.tip()) {
+      case 'low': tip = A[1] > B[1] ? A : B; break;
+      case 'high': tip = A[1] < B[1] ? A : B; break;
+      case 'left': tip = A[0] < B[0] ? A : B; break;
+      case 'right': tip = A[0] > B[0] ? A : B; break;
+      default: tip = nA <= nB ? A : B;   // the thin end is the point
+    }
+    lastBlob = {A, B};
+    return [(tip[0] + .5) / PW, (tip[1] + .5) / PH];
+  }
+  function step(src, crop) {
+    if (!pc || !maskN) return;
+    const g = grab(src, crop);
+    if (!ref) { ref = empty = prev = g; stable = 0; opt.status('Watching', 'ok'); return; }
+    const mv = count(g, prev);
+    prev = g;
+    if (mv > MINPX) { stable = 0; opt.status('Movement…'); return; }
+    stable++;
+    if (stable === STABLE) evaluate(g);
+    else if (stable > STABLE && stable % 20 === 0) drift(g);
+  }
+  function evaluate(g) {
+    const dRef = count(g, ref, bin);
+    lastBin = bin.slice();
+    if (dRef < MINPX) { opt.status('Watching', 'ok'); return; }
+    if (count(g, empty) < MINPX * 2) { ref = g; empty = g; opt.status('Darts pulled', 'ok'); opt.onTakeout(); return; }
+    if (dRef > maskN * 0.12) { opt.status('Something is in front of the board', 'warn'); return; }
+    const t = locate(bin);
+    ref = g;
+    if (t) opt.onDart(t[0], t[1]); else opt.status('Watching', 'ok');
+  }
+  function drift(g) {
+    const blend = (a, k) => { for (let i = 0; i < N; i++) a[i] = a[i]*0.75 + g[i]*0.25; a.mean = a.mean*0.75 + g.mean*0.25; };
+    if (count(g, ref) < MINPX / 2) blend(ref);
+    if (opt.boardEmpty() && count(g, empty) < MINPX / 2) blend(empty);
+  }
+  return {size, buildMask, step, reset, debug:() => ({bin:lastBin, PW, PH, blob:lastBlob})};
+}

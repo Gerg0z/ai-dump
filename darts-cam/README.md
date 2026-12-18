@@ -1,44 +1,53 @@
 # Darts cam
 
-A free, single-file web app that watches a dartboard through a phone or webcam
-camera and scores each dart automatically (301 / 501 / 701, 1–4 players,
-double-out, checkout suggestions, voice call-outs).
+A free web app that watches your dartboard through a phone camera and scores
+each dart automatically. No install: open it in the phone's browser.
+
+**Games**
+- **X01**: 301 / 501 / 701, double-out or any finish, 1–5 legs, checkout suggestions, averages.
+- **Cricket**: 15–20 and bull, with an optional round limit.
+- **Training**: checkout practice (random finishes), Around the World, 121 Checkout.
+- **Party**: Shanghai, Halve-It.
+
+Up to 4 players, unfinished games can be continued from the home screen or
+**My games**, and an optional voice calls out every dart and the score left.
+Everything also works without the camera: tap **Enter dart**.
 
 ## Run it
 
 The camera only works over **https**, so host it with GitHub Pages:
 
-1. On GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**.
-2. Pick the branch that holds this folder and the `/ (root)` folder, then **Save**.
-3. After a minute, open `https://<your-user>.github.io/ai-dump/darts-cam/` on your phone.
+1. Make the repository public (or use a GitHub plan that allows Pages on private repos).
+2. **Settings → Pages → Deploy from a branch**, pick the branch with this folder and `/ (root)`, **Save**.
+3. Open `https://<your-user>.github.io/ai-dump/darts-cam/` on your phone.
 
-(On a laptop you can also open `index.html` from `localhost`, e.g. `npx serve .`)
+Locally: `npx serve .` in the repository and open `http://localhost:3000/darts-cam/`.
 
-## Set up
+## Setting up the camera
 
-1. **Mount the phone** on a stand beside or above the board, roughly 45° off the
-   front, so darts show up as lines. A camera straight in front of the board sees
-   darts end-on and can't find the tips.
-2. Tap **Start camera**, then **Calibrate**: drag the 4 dots onto the outer edge of
-   the double ring where the wires meet (20|1 top, 6|10 right, 3|19 bottom,
-   11|14 left) until the drawn rings sit on the real board. Tap **Done**.
-3. With the board empty, tap **Board is empty now**.
+1. Fix the phone on a stand beside or above the board, about 45° off the front,
+   so darts show as lines. Straight in front, darts are seen end-on.
+2. Start a game with **Score with the camera** on. The calibration screen finds the
+   board by its red and green rings (it assumes the 20 is at the top) and draws
+   rings over it. Use the zoom slider so the board fills the picture; if the rings
+   are off, drag the four dots onto the outer edge of the double ring at 20|1,
+   6|10, 3|19 and 11|14. Tap **Play**.
+3. Throw. Once a dart stops moving its score appears; pull your darts and the turn
+   passes on. Tap a dart's score to fix it.
 
-## Playing
+## How it works
 
-- Throw. When the dart stops moving, its score appears on the screen and on the
-  picture.
-- Pull your darts; the turn passes to the next player by itself.
-- Tap a dart's score to fix it, or **Add dart** for one the camera missed.
-- **Voice on** reads out each dart and the score left, handy as the phone is at the board.
+- `js/vision.js`: board finding (colour mask → ellipse fit of the double ring →
+  rotation from the red/green pattern), a 4-point homography from picture to board,
+  and the dart detector (compare still frames, take the changed pixels as the new
+  dart, find its thin end, map it onto the board).
+- `js/modes.js`: rules for each game.
+- `js/app.js`: screens, camera, calibration and game flow. Data stays in the
+  browser (localStorage).
 
-## How it works / limits
+## Limits
 
-It compares each still frame with the one before the throw, takes the changed
-pixels as the new dart, finds its thin end (the tip), and maps that point onto the
-board through the 4-point calibration. One camera can't always see the tip, so
-darts close to a wire are sometimes given the neighbouring segment — check and
-tap to fix. If darts are often wrong, try **Game & settings → Detection
-settings**: change the sensitivity, tell it which end of the dart is the tip in
-your camera view, and turn on the red change view to see what it detects.
-Steady lighting helps a lot.
+One camera can't always see the point of the dart, so darts on or near a wire are
+sometimes given the neighbouring segment: check the score and tap to fix it. Steady,
+even light helps most. In **Settings** you can change the sensitivity, tell it which
+end of the dart is the tip in your view, and show what the camera picks up in red.

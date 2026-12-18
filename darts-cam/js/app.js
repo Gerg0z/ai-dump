@@ -1,0 +1,509 @@
+/* Darts cam — screens, camera, calibration and game flow. */
+{
+const $ = id => document.getElementById(id);
+const TEST = new URLSearchParams(location.search).has('test');
+const LS = k => { try { return JSON.parse(localStorage.getItem('dcam-' + k)); } catch (e) { return null; } };
+const SV = (k, v) => { try { localStorage.setItem('dcam-' + k, JSON.stringify(v)); } catch (e) {} };
+
+const CFG = Object.assign({sens:5, tip:'auto', dbg:false, voice:false, cam:'', zoom:1, players:2,
+  names:['Player 1', 'Player 2', 'Player 3', 'Player 4'], last:{}}, LS('cfg') || {});
+const saveCfg = () => SV('cfg', CFG);
+
+/* ---------- calibration state ---------- */
+const DEFAULT_CAL = CAL_B.map(([x, y]) => [0.5 + x / 170 * 0.22, 0.5 + y / 170 * 0.38]);
+const savedCal = LS('cal');
+let cal = savedCal && savedCal.zoom === CFG.zoom ? savedCal.pts : null;
+let calOk = !!cal, userCal = !!cal, Hb2i, Hi2b;
+function setH() { const c = cal || DEFAULT_CAL; Hb2i = homog(CAL_B, c); Hi2b = homog(c, CAL_B); }
+setH();
+const saveCal = () => { if (calOk) SV('cal', {pts:cal, zoom:CFG.zoom}); };
+
+/* ---------- games ---------- */
+let games = LS('games') || [];
+let G = null, U = [], pending = null, calReturn = 'home';
+const M = () => MODES[G.mode];
+const pv = () => M().preview(G, G.turn);
+function saveG() {
+  if (!G) return;
+  G.updated = Date.now();
+  const i = games.findIndex(g => g.id === G.id);
+  if (i >= 0) games[i] = G; else games.unshift(G);
+  games = games.slice(0, 40);
+  SV('games', games);
+}
+const push = () => { U.push(JSON.stringify(G)); if (U.length > 200) U.shift(); };
+
+function newGame(p) {
+  G = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode:p.mode, opts:p.opts, names:p.names, cam:p.cam,
+    st:MODES[p.mode].init(p.opts, p.names), cur:0, starter:0, round:1, turn:[], over:null, leg:null, msg:'', created:Date.now()};
+  U = [];
+  D.reset();
+  saveG();
+}
+
+function addDart(n, m, extra) {
+  if (!G || G.over != null || G.leg != null) return;
+  if (pv().done) { status('Turn finished: pull your darts', 'warn'); return; }
+  if (n === 25 && m === 3) m = 1;
+  push();
+  G.turn.push(Object.assign({n, m, v:n * m, l:lab(n, m)}, extra || {}));
+  const e = pv();
+  G.msg = e.bust ? 'Bust!' : '';
+  speak(words(lab(n, m)) + (e.bust ? '. Bust' : ''));
+  // without the camera nobody pulls darts in view, so a finished turn moves on by itself
+  if (e.win || (e.done && !G.cam)) endTurn(); else { saveG(); render(); }
+}
+
+function endTurn() {
+  const md = M(), who = G.names[G.cur], r = md.commit(G, G.turn) || {};
+  G.turn = [];
+  if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(`Game shot. ${who} wins`); }
+  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(`Game shot. ${who} wins the leg`); }
+  else {
+    G.cur = (G.cur + 1) % G.names.length;
+    if (G.cur === G.starter) G.round++;
+    const w = md.roundEnd ? md.roundEnd(G) : null;
+    if (w != null) { G.over = w; speak(w < 0 ? 'Game over. It is a draw' : `Game over. ${G.names[w]} wins`); }
+    else {
+      G.msg = r.say ? `${who}: ${r.say}` : '';
+      const nx = md.next ? md.next(G) : (G.names.length > 1 ? `${G.names[G.cur]} to throw` : '');
+      speak([r.say, nx].filter(Boolean).join('. '));
+    }
+  }
+  saveG(); render();
+}
+
+function nextLeg() {
+  push();
+  G.starter = (G.starter + 1) % G.names.length;
+  G.cur = G.starter; G.round = 1; G.leg = null; G.turn = [];
+  M().newLeg(G);
+  G.msg = `New leg: ${G.names[G.cur]} throws first`;
+  D.reset();
+  saveG(); render();
+}
+
+function undo() {
+  if (!U.length) return;
+  G = JSON.parse(U.pop());
+  saveG(); render();
+}
+
+/* ---------- speech & status ---------- */
+function speak(t) {
+  if (!CFG.voice || !t || !window.speechSynthesis) return;
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance(t)); } catch (e) {}
+}
+let lastStatus = '';
+function status(t, kind) {
+  if (t === lastStatus) return;
+  lastStatus = t;
+  document.querySelectorAll('.status').forEach(s => { s.textContent = t; s.className = 'status pill' + (kind ? ' ' + kind : ''); });
+}
+
+/* ---------- camera ---------- */
+const vid = $('vid'), view = $('view'), vctx = view.getContext('2d');
+const Cam = {
+  src:null, w:0, h:0,
+  async start() {
+    if (this.src) return true;
+    document.querySelectorAll('.camerr').forEach(e => { e.textContent = ''; });
+    try {
+      const video = CFG.cam ? {deviceId:{exact:CFG.cam}, width:{ideal:1920}, height:{ideal:1080}} : {facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}};
+      vid.srcObject = await navigator.mediaDevices.getUserMedia({video, audio:false});
+      await vid.play();
+      use(vid, vid.videoWidth, vid.videoHeight);
+      try { await navigator.wakeLock?.request('screen'); } catch (e) {}
+      listCams();
+      return true;
+    } catch (e) {
+      document.querySelectorAll('.camerr').forEach(el => { el.textContent = 'Could not open the camera (' + (e.message || e.name) + '). Allow camera access for this site, and open it over https.'; });
+      return false;
+    }
+  },
+  stop() { if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; this.src = null; },
+  crop() { const z = CFG.zoom, sw = this.w / z, sh = this.h / z; return [(this.w - sw) / 2, (this.h - sh) / 2, sw, sh]; },
+};
+function use(s, w, h) {
+  Cam.src = s; Cam.w = w; Cam.h = h;
+  view.width = Math.min(1280, w); view.height = Math.round(view.width * h / w);
+  D.size(w, h);
+  paintCam();
+}
+async function listCams() {
+  try {
+    const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    $('cam').innerHTML = '<option value="">Back camera</option>' + ds.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Camera ' + (i + 1))}</option>`).join('');
+    $('cam').value = CFG.cam;
+  } catch (e) {}
+}
+function paintCam() {
+  document.querySelectorAll('.camoff').forEach(e => { e.hidden = !!Cam.src; });
+  view.hidden = !Cam.src;
+}
+
+/* ---------- dart detector ---------- */
+const D = makeDetector({
+  thr: () => 46 - CFG.sens * 3.5,
+  tip: () => CFG.tip,
+  H: () => calOk ? Hi2b : null,
+  onDart(x, y) {
+    const [bx, by] = ap(Hi2b, x, y), [n, m] = scoreAt(bx, by);
+    status('Dart: ' + lab(n, m), 'ok');
+    addDart(n, m, {ix:x, iy:y});
+  },
+  onTakeout() { if (G && G.turn.length && G.over == null && G.leg == null) endTurn(); },
+  boardEmpty: () => !G || !G.turn.length,
+  status,
+});
+const detecting = () => Cam.src && screen === 'game' && G && G.cam && calOk && $('pick').hidden;
+function loop() { if (detecting()) D.step(Cam.src, Cam.crop()); setTimeout(loop, 90); }
+
+/* ---------- automatic board finder ---------- */
+const fc = document.createElement('canvas'), fctx = fc.getContext('2d', {willReadFrequently:true});
+function findOnce() {
+  if (screen !== 'cal' || !Cam.src || userCal || drag >= 0) return;
+  const w = 640, h = Math.round(640 * Cam.h / Cam.w), cr = Cam.crop();
+  fc.width = w; fc.height = h;
+  fctx.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, w, h);
+  const f = findBoard(fctx.getImageData(0, 0, w, h).data, w, h);
+  if (f) { cal = boardCal(f, w, h); calOk = true; setH(); }
+  calBanner();
+}
+function finder() { findOnce(); setTimeout(finder, 500); }
+function calBanner() {
+  const b = $('calmsg');
+  let t, k;
+  if (!Cam.src) { t = 'Start the camera so it can find your board.'; k = ''; }
+  else if (userCal) { t = 'Set by hand. Tap “Find board” to let it search again.'; k = 'ok'; }
+  else if (calOk) { t = 'Board found. Check the drawn rings sit on the real board, and drag the dots to fine-tune.'; k = 'ok'; }
+  else { t = 'Board not found. Point the camera at the board so it fills most of the picture.'; k = 'warn'; }
+  b.textContent = t;
+  $('calbanner').className = 'banner ' + k;
+}
+
+/* ---------- drawing ---------- */
+let drag = -1, maskCanvas = null;
+function draw() {
+  requestAnimationFrame(draw);
+  if (!Cam.src || (screen !== 'cal' && screen !== 'game')) return;
+  const W = view.width, H = view.height, cr = Cam.crop(), inCal = screen === 'cal';
+  vctx.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, W, H);
+  const pt = (bx, by) => { const [u, v] = ap(Hb2i, bx, by); return [u * W, v * H]; };
+  if (inCal || calOk) {
+    vctx.lineWidth = Math.max(1.5, W / 640);
+    vctx.strokeStyle = inCal ? (calOk ? 'rgba(255,212,0,.95)' : 'rgba(255,255,255,.5)') : 'rgba(255,255,255,.4)';
+    vctx.beginPath();
+    for (const r of [RAD.bull, RAD.obull, RAD.tin, RAD.tout, RAD.din, RAD.dout]) {
+      for (let a = 0; a <= 360; a += 5) { const [x, y] = pt(...P(r, a)); a ? vctx.lineTo(x, y) : vctx.moveTo(x, y); }
+    }
+    if (inCal) for (let i = 0; i < 20; i++) { const [x1, y1] = pt(...P(RAD.obull, i*18 + 9)), [x2, y2] = pt(...P(RAD.dout, i*18 + 9)); vctx.moveTo(x1, y1); vctx.lineTo(x2, y2); }
+    vctx.stroke();
+  }
+  if (inCal) {
+    vctx.font = `700 ${Math.round(W / 36)}px "Barlow Condensed", sans-serif`;
+    vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
+    ORD.forEach((n, i) => { const [x, y] = pt(...P(195, i*18)); vctx.fillStyle = '#ffd400'; vctx.fillText(n, x, y); });
+    (cal || DEFAULT_CAL).forEach(([u, v], i) => {
+      const x = u * W, y = v * H, r = W / 70;
+      vctx.fillStyle = i === drag ? '#ffd400' : 'rgba(216,50,47,.92)';
+      vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill();
+      vctx.strokeStyle = '#fff'; vctx.lineWidth = 2; vctx.stroke();
+      vctx.fillStyle = '#fff'; vctx.fillText(CAL_LBL[i], x, y - r * 2);
+    });
+    if (drag >= 0) {
+      const [u, v] = cal[drag], R = W / 9, z = 3, cx = u < .5 ? W - R - 10 : R + 10, cy = R + 10;
+      const sx = cr[0] + u * cr[2], sy = cr[1] + v * cr[3], sr = R / z * cr[2] / W;
+      vctx.save(); vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.clip();
+      vctx.drawImage(Cam.src, sx - sr, sy - sr, 2 * sr, 2 * sr, cx - R, cy - R, 2 * R, 2 * R);
+      vctx.restore();
+      vctx.strokeStyle = '#ffd400'; vctx.lineWidth = 2;
+      vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.moveTo(cx - R, cy); vctx.lineTo(cx + R, cy); vctx.moveTo(cx, cy - R); vctx.lineTo(cx, cy + R); vctx.stroke();
+    }
+    return;
+  }
+  if (CFG.dbg) {
+    const d = D.debug();
+    if (d.bin) {
+      if (!maskCanvas || maskCanvas.width !== d.PW || maskCanvas.height !== d.PH) { maskCanvas = document.createElement('canvas'); maskCanvas.width = d.PW; maskCanvas.height = d.PH; }
+      const mc = maskCanvas.getContext('2d'), im = mc.createImageData(d.PW, d.PH);
+      for (let i = 0; i < d.bin.length; i++) if (d.bin[i]) { im.data[4*i] = 255; im.data[4*i+3] = 170; }
+      mc.putImageData(im, 0, 0);
+      vctx.drawImage(maskCanvas, 0, 0, W, H);
+    }
+    if (d.blob) {
+      const s = W / d.PW;
+      vctx.strokeStyle = '#00e0ff'; vctx.lineWidth = 2;
+      vctx.beginPath(); vctx.moveTo(d.blob.A[0]*s, d.blob.A[1]*s); vctx.lineTo(d.blob.B[0]*s, d.blob.B[1]*s); vctx.stroke();
+    }
+  }
+  if (G) G.turn.forEach((d, i) => {
+    if (d.ix == null) return;
+    const x = d.ix * W, y = d.iy * H, r = W / 70;
+    vctx.fillStyle = '#ffd400'; vctx.strokeStyle = '#111'; vctx.lineWidth = 2;
+    vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill(); vctx.stroke();
+    vctx.fillStyle = '#111'; vctx.font = `700 ${Math.round(r * 1.3)}px Inter, sans-serif`; vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
+    vctx.fillText(i + 1, x, y + 1);
+    vctx.fillStyle = '#ffd400'; vctx.font = `700 ${Math.round(W / 30)}px "Barlow Condensed", sans-serif`;
+    vctx.fillText(d.l, x, y - r * 2.4);
+  });
+}
+
+// dragging calibration dots
+const pointerPos = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; };
+view.addEventListener('pointerdown', e => {
+  if (screen !== 'cal') return;
+  if (!cal) cal = DEFAULT_CAL.map(p => p.slice());
+  const [u, v, r] = pointerPos(e);
+  let bi = -1, bd = 1e9;
+  cal.forEach(([x, y], i) => { const d = Math.hypot((x - u) * r.width, (y - v) * r.height); if (d < bd) { bd = d; bi = i; } });
+  if (bd < 60) { drag = bi; view.setPointerCapture(e.pointerId); e.preventDefault(); }
+});
+view.addEventListener('pointermove', e => {
+  if (drag < 0) return;
+  const [u, v] = pointerPos(e);
+  cal[drag] = [Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v))];
+  userCal = true; calOk = true;
+  setH();
+});
+const endDrag = () => { if (drag >= 0) { drag = -1; calBanner(); } };
+view.addEventListener('pointerup', endDrag);
+view.addEventListener('pointercancel', endDrag);
+
+/* ---------- screens ---------- */
+let screen = 'home';
+const SCREENS = ['home', 'cal', 'game', 'hist', 'set', 'guide'];
+function show(s) {
+  screen = s;
+  SCREENS.forEach(x => { $('s-' + x).hidden = x !== s; });
+  const tabbed = ['home', 'hist', 'set', 'guide'].includes(s);
+  $('tabs').hidden = !tabbed;
+  $('top').hidden = !tabbed;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === s));
+  if (s === 'cal') { $('calview').appendChild(view); $('zoom').value = CFG.zoom; $('zoomv').textContent = CFG.zoom.toFixed(1) + '×'; Cam.start().then(calBanner); calBanner(); }
+  if (s === 'game') { $('gameview').appendChild(view); D.buildMask(); if (G && G.cam) Cam.start(); }
+  if (s === 'home') renderHome();
+  if (s === 'hist') renderHist();
+  if (s === 'set') renderSet();
+  if (s === 'game') render();
+  window.scrollTo(0, 0);
+}
+
+const ago = t => {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+};
+const gameTitle = g => MODES[g.mode].name + (g.mode === 'x01' ? ' · ' + g.st.start : '');
+
+function renderHome() {
+  const g = games.find(x => x.over == null);
+  $('resume').hidden = !g;
+  if (g) {
+    $('resume').dataset.id = g.id;
+    $('rtitle').textContent = gameTitle(g);
+    $('rwho').textContent = g.names.join(' vs ');
+    $('rwhen').textContent = ago(g.updated);
+  }
+}
+
+function renderHist() {
+  $('histlist').innerHTML = games.length ? games.map(g => {
+    const res = g.over == null ? 'In progress' : g.over < 0 ? 'Draw' : `${g.names[g.over]} won`;
+    return `<button type="button" class="hrow" data-id="${esc(g.id)}"><span><b>${esc(gameTitle(g))}</b><br>${esc(g.names.join(' vs '))}</span><span class="hres${g.over == null ? ' live' : ''}">${esc(res)}<br><small>${esc(ago(g.updated))}</small></span></button>`;
+  }).join('') : '<p class="empty">No games yet. Your games show up here, and unfinished ones can be continued.</p>';
+  $('histclear').hidden = !games.length;
+}
+
+function renderSet() {
+  $('voice').checked = CFG.voice;
+  $('sens').value = CFG.sens; $('sensv').textContent = CFG.sens;
+  $('tip').value = CFG.tip;
+  $('dbg').checked = CFG.dbg;
+  $('cam').value = CFG.cam;
+}
+
+/* game screen */
+function render() {
+  if (!G || screen !== 'game') return;
+  const md = M(), e = pv();
+  $('gtitle').textContent = gameTitle(G);
+  $('sb').innerHTML = md.board(G, e);
+  $('who').textContent = G.over != null ? 'Game over' : (G.names.length > 1 ? G.names[G.cur] + ' to throw' : G.names[0]);
+  $('round').textContent = `Round ${G.round}`;
+  $('chips').innerHTML = [0, 1, 2].map(i => {
+    const d = G.turn[i];
+    if (!d) return `<button type="button" class="chip empty" data-i="${i}" disabled aria-label="Dart ${i + 1}: not thrown">·</button>`;
+    const bust = e.bust && i >= e.at;
+    return `<button type="button" class="chip${bust ? ' bust' : ''}" data-i="${i}" aria-label="Dart ${i + 1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
+  }).join('');
+  $('tt').textContent = sumV(G.turn);
+  const live = G.over == null && G.leg == null;
+  const hint = live ? (e.done && !e.win ? 'Turn over. Pull your darts, or tap Next.' : md.hint(G, e)) : '';
+  $('hint').textContent = hint; $('hint').hidden = !hint;
+  $('msg').textContent = G.msg || '';
+  $('undo').disabled = !U.length; $('wu').disabled = !U.length;
+  $('add').disabled = e.done || !live;
+  $('next').disabled = !live;
+  $('gamecam').hidden = !G.cam;
+  $('calwarn').hidden = !G.cam || calOk;
+  paintCam();
+  $('legov').hidden = G.leg == null;
+  if (G.leg != null) {
+    $('lt').textContent = `${G.names[G.leg]} wins the leg!`;
+    $('ls').textContent = 'Legs: ' + G.names.map((n, i) => `${n} ${G.st.p[i].legs}`).join(', ');
+  }
+  $('overov').hidden = G.over == null;
+  if (G.over != null) {
+    $('ot').textContent = G.over < 0 ? 'It’s a draw!' : G.names.length > 1 ? `${G.names[G.over]} wins!` : 'Well done!';
+    $('os').textContent = md.result(G);
+  }
+}
+
+/* ---------- dart picker ---------- */
+let pickIdx = -1, K = 1;
+$('nums').innerHTML = Array.from({length:20}, (_, i) => `<button type="button" data-n="${i + 1}">${i + 1}</button>`).join('');
+const paintK = () => document.querySelectorAll('#mult button').forEach(b => b.classList.toggle('on', +b.dataset.k === K));
+function openPick(i) {
+  pickIdx = i; K = 1; paintK();
+  $('picktitle').textContent = i < G.turn.length ? `Fix dart ${i + 1}` : 'Enter a dart';
+  $('pickdel').hidden = i >= G.turn.length;
+  $('pick').hidden = false;
+}
+$('pick').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) { if (e.target.id === 'pick') $('pick').hidden = true; return; }
+  if (b.dataset.k) { K = +b.dataset.k; paintK(); return; }
+  if (b.id === 'pickx') { $('pick').hidden = true; return; }
+  if (b.id === 'pickdel') { push(); G.turn.splice(pickIdx, 1); G.msg = ''; saveG(); render(); $('pick').hidden = true; return; }
+  if (b.dataset.n === undefined) return;
+  let n = +b.dataset.n, m = K;
+  if (n === 50) { n = 25; m = 2; } else if (n === 0) m = 0; else if (n === 25 && m === 3) m = 1;
+  $('pick').hidden = true;
+  if (pickIdx < G.turn.length) {
+    push();
+    Object.assign(G.turn[pickIdx], {n, m, v:n * m, l:lab(n, m)});
+    const e2 = pv();
+    G.msg = e2.bust ? 'Bust!' : '';
+    if (e2.win) { G.turn = G.turn.slice(0, e2.at + 1); endTurn(); } else { saveG(); render(); }
+  } else addDart(n, m);
+});
+
+/* ---------- new-game sheet ---------- */
+let suGroup = 'x01';
+function openSetup(group) {
+  suGroup = group;
+  const gr = GROUPS[group];
+  $('sutitle').textContent = gr.name;
+  $('sumode').innerHTML = gr.modes.map(id => `<option value="${id}">${esc(MODES[id].name)}</option>`).join('');
+  $('sumode').value = CFG.last[group] || gr.modes[0];
+  $('sumodew').hidden = gr.modes.length < 2;
+  $('sucam').checked = CFG.last.cam !== false;
+  paintSetup();
+  $('setup').hidden = false;
+}
+function paintSetup() {
+  const id = $('sumode').value, md = MODES[id];
+  $('sudesc').textContent = md.desc;
+  $('suopts').innerHTML = md.opts.map(o => `<label for="o-${o.id}">${esc(o.label)}<select id="o-${o.id}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('');
+  md.opts.forEach(o => { $('o-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; });
+  const opts = []; for (let n = md.min; n <= md.max; n++) opts.push(`<option>${n}</option>`);
+  $('np').innerHTML = opts.join('');
+  $('np').value = String(Math.min(md.max, Math.max(md.min, CFG.players)));
+  $('npw').hidden = md.max === 1;
+  [1, 2, 3, 4].forEach(i => { $('p' + i).value = CFG.names[i - 1]; });
+  showNames();
+}
+function showNames() { const n = +$('np').value; [1, 2, 3, 4].forEach(i => { $('p' + i).parentNode.hidden = i > n; }); }
+$('sumode').addEventListener('change', paintSetup);
+$('np').addEventListener('change', showNames);
+$('sux').addEventListener('click', () => { $('setup').hidden = true; });
+$('suform').addEventListener('submit', e => {
+  e.preventDefault();
+  const mode = $('sumode').value, md = MODES[mode], n = +$('np').value, opts = {};
+  md.opts.forEach(o => { opts[o.id] = $('o-' + o.id).value; CFG.last[mode + '.' + o.id] = opts[o.id]; });
+  const names = [1, 2, 3, 4].slice(0, n).map(i => $('p' + i).value.trim() || 'Player ' + i);
+  names.forEach((nm, i) => { CFG.names[i] = nm; });
+  CFG.last[suGroup] = mode; CFG.last.cam = $('sucam').checked; CFG.players = Math.max(CFG.players, 1);
+  if (md.max > 1) CFG.players = n;
+  saveCfg();
+  $('setup').hidden = true;
+  pending = {mode, opts, names, cam:$('sucam').checked};
+  if (pending.cam) { calReturn = 'new'; show('cal'); }
+  else { newGame(pending); pending = null; show('game'); }
+});
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-group],[data-act]');
+  if (!b) return;
+  if (b.dataset.go) show(b.dataset.go);
+  if (b.dataset.group) openSetup(b.dataset.group);
+  if (b.dataset.act === 'startcam') Cam.start().then(() => { calBanner(); render(); });
+});
+$('rgo').addEventListener('click', () => { G = games.find(g => g.id === $('resume').dataset.id); U = []; D.reset(); show('game'); });
+$('rdrop').addEventListener('click', () => { games = games.filter(g => g.id !== $('resume').dataset.id); SV('games', games); renderHome(); });
+$('histlist').addEventListener('click', e => {
+  const b = e.target.closest('.hrow');
+  if (!b) return;
+  const g = games.find(x => x.id === b.dataset.id);
+  if (g && g.over == null) { G = g; U = []; D.reset(); show('game'); }
+});
+$('histclear').addEventListener('click', () => {
+  const b = $('histclear');
+  if (b.dataset.sure) { games = games.filter(g => g.over == null); SV('games', games); delete b.dataset.sure; b.textContent = 'Clear finished games'; renderHist(); }
+  else { b.dataset.sure = '1'; b.textContent = 'Tap again to clear'; }
+});
+
+// calibration screen
+$('zoom').addEventListener('input', () => {
+  CFG.zoom = +$('zoom').value; saveCfg();
+  $('zoomv').textContent = CFG.zoom.toFixed(1) + '×';
+  cal = null; calOk = false; userCal = false; setH(); calBanner();
+});
+$('calfind').addEventListener('click', () => { userCal = false; calOk = false; cal = null; setH(); findOnce(); });
+$('calplay').addEventListener('click', () => {
+  saveCal(); D.buildMask();
+  if (calReturn === 'new') { newGame(pending); pending = null; show('game'); }
+  else show(calReturn);
+});
+$('calx').addEventListener('click', () => { if (calReturn === 'new') { pending = null; show('home'); } else show(calReturn); });
+$('calback').addEventListener('click', () => $('calx').click());
+$('calhelp').addEventListener('click', () => show('guide'));
+
+// game screen
+$('gback').addEventListener('click', () => show('home'));
+$('grecal').addEventListener('click', () => { calReturn = 'game'; show('cal'); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) openPick(+b.dataset.i); });
+$('add').addEventListener('click', () => openPick(G.turn.length));
+$('undo').addEventListener('click', undo);
+$('wu').addEventListener('click', undo);
+$('next').addEventListener('click', () => { if (G.over != null || G.leg != null) return; push(); endTurn(); });
+$('nl').addEventListener('click', nextLeg);
+$('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, cam:G.cam}); render(); });
+$('ohome').addEventListener('click', () => show('home'));
+$('emptyb').addEventListener('click', () => { D.reset(); status('Empty board captured', 'ok'); });
+
+// settings
+$('voice').addEventListener('change', () => { CFG.voice = $('voice').checked; saveCfg(); if (CFG.voice) speak('Voice on'); });
+$('sens').addEventListener('input', () => { CFG.sens = +$('sens').value; $('sensv').textContent = CFG.sens; saveCfg(); });
+$('tip').addEventListener('change', () => { CFG.tip = $('tip').value; saveCfg(); });
+$('dbg').addEventListener('change', () => { CFG.dbg = $('dbg').checked; saveCfg(); });
+$('cam').addEventListener('change', () => { CFG.cam = $('cam').value; saveCfg(); Cam.stop(); paintCam(); });
+$('setcal').addEventListener('click', () => { calReturn = 'set'; show('cal'); });
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $('setup').hidden = true; $('pick').hidden = true; }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && screen === 'game') { e.preventDefault(); undo(); }
+});
+
+show('home');
+draw();
+if (!TEST) { loop(); finder(); }
+
+if (TEST) window.__dc = {
+  use, show, findOnce, newGame: p => { newGame(p); show('game'); },
+  setCal(pts) { cal = pts; calOk = true; userCal = true; setH(); D.buildMask(); },
+  step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
+  state: () => G, cal: () => cal, calOk: () => calOk,
+};
+}
