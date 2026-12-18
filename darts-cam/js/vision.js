@@ -289,5 +289,5 @@ function makeDetector(opt) {
     if (count(g, ref) < MINPX / 2) blend(ref);
     if (opt.boardEmpty() && count(g, empty) < MINPX / 2) blend(empty);
   }
-  return {size, buildMask, step, reset, debug:() => ({bin:lastBin, PW, PH, blob:lastBlob})};
+  return {size, buildMask, step, reset, still:() => stable > STABLE, debug:() => ({bin:lastBin, PW, PH, blob:lastBlob})};
 }

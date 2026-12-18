@@ -13,7 +13,7 @@ const saveCfg = () => SV('cfg', CFG);
 const DEFAULT_CAL = CAL_B.map(([x, y]) => [0.5 + x / 170 * 0.22, 0.5 + y / 170 * 0.38]);
 const savedCal = LS('cal');
 let cal = savedCal && savedCal.zoom === CFG.zoom ? savedCal.pts : null;
-let calOk = !!cal, userCal = !!cal, Hb2i, Hi2b;
+let calOk = !!cal, Hb2i, Hi2b;
 function setH() { const c = cal || DEFAULT_CAL; Hb2i = homog(CAL_B, c); Hi2b = homog(c, CAL_B); }
 setH();
 const saveCal = () => { if (calOk) SV('cal', {pts:cal, zoom:CFG.zoom}); };
@@ -101,18 +101,27 @@ function status(t, kind) {
   document.querySelectorAll('.status').forEach(s => { s.textContent = t; s.className = 'status pill' + (kind ? ' ' + kind : ''); });
 }
 
-/* ---------- camera ---------- */
+/* ---------- camera ----------
+   The view is a square cut from the middle of the camera picture, like a viewfinder.
+   Zoom uses the camera's own zoom when the browser offers it, otherwise a digital crop. */
 const vid = $('vid'), view = $('view'), vctx = view.getContext('2d');
 const Cam = {
-  src:null, w:0, h:0,
+  src:null, w:0, h:0, track:null, hw:null, facing:'environment',
   async start() {
     if (this.src) return true;
     document.querySelectorAll('.camerr').forEach(e => { e.textContent = ''; });
     try {
-      const video = CFG.cam ? {deviceId:{exact:CFG.cam}, width:{ideal:1920}, height:{ideal:1080}} : {facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}};
-      vid.srcObject = await navigator.mediaDevices.getUserMedia({video, audio:false});
+      const size = {width:{ideal:1920}, height:{ideal:1080}};
+      const video = CFG.cam ? {deviceId:{exact:CFG.cam}, ...size} : {facingMode:{ideal:this.facing}, ...size};
+      const st = await navigator.mediaDevices.getUserMedia({video, audio:false});
+      vid.srcObject = st;
       await vid.play();
+      this.track = st.getVideoTracks()[0];
+      let caps = {};
+      try { caps = this.track.getCapabilities ? this.track.getCapabilities() : {}; } catch (e) {}
+      this.hw = caps.zoom && caps.zoom.max > caps.zoom.min ? {min:caps.zoom.min, max:caps.zoom.max} : null;
       use(vid, vid.videoWidth, vid.videoHeight);
+      applyZoom();
       try { await navigator.wakeLock?.request('screen'); } catch (e) {}
       listCams();
       return true;
@@ -121,13 +130,21 @@ const Cam = {
       return false;
     }
   },
-  stop() { if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; this.src = null; },
-  crop() { const z = CFG.zoom, sw = this.w / z, sh = this.h / z; return [(this.w - sw) / 2, (this.h - sh) / 2, sw, sh]; },
+  stop() { if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; this.src = null; this.track = null; },
+  crop() {
+    const z = this.hw ? 1 : CFG.zoom, side = Math.min(this.w, this.h) / z;
+    return [(this.w - side) / 2, (this.h - side) / 2, side, side];
+  },
 };
+function applyZoom() {
+  if (!Cam.hw || !Cam.track) return;
+  const z = Math.min(Cam.hw.max, Math.max(Cam.hw.min, CFG.zoom));
+  Cam.track.applyConstraints({advanced:[{zoom:z}]}).catch(() => {});
+}
 function use(s, w, h) {
   Cam.src = s; Cam.w = w; Cam.h = h;
-  view.width = Math.min(1280, w); view.height = Math.round(view.width * h / w);
-  D.size(w, h);
+  view.width = view.height = Math.min(1080, Math.min(w, h));
+  D.size(1, 1);
   paintCam();
 }
 async function listCams() {
@@ -140,6 +157,7 @@ async function listCams() {
 function paintCam() {
   document.querySelectorAll('.camoff').forEach(e => { e.hidden = !!Cam.src; });
   view.hidden = !Cam.src;
+  document.querySelectorAll('.flip').forEach(e => { e.hidden = !Cam.src; });
 }
 
 /* ---------- dart detector ---------- */
@@ -159,100 +177,188 @@ const D = makeDetector({
 const detecting = () => Cam.src && screen === 'game' && G && G.cam && calOk && $('pick').hidden;
 function loop() { if (detecting()) D.step(Cam.src, Cam.crop()); setTimeout(loop, 90); }
 
-/* ---------- automatic board finder ---------- */
+/* ---------- automatic board finder ----------
+   Runs all the time on the calibration screen, and every few seconds during a game
+   while the board is empty, so a phone that gets bumped is followed. */
 const fc = document.createElement('canvas'), fctx = fc.getContext('2d', {willReadFrequently:true});
+let manual = false, look = null, lastSeen = 0, maskAt = null;
 function findOnce() {
-  if (screen !== 'cal' || !Cam.src || userCal || drag >= 0) return;
-  const w = 640, h = Math.round(640 * Cam.h / Cam.w), cr = Cam.crop();
-  fc.width = w; fc.height = h;
-  fctx.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, w, h);
-  const f = findBoard(fctx.getImageData(0, 0, w, h).data, w, h);
-  if (f) { cal = boardCal(f, w, h); calOk = true; setH(); }
-  calBanner();
+  if (!Cam.src || manual || drag >= 0) return null;
+  const w = 480, cr = Cam.crop();
+  fc.width = fc.height = w;
+  fctx.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, w, w);
+  const f = findBoard(fctx.getImageData(0, 0, w, w).data, w, w);
+  if (f) {
+    const pts = boardCal(f, w, w);
+    const jump = cal ? Math.max(...pts.map((p, i) => Math.hypot(p[0] - cal[i][0], p[1] - cal[i][1]))) : 1;
+    cal = jump > 0.04 ? pts : cal.map((p, i) => [p[0] * 0.6 + pts[i][0] * 0.4, p[1] * 0.6 + pts[i][1] * 0.4]);
+    calOk = true; setH();
+    lastSeen = Date.now();
+    look = {r:Math.max(f.a, f.b) / w, ratio:Math.min(f.a, f.b) / Math.max(f.a, f.b)};
+  } else if (Date.now() - lastSeen > 1500) {
+    look = null;
+    if (screen === 'cal') calOk = false;
+  }
+  return f;
 }
-function finder() { findOnce(); setTimeout(finder, 500); }
+const centre = () => ap(Hb2i, 0, 0);
+function finder() {
+  if (screen === 'cal') { findOnce(); calBanner(); }
+  else if (Date.now() - lastGameFind > 3000) gameFind();
+  setTimeout(finder, 250);
+}
+let lastGameFind = 0;
+// during a game, with the board empty and nothing moving: follow a camera that moved
+function gameFind() {
+  if (screen !== 'game' || !G || !G.cam || !calOk || G.turn.length || G.over != null || !D.still()) return;
+  lastGameFind = Date.now();
+  if (findOnce() && maskAt) {
+    const [x, y] = centre();
+    if (Math.hypot(x - maskAt[0], y - maskAt[1]) > 0.01) { rebuild(); status('Camera moved: re-aligned', 'ok'); }
+  }
+}
+function rebuild() { D.buildMask(); maskAt = centre(); saveCal(); }
+
+// what to tell the player, from where and how big the board is in the square
+function guidance() {
+  if (!Cam.src) return ['Start the camera so it can find your board.', ''];
+  if (manual) return ['Adjusting by hand: drag the four dots onto the outer edge of the double ring.', 'ok'];
+  if (!look) return ['Board not found. Point the camera at the board and fill the square.', 'warn'];
+  const [cx, cy] = centre(), dx = cx - 0.5, dy = cy - 0.5, T = 0.07;
+  if (Math.abs(dx) > T || Math.abs(dy) > T) {
+    const way = [Math.abs(dx) > T ? (dx < 0 ? 'left' : 'right') : '', Math.abs(dy) > T ? (dy < 0 ? 'up' : 'down') : ''].filter(Boolean).join(' and ');
+    return [`Turn the camera ${way} until the bullseye sits in the middle circle.`, 'warn', 'move'];
+  }
+  if (look.r < 0.3) return ['Bullseye is centred. Move closer or zoom in so the board fills the square.', 'warn'];
+  if (look.r > 0.48) return ['Too close: move back or zoom out so the whole board fits.', 'warn'];
+  if (look.ratio < 0.5) return ['The angle is too steep. Move the camera more in front of the board.', 'warn'];
+  return ['Board found and well placed. Tap Play.', 'ok'];
+}
+const ICON = {
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#3fd17a" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m7 12 3.5 3.5L17 9"/></svg>',
+  move:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>',
+};
 function calBanner() {
-  const b = $('calmsg');
-  let t, k;
-  if (!Cam.src) { t = 'Start the camera so it can find your board.'; k = ''; }
-  else if (userCal) { t = 'Set by hand. Tap “Find board” to let it search again.'; k = 'ok'; }
-  else if (calOk) { t = 'Board found. Check the drawn rings sit on the real board, and drag the dots to fine-tune.'; k = 'ok'; }
-  else { t = 'Board not found. Point the camera at the board so it fills most of the picture.'; k = 'warn'; }
-  b.textContent = t;
+  const [t, k, ic] = guidance();
+  $('calmsg').textContent = t;
   $('calbanner').className = 'banner ' + k;
+  $('calicon').innerHTML = ICON[ic || k] || ICON.warn;
+  $('calmode').textContent = manual ? 'Find the board automatically' : 'Adjust by hand';
 }
 
 /* ---------- drawing ---------- */
-let drag = -1, maskCanvas = null;
+let drag = -1, maskCanvas = null, shown = null;
 function draw() {
   requestAnimationFrame(draw);
   if (!Cam.src || (screen !== 'cal' && screen !== 'game')) return;
   const W = view.width, H = view.height, cr = Cam.crop(), inCal = screen === 'cal';
   vctx.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, W, H);
   const pt = (bx, by) => { const [u, v] = ap(Hb2i, bx, by); return [u * W, v * H]; };
-  if (inCal || calOk) {
-    vctx.lineWidth = Math.max(1.5, W / 640);
-    vctx.strokeStyle = inCal ? (calOk ? 'rgba(255,212,0,.95)' : 'rgba(255,255,255,.5)') : 'rgba(255,255,255,.4)';
-    vctx.beginPath();
-    for (const r of [RAD.bull, RAD.obull, RAD.tin, RAD.tout, RAD.din, RAD.dout]) {
-      for (let a = 0; a <= 360; a += 5) { const [x, y] = pt(...P(r, a)); a ? vctx.lineTo(x, y) : vctx.moveTo(x, y); }
-    }
-    if (inCal) for (let i = 0; i < 20; i++) { const [x1, y1] = pt(...P(RAD.obull, i*18 + 9)), [x2, y2] = pt(...P(RAD.dout, i*18 + 9)); vctx.moveTo(x1, y1); vctx.lineTo(x2, y2); }
-    vctx.stroke();
-  }
+  const u = W / 400;
+
+  if (inCal && manual) { drawManual(W, H, cr, pt); return; }
+
+  // the bullseye marker glides to where the board's centre is
+  const target = calOk ? pt(0, 0) : null;
+  if (target) shown = shown ? [shown[0] + (target[0] - shown[0]) * 0.3, shown[1] + (target[1] - shown[1]) * 0.3] : target;
+  else shown = null;
+
   if (inCal) {
-    vctx.font = `700 ${Math.round(W / 36)}px "Barlow Condensed", sans-serif`;
-    vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
-    ORD.forEach((n, i) => { const [x, y] = pt(...P(195, i*18)); vctx.fillStyle = '#ffd400'; vctx.fillText(n, x, y); });
-    (cal || DEFAULT_CAL).forEach(([u, v], i) => {
-      const x = u * W, y = v * H, r = W / 70;
-      vctx.fillStyle = i === drag ? '#ffd400' : 'rgba(216,50,47,.92)';
-      vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill();
-      vctx.strokeStyle = '#fff'; vctx.lineWidth = 2; vctx.stroke();
-      vctx.fillStyle = '#fff'; vctx.fillText(CAL_LBL[i], x, y - r * 2);
-    });
-    if (drag >= 0) {
-      const [u, v] = cal[drag], R = W / 9, z = 3, cx = u < .5 ? W - R - 10 : R + 10, cy = R + 10;
-      const sx = cr[0] + u * cr[2], sy = cr[1] + v * cr[3], sr = R / z * cr[2] / W;
-      vctx.save(); vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.clip();
-      vctx.drawImage(Cam.src, sx - sr, sy - sr, 2 * sr, 2 * sr, cx - R, cy - R, 2 * R, 2 * R);
-      vctx.restore();
-      vctx.strokeStyle = '#ffd400'; vctx.lineWidth = 2;
-      vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.moveTo(cx - R, cy); vctx.lineTo(cx + R, cy); vctx.moveTo(cx, cy - R); vctx.lineTo(cx, cy + R); vctx.stroke();
+    // viewfinder corners
+    const c = W * 0.06, m = W * 0.04;
+    vctx.strokeStyle = look ? '#3fd17a' : '#ffd400'; vctx.lineWidth = 4 * u; vctx.lineCap = 'round';
+    vctx.beginPath();
+    for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [W - m, H - m, -1, -1], [m, H - m, 1, -1]]) {
+      vctx.moveTo(x, y + sy * c); vctx.lineTo(x, y); vctx.lineTo(x + sx * c, y);
     }
+    vctx.stroke();
+    // where the bullseye should be
+    const ok = shown && Math.hypot(shown[0] - W / 2, shown[1] - H / 2) < W * 0.07;
+    vctx.setLineDash([6 * u, 6 * u]);
+    vctx.strokeStyle = ok ? '#3fd17a' : 'rgba(255,255,255,.85)'; vctx.lineWidth = 2.5 * u;
+    vctx.beginPath(); vctx.arc(W / 2, H / 2, W * 0.07, 0, 7); vctx.stroke();
+    vctx.setLineDash([]);
+    if (shown && !ok) {
+      vctx.strokeStyle = 'rgba(255,212,0,.9)'; vctx.lineWidth = 3 * u;
+      vctx.beginPath(); vctx.moveTo(shown[0], shown[1]); vctx.lineTo(W / 2, H / 2); vctx.stroke();
+      const a = Math.atan2(H / 2 - shown[1], W / 2 - shown[0]), ex = W / 2 - Math.cos(a) * W * 0.07, ey = H / 2 - Math.sin(a) * W * 0.07, s = 12 * u;
+      vctx.fillStyle = 'rgba(255,212,0,.95)';
+      vctx.beginPath(); vctx.moveTo(ex, ey); vctx.lineTo(ex - Math.cos(a - .5) * s, ey - Math.sin(a - .5) * s); vctx.lineTo(ex - Math.cos(a + .5) * s, ey - Math.sin(a + .5) * s); vctx.fill();
+    }
+    if (shown) bullMark(shown, ok ? '#3fd17a' : '#ffd400', u);
     return;
   }
-  if (CFG.dbg) {
-    const d = D.debug();
-    if (d.bin) {
-      if (!maskCanvas || maskCanvas.width !== d.PW || maskCanvas.height !== d.PH) { maskCanvas = document.createElement('canvas'); maskCanvas.width = d.PW; maskCanvas.height = d.PH; }
-      const mc = maskCanvas.getContext('2d'), im = mc.createImageData(d.PW, d.PH);
-      for (let i = 0; i < d.bin.length; i++) if (d.bin[i]) { im.data[4*i] = 255; im.data[4*i+3] = 170; }
-      mc.putImageData(im, 0, 0);
-      vctx.drawImage(maskCanvas, 0, 0, W, H);
-    }
-    if (d.blob) {
-      const s = W / d.PW;
-      vctx.strokeStyle = '#00e0ff'; vctx.lineWidth = 2;
-      vctx.beginPath(); vctx.moveTo(d.blob.A[0]*s, d.blob.A[1]*s); vctx.lineTo(d.blob.B[0]*s, d.blob.B[1]*s); vctx.stroke();
-    }
-  }
+
+  // game view: only the centre point and the darts of this turn
+  if (shown) bullMark(shown, 'rgba(63,209,122,.9)', u * 0.7);
+  if (CFG.dbg) drawDebug(W, H);
   if (G) G.turn.forEach((d, i) => {
     if (d.ix == null) return;
-    const x = d.ix * W, y = d.iy * H, r = W / 70;
-    vctx.fillStyle = '#ffd400'; vctx.strokeStyle = '#111'; vctx.lineWidth = 2;
+    const x = d.ix * W, y = d.iy * H, r = 9 * u;
+    vctx.fillStyle = '#ffd400'; vctx.strokeStyle = '#111'; vctx.lineWidth = 2 * u;
     vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill(); vctx.stroke();
     vctx.fillStyle = '#111'; vctx.font = `700 ${Math.round(r * 1.3)}px Inter, sans-serif`; vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
     vctx.fillText(i + 1, x, y + 1);
-    vctx.fillStyle = '#ffd400'; vctx.font = `700 ${Math.round(W / 30)}px "Barlow Condensed", sans-serif`;
+    vctx.fillStyle = '#ffd400'; vctx.font = `700 ${Math.round(W / 22)}px "Barlow Condensed", sans-serif`;
     vctx.fillText(d.l, x, y - r * 2.4);
   });
 }
+function bullMark([x, y], col, u) {
+  vctx.strokeStyle = col; vctx.lineWidth = 3 * u;
+  vctx.beginPath(); vctx.arc(x, y, 14 * u, 0, 7); vctx.stroke();
+  vctx.beginPath(); vctx.moveTo(x - 22 * u, y); vctx.lineTo(x - 8 * u, y); vctx.moveTo(x + 8 * u, y); vctx.lineTo(x + 22 * u, y);
+  vctx.moveTo(x, y - 22 * u); vctx.lineTo(x, y - 8 * u); vctx.moveTo(x, y + 8 * u); vctx.lineTo(x, y + 22 * u); vctx.stroke();
+  vctx.fillStyle = col; vctx.beginPath(); vctx.arc(x, y, 3.5 * u, 0, 7); vctx.fill();
+}
+function drawManual(W, H, cr, pt) {
+  vctx.lineWidth = Math.max(1.5, W / 500);
+  vctx.strokeStyle = 'rgba(255,212,0,.95)';
+  vctx.beginPath();
+  for (const r of [RAD.bull, RAD.obull, RAD.tin, RAD.tout, RAD.din, RAD.dout]) {
+    for (let a = 0; a <= 360; a += 5) { const [x, y] = pt(...P(r, a)); a ? vctx.lineTo(x, y) : vctx.moveTo(x, y); }
+  }
+  for (let i = 0; i < 20; i++) { const [x1, y1] = pt(...P(RAD.obull, i*18 + 9)), [x2, y2] = pt(...P(RAD.dout, i*18 + 9)); vctx.moveTo(x1, y1); vctx.lineTo(x2, y2); }
+  vctx.stroke();
+  vctx.font = `700 ${Math.round(W / 28)}px "Barlow Condensed", sans-serif`;
+  vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
+  (cal || DEFAULT_CAL).forEach(([u, v], i) => {
+    const x = u * W, y = v * H, r = W / 45;
+    vctx.fillStyle = i === drag ? '#ffd400' : 'rgba(216,50,47,.92)';
+    vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill();
+    vctx.strokeStyle = '#fff'; vctx.lineWidth = 2; vctx.stroke();
+    vctx.fillStyle = '#fff'; vctx.fillText(CAL_LBL[i], x, y - r * 2);
+  });
+  if (drag >= 0) {
+    const [u, v] = cal[drag], R = W / 6, z = 3, cx = u < .5 ? W - R - 10 : R + 10, cy = R + 10;
+    const sx = cr[0] + u * cr[2], sy = cr[1] + v * cr[3], sr = R / z * cr[2] / W;
+    vctx.save(); vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.clip();
+    vctx.drawImage(Cam.src, sx - sr, sy - sr, 2 * sr, 2 * sr, cx - R, cy - R, 2 * R, 2 * R);
+    vctx.restore();
+    vctx.strokeStyle = '#ffd400'; vctx.lineWidth = 2;
+    vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.moveTo(cx - R, cy); vctx.lineTo(cx + R, cy); vctx.moveTo(cx, cy - R); vctx.lineTo(cx, cy + R); vctx.stroke();
+  }
+}
+function drawDebug(W, H) {
+  const d = D.debug();
+  if (d.bin) {
+    if (!maskCanvas || maskCanvas.width !== d.PW || maskCanvas.height !== d.PH) { maskCanvas = document.createElement('canvas'); maskCanvas.width = d.PW; maskCanvas.height = d.PH; }
+    const mc = maskCanvas.getContext('2d'), im = mc.createImageData(d.PW, d.PH);
+    for (let i = 0; i < d.bin.length; i++) if (d.bin[i]) { im.data[4*i] = 255; im.data[4*i+3] = 170; }
+    mc.putImageData(im, 0, 0);
+    vctx.drawImage(maskCanvas, 0, 0, W, H);
+  }
+  if (d.blob) {
+    const s = W / d.PW;
+    vctx.strokeStyle = '#00e0ff'; vctx.lineWidth = 2;
+    vctx.beginPath(); vctx.moveTo(d.blob.A[0]*s, d.blob.A[1]*s); vctx.lineTo(d.blob.B[0]*s, d.blob.B[1]*s); vctx.stroke();
+  }
+}
 
-// dragging calibration dots
+// dragging calibration dots (only when adjusting by hand)
 const pointerPos = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; };
 view.addEventListener('pointerdown', e => {
-  if (screen !== 'cal') return;
+  if (screen !== 'cal' || !manual) return;
   if (!cal) cal = DEFAULT_CAL.map(p => p.slice());
   const [u, v, r] = pointerPos(e);
   let bi = -1, bd = 1e9;
@@ -263,7 +369,7 @@ view.addEventListener('pointermove', e => {
   if (drag < 0) return;
   const [u, v] = pointerPos(e);
   cal[drag] = [Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v))];
-  userCal = true; calOk = true;
+  calOk = true;
   setH();
 });
 const endDrag = () => { if (drag >= 0) { drag = -1; calBanner(); } };
@@ -281,7 +387,7 @@ function show(s) {
   $('top').hidden = !tabbed;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === s));
   if (s === 'cal') { $('calview').appendChild(view); $('zoom').value = CFG.zoom; $('zoomv').textContent = CFG.zoom.toFixed(1) + '×'; Cam.start().then(calBanner); calBanner(); }
-  if (s === 'game') { $('gameview').appendChild(view); D.buildMask(); if (G && G.cam) Cam.start(); }
+  if (s === 'game') { $('gameview').appendChild(view); rebuild(); if (G && G.cam) Cam.start(); }
   if (s === 'home') renderHome();
   if (s === 'hist') renderHist();
   if (s === 'set') renderSet();
@@ -458,11 +564,13 @@ $('histclear').addEventListener('click', () => {
 $('zoom').addEventListener('input', () => {
   CFG.zoom = +$('zoom').value; saveCfg();
   $('zoomv').textContent = CFG.zoom.toFixed(1) + '×';
-  cal = null; calOk = false; userCal = false; setH(); calBanner();
+  applyZoom();
+  if (!manual) { lastSeen = 0; look = null; }
 });
-$('calfind').addEventListener('click', () => { userCal = false; calOk = false; cal = null; setH(); findOnce(); });
+$('calmode').addEventListener('click', () => { manual = !manual; if (!manual) { lastSeen = 0; findOnce(); } else if (!cal) { cal = DEFAULT_CAL.map(p => p.slice()); calOk = true; setH(); } calBanner(); });
+document.querySelectorAll('.flip').forEach(b => b.addEventListener('click', () => { Cam.facing = Cam.facing === 'environment' ? 'user' : 'environment'; CFG.cam = ''; saveCfg(); Cam.stop(); cal = null; calOk = false; setH(); Cam.start().then(() => { calBanner(); render(); }); }));
 $('calplay').addEventListener('click', () => {
-  saveCal(); D.buildMask();
+  rebuild();
   if (calReturn === 'new') { newGame(pending); pending = null; show('game'); }
   else show(calReturn);
 });
@@ -502,7 +610,8 @@ if (!TEST) { loop(); finder(); }
 
 if (TEST) window.__dc = {
   use, show, findOnce, newGame: p => { newGame(p); show('game'); },
-  setCal(pts) { cal = pts; calOk = true; userCal = true; setH(); D.buildMask(); },
+  setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
+  guidance, calBanner, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   state: () => G, cal: () => cal, calOk: () => calOk,
 };

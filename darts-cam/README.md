@@ -9,7 +9,8 @@ each dart automatically. No install: open it in the phone's browser.
 - **Training**: checkout practice (random finishes), Around the World, 121 Checkout.
 - **Party**: Shanghai, Halve-It.
 
-Up to 4 players, unfinished games can be continued from the home screen or
+During a game it checks the board again whenever it's empty, so a bumped phone is
+followed automatically. Up to 4 players, unfinished games can be continued from the home screen or
 **My games**, and an optional voice calls out every dart and the score left.
 Everything also works without the camera: tap **Enter dart**.
 
@@ -27,11 +28,12 @@ Locally: `npx serve .` in the repository and open `http://localhost:3000/darts-c
 
 1. Fix the phone on a stand beside or above the board, about 45° off the front,
    so darts show as lines. Straight in front, darts are seen end-on.
-2. Start a game with **Score with the camera** on. The calibration screen finds the
-   board by its red and green rings (it assumes the 20 is at the top) and draws
-   rings over it. Use the zoom slider so the board fills the picture; if the rings
-   are off, drag the four dots onto the outer edge of the double ring at 20|1,
-   6|10, 3|19 and 11|14. Tap **Play**.
+2. Start a game with **Score with the camera** on. The calibration screen shows a
+   square viewfinder and finds the board by itself (by its red and green rings; it
+   assumes the 20 is at the top). It marks only the bullseye and tells you live how
+   to aim the camera: which way to turn it, closer or further, or whether the angle
+   is too steep. When the bullseye sits in the middle circle and the banner turns
+   green, tap **Play**. (**Adjust by hand** lets you drag four dots instead.)
 3. Throw. Once a dart stops moving its score appears; pull your darts and the turn
    passes on. Tap a dart's score to fix it.
 
