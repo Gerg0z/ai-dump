@@ -1,4 +1,4 @@
-# Loads words/[ABC]*.txt and checks them: field count, duplicates per level, spelling against wordfreq lists.
+# Loads words/[ABCD]*.txt and checks them: field count, duplicates per level, spelling against wordfreq lists.
 # usage: python3 check.py [file ...]   (no args: all files)
 import re, sys
 from pathlib import Path
@@ -10,7 +10,7 @@ ART = {"the", "to", "der", "die", "das", "el", "la", "los", "las", "le", "les", 
 
 def load(files=None):
     rows = []                                                   # (lvl, file, lineno, hu, {lang: word})
-    for f in sorted(files or HERE.glob("[ABC]*.txt")):
+    for f in sorted(files or HERE.glob("[ABCD]*.txt")):
         f = Path(f)
         for n, line in enumerate(f.read_text().splitlines(), 1):
             if not line.strip() or line.startswith("#"):

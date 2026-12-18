@@ -1,0 +1,126 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+mulandó|ephemeral|vergänglich|efímero|éphémère|effimero|efêmero|мимолётный|短暂 (duǎnzàn)|儚い (hakanai)|زائل
+mindenütt jelenlévő|ubiquitous|allgegenwärtig|omnipresente|omniprésent|onnipresente|onipresente|вездесущий|无处不在 (wúchù bùzài)|遍在する (henzai suru)|منتشر في كل مكان
+aprólékos|meticulous|akribisch|meticuloso|méticuleux|meticoloso|meticuloso|скрупулёзный|一丝不苟 (yīsī bùgǒu)|几帳面 (kichōmen)|دقيق جدا
+ékesszóló|eloquent|redegewandt|elocuente|éloquent|eloquente|eloquente|красноречивый|雄辩 (xióngbiàn)|雄弁 (yūben)|فصيح
+elkerülhetetlen|inevitable|unvermeidlich|inevitable|inévitable|inevitabile|inevitável|неизбежный|不可避免 (bùkě bìmiǎn)|避けられない (sakerarenai)|حتمي
+hivalkodó|ostentatious|protzig|ostentoso|ostentatoire|ostentato|ostentoso|показной|炫耀的 (xuànyào de)|これ見よがし (koremiyogashi)|متباه
+jóindulatú|benevolent|wohlwollend|benévolo|bienveillant|benevolo|benevolente|доброжелательный|仁慈 (réncí)|慈悲深い (jihibukai)|خيّر
+rosszindulatú|malevolent|bösartig|malévolo|malveillant|malevolo|malévolo|злонамеренный|恶毒 (èdú)|悪意のある (akui no aru)|حاقد
+nyíltszívű|candid|offenherzig|franco|franc|schietto|franco|откровенный|坦率 (tǎnshuài)|率直 (sotchoku)|صريح
+kitartó|tenacious|hartnäckig|tenaz|tenace|tenace|tenaz|упорный|顽强 (wánqiáng)|粘り強い (nebarizuyoi)|مثابر
+ambivalens|ambivalent|zwiespältig|ambivalente|ambivalent|ambivalente|ambivalente|двойственный|矛盾的 (máodùn de)|アンビバレント (anbibarento)|متناقض المشاعر
+gyakorlatias|pragmatic|pragmatisch|pragmático|pragmatique|pragmatico|pragmático|прагматичный|务实 (wùshí)|現実的 (genjitsuteki)|براغماتي
+vakmerő|audacious|kühn|audaz|audacieux|audace|audacioso|дерзкий|大胆 (dàdǎn)|大胆不敵 (daitan futeki)|جريء
+szkeptikus|sceptical|skeptisch|escéptico|sceptique|scettico|cético|скептический|怀疑的 (huáiyí de)|懐疑的 (kaigiteki)|متشكك
+nosztalgikus|nostalgic|nostalgisch|nostálgico|nostalgique|nostalgico|nostálgico|ностальгический|怀旧的 (huáijiù de)|懐かしい (natsukashii)|حنيني
+kifürkészhetetlen|inscrutable|undurchschaubar|inescrutable|impénétrable|imperscrutabile|inescrutável|непостижимый|高深莫测 (gāoshēn mòcè)|不可解 (fukakai)|لا يُسبر غوره
+rendíthetetlen|unwavering|unerschütterlich|inquebrantable|inébranlable|incrollabile|inabalável|непоколебимый|坚定不移 (jiāndìng bùyí)|揺るぎない (yuruginai)|ثابت لا يتزعزع
+fennkölt|sublime|erhaben|sublime|sublime|sublime|sublime|возвышенный|崇高 (chónggāo)|崇高 (sūkō)|سام
+bőbeszédű|verbose|weitschweifig|verboso|verbeux|prolisso|prolixo|многословный|冗长 (rǒngcháng)|冗長 (jōchō)|مسهب
+szűkszavú|taciturn|wortkarg|taciturno|taciturne|taciturno|taciturno|немногословный|沉默寡言 (chénmò guǎyán)|無口 (mukuchi)|قليل الكلام
+alattomos|insidious|heimtückisch|insidioso|insidieux|insidioso|insidioso|коварный|阴险 (yīnxiǎn)|陰険 (inken)|خبيث
+meggondolatlan|reckless|leichtsinnig|imprudente|imprudent|sconsiderato|imprudente|безрассудный|鲁莽 (lǔmǎng)|無謀 (mubō)|متهور
+lelkiismeretes|conscientious|gewissenhaft|concienzudo|consciencieux|coscienzioso|consciencioso|добросовестный|认真负责 (rènzhēn fùzé)|良心的 (ryōshinteki)|ذو ضمير
+szeszélyes|capricious|launisch|caprichoso|capricieux|capriccioso|caprichoso|капризный|反复无常 (fǎnfù wúcháng)|気まぐれ (kimagure)|متقلب
+öntelt|conceited|eingebildet|engreído|vaniteux|presuntuoso|convencido|самодовольный|自负 (zìfù)|うぬぼれた (unuboreta)|مغرور
+találékony|resourceful|einfallsreich|ingenioso|débrouillard|intraprendente|engenhoso|находчивый|足智多谋 (zúzhì duōmóu)|機転が利く (kiten ga kiku)|واسع الحيلة
+időtálló|timeless|zeitlos|atemporal|intemporel|senza tempo|atemporal|вневременной|永恒 (yǒnghéng)|時代を超えた (jidai o koeta)|خالد
+kétségbeesett|desperate|verzweifelt|desesperado|désespéré|disperato|desesperado|отчаянный|绝望的 (juéwàng de)|必死 (hisshi)|يائس
+szemérmetlen|shameless|schamlos|desvergonzado|éhonté|spudorato|descarado|бесстыдный|无耻 (wúchǐ)|恥知らず (hajishirazu)|وقح
+hízelgő|flattering|schmeichelhaft|halagador|flatteur|lusinghiero|lisonjeiro|лестный|奉承的 (fèngcheng de)|お世辞の (oseji no)|متملق
+árnyalt|nuanced|differenziert|matizado|nuancé|sfumato|matizado|нюансированный|细致入微 (xìzhì rùwēi)|繊細 (sensai)|دقيق
+elszánt|determined|entschlossen|decidido|déterminé|determinato|determinado|решительный|坚决 (jiānjué)|断固とした (danko to shita)|عازم
+sivár|bleak|trostlos|desolador|morne|desolante|desolador|безрадостный|凄凉 (qīliáng)|荒涼とした (kōryō to shita)|كئيب
+rejtélyes|enigmatic|rätselhaft|enigmático|énigmatique|enigmatico|enigmático|загадочный|神秘 (shénmì)|謎めいた (nazomeita)|غامض
+ingatag|precarious|prekär|precario|précaire|precario|precário|шаткий|不稳定 (bù wěndìng)|不安定 (fuantei)|هش
+melankólia|melancholy|die Melancholie|la melancolía|la mélancolie|la malinconia|a melancolia|меланхолия|忧郁 (yōuyù)|憂鬱 (yūutsu)|الكآبة
+eufória|euphoria|die Euphorie|la euforia|l'euphorie|l'euforia|a euforia|эйфория|狂喜 (kuángxǐ)|多幸感 (takōkan)|النشوة
+neheztelés|resentment|der Groll|el resentimiento|le ressentiment|il risentimento|o ressentimento|обида|怨恨 (yuànhèn)|恨み (urami)|الاستياء
+lelkiismeret-furdalás|remorse|die Reue|el remordimiento|le remords|il rimorso|o remorso|угрызения совести|悔恨 (huǐhèn)|自責の念 (jiseki no nen)|الندم
+hála|gratitude|die Dankbarkeit|la gratitud|la gratitude|la gratitudine|a gratidão|благодарность|感激 (gǎnjī)|感謝 (kansha)|الامتنان
+vigasz|solace|der Trost|el consuelo|le réconfort|il conforto|o consolo|утешение|慰藉 (wèijiè)|慰め (nagusame)|العزاء
+sóvárgás|longing|die Sehnsucht|el anhelo|le désir ardent|lo struggimento|a saudade|тоска|思念 (sīniàn)|憧れ (akogare)|الشوق
+undor|disgust|der Ekel|el asco|le dégoût|il disgusto|o nojo|отвращение|厌恶 (yànwù)|嫌悪 (ken'o)|الاشمئزاز
+megvetés|contempt|die Verachtung|el desprecio|le mépris|il disprezzo|o desprezo|презрение|蔑视 (mièshì)|軽蔑 (keibetsu)|الازدراء
+áhítat|awe|die Ehrfurcht|el sobrecogimiento|la crainte révérencielle|il timore reverenziale|a reverência|благоговение|敬畏 (jìngwèi)|畏敬 (ikei)|الرهبة
+szorongás|anxiety|die Beklemmung|la ansiedad|l'anxiété|l'ansia|a ansiedade|тревога|焦虑 (jiāolǜ)|不安 (fuan)|القلق
+elragadtatás|delight|das Entzücken|el deleite|le ravissement|il diletto|o deleite|восторг|欣喜 (xīnxǐ)|歓喜 (kanki)|البهجة
+megkönnyebbülés|relief|die Erleichterung|el alivio|le soulagement|il sollievo|o alívio|облегчение|宽慰 (kuānwèi)|安堵 (ando)|الارتياح
+kiábrándultság|disillusionment|die Ernüchterung|el desengaño|la désillusion|la disillusione|a desilusão|разочарование|幻灭 (huànmiè)|幻滅 (genmetsu)|خيبة الأمل
+elkeseredés|despair|die Verzweiflung|la desesperación|le désespoir|la disperazione|o desespero|отчаяние|绝望 (juéwàng)|絶望 (zetsubō)|اليأس
+lelkesedés|enthusiasm|die Begeisterung|el entusiasmo|l'enthousiasme|l'entusiasmo|o entusiasmo|энтузиазм|热情 (rèqíng)|熱意 (netsui)|الحماس
+gyengédség|tenderness|die Zärtlichkeit|la ternura|la tendresse|la tenerezza|a ternura|нежность|温柔 (wēnróu)|優しさ (yasashisa)|الحنان
+önbizalom|self-confidence|das Selbstvertrauen|la autoconfianza|la confiance en soi|la fiducia in sé stessi|a autoconfiança|уверенность в себе|自信 (zìxìn)|自信 (jishin)|الثقة بالنفس
+hirtelen felismerés|epiphany|die Erleuchtung|la epifanía|la révélation|l'illuminazione|a epifania|озарение|顿悟 (dùnwù)|ひらめき (hirameki)|الإلهام المفاجئ
+utólagos bölcsesség|hindsight|die Rückschau|la retrospectiva|le recul|il senno di poi|a retrospectiva|взгляд задним числом|事后之明 (shìhòu zhī míng)|後知恵 (atojie)|الإدراك المتأخر
+előérzet|premonition|die Vorahnung|el presentimiento|le pressentiment|il presentimento|o pressentimento|предчувствие|预感 (yùgǎn)|予感 (yokan)|الهاجس
+tévhit|misconception|der Irrglaube|el concepto erróneo|l'idée fausse|la convinzione errata|o equívoco|заблуждение|误解 (wùjiě)|誤解 (gokai)|المفهوم الخاطئ
+józan ész|common sense|der gesunde Menschenverstand|el sentido común|le bon sens|il buon senso|o bom senso|здравый смысл|常识 (chángshí)|常識 (jōshiki)|الحس السليم
+sejtés|conjecture|die Vermutung|la conjetura|la conjecture|la congettura|a conjectura|догадка|猜想 (cāixiǎng)|推測 (suisoku)|التخمين
+érvelés|reasoning|die Argumentation|el razonamiento|le raisonnement|il ragionamento|o raciocínio|рассуждение|推理 (tuīlǐ)|推論 (suiron)|الاستدلال
+ítélőképesség|judgement|das Urteilsvermögen|el criterio|le discernement|il giudizio|o discernimento|рассудительность|判断力 (pànduànlì)|判断力 (handanryoku)|حسن التقدير
+összefüggés|correlation|die Korrelation|la correlación|la corrélation|la correlazione|a correlação|корреляция|相关性 (xiāngguānxìng)|相関 (sōkan)|الارتباط
+okság|causality|die Kausalität|la causalidad|la causalité|la causalità|a causalidade|причинность|因果关系 (yīnguǒ guānxì)|因果関係 (inga kankei)|السببية
+absztrakció|abstraction|die Abstraktion|la abstracción|l'abstraction|l'astrazione|a abstração|абстракция|抽象 (chōuxiàng)|抽象 (chūshō)|التجريد
+ellentmondás|contradiction|der Widerspruch|la contradicción|la contradiction|la contraddizione|a contradição|противоречие|矛盾 (máodùn)|矛盾 (mujun)|التناقض
+közhely|cliché|das Klischee|el tópico|le cliché|il luogo comune|o clichê|клише|陈词滥调 (chéncí làndiào)|決まり文句 (kimarimonku)|الكليشيه
+szőrszálhasogatás|hair-splitting|die Haarspalterei|la quisquillosidad|l'ergotage|il cavillo|a picuinha|буквоедство|吹毛求疵 (chuīmáo qiúcī)|揚げ足取り (ageashitori)|التدقيق المفرط
+mérlegelés|deliberation|die Abwägung|la deliberación|la délibération|la deliberazione|a deliberação|обдумывание|深思熟虑 (shēnsī shúlǜ)|熟慮 (jukuryo)|التروي
+intuíció|intuition|die Intuition|la intuición|l'intuition|l'intuito|a intuição|интуиция|直觉 (zhíjué)|直感 (chokkan)|الحدس
+aláásni|to undermine|untergraben|socavar|saper|minare|minar|подрывать|破坏 (pòhuài)|損なう (sokonau)|يقوض
+alaposan megvizsgálni|to scrutinise|genau prüfen|escudriñar|scruter|scrutare|escrutinar|тщательно изучать|仔细审查 (zǐxì shěnchá)|精査する (seisa suru)|يمحص
+enyhíteni|to alleviate|lindern|aliviar|soulager|alleviare|aliviar|облегчать|缓解 (huǎnjiě)|和らげる (yawarageru)|يخفف
+mérsékelni|to mitigate|abmildern|mitigar|atténuer|mitigare|mitigar|смягчать|减轻 (jiǎnqīng)|軽減する (keigen suru)|يلطف
+kibékíteni|to reconcile|versöhnen|reconciliar|réconcilier|riconciliare|reconciliar|примирять|调和 (tiáohé)|和解させる (wakai saseru)|يصالح
+lemondani valamiről|to relinquish|abtreten|renunciar a|renoncer à|rinunciare a|renunciar a|отказываться от|放弃 (fàngqì)|手放す (tebanasu)|يتخلى عن
+alátámasztani|to substantiate|untermauern|fundamentar|étayer|comprovare|fundamentar|обосновывать|证实 (zhèngshí)|立証する (risshō suru)|يثبت بالأدلة
+halogatni|to procrastinate|aufschieben|procrastinar|procrastiner|procrastinare|procrastinar|откладывать на потом|拖延 (tuōyán)|先延ばしにする (sakinobashi ni suru)|يماطل
+hallgatózni|to eavesdrop|lauschen|escuchar a escondidas|écouter aux portes|origliare|bisbilhotar|подслушивать|偷听 (tōutīng)|盗み聞きする (nusumigiki suru)|يتنصت
+elidőzni|to linger|verweilen|demorarse|s'attarder|indugiare|demorar-se|задерживаться|逗留 (dòuliú)|居残る (inokoru)|يتلكأ
+tűnődni|to ponder|grübeln|reflexionar|méditer|ponderare|ponderar|размышлять|沉思 (chénsī)|熟考する (jukkō suru)|يتأمل
+megbotlani|to stumble|stolpern|tropezar|trébucher|inciampare|tropeçar|спотыкаться|绊倒 (bàndǎo)|つまずく (tsumazuku)|يتعثر
+szidni|to scold|schimpfen|regañar|gronder|sgridare|repreender|ругать|责骂 (zémà)|叱る (shikaru)|يوبخ
+ugratni|to tease|necken|burlarse de|taquiner|prendere in giro|zoar|дразнить|取笑 (qǔxiào)|からかう (karakau)|يمازح
+hízelegni|to flatter|schmeicheln|halagar|flatter|adulare|bajular|льстить|奉承 (fèngcheng)|おだてる (odateru)|يتملق
+motyogni|to mumble|murmeln|murmurar|marmonner|borbottare|resmungar|бормотать|嘟囔 (dūnang)|つぶやく (tsubuyaku)|يتمتم
+dadogni|to stammer|stottern|tartamudear|bégayer|balbettare|gaguejar|заикаться|结巴 (jiēba)|どもる (domoru)|يتلعثم
+sóvárogni|to yearn|sich sehnen|anhelar|languir|struggersi|ansiar|тосковать|渴望 (kěwàng)|切望する (setsubō suru)|يتوق
+elsikkasztani|to embezzle|veruntreuen|malversar|détourner des fonds|appropriarsi indebitamente|desviar dinheiro|растрачивать|挪用 (nuóyòng)|横領する (ōryō suru)|يختلس
+hamisítani|to forge|fälschen|falsificar|falsifier|falsificare|falsificar|подделывать|伪造 (wěizào)|偽造する (gizō suru)|يزور
+megtorolni|to retaliate|vergelten|tomar represalias|riposter|fare rappresaglia|retaliar|мстить|报复 (bàofù)|報復する (hōfuku suru)|ينتقم
+elhárítani|to avert|abwenden|evitar|conjurer|scongiurare|evitar|предотвращать|避免 (bìmiǎn)|防ぐ (fusegu)|يدرأ
+felülmúlni|to surpass|übertreffen|superar|surpasser|superare|superar|превосходить|超越 (chāoyuè)|上回る (uwamawaru)|يتفوق على
+elmélyedni|to delve|sich vertiefen|profundizar|approfondir|approfondire|aprofundar|углубляться|深入研究 (shēnrù yánjiū)|掘り下げる (horisageru)|يتعمق
+elhessegetni|to brush aside|abtun|descartar|écarter|scartare|descartar|отмахиваться|不予理会 (bùyǔ lǐhuì)|退ける (shirizokeru)|يستخف
+kicsikarni|to extort|erpressen|extorsionar|extorquer|estorcere|extorquir|вымогать|勒索 (lèsuǒ)|ゆすり取る (yusuritoru)|يبتز
+belenyugodni|to resign oneself|sich abfinden|resignarse|se résigner|rassegnarsi|resignar-se|смиряться|认命 (rènmìng)|甘んじる (amanjiru)|يستسلم للأمر
+felkavarni|to stir up|aufwühlen|agitar|remuer|agitare|agitar|будоражить|激起 (jīqǐ)|かき立てる (kakitateru)|يثير
+rágódni valamin|to dwell on|nachgrübeln|darle vueltas a|ressasser|rimuginare|remoer|зацикливаться|耿耿于怀 (gěnggěng yú huái)|くよくよ考える (kuyokuyo kangaeru)|يجتر
+hencegni|to boast|prahlen|presumir|se vanter|vantarsi|gabar-se|хвастаться|吹嘘 (chuīxū)|自慢する (jiman suru)|يتباهى
+könyörögni|to beg|anflehen|suplicar|supplier|supplicare|suplicar|умолять|恳求 (kěnqiú)|懇願する (kongan suru)|يتوسل
+vesztegetés|bribery|die Bestechung|el soborno|le pot-de-vin|la tangente|o suborno|взяточничество|贿赂 (huìlù)|賄賂 (wairo)|الرشوة
+nepotizmus|nepotism|die Vetternwirtschaft|el nepotismo|le népotisme|il nepotismo|o nepotismo|кумовство|裙带关系 (qúndài guānxì)|縁故主義 (enko shugi)|المحسوبية
+közvélemény|public opinion|die öffentliche Meinung|la opinión pública|l'opinion publique|l'opinione pubblica|a opinião pública|общественное мнение|舆论 (yúlùn)|世論 (yoron)|الرأي العام
+populizmus|populism|der Populismus|el populismo|le populisme|il populismo|o populismo|популизм|民粹主义 (mín cuì zhǔyì)|ポピュリズム (popyurizumu)|الشعبوية
+propaganda|propaganda|die Propaganda|la propaganda|la propagande|la propaganda|a propaganda|пропаганда|宣传 (xuānchuán)|プロパガンダ (puropaganda)|الدعاية
+cenzúra|censorship|die Zensur|la censura|la censure|la censura|a censura|цензура|审查制度 (shěnchá zhìdù)|検閲 (ken'etsu)|الرقابة
+egyenlőtlenség|inequality|die Ungleichheit|la desigualdad|l'inégalité|la disuguaglianza|a desigualdade|неравенство|不平等 (bù píngděng)|不平等 (fubyōdō)|عدم المساواة
+szociális ellátás|welfare|die Wohlfahrt|el bienestar social|l'aide sociale|lo stato sociale|o bem-estar social|социальное обеспечение|福利 (fúlì)|福祉 (fukushi)|الرعاية الاجتماعية
+polgári engedetlenség|civil disobedience|der zivile Ungehorsam|la desobediencia civil|la désobéissance civile|la disobbedienza civile|a desobediência civil|гражданское неповиновение|公民不服从 (gōngmín bù fúcóng)|市民的不服従 (shiminteki fufukujū)|العصيان المدني
+megszorítás|austerity|die Sparpolitik|la austeridad|l'austérité|l'austerità|a austeridade|жёсткая экономия|紧缩 (jǐnsuō)|緊縮 (kinshuku)|التقشف
+recesszió|recession|die Rezession|la recesión|la récession|la recessione|a recessão|рецессия|经济衰退 (jīngjì shuāituì)|景気後退 (keiki kōtai)|الركود
+monopólium|monopoly|das Monopol|el monopolio|le monopole|il monopolio|o monopólio|монополия|垄断 (lǒngduàn)|独占 (dokusen)|الاحتكار
+jövedelem|income|das Einkommen|el ingreso|le revenu|il reddito|a renda|доход|收入 (shōurù)|収入 (shūnyū)|الدخل
+örökség (vagyon)|inheritance|das Erbe|la herencia|l'héritage|l'eredità|a herança|наследство|遗产 (yíchǎn)|遺産 (isan)|الميراث
+csőd|bankruptcy|der Bankrott|la bancarrota|la faillite|la bancarotta|a falência|банкротство|破产 (pòchǎn)|破産 (hasan)|الإفلاس
+irónia|irony|die Ironie|la ironía|l'ironie|l'ironia|a ironia|ирония|讽刺 (fěngcì)|皮肉 (hiniku)|السخرية
+metafora|metaphor|die Metapher|la metáfora|la métaphore|la metafora|a metáfora|метафора|隐喻 (yǐnyù)|隠喩 (in'yu)|الاستعارة
+szatíra|satire|die Satire|la sátira|la satire|la satira|a sátira|сатира|讽刺作品 (fěngcì zuòpǐn)|風刺 (fūshi)|الهجاء
+közmondás|proverb|das Sprichwort|el refrán|le proverbe|il proverbio|o provérbio|пословица|谚语 (yànyǔ)|ことわざ (kotowaza)|المثل
+szólás|idiom|die Redewendung|el modismo|l'expression idiomatique|il modo di dire|a expressão idiomática|идиома|成语 (chéngyǔ)|慣用句 (kan'yōku)|التعبير الاصطلاحي
+szójáték|pun|das Wortspiel|el juego de palabras|le jeu de mots|il gioco di parole|o trocadilho|каламбур|双关语 (shuāngguānyǔ)|駄洒落 (dajare)|التورية
+elbeszélő|narrator|der Erzähler|el narrador|le narrateur|il narratore|o narrador|рассказчик|叙述者 (xùshùzhě)|語り手 (katarite)|الراوي
+ihlet|inspiration|die Inspiration|la inspiración|l'inspiration|l'ispirazione|a inspiração|вдохновение|灵感 (línggǎn)|インスピレーション (insupirēshon)|الإلهام
+mecénás|patron of the arts|der Mäzen|el mecenas|le mécène|il mecenate|o mecenas|меценат|赞助人 (zànzhùrén)|パトロン (patoron)|راعي الفنون
+allegória|allegory|die Allegorie|la alegoría|l'allégorie|l'allegoria|a alegoria|аллегория|寓言 (yùyán)|寓意 (gūi)|الحكاية الرمزية

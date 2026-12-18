@@ -1,0 +1,18 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+halánték|temple (head)|die Schläfe|la sien|la tempe|la tempia|a têmpora|висок|太阳穴 (tàiyángxué)|こめかみ (komekami)|الصدغ
+köldök|navel|der Bauchnabel|el ombligo|le nombril|l'ombelico|o umbigo|пупок|肚脐 (dùqí)|へそ (heso)|السرة
+boka|ankle|der Knöchel|el tobillo|la cheville|la caviglia|o tornozelo|лодыжка|脚踝 (jiǎohuái)|足首 (ashikubi)|الكاحل
+csukló|wrist|das Handgelenk|la muñeca|le poignet|il polso|o pulso|запястье|手腕 (shǒuwàn)|手首 (tekubi)|الرسغ
+könyök|elbow|der Ellbogen|el codo|le coude|il gomito|o cotovelo|локоть|肘 (zhǒu)|肘 (hiji)|المرفق
+tüdő|lung|die Lunge|el pulmón|le poumon|il polmone|o pulmão|лёгкое|肺 (fèi)|肺 (hai)|الرئة
+máj|liver|die Leber|el hígado|le foie|il fegato|o fígado|печень|肝 (gān)|肝臓 (kanzō)|الكبد
+vese|kidney|die Niere|el riñón|le rein|il rene|o rim|почка|肾 (shèn)|腎臓 (jinzō)|الكلية
+napforduló|solstice|die Sonnenwende|el solsticio|le solstice|il solstizio|o solstício|солнцестояние|至日 (zhìrì)|至点 (shiten)|الانقلاب الشمسي
+napfogyatkozás|eclipse|die Sonnenfinsternis|el eclipse|l'éclipse|l'eclissi|o eclipse|затмение|日食 (rìshí)|日食 (nisshoku)|الكسوف
+szakadék|abyss|der Abgrund|el abismo|l'abîme|l'abisso|o abismo|пропасть|深渊 (shēnyuān)|深淵 (shin'en)|الهاوية
+szirt|cliff|die Klippe|el acantilado|la falaise|la scogliera|a falésia|утёс|悬崖 (xuányá)|崖 (gake)|الجرف
+harmat|dew|der Tau|el rocío|la rosée|la rugiada|o orvalho|роса|露水 (lùshuǐ)|露 (tsuyu)|الندى
+dér|frost|der Raureif|la escarcha|le givre|la brina|a geada|иней|霜 (shuāng)|霜 (shimo)|الصقيع
+apály|low tide|die Ebbe|la marea baja|la marée basse|la bassa marea|a maré baixa|отлив|退潮 (tuìcháo)|干潮 (kanchō)|الجزر
+dagály|high tide|die Flut|la marea alta|la marée haute|l'alta marea|a maré alta|прилив|涨潮 (zhǎngcháo)|満潮 (manchō)|المد
+alkonyat|dusk|die Abenddämmerung|el anochecer|le crépuscule|il crepuscolo|o crepúsculo|сумерки|黄昏 (huánghūn)|夕暮れ (yūgure)|الغسق

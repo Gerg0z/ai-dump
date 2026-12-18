@@ -1,0 +1,26 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+őszibarack|peach|der Pfirsich|el melocotón|la pêche|la pesca|o pêssego|персик|桃子 (táozi)|桃 (momo)|الخوخ
+szilva|plum|die Pflaume|la ciruela|la prune|la prugna|a ameixa|слива|李子 (lǐzi)|プラム (puramu)|البرقوق
+málna|raspberry|die Himbeere|la frambuesa|la framboise|il lampone|a framboesa|малина|覆盆子 (fùpénzǐ)|ラズベリー (razuberī)|توت العليق
+borsó|pea|die Erbse|el guisante|le petit pois|il pisello|a ervilha|горох|豌豆 (wāndòu)|えんどう豆 (endōmame)|البازلاء
+bab|bean|die Bohne|la alubia|le haricot|il fagiolo|o feijão|фасоль|豆 (dòu)|豆 (mame)|الفاصوليا
+kukorica|corn|der Mais|el maíz|le maïs|il mais|o milho|кукуруза|玉米 (yùmǐ)|とうもろこし (tōmorokoshi)|الذرة
+gomba|mushroom|der Pilz|la seta|le champignon|il fungo|o cogumelo|гриб|蘑菇 (mógu)|きのこ (kinoko)|الفطر
+paprika (zöldség)|bell pepper|die Paprika|el pimiento|le poivron|il peperone|o pimentão|сладкий перец|甜椒 (tiánjiāo)|ピーマン (pīman)|الفلفل الحلو
+kolbász|sausage|die Wurst|la salchicha|la saucisse|la salsiccia|a salsicha|колбаса|香肠 (xiāngcháng)|ソーセージ (sōsēji)|النقانق
+sonka|ham|der Schinken|el jamón|le jambon|il prosciutto|o presunto|ветчина|火腿 (huǒtuǐ)|ハム (hamu)|لحم الخنزير
+joghurt|yogurt|der Joghurt|el yogur|le yaourt|lo yogurt|o iogurte|йогурт|酸奶 (suānnǎi)|ヨーグルト (yōguruto)|الزبادي
+tejszín|cream|die Sahne|la nata|la crème|la panna|o creme de leite|сливки|奶油 (nǎiyóu)|生クリーム (namakurīmu)|القشدة
+liszt|flour|das Mehl|la harina|la farine|la farina|a farinha|мука|面粉 (miànfěn)|小麦粉 (komugiko)|الدقيق
+ecet|vinegar|der Essig|el vinagre|le vinaigre|l'aceto|o vinagre|уксус|醋 (cù)|酢 (su)|الخل
+palacsinta|pancake|der Pfannkuchen|la tortita|la crêpe|la crespella|a panqueca|блин|煎饼 (jiānbing)|パンケーキ (pankēki)|الفطيرة
+keksz|biscuit|der Keks|la galleta|le biscuit|il biscotto|o biscoito|печенье|饼干 (bǐnggān)|ビスケット (bisuketto)|البسكويت
+ásványvíz|mineral water|das Mineralwasser|el agua mineral|l'eau minérale|l'acqua minerale|a água mineral|минеральная вода|矿泉水 (kuàngquánshuǐ)|ミネラルウォーター (mineraru wōtā)|المياه المعدنية
+csiga|snail|die Schnecke|el caracol|l'escargot|la lumaca|o caracol|улитка|蜗牛 (wōniú)|かたつむり (katatsumuri)|الحلزون
+bárány|lamb|das Lamm|el cordero|l'agneau|l'agnello|o cordeiro|ягнёнок|羊羔 (yánggāo)|子羊 (kohitsuji)|الحمل
+kakas|rooster|der Hahn|el gallo|le coq|il gallo|o galo|петух|公鸡 (gōngjī)|雄鶏 (ondori)|الديك
+szamár|donkey|der Esel|el burro|l'âne|l'asino|o burro|осёл|驴 (lǘ)|ロバ (roba)|الحمار
+papagáj|parrot|der Papagei|el loro|le perroquet|il pappagallo|o papagaio|попугай|鹦鹉 (yīngwǔ)|オウム (ōmu)|الببغاء
+denevér|bat|die Fledermaus|el murciélago|la chauve-souris|il pipistrello|o morcego|летучая мышь|蝙蝠 (biānfú)|コウモリ (kōmori)|الخفاش
+sün|hedgehog|der Igel|el erizo|le hérisson|il riccio|o ouriço|ёж|刺猬 (cìwei)|ハリネズミ (harinezumi)|القنفذ
+pingvin|penguin|der Pinguin|el pingüino|le manchot|il pinguino|o pinguim|пингвин|企鹅 (qǐ'é)|ペンギン (pengin)|البطريق
