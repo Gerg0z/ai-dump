@@ -481,7 +481,7 @@ function boom(el){
 function fxPoints(el, n){
   const m=$("main"), r=el.getBoundingClientRect(), mr=m.getBoundingClientRect(), s=document.createElement("span");
   s.className="fx"; s.textContent=`+${n}`; s.style.left=(r.left-mr.left+r.width*.72)+"px"; s.style.top=(r.top-mr.top-22)+"px";   // above the box, clear of the "right" label
-  m.appendChild(s); setTimeout(()=>s.remove(), 1000);
+  m.querySelectorAll(".fx").forEach(x=>x.remove()); m.appendChild(s); setTimeout(()=>s.remove(), 1000);
 }
 
 // ---------- seen questions (bitset, so practice rounds don't repeat) ----------
