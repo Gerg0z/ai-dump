@@ -1,4 +1,4 @@
-# urgeneralquiz
+# learnyourwords
 
 Nyelvtanuló app magyaroknak (és angolul vagy németül beszélőknek): 10 nyelv, több mint 12 000 szó B1, B2 és C1 szinten, azon belül témakörökre bontva (állatok, otthon, étel, utazás…).
 
@@ -11,7 +11,7 @@ Nyelvtanuló app magyaroknak (és angolul vagy németül beszélőknek): 10 nyel
 
 ## Megnyitás és telepítés
 
-Az app a GitHub Pages-en fut: `https://gerg0z.github.io/ai-dump/urgeneralquiz/`
+Az app a GitHub Pages-en fut: `https://gerg0z.github.io/ai-dump/learnyourwords/`
 
 - **iPhone:** Safariban Megosztás → „Főképernyőhöz adás”.
 - **Android:** Chrome menü → „Alkalmazás telepítése”.

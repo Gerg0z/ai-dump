@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>urgeneralquiz</title>
+<title>learnyourwords</title>
 <meta name="claude:search" content="Language-learning app for Hungarians: 10 languages (English, German, Spanish, French, Italian, Portuguese, Russian, Chinese, Japanese, Arabic), over 11,000 words at three levels, a daily language quiz, practice by language, party play with a code, duels, a feed of language facts with guess-the-word polls, mistakes review, XP, levels and streaks.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -278,7 +278,7 @@ nav .badge{position:absolute;top:5px;left:calc(50% + 6px);min-width:16px;height:
 
 <div class="app">
   <header>
-    <div class="logo">urgeneral<span>quiz</span></div>
+    <div class="logo">learnyour<span>words</span></div>
     <div class="hr">
       <span class="pill" id="lvl"></span>
       <button class="crsb" id="crsBtn"></button>
@@ -905,7 +905,7 @@ function openCourses(step, from){   // step: "list" | "from" | "to"
     el.querySelectorAll("[data-ci]").forEach(b => b.onclick = () => { el.hidden = true; switchCourse(+b.dataset.ci); });
     $("crsNew").onclick = () => openCourses("from");
   } else if (step==="from") {
-    el.innerHTML = `<div class="logo" style="text-align:center;font-size:28px;margin:8px 0 4px">urgeneral<span>quiz</span></div>
+    el.innerHTML = `<div class="logo" style="text-align:center;font-size:28px;margin:8px 0 4px">learnyour<span>words</span></div>
       <h2 class="sec" style="text-align:center">Milyen nyelven beszélsz?<br>Which language do you speak?<br>Welche Sprache sprichst du?</h2>
       <div style="display:grid;gap:8px">${Object.entries(FROM).map(([k,n])=>`<button class="choice" data-from="${k}"><b>${n}</b></button>`).join("")}</div>${close}`;
     el.querySelectorAll("[data-from]").forEach(b => b.onclick = () => openCourses("to", b.dataset.from));

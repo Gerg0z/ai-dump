@@ -34,7 +34,7 @@ page += """
 shutil.copy(HERE / "bank.json", OUT / "bank.json")
 
 (OUT / "manifest.webmanifest").write_text(json.dumps({
-    "name": "urgeneralquiz – nyelvtanulás", "short_name": "urgeneralquiz", "start_url": "./", "scope": "./",
+    "name": "learnyourwords – nyelvtanulás", "short_name": "learnyourwords", "start_url": "./", "scope": "./",
     "display": "standalone", "background_color": "#ffffff", "theme_color": "#2541ff", "lang": "hu",
     "icons": [{"src": f"icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)],
 }, ensure_ascii=False, indent=1))

@@ -1,6 +1,6 @@
 {
- "name": "urgeneralquiz – nyelvtanulás",
- "short_name": "urgeneralquiz",
+ "name": "learnyourwords – nyelvtanulás",
+ "short_name": "learnyourwords",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
