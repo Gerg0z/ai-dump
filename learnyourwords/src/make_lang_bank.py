@@ -55,11 +55,11 @@ rows = [(lvl, hu, ws, word_class(hu, ws), topic_of(f, n)) for lvl, f, n, hu, ws 
 assert all(sum(1 for r in rows if r[1] == w) == 1 for w in GROUP_OF), "hand-grouped word missing or doubled"
 print("word classes:", Counter(r[3] for r in rows))
 
-vocab = {l: {"A": [], "B": [], "C": []} for l in wc.LANGS}
+vocab = {l: {"A": [], "B": [], "C": [], "D": []} for l in wc.LANGS}
 for lvl, hu, ws, pos, top in rows:
     for l, w in ws.items():
         vocab[l][lvl].append([w, hu, pos, top])
-print("topics per level:", {lvl: dict(Counter(r[4] for r in rows if r[0] == lvl)) for lvl in "ABC"})
+print("topics per level:", {lvl: dict(Counter(r[4] for r in rows if r[0] == lvl)) for lvl in "ABCD"})
 for lang in vocab:
     for lvl, rs in vocab[lang].items():
         assert len({r[1] for r in rs}) == len(rs), (lang, lvl, "duplicate meaning")
