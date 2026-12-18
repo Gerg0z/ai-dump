@@ -144,6 +144,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .sc{font-size:clamp(44px,10vw,68px);font-weight:900;letter-spacing:-.04em;line-height:1;text-align:right}
 .pc:not(.on) .sc{font-size:clamp(34px,7vw,48px);color:#c7ccd4}
 .st{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route{display:flex;gap:4px;margin-top:6px}
+.route i{font-style:normal;font-weight:800;font-size:12px;padding:2px 7px;border-radius:7px;background:rgba(47,212,122,.14);color:var(--ok);border:1px solid rgba(47,212,122,.3)}
+.pc.on .route i{background:var(--ok);color:#06210f;border-color:var(--ok);font-size:13px;padding:3px 8px}
 .ctab{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .ctab table{width:100%;border-collapse:collapse;text-align:center;font-size:22px;font-weight:800}
 .ctab th,.ctab td{padding:7px 8px;border-bottom:1px solid var(--line)}
@@ -166,7 +169,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .tot{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
 .tot b{color:var(--ink);font-size:26px;font-weight:900}
 .hint{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(47,212,122,.08);border:1px solid rgba(47,212,122,.25);color:#bff3d6;font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.hint .co{display:inline-grid;place-items:center;min-width:46px;height:32px;padding:0 8px;border-radius:10px;background:var(--ok);color:#06210f;font-weight:900;font-size:15px}
+.hint .co{display:inline-grid;place-items:center;min-width:58px;height:40px;padding:0 10px;border-radius:12px;background:var(--ok);color:#06210f;font-weight:900;font-size:19px}
 .hint .lb{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ok);margin-right:4px}
 .msg{margin-top:8px;font-weight:600;color:var(--warn);min-height:1.5em;font-size:14px}
 .acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:6px}
@@ -350,7 +353,8 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   <h2 class="pagehead">Settings</h2>
   <div class="panel">
     <h3>Sound</h3>
-    <label class="chk" for="voice"><input id="voice" type="checkbox">Call out each dart and the score</label>
+    <label class="chk" for="voice"><input id="voice" type="checkbox">Caller: announce the score and the checkout</label>
+    <label for="lang">Caller language<select id="lang"><option value="en">English</option><option value="hu">Magyar</option></select></label>
   </div>
   <div class="panel">
     <h3>Camera</h3>

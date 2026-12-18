@@ -11,7 +11,7 @@ each dart automatically. No install: open it in the phone's browser.
 
 During a game it checks the board again whenever it's empty, so a bumped phone is
 followed automatically. Up to 4 players, unfinished games can be continued from the home screen or
-**My games**, and an optional voice calls out every dart and the score left.
+**My games**, and a caller announces each turn's score and the checkout route (English or Hungarian); the route is also shown under every player's score.
 Everything also works without the camera: tap **+ Dart**.
 
 ## Run it

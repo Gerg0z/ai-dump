@@ -5,8 +5,11 @@ const TEST = new URLSearchParams(location.search).has('test');
 const LS = k => { try { return JSON.parse(localStorage.getItem('dcam-' + k)); } catch (e) { return null; } };
 const SV = (k, v) => { try { localStorage.setItem('dcam-' + k, JSON.stringify(v)); } catch (e) {} };
 
-const CFG = Object.assign({sens:5, tip:'auto', dbg:false, voice:false, cam:'', zoom:1, players:2,
+const CFG = Object.assign({sens:5, tip:'auto', dbg:false, voice:true, cam:'', zoom:1, players:2,
   names:['Player 1', 'Player 2', 'Player 3', 'Player 4'], last:{}}, LS('cfg') || {});
+// the caller is on by default from this version on, in the phone's language when it is Hungarian
+if (!CFG.v2) { CFG.v2 = 1; CFG.voice = true; }
+if (!CFG.lang) CFG.lang = /^hu/i.test(navigator.language || '') ? 'hu' : 'en';
 const saveCfg = () => SV('cfg', CFG);
 
 /* ---------- calibration state ---------- */
@@ -49,7 +52,11 @@ function addDart(n, m, extra) {
   G.turn.push(Object.assign({n, m, v:n * m, l:lab(n, m)}, extra || {}));
   const e = pv();
   G.msg = e.bust ? 'Bust!' : '';
-  speak(words(lab(n, m)) + (e.bust ? '. Bust' : ''));
+  // X01 is called like on TV: the total after the third dart, not every dart
+  if (G.mode === 'x01') {
+    if (e.bust) { speak(SAY.bust()); G.called = true; }
+    else if (e.done && !e.win) { speak(SAY.total(sumV(G.turn))); G.called = true; }
+  } else speak(SAY.dart(lab(n, m)) + (e.bust ? '. ' + SAY.bust() : ''));
   if (extra && extra.ix != null) try { navigator.vibrate?.(35); } catch (er) {}
   const tot = sumV(G.turn);
   if (e.win) toast('Game shot!', 'acc');
@@ -63,17 +70,19 @@ function addDart(n, m, extra) {
 function endTurn() {
   const md = M(), who = G.names[G.cur], r = md.commit(G, G.turn) || {};
   G.turn = [];
-  if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(`Game shot. ${who} wins`); }
-  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(`Game shot. ${who} wins the leg`); }
+  const called = G.called; G.called = false;
+  if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(SAY.win(who)); }
+  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(SAY.leg(who)); }
   else {
     G.cur = (G.cur + 1) % G.names.length;
     if (G.cur === G.starter) G.round++;
     const w = md.roundEnd ? md.roundEnd(G) : null;
-    if (w != null) { G.over = w; speak(w < 0 ? 'Game over. It is a draw' : `Game over. ${G.names[w]} wins`); }
+    if (w != null) { G.over = w; speak(w < 0 ? SAY.draw() : SAY.over(G.names[w])); }
     else {
       G.msg = r.say ? `${who}: ${r.say}` : '';
-      const nx = md.next ? md.next(G) : (G.names.length > 1 ? `${G.names[G.cur]} to throw` : '');
-      speak([r.say, nx].filter(Boolean).join('. '));
+      const nx = G.mode === 'x01' ? SAY.require(G.names.length > 1 ? G.names[G.cur] : '', G.st.p[G.cur].score, G.st.dout)
+        : md.next ? SAY.tr(md.next(G)) : (G.names.length > 1 ? SAY.throws(G.names[G.cur]) : '');
+      speak([called ? '' : SAY.tr(r.say || ''), nx].filter(Boolean).join('. '));
     }
   }
   saveG(); render();
@@ -96,9 +105,47 @@ function undo() {
 }
 
 /* ---------- speech & status ---------- */
+/* the caller: English or Hungarian */
+const HU = () => CFG.lang === 'hu';
+const dartWord = l => HU()
+  ? (l === 'Bull' ? 'bull' : l === 'Miss' ? 'mellé' : l === '25' ? 'huszonöt' : l[0] === 'T' ? 'tripla ' + l.slice(1) : l[0] === 'D' ? 'dupla ' + l.slice(1) : l)
+  : words(l);
+const SAY = {
+  dart: dartWord,
+  total: t => HU() ? (t === 0 ? 'Nulla' : String(t)) : t === 180 ? 'One hundred and eighty!' : t === 0 ? 'No score' : String(t),
+  bust: () => HU() ? 'Besokallt, nincs pont' : 'Bust. No score',
+  win: who => HU() ? `Game shot! ${who} nyert` : `Game shot! ${who} wins`,
+  leg: who => HU() ? `Game shot! ${who} nyerte a leget` : `Game shot! ${who} wins the leg`,
+  draw: () => HU() ? 'Vége, döntetlen' : 'Game over. It is a draw',
+  over: who => HU() ? `Vége, ${who} nyert` : `Game over. ${who} wins`,
+  throws: who => HU() ? `${who} dob` : `${who} to throw`,
+  // "Anna, you require 141. Treble 20, treble 19, double 12"
+  require(who, left, dout) {
+    const co = left <= 170 ? checkout(left, 3) : null;
+    const head = HU() ? `${who ? who + ', ' : ''}${left} kell` : `${who ? who + ', you' : 'You'} require ${left}`;
+    return head + (co ? '. ' + co.map(dartWord).join(', ') : '');
+  },
+  // the few lines the training and party modes return, in Hungarian
+  tr(t) {
+    if (!HU() || !t) return t;
+    return t.replace(/^Bust$/, 'Besokallt').replace(/^(\d+) points$/, '$1 pont').replace(/^Next (bull|\d+)$/, 'Következő: $1')
+      .replace('Checked out. ', 'Kiszállt! ').replace('Missed. ', 'Nem sikerült. ').replace(/Next,? (target )?/, 'Következő cél: ')
+      .replace('Out of darts. ', 'Elfogyott a 9 nyíl. ').replace(/^(\d+) left$/, 'Még $1').replace(/^(\d+) scored$/, '$1 pont').replace(/^Halved$/, 'Felezve');
+  },
+};
+let voices = [];
+const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} };
+if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener?.('voiceschanged', loadVoices); }
 function speak(t) {
   if (!CFG.voice || !t || !window.speechSynthesis) return;
-  try { speechSynthesis.speak(new SpeechSynthesisUtterance(t)); } catch (e) {}
+  try {
+    const u = new SpeechSynthesisUtterance(t), lang = HU() ? 'hu' : 'en';
+    u.lang = HU() ? 'hu-HU' : 'en-GB';
+    const v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang + (lang === 'en' ? '-gb' : ''))) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+    if (v) u.voice = v;
+    u.rate = 1.02;
+    speechSynthesis.speak(u);
+  } catch (e) {}
 }
 let toastT = 0;
 function toast(t, kind) {
@@ -461,6 +508,7 @@ function renderHist() {
 
 function renderSet() {
   $('voice').checked = CFG.voice;
+  $('lang').value = CFG.lang; segify($('lang'));
   $('sens').value = CFG.sens; $('sensv').textContent = CFG.sens;
   $('tip').value = CFG.tip;
   $('dbg').checked = CFG.dbg;
@@ -483,7 +531,7 @@ function render() {
   }).join('');
   $('tt').textContent = sumV(G.turn);
   const live = G.over == null && G.leg == null;
-  const hint = live ? (e.done && !e.win ? 'Turn over. Pull your darts, or tap Next.' : md.hint(G, e)) : '';
+  const hint = live ? (e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
   const co = hint && hint.startsWith('Checkout: ') ? hint.slice(10).split(' · ') : null;
   $('hint').innerHTML = co ? '<span class="lb">Checkout</span>' + co.map(c => `<span class="co">${esc(c)}</span>`).join('') : esc(hint);
   $('hint').hidden = !hint;
@@ -635,7 +683,8 @@ $('ohome').addEventListener('click', () => show('home'));
 $('emptyb').addEventListener('click', () => { D.reset(); status('Empty board captured', 'ok'); });
 
 // settings
-$('voice').addEventListener('change', () => { CFG.voice = $('voice').checked; saveCfg(); if (CFG.voice) speak('Voice on'); });
+$('voice').addEventListener('change', () => { CFG.voice = $('voice').checked; saveCfg(); if (CFG.voice) speak(SAY.total(100)); });
+$('lang').addEventListener('change', () => { CFG.lang = $('lang').value; saveCfg(); speak(SAY.require('', 121, true)); });
 $('sens').addEventListener('input', () => { CFG.sens = +$('sens').value; $('sensv').textContent = CFG.sens; saveCfg(); });
 $('tip').addEventListener('change', () => { CFG.tip = $('tip').value; saveCfg(); });
 $('dbg').addEventListener('change', () => { CFG.dbg = $('dbg').checked; saveCfg(); });
@@ -654,7 +703,7 @@ if (!TEST) { loop(); finder(); }
 if (TEST) window.__dc = {
   use, show, findOnce, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
-  guidance, calBanner, look: () => look, gameFind, shown: () => shown,
+  guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   state: () => G, cal: () => cal, calOk: () => calOk,
 };

@@ -51,6 +51,8 @@ function coHint(left, dartsLeft) {
   return c ? 'Checkout: ' + c.join(' · ') : `No finish from ${left} with ${dartsLeft} dart${dartsLeft > 1 ? 's' : ''}`;
 }
 
+// checkout route under a player's score, when it can be finished in three darts
+const route = left => { const c = left <= 170 && left > 1 ? checkout(left, 3) : null; return c ? `<span class="route">${c.map(x => `<i>${x}</i>`).join('')}</span>` : ''; };
 // one player card: colour avatar, name and details, big score on the right
 const PCOL = ['#ff3b45', '#3d9bff', '#2fd47a', '#ffc53d'];
 const card = (G, i, big, sub, tag) =>
@@ -111,8 +113,8 @@ const MODES = {
     newLeg(G) { G.st.p.forEach(p => { p.score = G.st.start; p.last = null; }); },
     next: G => `${G.names[G.cur]}, you require ${G.st.p[G.cur].score}`,
     board: (G, pv) => G.st.p.map((p, i) => card(G, i, i === G.cur && G.over == null ? pv.left : p.score,
-      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}`, G.st.legsTo > 1 ? `Legs ${p.legs}` : '')).join(''),
-    hint: (G, pv) => G.st.dout && !pv.done ? coHint(pv.left, 3 - G.turn.length) : '',
+      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score), G.st.legsTo > 1 ? `Legs ${p.legs}` : '')).join(''),
+    hint: (G, pv) => !pv.done ? coHint(pv.left, 3 - G.turn.length) : '',
     result: G => G.st.p.map((p, i) => `${G.names[i]}: avg ${avg3(p.pts, p.thrown)}`).join(' · '),
   },
 
