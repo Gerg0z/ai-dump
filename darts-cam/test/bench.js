@@ -75,17 +75,18 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
         const r=Math.sqrt(rnd())*168,a=rnd()*360,[X,Y]=P(r,a),[n,m]=scoreAt(X,Y);
         const th=rr(-0.35,0.35),tilt=rr(0.08,0.4);const v=[Math.sin(th)*0.3,-tilt,1],vn=Math.hypot(...v);
         const dt={X,Y,dx:v[0]/vn,dy:v[1]/vn,dz:v[2]/vn,col:['#e23','#23e','#fd2','#2c4','#eee','#111'][Math.floor(rnd()*6)],fw:rr(0.6,1.1)};
-        const before=DC.state().turn.length;
+        const before=DC.state().turn.length;window.__sd=[];
         darts.push(dt);
         frame(darts,{wob:3});DC.step();frame(darts,{wob:-2});DC.step();
         const sts=[];for(let s=0;s<14;s++){frame(darts);DC.step();sts.push(document.querySelector('#s-game .status').textContent.slice(0,12));}
         const t=DC.state().turn;stot++;tot++;
         const got=t.length>before?t[t.length-1]:null;
         if(t.length>before+1){sfalse+=t.length-before-1;falseD+=t.length-before-1;}
-        if(!got){missed++;bad.push(lab(n,m)+'->none['+[...new Set(sts)].join('/')+' r'+r.toFixed(0)+' t'+t.length+']');}
+        if(!got){missed++;bad.push('{'+window.__sd.join(' ')+'}'+lab(n,m)+'->none['+[...new Set(sts)].join('/')+' r'+r.toFixed(0)+' t'+t.length+']');}
         else if(got.l===lab(n,m)){ok++;sok++;}
         else {const[gx,gy]=ap(homog(DC.cal(),CAL_B),got.ix,got.iy);const e=Math.hypot(gx-X,gy-Y);if(e<8)near++;const t0=tf(X,Y),t1=tf(X+dt.dx*100,Y+dt.dy*100,dt.dz*100),tl=[t1[0]-t0[0],t1[1]-t0[1]],tn=Math.hypot(...tl)||1,gv=[got.ix*720+280-t0[0],got.iy*720-t0[1]];
-          bad.push(lab(n,m)+'->'+got.l+'('+e.toFixed(0)+'mm a'+((gv[0]*tl[0]+gv[1]*tl[1])/tn).toFixed(0)+' p'+((gv[0]*-tl[1]+gv[1]*tl[0])/tn).toFixed(0)+' L'+tn.toFixed(0)+')');}
+          if(window.__gdbg&&e>=8){const o=document.createElement('canvas');o.width=o.height=240;const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(cv,t0[0]-40,t0[1]-40,80,80,0,0,240,240);const dot=(px,py,c)=>{ox.fillStyle=c;ox.fillRect((px-t0[0]+40)*3-2,(py-t0[1]+40)*3-2,5,5);};dot(t0[0],t0[1],'#0f0');dot(got.ix*720+280,got.iy*720,'#f00');window.__shots.push(o.toDataURL());}
+          bad.push((t.length>before+1?'{'+t.slice(before).map(d=>d.l+'@'+[d.ix*720+280-t0[0],d.iy*720-t0[1]].map(v=>v.toFixed(0))).join(' ')+'}':'')+lab(n,m)+'->'+got.l+'('+e.toFixed(0)+'mm a'+((gv[0]*tl[0]+gv[1]*tl[1])/tn).toFixed(0)+' p'+((gv[0]*-tl[1]+gv[1]*tl[0])/tn).toFixed(0)+' L'+tn.toFixed(0)+')');}
       }
       // takeout: hand reaches in, darts removed, hand leaves
       const hp=[tf(0,0)[0]+rr(-60,60),tf(0,0)[1]+rr(-60,60),rr(90,150),rr(-1,1)];

@@ -401,7 +401,7 @@ function boardCal(f, w, h) {
    opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
 function makeDetector(opt) {
   const PW = 480, STABLE = 4, MINPX = 25;
-  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null;
+  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null;
 
   function size(w, h) {
     PH = Math.round(PW * h / w); N = PW * PH;
@@ -427,7 +427,7 @@ function makeDetector(opt) {
     reset();
   }
   let blocked = false;
-  function reset() { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; }
+  function reset() { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; }
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
@@ -554,22 +554,40 @@ function makeDetector(opt) {
     // detected end with a lower threshold, up to about a quarter of the dart's length
     if (g && r) {
       const atA = tip === A, other = atA ? B : A, L = Math.hypot(tip[0] - other[0], tip[1] - other[1]) || 1;
-      const ux2 = (tip[0] - other[0]) / L, uy2 = (tip[1] - other[1]) / L, T2 = opt.thr() * 0.45, off = (g.mean || 0) - (r.mean || 0);
-      let last = 0, miss = 0;
-      for (let k = 1; k <= L * 0.25 && miss <= 2; k++) {
-        let hit = false;
-        for (const s of [-1, 0, 1]) {
-          const x = Math.round(tip[0] + ux2 * k - uy2 * s), y = Math.round(tip[1] + uy2 * k + ux2 * s);
+      // the wide flight pulls a whole-dart fit off the shaft: take the direction from the half next to the point
+      let ux2 = (tip[0] - other[0]) / L, uy2 = (tip[1] - other[1]) / L;
+      {
+        let n = 0, ax = 0, ay = 0, qxx = 0, qyy = 0, qxy = 0;
+        best.forEach((j, k) => { if (atA ? ts[k] <= tmin + len * 0.5 : ts[k] >= tmax - len * 0.5) { const x = j % PW, y = (j / PW) | 0; n++; ax += x; ay += y; qxx += x*x; qyy += y*y; qxy += x*y; } });
+        if (n > 15) {
+          ax /= n; ay /= n; qxx = qxx / n - ax*ax; qyy = qyy / n - ay*ay; qxy = qxy / n - ax*ay;
+          const t2 = 0.5 * Math.atan2(2*qxy, qxx - qyy);
+          let vx = Math.cos(t2), vy = Math.sin(t2);
+          if (vx * ux2 + vy * uy2 < 0) { vx = -vx; vy = -vy; }
+          if (vx * ux2 + vy * uy2 > Math.cos(15 * Math.PI / 180)) { ux2 = vx; uy2 = vy; }
+        }
+      }
+      const T2 = opt.thr() * 0.45, off = (g.mean || 0) - (r.mean || 0);
+      // how far to look: a quarter of what was found, or the length of a point as the camera
+      // pose says it shows up here (only part of a dart may have been found)
+      let reach = L * 0.25;
+      { const tf = opt.tail && opt.tail(), d = tf && tf((tip[0] + .5) / PW, (tip[1] + .5) / PH); if (d) reach = Math.max(reach, Math.min(PW * 0.12, 32 * d[2] * PW)); }
+      // gaps are allowed: the point crosses wires and ring edges, where the threshold is higher
+      let last = 0, miss = 0, lat = 0, lastLat = 0;
+      for (let k = 1; k <= reach && miss <= Math.max(4, L * 0.06); k++) {
+        let hs = 0, hn = 0;
+        for (const s of [-2, -1, 0, 1, 2]) {
+          const ls = lat + s, x = Math.round(tip[0] + ux2 * k - uy2 * ls), y = Math.round(tip[1] + uy2 * k + ux2 * ls);
           if (x < 1 || y < 1 || x >= PW - 1 || y >= PH - 1) continue;
           const i = y * PW + x, d = g[i] - r[i] - off, dc = g.c[i] - r.c[i] - (g.cmean - r.cmean);
-          if (d > T2 + 0.4 * r.edge[i] || d < -T2 - 0.4 * r.edge[i]) hit = true;
-          if (Math.abs(dc) > T2 * 0.8 + 0.4 * r.cedge[i]) hit = true;
+          if (d > T2 + 0.4 * r.edge[i] || d < -T2 - 0.4 * r.edge[i] || Math.abs(dc) > T2 * 0.8 + 0.4 * r.cedge[i]) { hs += ls; hn++; }
         }
-        if (hit) { last = k; miss = 0; } else miss++;
+        // follow the point sideways a little, but never far from the line
+        if (hn) { last = k; miss = 0; lastLat = hs / hn; lat = Math.max(-2, Math.min(2, lat * 0.5 + lastLat * 0.5)); } else miss++;
       }
-      tip = [tip[0] + ux2 * last, tip[1] + uy2 * last];
+      tip = [tip[0] + ux2 * last - uy2 * lastLat, tip[1] + uy2 * last + ux2 * lastLat];
     }
-    lastBlob = {A, B};
+    lastBlob = {A, B, n:best.length};
     return [(tip[0] + .5) / PW, (tip[1] + .5) / PH];
   }
   function step(src, crop) {
@@ -578,7 +596,7 @@ function makeDetector(opt) {
     if (!ref) { ref = empty = prev = g; stable = 0; opt.status('Watching', 'ok'); return; }
     const mv = count(g, prev, null, true);
     prev = g;
-    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; opt.status('Movement…'); return; }
+    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; lastDart = null; opt.status('Movement…'); return; }
     stable++;
     if (stable === STABLE) evaluate(g);
     // still blocked after ~1.5 s of no movement: that is the scene now (or the start
@@ -612,7 +630,17 @@ function makeDetector(opt) {
     }
     const t = locate(bin, g, ref);
     ref = g;
-    if (t) opt.onDart(t[0], t[1]); else opt.status('Watching', 'ok');
+    // more of the same dart showing up while nothing moved (its shaft or flight, a shadow):
+    // a new dart flies in, and it isn't hidden along the last one's line
+    if (t && lastDart && lastBlob) {
+      const [a, b, pn] = lastDart, ux = b[0] - a[0], uy = b[1] - a[1], n = Math.hypot(ux, uy) || 1;
+      const off = p => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux) / n;
+      const along = p => ((p[0] - a[0]) * ux + (p[1] - a[1]) * uy) / (n * n);
+      const inside = p => along(p) > -0.35 && along(p) < 1.35;
+      if (Math.max(off(lastBlob.A), off(lastBlob.B)) < 4 + n * 0.08 && inside(lastBlob.A) && inside(lastBlob.B) && lastBlob.n < pn * 0.6) { opt.status('Watching', 'ok'); return; }
+    }
+    if (t) { opt.onDart(t[0], t[1]); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; }
+    else opt.status('Watching', 'ok');
   }
   function drift(g) {
     const blend = a => {
