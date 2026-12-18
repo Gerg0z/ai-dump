@@ -51,9 +51,11 @@ function coHint(left, dartsLeft) {
   return c ? 'Checkout: ' + c.join(' · ') : `No finish from ${left} with ${dartsLeft} dart${dartsLeft > 1 ? 's' : ''}`;
 }
 
-// one player card
+// one player card: colour avatar, name and details, big score on the right
+const PCOL = ['#ff3b45', '#3d9bff', '#2fd47a', '#ffc53d'];
 const card = (G, i, big, sub, tag) =>
-  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}"><div class="nm">${esc(G.names[i])}${tag ? `<span>${tag}</span>` : ''}</div><div class="sc">${big}</div><div class="st">${sub}</div></div>`;
+  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}" style="--pc:${PCOL[i % 4]}"><div class="av">${esc((G.names[i] || '?').trim().charAt(0).toUpperCase() || '?')}</div>` +
+  `<div><div class="nm">${esc(G.names[i])}${tag ? `<span>${tag}</span>` : ''}</div><div class="st">${sub}</div></div><div class="sc">${big}</div></div>`;
 
 // index of the highest score, or -1 for a tie
 function best(arr) {

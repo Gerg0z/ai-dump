@@ -111,7 +111,103 @@ function findBoard(px, w, h) {
   if (lo / hi < 0.3 || hi < w * 0.06 || hi > w * 1.2) return null;
   fit.quality = used / RAYS;
   fit.rot = findRotation(px, w, h, fit);
+  fit.persp = perspective(px, col, w, h, fit);
   return fit;
+}
+
+/* ---------- perspective calibration ----------
+   Seen from the side, the board is a circle in perspective: the outer edge of the
+   double ring is still an ellipse, but the bullseye is no longer at its centre and
+   the near half looks bigger. With the ellipse (as a conic), the bullseye and the
+   colour pattern, the full homography follows:
+   - the polar of the bullseye is the image of the line at infinity;
+   - perpendicular diameters meet that line in points conjugate w.r.t. the conic;
+   so any image direction through the bullseye gives four points 90° apart on the
+   ring, and the colour pattern picks the direction that matches the board. */
+function conicOf(f) {
+  const c = Math.cos(f.th), s = Math.sin(f.th), ia = 1 / (f.a * f.a), ib = 1 / (f.b * f.b);
+  const A = c*c*ia + s*s*ib, B = c*s*(ia - ib), C = s*s*ia + c*c*ib;
+  const D = -(A*f.cx + B*f.cy), E = -(B*f.cx + C*f.cy), F = A*f.cx*f.cx + 2*B*f.cx*f.cy + C*f.cy*f.cy - 1;
+  return [[A, B, D], [B, C, E], [D, E, F]];
+}
+const mv = (M, v) => [M[0][0]*v[0] + M[0][1]*v[1] + M[0][2]*v[2], M[1][0]*v[0] + M[1][1]*v[1] + M[1][2]*v[2], M[2][0]*v[0] + M[2][1]*v[1] + M[2][2]*v[2]];
+const cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+
+// the bullseye: centre of the red/green pixels in a small window, refined a few times
+function findBull(col, w, h, f) {
+  let x = f.cx, y = f.cy;
+  const R = Math.max(f.a, f.b) * 0.11;
+  for (let it = 0; it < 4; it++) {
+    let sx = 0, sy = 0, n = 0;
+    for (let yy = Math.max(0, Math.floor(y - R)); yy <= Math.min(h - 1, Math.ceil(y + R)); yy++)
+      for (let xx = Math.max(0, Math.floor(x - R)); xx <= Math.min(w - 1, Math.ceil(x + R)); xx++)
+        if (col[yy*w + xx] && (xx - x) ** 2 + (yy - y) ** 2 <= R * R) { sx += xx; sy += yy; n++; }
+    if (n < 6) return null;
+    x = sx / n; y = sy / n;
+  }
+  return [x + 0.5, y + 0.5];
+}
+
+function perspective(px, col, w, h, f) {
+  const bull = findBull(col, w, h, f);
+  if (!bull) return null;
+  const C = conicOf(f), B0 = [bull[0], bull[1], 1], L = mv(C, B0);   // L: image of the line at infinity
+  if (dot(B0, L) >= 0) return null;                                   // bullseye must be inside the ellipse
+  const end = d => {   // where the ray from the bullseye in direction d meets the ellipse
+    const D = [d[0], d[1], 0], a = dot(D, mv(C, D)), b = 2 * dot(D, mv(C, B0)), c = dot(B0, L);
+    const t = (-b + Math.sqrt(Math.max(0, b*b - 4*a*c))) / (2 * a);
+    return [B0[0] + t * d[0], B0[1] + t * d[1]];
+  };
+  const pts4 = psi => {
+    const d = [Math.cos(psi), Math.sin(psi)];
+    const v = cross(cross(B0, [d[0], d[1], 0]), L);            // vanishing point of this diameter
+    const v2 = cross(L, mv(C, v));                            // conjugate direction (perpendicular on the board)
+    let d2 = [v2[0] - v2[2] * B0[0], v2[1] - v2[2] * B0[1]];
+    const n2 = Math.hypot(d2[0], d2[1]) || 1;
+    d2 = [d2[0] / n2, d2[1] / n2];
+    if (d[0] * d2[1] - d[1] * d2[0] < 0) d2 = [-d2[0], -d2[1]];   // keep clockwise order
+    return [end(d), end(d2), end([-d[0], -d[1]]), end([-d2[0], -d2[1]])];
+  };
+  const colour = (x, y) => {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+    const j = (y * w + x) * 4, r = px[j], g = px[j+1], b = px[j+2];
+    return r > 80 && r > g * 1.5 && r > b * 1.4 ? 1 : g > 60 && g > r * 1.2 && g > b * 1.05 ? 2 : 0;
+  };
+  const S = [];
+  for (let i = 0; i < 20; i++) for (const o of [-7.5, -4, 0, 4, 7.5]) for (const r of [103, 166]) S.push([P(r, i * 18 + o), i % 2 ? 2 : 1]);
+  const cand = [];
+  for (let k = 0; k < 360; k++) {
+    const psi = k * Math.PI / 180, H = homog(CAL_B, pts4(psi));
+    if (!H.every(Number.isFinite)) { cand.push({k, s:-1}); continue; }
+    let s = 0;
+    for (const [[bx, by], want] of S) { const [x, y] = ap(H, bx, by); if (colour(x, y) === want) s++; }
+    const [ux, uy] = ap(H, 0, -120), up = Math.atan2(ux - bull[0], -(uy - bull[1])) * 180 / Math.PI;
+    cand.push({k, s, up});
+  }
+  // best-scoring directions form clusters 36° apart; take the cluster whose "20" is nearest the top
+  const top = Math.max(...cand.map(c => c.s));
+  if (top < S.length * 0.5) return null;
+  const good = cand.filter(c => c.s >= top - 2).map(c => c.k), clusters = [];
+  for (const k of good) {
+    const last = clusters[clusters.length - 1];
+    if (last && k - last[last.length - 1] <= 2) last.push(k); else clusters.push([k]);
+  }
+  if (clusters.length > 1 && 360 - clusters[clusters.length - 1].at(-1) + clusters[0][0] <= 2) clusters[0] = clusters.pop().concat(clusters[0].map(k => k + 360));
+  let best = null;
+  for (const cl of clusters) {
+    const psi = cl.reduce((a, b) => a + b, 0) / cl.length * Math.PI / 180, pts = pts4(psi), H = homog(CAL_B, pts);
+    const [ux, uy] = ap(H, 0, -120), up = Math.abs(Math.atan2(ux - bull[0], -(uy - bull[1])) * 180 / Math.PI);
+    if (!best || up < best.up) best = {up, pts, H};
+  }
+  if (!best || best.up > 25) return null;
+  // how the board sits in the picture: near half bigger on the camera's side
+  const H = best.H, dist = (bx, by) => { const [x, y] = ap(H, bx, by); return Math.hypot(x - bull[0], y - bull[1]); };
+  const wd = Math.hypot(...[0, 1].map(i => ap(H, 170, 0)[i] - ap(H, -170, 0)[i]));
+  const ht = Math.hypot(...[0, 1].map(i => ap(H, 0, 170)[i] - ap(H, 0, -170)[i]));
+  return {pts:best.pts.map(([x, y]) => [x / w, y / h]), bull:[bull[0] / w, bull[1] / h],
+    side:dist(-170, 0) / dist(170, 0), squash:wd / ht, tilt:dist(0, -170) / dist(0, 170)};
 }
 
 // The rings alternate red (even segments: 20, 18, 13 …) and green, which repeats

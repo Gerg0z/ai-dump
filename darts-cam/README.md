@@ -12,7 +12,7 @@ each dart automatically. No install: open it in the phone's browser.
 During a game it checks the board again whenever it's empty, so a bumped phone is
 followed automatically. Up to 4 players, unfinished games can be continued from the home screen or
 **My games**, and an optional voice calls out every dart and the score left.
-Everything also works without the camera: tap **Enter dart**.
+Everything also works without the camera: tap **+ Dart**.
 
 ## Run it
 
@@ -26,13 +26,14 @@ Locally: `npx serve .` in the repository and open `http://localhost:3000/darts-c
 
 ## Setting up the camera
 
-1. Fix the phone on a stand beside or above the board, about 45° off the front,
-   so darts show as lines. Straight in front, darts are seen end-on.
+1. Fix the phone on a stand to the **left of the board**, about 40° to the side
+   (30–55° works), 60–100 cm away, roughly at board height. You throw from the front,
+   so you never block it, and darts show as lines instead of end-on.
 2. Start a game with **Score with the camera** on. The calibration screen shows a
    square viewfinder and finds the board by itself (by its red and green rings; it
-   assumes the 20 is at the top). It marks only the bullseye and tells you live how
-   to aim the camera: which way to turn it, closer or further, or whether the angle
-   is too steep. When the bullseye sits in the middle circle and the banner turns
+   assumes the 20 is at the top) and works out the perspective of the side view. It
+   marks only the bullseye and tells you live how to place the camera: which way to
+   turn it, move it to the left of the board, more to the front, closer or further. When the bullseye sits in the middle circle and the banner turns
    green, tap **Play**. (**Adjust by hand** lets you drag four dots instead.)
 3. Throw. Once a dart stops moving its score appears; pull your darts and the turn
    passes on. Tap a dart's score to fix it.
@@ -40,7 +41,10 @@ Locally: `npx serve .` in the repository and open `http://localhost:3000/darts-c
 ## How it works
 
 - `js/vision.js`: board finding (colour mask → ellipse fit of the double ring →
-  rotation from the red/green pattern), a 4-point homography from picture to board,
+  bullseye → full perspective from the ellipse and the bullseye: the bullseye's polar
+  line is the image of the line at infinity, so perpendicular board diameters are
+  found as conjugate directions → rotation from the red/green pattern), a 4-point
+  homography from picture to board,
   and the dart detector (compare still frames, take the changed pixels as the new
   dart, find its thin end, map it onto the board).
 - `js/modes.js`: rules for each game.

@@ -3,171 +3,255 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c1511">
+<meta name="theme-color" content="#0a0c0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Darts cam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c1511;--panel:#16241d;--panel2:#1c2e25;--line:#2a3d33;--ink:#f3ead2;--mute:#b3ae99;--red:#d8322f;--grn:#1f8f4e;--cream:#efe2bd;--teal:#2bb5a8;--blue:#4b8df0;--gold:#e8b23a}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#0a0c0f;--bg2:#0e1115;--card:#14171c;--card2:#1b1f26;--card3:#232833;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
+  --ink:#f2f4f7;--mute:#8b93a1;--dim:#5d6470;--acc:#ff3b45;--acc2:#ff6a4d;--ok:#2fd47a;--warn:#ffc53d;--blue:#3d9bff;--vio:#a37bff;
+  --r:20px;--r2:14px;--sh:0 10px 30px rgba(0,0,0,.35);--grad:linear-gradient(135deg,#ff3b45,#ff7a45)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-h1,h2,h3,.sc,.chip,.kp button,.mc b,.brand{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05}
-h2{margin:0;font-size:34px}
-button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--mute)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
-button:disabled{opacity:.4;cursor:default}
-button.pri{background:var(--red);border-color:var(--red);color:#fff}
-button.on{background:var(--cream);color:#1a1712;border-color:var(--cream)}
-.wrap{max-width:1100px;margin:0 auto;padding:12px 16px 110px}
-.pill{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
-.pill.ok{color:#fff;background:var(--grn);border-color:var(--grn)}
-.pill.warn{color:#1a1712;background:var(--cream);border-color:var(--cream)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;overflow-x:clip;-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  background-image:radial-gradient(1200px 500px at 85% -10%,rgba(255,59,69,.10),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(61,155,255,.07),transparent 60%);background-attachment:fixed}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.1}
+h2{margin:0;font-size:26px;font-weight:800}
+button{font:600 15px Inter,sans-serif;min-height:46px;padding:0 16px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--card2);color:var(--ink);cursor:pointer;transition:transform .12s,background .15s,border-color .15s,opacity .15s}
+button:active:not(:disabled){transform:scale(.97)}
+@media(hover:hover){button:hover:not(:disabled){border-color:rgba(255,255,255,.25)}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+button.pri{background:var(--grad);border:0;color:#fff;box-shadow:0 8px 24px rgba(255,59,69,.28)}
+button.on{background:var(--ink);color:#0a0c0f;border-color:var(--ink)}
+button.ghost{background:none;border-color:transparent;color:var(--mute)}
+.wrap{max-width:1100px;margin:0 auto;padding:4px 18px 120px}
+.pill{font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:inline-flex;align-items:center;gap:6px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8;flex:none}
+.pill.ok{color:var(--ok);background:rgba(47,212,122,.1);border-color:rgba(47,212,122,.25)}
+.pill.warn{color:var(--warn);background:rgba(255,197,61,.1);border-color:rgba(255,197,61,.25)}
+.screen{animation:fade .28s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:26px 2px 10px}
 
 /* header + tabs */
-#top{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:1100px;margin:0 auto}
-.brand{font-size:34px;font-weight:700;display:flex;align-items:center;gap:10px;margin:0}
-.brand svg{width:40px;height:40px}
-#tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#08100c;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:3}
-#tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mute);min-height:54px;padding:4px}
-#tabs button svg{width:26px;height:26px}
-#tabs button.on{color:var(--red)}
+#top{display:flex;align-items:center;gap:12px;padding:16px 18px 6px;max-width:1100px;margin:0 auto}
+.brand{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px;margin:0;letter-spacing:-.02em}
+.brand svg{width:34px;height:34px;filter:drop-shadow(0 4px 12px rgba(255,59,69,.35))}
+.brand em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#top .sp{flex:1}
+#top .ib{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border-color:var(--line)}
+#top .ib svg{width:20px;height:20px}
+#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  background:rgba(20,23,28,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line2);border-radius:22px;padding:6px;z-index:3;box-shadow:var(--sh)}
+#tabs button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--mute);min-height:52px;padding:4px;border-radius:16px}
+#tabs button svg{width:22px;height:22px}
+#tabs button.on{color:var(--ink);background:rgba(255,255,255,.08)}
+#tabs button.on svg{color:var(--acc)}
 
 /* home */
-.resume{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:16px}
-.resume .row{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px}
-.live{color:var(--red);font-weight:600}
-.live::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px}
-.resume h3{margin:0;font-size:30px}
+.hello{margin:14px 2px 18px}
+.hello h2{font-size:34px;font-weight:900;letter-spacing:-.035em}
+.hello p{margin:4px 0 0;color:var(--mute)}
+.resume{position:relative;overflow:hidden;background:linear-gradient(135deg,#1d1416,#14171c 60%);border:1px solid rgba(255,59,69,.25);border-radius:var(--r);padding:18px;display:grid;gap:10px;margin-bottom:8px;box-shadow:var(--sh)}
+.resume .row{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:13px}
+.live{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;box-shadow:0 0 0 0 rgba(255,59,69,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,59,69,0)}100%{box-shadow:0 0 0 0 rgba(255,59,69,0)}}
+.resume h3{margin:0;font-size:26px;font-weight:800}
 .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 .modes{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.mc{position:relative;text-align:left;display:grid;align-content:start;gap:6px;padding:18px;min-height:150px;border-radius:18px;border:1px solid;overflow:hidden;font-weight:400}
-.mc b{font-size:clamp(40px,7vw,60px);font-weight:700}
-.mc span{color:var(--ink);opacity:.85;font-size:15px;line-height:1.35;position:relative}
-.mc svg{position:absolute;right:-18px;bottom:-18px;width:120px;height:120px;opacity:.22}
-.mc.x01{background:#2a1110;border-color:#5a1f1c}.mc.x01 b{color:#ff5a4f}
-.mc.cri{background:#0f2418;border-color:#1e5634}.mc.cri b{color:#3fd17a}
-.mc.trn{background:#0b2422;border-color:#1b4f4a}.mc.trn b{color:var(--teal)}
-.mc.par{background:#2a210c;border-color:#5a4718}.mc.par b{color:var(--gold)}
-.list{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.li{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:0;background:none;padding:12px 16px;min-height:64px;border-bottom:1px solid var(--line);font-weight:400}
+@media(min-width:760px){.modes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mc{position:relative;text-align:left;display:grid;align-content:end;gap:4px;padding:16px;min-height:168px;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;font-weight:400;background:var(--card)}
+.mc::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0%,var(--c),transparent 62%);opacity:.32;pointer-events:none}
+.mc b{font-size:24px;font-weight:800;letter-spacing:-.02em;position:relative}
+.mc span{color:var(--mute);font-size:13px;line-height:1.4;position:relative}
+.mc svg{position:absolute;right:14px;top:14px;width:44px;height:44px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.mc.x01{--c:#ff3b45}.mc.cri{--c:#2fd47a}.mc.trn{--c:#3d9bff}.mc.par{--c:#ffc53d}
+.mc.x01,.mc.par{grid-column:span 2}.mc.par{min-height:120px}
+.mc.x01{min-height:150px;background:linear-gradient(135deg,#2a1215,#14171c 70%)}
+@media(min-width:760px){.mc.x01,.mc.par{grid-column:span 1;min-height:168px}}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.li{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:0;background:none;padding:12px 16px;min-height:66px;border-bottom:1px solid var(--line);font-weight:400}
 .li:last-child{border-bottom:0}
-.li i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-style:normal;background:var(--panel2)}
-.li i svg{width:24px;height:24px}
-.li span{flex:1}.li b{display:block;font-weight:600}.li small{color:var(--mute);font-size:14px}
-.li::after{content:"›";color:var(--mute);font-size:24px}
+.li i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;background:var(--card3)}
+.li i svg{width:20px;height:20px}
+.li span{flex:1}.li b{display:block;font-weight:600}.li small{color:var(--mute);font-size:13px}
+.li::after{content:"";width:8px;height:8px;border-right:2px solid var(--dim);border-top:2px solid var(--dim);transform:rotate(45deg);margin-right:4px}
 
 /* sub bars */
-.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
-.bar h2{font-size:28px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.icon{width:44px;padding:0;display:grid;place-items:center;border:0;background:none}
-.icon svg{width:26px;height:26px}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;z-index:2;background:rgba(10,12,15,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar h2{font-size:18px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.icon{width:42px;min-height:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);border-radius:50%}
+.icon svg{width:20px;height:20px}
 
 /* camera */
-.camwrap{position:relative;background:#000;border-radius:14px;overflow:hidden}
+.camwrap{position:relative;background:#000;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line)}
 #view{display:block;width:100%;height:auto;touch-action:none}
-.camoff{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:16px;background:radial-gradient(circle at 50% 40%,#1d3328,#08100c)}
-.camoff div{display:grid;gap:10px;justify-items:center;max-width:360px}
+.camoff{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 35%,#1b2029,#0a0c0f)}
+.camoff div{display:grid;gap:12px;justify-items:center;max-width:340px}
 .camoff p{margin:0;color:var(--mute);font-size:14px}
-.banner{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:12px}
-.banner.warn{border-color:#a88a1c;background:#231d08}
-.banner.ok{border-color:var(--grn);background:#0d2116}
-.banner svg{flex:none;width:30px;height:30px}
-.banner{min-height:76px;font-size:16px}
-.zoom{display:flex;align-items:center;gap:12px;margin:14px 0}
-.zoom input{flex:1;accent-color:var(--red);min-height:36px}
-.zoom b{font-family:"Barlow Condensed",sans-serif;font-size:22px;width:3em;text-align:right}
-.note{color:var(--mute);font-size:14px;text-align:center;margin:12px 0}
-.stack{display:grid;gap:10px}
-.stack .pri{min-height:56px;font-size:20px}
-
-.calbody{max-width:560px;margin:0 auto;padding:14px 16px 30px}
-.square{aspect-ratio:1/1;border-radius:4px}
+.camoff svg{width:54px;height:54px;color:var(--dim)}
+.banner{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:var(--r2);padding:12px 14px;margin-bottom:12px;min-height:72px;font-size:15px;font-weight:500;transition:background .25s,border-color .25s}
+.banner.warn{border-color:rgba(255,197,61,.3);background:linear-gradient(90deg,rgba(255,197,61,.1),rgba(255,197,61,.03))}
+.banner.ok{border-color:rgba(47,212,122,.35);background:linear-gradient(90deg,rgba(47,212,122,.12),rgba(47,212,122,.03))}
+.banner #calicon{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05)}
+.banner svg{width:24px;height:24px;display:block}
+.zoom{display:flex;align-items:center;gap:12px;margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:6px 14px}
+.zoom svg{flex:none;color:var(--mute)}
+.zoom b{font-size:15px;width:3.2em;text-align:right;font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;width:100%;height:36px;background:none;accent-color:var(--acc)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:var(--card3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:var(--card3)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
+.note{color:var(--mute);font-size:13px;text-align:center;margin:12px 0}
+.stack{display:grid;gap:8px}
+.stack .pri{min-height:56px;font-size:17px}
+.calbody{max-width:540px;margin:0 auto;padding:14px 16px 30px}
+.square{aspect-ratio:1/1}
 .square .camoff{aspect-ratio:auto;height:100%}
-.flip{position:absolute;top:12px;right:12px;width:52px;height:44px;padding:0;display:grid;place-items:center;background:rgba(10,20,14,.75);border:2px solid #3fd17a;color:#3fd17a;border-radius:10px}
-.flip svg{width:24px;height:24px}
-.linkb{display:block;margin:0 auto;border:0;background:none;color:var(--mute);text-decoration:underline;font-weight:400;font-size:15px}
+.flip{position:absolute;top:12px;right:12px;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;background:rgba(10,12,15,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:50%}
+.flip svg{width:20px;height:20px}
+.linkb{display:block;margin:0 auto;border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-weight:500;font-size:14px}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
-button.ghost{background:none}
-#banner-icon{flex:none}
-#calicon svg{display:block}
-#gameview{max-width:min(100%,58vh);margin:0 auto}
+.setup-tip{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;margin:12px 0}
+.setup-tip svg{flex:none;width:92px;height:72px}
+.setup-tip b{display:block;font-size:14px}
+.setup-tip span{color:var(--mute);font-size:13px;line-height:1.4}
+#gameview{max-width:min(100%,56vh);margin:0 auto}
+
 /* game */
-.game{display:grid;gap:14px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;max-width:1300px;margin:0 auto;padding:12px 12px 40px}
+.game{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;max-width:1200px;margin:0 auto;padding:14px 14px 40px}
 @media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
-.camrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.warnline{color:var(--cream);font-size:14px;margin:8px 0 0}
-#sb{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.pc{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px}
-.pc.on{background:var(--cream);border-color:var(--cream);color:#1a1712}
-.pc.on .st{color:#5b5444}
-.nm{font-weight:600;display:flex;justify-content:space-between;gap:8px}
-.nm span{font-size:14px;opacity:.75;white-space:nowrap}
-.sc{font-size:clamp(52px,9vw,88px);font-weight:700}
-.st{font-size:14px;color:var(--mute)}
-.ctab{grid-column:1/-1;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.ctab table{width:100%;border-collapse:collapse;text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:26px}
-.ctab th,.ctab td{padding:4px 8px;border-bottom:1px solid var(--line)}
-.ctab thead th{font:600 15px Inter,sans-serif}
-.ctab tbody th{color:var(--mute);width:4em}
-.ctab .on{background:rgba(239,226,189,.12)}
-.ctab .pts td{font-weight:700;font-size:30px}
-.turn{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.camrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+.camrow button{min-height:38px;font-size:13px;border-radius:99px;background:var(--card)}
+.warnline{color:var(--warn);font-size:14px;margin:10px 0 0;text-align:center}
+#sb{display:grid;gap:8px}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px 12px 12px;transition:background .25s,border-color .25s,box-shadow .25s;position:relative;overflow:hidden}
+.pc .av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--pc)}
+.pc.on{background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 16%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--pc) 55%,transparent);box-shadow:0 8px 28px color-mix(in srgb,var(--pc) 18%,transparent)}
+.pc.on::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--pc)}
+.pc:not(.on){opacity:.78}
+.nm{font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--mute);white-space:nowrap}
+.sc{font-size:clamp(44px,10vw,68px);font-weight:900;letter-spacing:-.04em;line-height:1;text-align:right}
+.pc:not(.on) .sc{font-size:clamp(34px,7vw,48px);color:#c7ccd4}
+.st{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.ctab table{width:100%;border-collapse:collapse;text-align:center;font-size:22px;font-weight:800}
+.ctab th,.ctab td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.ctab tr:last-child th,.ctab tr:last-child td{border-bottom:0}
+.ctab thead th{font-size:14px;font-weight:700}
+.ctab tbody th{color:var(--mute);width:4em;font-weight:700;font-size:16px}
+.ctab .on{background:rgba(255,59,69,.09);color:#fff}
+.ctab .pts td{font-weight:900;font-size:26px}
+.turn{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:10px}
 .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
-.row b{font-family:"Barlow Condensed",sans-serif;font-size:28px}
-.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.chip{font-size:34px;font-weight:700;min-height:64px;padding:0;background:var(--bg)}
-.chip.empty{color:var(--mute);font-size:20px}
-.chip.bust{color:var(--red)}
-.chip small{display:block;font:400 12px Inter,sans-serif;color:var(--mute)}
-.hint{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--grn);color:#fff;font-weight:600}
-.msg{margin-top:8px;font-weight:600;color:var(--cream);min-height:1.5em}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.row b{font-size:20px;font-weight:800}
+#who{font-size:17px!important;font-weight:700}
+#round{font-size:13px;font-weight:600;color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.chip{font-size:28px;font-weight:900;letter-spacing:-.02em;min-height:76px;padding:0;background:var(--bg2);border:1px solid var(--line);border-radius:16px;animation:pop .3s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.chip.empty{color:var(--dim);font-size:22px;border-style:dashed;animation:none}
+.chip.bust{color:var(--acc);border-color:rgba(255,59,69,.4)}
+.chip small{display:block;font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.tot{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
+.tot b{color:var(--ink);font-size:26px;font-weight:900}
+.hint{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(47,212,122,.08);border:1px solid rgba(47,212,122,.25);color:#bff3d6;font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hint .co{display:inline-grid;place-items:center;min-width:46px;height:32px;padding:0 8px;border-radius:10px;background:var(--ok);color:#06210f;font-weight:900;font-size:15px}
+.hint .lb{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ok);margin-right:4px}
+.msg{margin-top:8px;font-weight:600;color:var(--warn);min-height:1.5em;font-size:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:6px}
+.acts button{min-height:52px;padding:0 8px;white-space:nowrap}
 
 /* history & settings */
-.hrow{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;min-height:64px}
-.hrow small{color:var(--mute)}
-.hres{text-align:right;white-space:nowrap}
+.pagehead{margin:16px 2px 16px;font-size:30px;font-weight:900;letter-spacing:-.03em}
+.hrow{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:14px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;min-height:70px}
+.hrow:last-child{border-bottom:0}
+.hrow b{font-weight:700}
+.hrow small,.hrow .who{color:var(--mute);font-size:13px}
+.hres{text-align:right;white-space:nowrap;font-weight:600;font-size:14px}
 .hres.live::before{display:none}
-.empty{color:var(--mute);padding:16px;margin:0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px;margin-bottom:14px}
-.panel h3{margin:0;font-size:26px}
-label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-input[type=text],select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
-.chk{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--ink)}
-.chk input{width:22px;height:22px;accent-color:var(--red)}
+.empty{color:var(--mute);padding:28px 18px;margin:0;text-align:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 16px;display:grid;margin-bottom:14px}
+.panel h3{margin:14px 0 4px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.panel>label,.panel>button{margin:8px 0}
+.panel>.chk{padding:6px 0;border-top:1px solid var(--line);margin:0}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);width:100%}
+.chk{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:500;color:var(--ink);min-height:52px;cursor:pointer}
+.chk input{order:2;flex:none;-webkit-appearance:none;appearance:none;width:50px;height:30px;border-radius:99px;background:var(--card3);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.chk input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .2s}
+.chk input:checked{background:var(--ok)}
+.chk input:checked::after{transform:translateX(20px)}
 .guide{max-width:720px}
-.guide h3{font-size:26px;margin:22px 0 6px}
-.guide p,.guide li{color:#d9d2bb}
-.guide li{margin-bottom:6px}
+.guide h3{font-size:18px;font-weight:800;margin:26px 0 8px}
+.guide p,.guide li{color:#c4c9d1}
+.guide li{margin-bottom:8px}
+.guide .setup-tip svg{width:140px;height:110px}
+
+/* segmented control */
+.seg{display:flex;gap:4px;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1;min-height:38px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:14px;white-space:nowrap}
+.seg button.on{background:var(--card3);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.seg+select,select.segd{display:none}
 
 /* sheets */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(460px,100%);display:grid;gap:12px}
-.card p{margin:0;color:var(--mute)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;align-items:end;justify-items:center;z-index:5;overflow:auto;animation:fadeIn .2s both}
+@keyframes fadeIn{from{opacity:0}}
+@media(min-width:700px){.ov{align-items:center;padding:16px}}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:26px 26px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));width:min(520px,100%);display:grid;gap:14px;animation:up .32s cubic-bezier(.2,.9,.3,1) both;max-height:92vh;overflow:auto}
+.card::before{content:"";justify-self:center;width:40px;height:5px;border-radius:9px;background:var(--line2);margin-bottom:4px}
+@media(min-width:700px){.card{border-radius:26px;padding:20px}.card::before{display:none}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.card h2{font-size:24px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.g2{display:grid;grid-template-columns:1fr;gap:12px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-.btns button{flex:1}
+.btns button{flex:1;min-height:52px}
+.btns button.pri{flex:2}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.names label{position:relative}
 .kp{display:grid;gap:8px}
-.k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .k5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.kp button{font-size:22px;font-weight:700;padding:0}
+.kp button{font-size:20px;font-weight:800;padding:0;min-height:52px;background:var(--card2)}
+#mult{padding:4px;background:var(--bg2);border-radius:14px;border:1px solid var(--line)}
+#mult button{border:0;background:none;color:var(--mute);font-size:15px;min-height:42px}
+#mult button.on{background:var(--acc);color:#fff}
+.win{text-align:center;justify-items:center}
+.win .trophy{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:var(--grad);box-shadow:0 12px 34px rgba(255,59,69,.4);margin-top:6px}
+.win .trophy svg{width:40px;height:40px}
+.win h2{font-size:30px;font-weight:900}
+.win .btns{width:100%}
+
+/* toast */
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;font-weight:900;font-size:clamp(54px,16vw,110px);letter-spacing:-.05em;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+#toast.go{animation:toast 1.4s cubic-bezier(.2,1.4,.4,1) both}
+#toast.acc{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 30px rgba(255,59,69,.5))}
+#toast.bad{color:var(--acc)}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
 </style>
 </head>
 <body>
 
 <header id="top">
-  <h1 class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#111"/><circle cx="20" cy="20" r="16" fill="#d8322f"/><circle cx="20" cy="20" r="13.5" fill="#efe2bd"/><circle cx="20" cy="20" r="9" fill="#1f8f4e"/><circle cx="20" cy="20" r="6.5" fill="#111"/><circle cx="20" cy="20" r="2.6" fill="#d8322f"/></svg>Darts cam</h1>
+  <h1 class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b45"/><stop offset="1" stop-color="#ff7a45"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg)"/><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="20" r="5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="20" r="1.6" fill="#fff"/></svg><span>Darts<em>cam</em></span></h1>
+  <span class="sp"></span>
+  <button type="button" class="ib" data-go="guide" aria-label="How to set up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></button>
 </header>
 
 <!-- HOME -->
 <section id="s-home" class="screen wrap">
+  <div class="hello"><h2>Ready to throw?</h2><p>Pick a game. The camera keeps score.</p></div>
   <div class="resume" id="resume" hidden>
     <div class="row"><span class="live">In progress</span><span id="rwhen"></span></div>
     <h3 id="rtitle"></h3>
@@ -175,18 +259,15 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
     <div class="two"><button id="rgo" type="button" class="pri">Continue</button><button id="rdrop" type="button">Discard</button></div>
   </div>
   <div class="modes">
-    <button type="button" class="mc x01" data-group="x01"><b>X01</b><span>301, 501 or 701. Count down to zero.</span>
-      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#ff5a4f" stroke-width="8"/><circle cx="50" cy="50" r="26" fill="none" stroke="#ff5a4f" stroke-width="8"/><circle cx="50" cy="50" r="8" fill="#ff5a4f"/></svg></button>
-    <button type="button" class="mc cri" data-group="cricket"><b>Cricket</b><span>Close 15 to 20 and the bull before your opponent.</span>
-      <svg viewBox="0 0 100 100"><path d="M20 20 80 80M80 20 20 80" stroke="#3fd17a" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="#3fd17a" stroke-width="8"/></svg></button>
-    <button type="button" class="mc trn" data-group="training"><b>Training</b><span>Checkout practice<br>Around the World<br>121 Checkout</span>
-      <svg viewBox="0 0 100 100"><path d="M10 70 35 45 55 62 90 25" fill="none" stroke="#2bb5a8" stroke-width="9"/><path d="M70 25h20v20" fill="none" stroke="#2bb5a8" stroke-width="9"/></svg></button>
-    <button type="button" class="mc par" data-group="party"><b>Party</b><span>Shanghai<br>Halve-It</span>
-      <svg viewBox="0 0 100 100"><path d="M50 8 62 38 94 40 69 60 78 92 50 74 22 92 31 60 6 40 38 38Z" fill="#e8b23a"/></svg></button>
+    <button type="button" class="mc x01" data-group="x01"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><b>X01</b><span>301 · 501 · 701 — count down to exactly zero</span></button>
+    <button type="button" class="mc cri" data-group="cricket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><b>Cricket</b><span>Close 15–20 and the bull first</span></button>
+    <button type="button" class="mc trn" data-group="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><b>Training</b><span>Checkouts · Around the World · 121</span></button>
+    <button type="button" class="mc par" data-group="party"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.8 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.9 3.3 1.5-6.4-4.9-4.3 6.5-.6z"/></svg><b>Party</b><span>Shanghai · Halve-It</span></button>
   </div>
+  <p class="eyebrow">Set up</p>
   <div class="list">
-    <button type="button" class="li" data-go="guide"><i><svg viewBox="0 0 24 24" fill="none" stroke="#e8b23a" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3z"/><path d="M12 6v14"/></svg></i><span><b>How to set up</b><small>Phone position, light and tips</small></span></button>
-    <button type="button" class="li" data-go="set"><i><svg viewBox="0 0 24 24" fill="none" stroke="#b3ae99" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i><span><b>Settings</b><small>Voice, camera and detection</small></span></button>
+    <button type="button" class="li" data-go="guide"><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3z"/><path d="M12 6v14"/></svg></i><span><b>How to set up</b><small>Phone on the left of the board, light, tips</small></span></button>
+    <button type="button" class="li" data-go="set"><i><svg viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i><span><b>Settings</b><small>Voice, camera and detection</small></span></button>
   </div>
 </section>
 
@@ -194,21 +275,24 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 <section id="s-cal" class="screen" hidden>
   <div class="bar">
     <button type="button" class="icon" id="calback" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5 8 12l7 7"/></svg></button>
-    <h2>Calibration</h2>
+    <h2>Camera setup</h2>
     <button type="button" class="icon" id="calhelp" aria-label="How to set up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></button>
   </div>
   <div class="calbody">
     <div class="banner warn" id="calbanner"><span id="calicon"></span><span id="calmsg">Board not found. Point the camera at the board and fill the square.</span></div>
     <div class="camwrap square" id="calview">
-      <div class="camoff"><div><p>The camera is off.</p><button type="button" class="pri" data-act="startcam">Start camera</button><p class="camerr"></p></div></div>
+      <div class="camoff"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><p>The camera is off.</p><button type="button" class="pri" data-act="startcam">Start camera</button><p class="camerr"></p></div></div>
       <canvas id="view" width="1080" height="1080" hidden></canvas>
       <button type="button" class="flip" aria-label="Switch camera" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     </div>
-    <div class="zoom"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b3ae99" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
+    <div class="zoom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
       <input id="zoom" type="range" min="1" max="3" step="0.1" value="1" aria-label="Zoom">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b3ae99" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg><b id="zoomv">1.0×</b></div>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg><b id="zoomv">1.0×</b></div>
+    <div class="setup-tip"><svg viewBox="0 0 140 110" aria-hidden="true"><rect x="0" y="0" width="140" height="10" fill="#232833"/><rect x="52" y="10" width="36" height="7" rx="2" fill="#ff3b45"/><text x="70" y="30" text-anchor="middle" font-size="9" fill="#8b93a1" font-family="Inter,sans-serif">board</text>
+<path d="M70 17 70 92" stroke="#5d6470" stroke-dasharray="3 3"/><circle cx="70" cy="98" r="8" fill="#3d9bff"/><text x="86" y="101" font-size="9" fill="#8b93a1" font-family="Inter,sans-serif">you</text>
+<path d="M27 58 65 18" stroke="#2fd47a" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M70 18 A52 52 0 0 0 33 33" fill="none" stroke="#2fd47a" stroke-width="1" opacity=".6"/><text x="44" y="44" font-size="9" fill="#2fd47a" font-family="Inter,sans-serif">40°</text>
+<rect x="14" y="56" width="16" height="24" rx="4" transform="rotate(-42 22 68)" fill="#2fd47a"/><text x="6" y="96" font-size="9" fill="#2fd47a" font-family="Inter,sans-serif" font-weight="700">phone</text></svg><div><b>Best spot: left of the board</b><span>About 40° to the side and 60–100 cm away, at board height. You throw from the front, so you never block it.</span></div></div>
     <button type="button" class="linkb" id="calmode">Adjust by hand</button>
-    <hr>
     <p class="note">The hints are suggestions. You can start any time.</p>
     <div class="stack">
       <button type="button" id="calplay" class="pri">Play ›</button>
@@ -228,7 +312,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
     <div id="gamecam">
       <div class="camwrap square" id="gameview">
         <button type="button" class="flip" aria-label="Switch camera" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-        <div class="camoff"><div><p>Turn the camera on to score darts automatically.</p><button type="button" class="pri" data-act="startcam">Start camera</button><p class="camerr"></p></div></div>
+        <div class="camoff"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><p>Turn the camera on to score darts automatically.</p><button type="button" class="pri" data-act="startcam">Start camera</button><p class="camerr"></p></div></div>
       </div>
       <p class="warnline" id="calwarn" hidden>The board isn’t calibrated yet, so darts can’t be scored from the camera. Tap “Calibrate”.</p>
       <div class="camrow">
@@ -239,15 +323,15 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
     <div>
       <div id="sb"></div>
       <div class="turn">
-        <div class="row"><b id="who" style="font-size:24px"></b><span id="round" style="color:var(--mute)"></span></div>
+        <div class="row"><b id="who"></b><span id="round" style="color:var(--mute)"></span></div>
         <div class="chips" id="chips"></div>
-        <div class="row"><span>This turn <b id="tt">0</b></span></div>
+        <div class="tot"><span>This turn</span><b id="tt">0</b></div>
         <div class="hint" id="hint" hidden></div>
         <div class="msg" id="msg" aria-live="polite"></div>
         <div class="acts">
-          <button id="add" type="button">Enter dart</button>
+          <button id="add" type="button">+ Dart</button>
           <button id="undo" type="button">Undo</button>
-          <button id="next" type="button" class="pri">Next</button>
+          <button id="next" type="button" class="pri">Next player</button>
         </div>
       </div>
     </div>
@@ -256,14 +340,14 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 
 <!-- HISTORY -->
 <section id="s-hist" class="screen wrap" hidden>
-  <h2 style="margin:6px 0 14px">My games</h2>
+  <h2 class="pagehead">My games</h2>
   <div class="list" id="histlist" style="margin-top:0"></div>
-  <p><button type="button" id="histclear">Clear finished games</button></p>
+  <p style="text-align:center"><button type="button" class="ghost" id="histclear">Clear finished games</button></p>
 </section>
 
 <!-- SETTINGS -->
 <section id="s-set" class="screen wrap" hidden>
-  <h2 style="margin:6px 0 14px">Settings</h2>
+  <h2 class="pagehead">Settings</h2>
   <div class="panel">
     <h3>Sound</h3>
     <label class="chk" for="voice"><input id="voice" type="checkbox">Call out each dart and the score</label>
@@ -275,7 +359,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
   </div>
   <div class="panel">
     <h3>Detection</h3>
-    <label for="sens">Sensitivity: <span id="sensv"></span><input id="sens" type="range" min="1" max="10" step="1"></label>
+    <label for="sens"><span>Sensitivity: <span id="sensv" style="color:var(--ink)"></span></span><input id="sens" type="range" min="1" max="10" step="1"></label>
     <label for="tip">Where is the dart tip in the picture?<select id="tip">
       <option value="auto">Work it out (thin end of the dart)</option>
       <option value="low">Lowest end of the dart</option>
@@ -285,17 +369,22 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
     </select></label>
     <label class="chk" for="dbg"><input id="dbg" type="checkbox">Show what the camera sees changing (red)</label>
   </div>
-  <div class="list"><button type="button" class="li" data-go="guide"><i>?</i><span><b>How to set up</b><small>Phone position, light and tips</small></span></button></div>
+  <div class="list"><button type="button" class="li" data-go="guide"><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/></svg></i><span><b>How to set up</b><small>Phone position, light and tips</small></span></button></div>
 </section>
 
 <!-- GUIDE -->
 <section id="s-guide" class="screen wrap guide" hidden>
-  <h2 style="margin:6px 0 4px">How to set up</h2>
+  <h2 class="pagehead">How to set up</h2>
   <h3>Where to put the phone</h3>
+  <div class="setup-tip"><svg viewBox="0 0 140 110" aria-hidden="true"><rect x="0" y="0" width="140" height="10" fill="#232833"/><rect x="52" y="10" width="36" height="7" rx="2" fill="#ff3b45"/><text x="70" y="30" text-anchor="middle" font-size="9" fill="#8b93a1" font-family="Inter,sans-serif">board</text>
+<path d="M70 17 70 92" stroke="#5d6470" stroke-dasharray="3 3"/><circle cx="70" cy="98" r="8" fill="#3d9bff"/><text x="86" y="101" font-size="9" fill="#8b93a1" font-family="Inter,sans-serif">you</text>
+<path d="M27 58 65 18" stroke="#2fd47a" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M70 18 A52 52 0 0 0 33 33" fill="none" stroke="#2fd47a" stroke-width="1" opacity=".6"/><text x="44" y="44" font-size="9" fill="#2fd47a" font-family="Inter,sans-serif">40°</text>
+<rect x="14" y="56" width="16" height="24" rx="4" transform="rotate(-42 22 68)" fill="#2fd47a"/><text x="6" y="96" font-size="9" fill="#2fd47a" font-family="Inter,sans-serif" font-weight="700">phone</text></svg><div><b>On the left of the board</b><span>The camera looks at the board from the side, so you can throw from the front without blocking it.</span></div></div>
   <ul>
-    <li>Fix it on a stand or clamp, beside or above the board, about 45° off the front and 50–100 cm away. It must not move during a game.</li>
-    <li>Don’t put it straight in front of the board: from there darts are seen end-on and the tip is hidden behind the flight.</li>
-    <li>The whole board, including the double ring, should be in the picture. Use the zoom slider to fill the frame.</li>
+    <li>Fix the phone on a stand or clamp to the <b>left</b> of the board, about 40° to the side (30–55° works), 60–100 cm away and roughly at board height. It must not move during a game.</li>
+    <li>Not straight in front: you would block it when you throw, and darts are seen end-on, so the tip hides behind the flight.</li>
+    <li>The calibration screen tells you how to move the phone: towards the left, more to the front, closer or further. When it turns green, tap Play.</li>
+    <li>The whole board, double ring included, should fill most of the square. Use the zoom slider if needed.</li>
   </ul>
   <h3>Light</h3>
   <ul>
@@ -304,7 +393,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
   </ul>
   <h3>Calibration</h3>
   <ul>
-    <li>The app looks for the red and green rings and lines up its drawn rings with them. It assumes the 20 is at the top.</li>
+    <li>The app finds the red and green rings and the bullseye, and works out the perspective of the side view by itself. It assumes the 20 is at the top.</li>
     <li>If the drawn rings are off, drag the four dots onto the outer edge of the double ring where the wires meet: 20|1, 6|10, 3|19 and 11|14. A magnifier appears while you drag.</li>
     <li>Recalibrate whenever the phone or the board moves.</li>
   </ul>
@@ -312,10 +401,10 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
   <ul>
     <li>Start with an empty board (or tap “Board is empty now”). After each throw the score appears when the dart stops moving.</li>
     <li>Pull your darts: the turn passes to the next player by itself.</li>
-    <li>Tap a dart’s score to fix it, or use “Enter dart” for one the camera missed. Everything also works without the camera.</li>
+    <li>Tap a dart’s score to fix it, or use “+ Dart” for one the camera missed. Everything also works without the camera.</li>
     <li>If darts are often misread, open Settings: change the sensitivity, say which end of the dart is the tip in your view, and turn on the red view to see what the camera picks up.</li>
   </ul>
-  <p><button type="button" data-go="home">Back to games</button></p>
+  <p><button type="button" class="pri" data-go="home">Back to games</button></p>
 </section>
 
 <nav id="tabs" aria-label="Main">
@@ -332,7 +421,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
     <p id="sudesc"></p>
     <div class="g2" id="suopts"></div>
     <label for="np" id="npw">Players<select id="np"></select></label>
-    <div style="display:grid;gap:8px">
+    <div class="names">
       <label for="p1">Player 1<input id="p1" type="text" maxlength="20" autocomplete="off"></label>
       <label for="p2">Player 2<input id="p2" type="text" maxlength="20" autocomplete="off"></label>
       <label for="p3">Player 3<input id="p3" type="text" maxlength="20" autocomplete="off"></label>
@@ -358,7 +447,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 
 <!-- leg won -->
 <div id="legov" class="ov" hidden>
-  <div class="card">
+  <div class="card win"><div class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
     <h2 id="lt"></h2>
     <p id="ls"></p>
     <p>Pull your darts, then start the next leg.</p>
@@ -368,13 +457,14 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 
 <!-- game over -->
 <div id="overov" class="ov" hidden>
-  <div class="card">
+  <div class="card win"><div class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div>
     <h2 id="ot"></h2>
     <p id="os"></p>
     <div class="btns"><button id="rematch" type="button" class="pri">Play again</button><button id="ohome" type="button">Home</button></div>
   </div>
 </div>
 
+<div id="toast" aria-hidden="true"></div>
 <video id="vid" playsinline muted hidden></video>
 <script src="js/vision.js"></script>
 <script src="js/modes.js"></script>

@@ -50,6 +50,12 @@ function addDart(n, m, extra) {
   const e = pv();
   G.msg = e.bust ? 'Bust!' : '';
   speak(words(lab(n, m)) + (e.bust ? '. Bust' : ''));
+  if (extra && extra.ix != null) try { navigator.vibrate?.(35); } catch (er) {}
+  const tot = sumV(G.turn);
+  if (e.win) toast('Game shot!', 'acc');
+  else if (e.bust) toast('Bust', 'bad');
+  else if (G.turn.length === 3 && tot === 180) toast('180!', 'acc');
+  else if (G.turn.length === 3 && tot >= 100 && G.mode === 'x01') toast(String(tot), '');
   // without the camera nobody pulls darts in view, so a finished turn moves on by itself
   if (e.win || (e.done && !G.cam)) endTurn(); else { saveG(); render(); }
 }
@@ -93,6 +99,29 @@ function undo() {
 function speak(t) {
   if (!CFG.voice || !t || !window.speechSynthesis) return;
   try { speechSynthesis.speak(new SpeechSynthesisUtterance(t)); } catch (e) {}
+}
+let toastT = 0;
+function toast(t, kind) {
+  const el = $('toast');
+  el.textContent = t; el.className = kind || '';
+  void el.offsetWidth; el.classList.add('go');
+  clearTimeout(toastT); toastT = setTimeout(() => { el.className = ''; el.textContent = ''; }, 1500);
+}
+// a <select> shown as a row of buttons; the select stays the source of truth
+function segify(sel) {
+  const old = sel.previousElementSibling;
+  if (old && old.classList.contains('seg')) old.remove();
+  const box = document.createElement('div');
+  box.className = 'seg'; box.setAttribute('role', 'radiogroup');
+  const paint = () => box.querySelectorAll('button').forEach(b => { const on = b.dataset.v === sel.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  [...sel.options].forEach(o => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent; b.setAttribute('role', 'radio');
+    b.addEventListener('click', () => { if (sel.value === o.value) return; sel.value = o.value; paint(); sel.dispatchEvent(new Event('change')); });
+    box.appendChild(b);
+  });
+  sel.classList.add('segd');
+  sel.before(box); paint();
 }
 let lastStatus = '';
 function status(t, kind) {
@@ -189,12 +218,15 @@ function findOnce() {
   fctx.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, w, w);
   const f = findBoard(fctx.getImageData(0, 0, w, w).data, w, w);
   if (f) {
-    const pts = boardCal(f, w, w);
+    // the perspective fit is exact when the camera looks from the side; the plain ellipse fit is the fallback
+    const pts = f.persp ? f.persp.pts : boardCal(f, w, w);
     const jump = cal ? Math.max(...pts.map((p, i) => Math.hypot(p[0] - cal[i][0], p[1] - cal[i][1]))) : 1;
     cal = jump > 0.04 ? pts : cal.map((p, i) => [p[0] * 0.6 + pts[i][0] * 0.4, p[1] * 0.6 + pts[i][1] * 0.4]);
     calOk = true; setH();
     lastSeen = Date.now();
-    look = {r:Math.max(f.a, f.b) / w, ratio:Math.min(f.a, f.b) / Math.max(f.a, f.b)};
+    const pp = f.persp;
+    look = {r:Math.max(f.a, f.b) / w, ratio:Math.min(f.a, f.b) / Math.max(f.a, f.b),
+      squash:pp ? pp.squash : null, side:pp ? pp.side : null};
   } else if (Date.now() - lastSeen > 1500) {
     look = null;
     if (screen === 'cal') calOk = false;
@@ -229,15 +261,22 @@ function guidance() {
     const way = [Math.abs(dx) > T ? (dx < 0 ? 'left' : 'right') : '', Math.abs(dy) > T ? (dy < 0 ? 'up' : 'down') : ''].filter(Boolean).join(' and ');
     return [`Turn the camera ${way} until the bullseye sits in the middle circle.`, 'warn', 'move'];
   }
-  if (look.r < 0.3) return ['Bullseye is centred. Move closer or zoom in so the board fills the square.', 'warn'];
+  // best spot: to the left of the board, 30–55° to the side, so the thrower (right-handed) never blocks it
+  if (look.squash != null) {
+    if (look.ratio < 0.4 || look.squash < 0.45) return ['Too far to the side. Move the phone a little more in front of the board.', 'warn', 'right'];
+    if (look.side < 0.95) return ['The camera is on the right. Mount it on the left side of the board instead.', 'warn', 'left'];
+    if (look.side < 1.05 || look.squash > 0.95) return ['You are filming from the front. Move the phone to the left of the board, about 40° to the side, so you won\'t block it when you throw.', 'warn', 'left'];
+  } else if (look.ratio < 0.5) return ['The angle is too steep. Move the camera more in front of the board.', 'warn'];
+  if (look.r < 0.3) return ['Move closer or zoom in so the board fills the square.', 'warn'];
   if (look.r > 0.48) return ['Too close: move back or zoom out so the whole board fits.', 'warn'];
-  if (look.ratio < 0.5) return ['The angle is too steep. Move the camera more in front of the board.', 'warn'];
-  return ['Board found and well placed. Tap Play.', 'ok'];
+  return [look.squash != null ? 'Camera is on the left and the board is locked. Tap Play.' : 'Board found. Tap Play.', 'ok'];
 }
 const ICON = {
-  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>',
-  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#3fd17a" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m7 12 3.5 3.5L17 9"/></svg>',
-  move:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd400" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#2fd47a" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m7 12 3.5 3.5L17 9"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="12" r="6"/><circle cx="15" cy="12" r="1.5"/><path d="M8 12H2m3-3-3 3 3 3"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6"/><circle cx="9" cy="12" r="1.5"/><path d="M16 12h6m-3-3 3 3-3 3"/></svg>',
+  move:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>',
 };
 function calBanner() {
   const [t, k, ic] = guidance();
@@ -267,7 +306,7 @@ function draw() {
   if (inCal) {
     // viewfinder corners
     const c = W * 0.06, m = W * 0.04;
-    vctx.strokeStyle = look ? '#3fd17a' : '#ffd400'; vctx.lineWidth = 4 * u; vctx.lineCap = 'round';
+    vctx.strokeStyle = guidance()[1] === 'ok' ? '#2fd47a' : '#ffc53d'; vctx.lineWidth = 4 * u; vctx.lineCap = 'round';
     vctx.beginPath();
     for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [W - m, H - m, -1, -1], [m, H - m, 1, -1]]) {
       vctx.moveTo(x, y + sy * c); vctx.lineTo(x, y); vctx.lineTo(x + sx * c, y);
@@ -276,31 +315,31 @@ function draw() {
     // where the bullseye should be
     const ok = shown && Math.hypot(shown[0] - W / 2, shown[1] - H / 2) < W * 0.07;
     vctx.setLineDash([6 * u, 6 * u]);
-    vctx.strokeStyle = ok ? '#3fd17a' : 'rgba(255,255,255,.85)'; vctx.lineWidth = 2.5 * u;
+    vctx.strokeStyle = ok ? '#2fd47a' : 'rgba(255,255,255,.85)'; vctx.lineWidth = 2.5 * u;
     vctx.beginPath(); vctx.arc(W / 2, H / 2, W * 0.07, 0, 7); vctx.stroke();
     vctx.setLineDash([]);
     if (shown && !ok) {
-      vctx.strokeStyle = 'rgba(255,212,0,.9)'; vctx.lineWidth = 3 * u;
+      vctx.strokeStyle = 'rgba(255,197,61,.9)'; vctx.lineWidth = 3 * u;
       vctx.beginPath(); vctx.moveTo(shown[0], shown[1]); vctx.lineTo(W / 2, H / 2); vctx.stroke();
       const a = Math.atan2(H / 2 - shown[1], W / 2 - shown[0]), ex = W / 2 - Math.cos(a) * W * 0.07, ey = H / 2 - Math.sin(a) * W * 0.07, s = 12 * u;
-      vctx.fillStyle = 'rgba(255,212,0,.95)';
+      vctx.fillStyle = 'rgba(255,197,61,.95)';
       vctx.beginPath(); vctx.moveTo(ex, ey); vctx.lineTo(ex - Math.cos(a - .5) * s, ey - Math.sin(a - .5) * s); vctx.lineTo(ex - Math.cos(a + .5) * s, ey - Math.sin(a + .5) * s); vctx.fill();
     }
-    if (shown) bullMark(shown, ok ? '#3fd17a' : '#ffd400', u);
+    if (shown) bullMark(shown, ok ? '#2fd47a' : '#ffc53d', u);
     return;
   }
 
   // game view: only the centre point and the darts of this turn
-  if (shown) bullMark(shown, 'rgba(63,209,122,.9)', u * 0.7);
+  if (shown) bullMark(shown, 'rgba(47,212,122,.9)', u * 0.7);
   if (CFG.dbg) drawDebug(W, H);
   if (G) G.turn.forEach((d, i) => {
     if (d.ix == null) return;
     const x = d.ix * W, y = d.iy * H, r = 9 * u;
-    vctx.fillStyle = '#ffd400'; vctx.strokeStyle = '#111'; vctx.lineWidth = 2 * u;
+    vctx.fillStyle = '#ffc53d'; vctx.strokeStyle = '#111'; vctx.lineWidth = 2 * u;
     vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill(); vctx.stroke();
     vctx.fillStyle = '#111'; vctx.font = `700 ${Math.round(r * 1.3)}px Inter, sans-serif`; vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
     vctx.fillText(i + 1, x, y + 1);
-    vctx.fillStyle = '#ffd400'; vctx.font = `700 ${Math.round(W / 22)}px "Barlow Condensed", sans-serif`;
+    vctx.fillStyle = '#ffc53d'; vctx.font = `700 ${Math.round(W / 22)}px "Barlow Condensed", sans-serif`;
     vctx.fillText(d.l, x, y - r * 2.4);
   });
 }
@@ -313,7 +352,7 @@ function bullMark([x, y], col, u) {
 }
 function drawManual(W, H, cr, pt) {
   vctx.lineWidth = Math.max(1.5, W / 500);
-  vctx.strokeStyle = 'rgba(255,212,0,.95)';
+  vctx.strokeStyle = 'rgba(255,197,61,.95)';
   vctx.beginPath();
   for (const r of [RAD.bull, RAD.obull, RAD.tin, RAD.tout, RAD.din, RAD.dout]) {
     for (let a = 0; a <= 360; a += 5) { const [x, y] = pt(...P(r, a)); a ? vctx.lineTo(x, y) : vctx.moveTo(x, y); }
@@ -324,7 +363,7 @@ function drawManual(W, H, cr, pt) {
   vctx.textAlign = 'center'; vctx.textBaseline = 'middle';
   (cal || DEFAULT_CAL).forEach(([u, v], i) => {
     const x = u * W, y = v * H, r = W / 45;
-    vctx.fillStyle = i === drag ? '#ffd400' : 'rgba(216,50,47,.92)';
+    vctx.fillStyle = i === drag ? '#ffc53d' : 'rgba(216,50,47,.92)';
     vctx.beginPath(); vctx.arc(x, y, r, 0, 7); vctx.fill();
     vctx.strokeStyle = '#fff'; vctx.lineWidth = 2; vctx.stroke();
     vctx.fillStyle = '#fff'; vctx.fillText(CAL_LBL[i], x, y - r * 2);
@@ -335,7 +374,7 @@ function drawManual(W, H, cr, pt) {
     vctx.save(); vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.clip();
     vctx.drawImage(Cam.src, sx - sr, sy - sr, 2 * sr, 2 * sr, cx - R, cy - R, 2 * R, 2 * R);
     vctx.restore();
-    vctx.strokeStyle = '#ffd400'; vctx.lineWidth = 2;
+    vctx.strokeStyle = '#ffc53d'; vctx.lineWidth = 2;
     vctx.beginPath(); vctx.arc(cx, cy, R, 0, 7); vctx.moveTo(cx - R, cy); vctx.lineTo(cx + R, cy); vctx.moveTo(cx, cy - R); vctx.lineTo(cx, cy + R); vctx.stroke();
   }
 }
@@ -415,7 +454,7 @@ function renderHome() {
 function renderHist() {
   $('histlist').innerHTML = games.length ? games.map(g => {
     const res = g.over == null ? 'In progress' : g.over < 0 ? 'Draw' : `${g.names[g.over]} won`;
-    return `<button type="button" class="hrow" data-id="${esc(g.id)}"><span><b>${esc(gameTitle(g))}</b><br>${esc(g.names.join(' vs '))}</span><span class="hres${g.over == null ? ' live' : ''}">${esc(res)}<br><small>${esc(ago(g.updated))}</small></span></button>`;
+    return `<button type="button" class="hrow" data-id="${esc(g.id)}"><span><b>${esc(gameTitle(g))}</b><br><span class="who">${esc(g.names.join(' vs '))}</span></span><span class="hres${g.over == null ? ' live' : ''}">${esc(res)}<br><small>${esc(ago(g.updated))}</small></span></button>`;
   }).join('') : '<p class="empty">No games yet. Your games show up here, and unfinished ones can be continued.</p>';
   $('histclear').hidden = !games.length;
 }
@@ -445,7 +484,9 @@ function render() {
   $('tt').textContent = sumV(G.turn);
   const live = G.over == null && G.leg == null;
   const hint = live ? (e.done && !e.win ? 'Turn over. Pull your darts, or tap Next.' : md.hint(G, e)) : '';
-  $('hint').textContent = hint; $('hint').hidden = !hint;
+  const co = hint && hint.startsWith('Checkout: ') ? hint.slice(10).split(' · ') : null;
+  $('hint').innerHTML = co ? '<span class="lb">Checkout</span>' + co.map(c => `<span class="co">${esc(c)}</span>`).join('') : esc(hint);
+  $('hint').hidden = !hint;
   $('msg').textContent = G.msg || '';
   $('undo').disabled = !U.length; $('wu').disabled = !U.length;
   $('add').disabled = e.done || !live;
@@ -503,6 +544,7 @@ function openSetup(group) {
   $('sumode').innerHTML = gr.modes.map(id => `<option value="${id}">${esc(MODES[id].name)}</option>`).join('');
   $('sumode').value = CFG.last[group] || gr.modes[0];
   $('sumodew').hidden = gr.modes.length < 2;
+  segify($('sumode'));
   $('sucam').checked = CFG.last.cam !== false;
   paintSetup();
   $('setup').hidden = false;
@@ -511,11 +553,12 @@ function paintSetup() {
   const id = $('sumode').value, md = MODES[id];
   $('sudesc').textContent = md.desc;
   $('suopts').innerHTML = md.opts.map(o => `<label for="o-${o.id}">${esc(o.label)}<select id="o-${o.id}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('');
-  md.opts.forEach(o => { $('o-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; });
+  md.opts.forEach(o => { $('o-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; segify($('o-' + o.id)); });
   const opts = []; for (let n = md.min; n <= md.max; n++) opts.push(`<option>${n}</option>`);
   $('np').innerHTML = opts.join('');
   $('np').value = String(Math.min(md.max, Math.max(md.min, CFG.players)));
   $('npw').hidden = md.max === 1;
+  segify($('np'));
   [1, 2, 3, 4].forEach(i => { $('p' + i).value = CFG.names[i - 1]; });
   showNames();
 }
@@ -611,7 +654,7 @@ if (!TEST) { loop(); finder(); }
 if (TEST) window.__dc = {
   use, show, findOnce, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
-  guidance, calBanner, gameFind, shown: () => shown,
+  guidance, calBanner, look: () => look, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   state: () => G, cal: () => cal, calOk: () => calOk,
 };
