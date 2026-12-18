@@ -76,12 +76,25 @@ function fitEllipse(pts) {
   return {cx:mx + x0*s, cy:my + y0*s, a:Math.sqrt(-k / la) * s, b:Math.sqrt(-k / lb) * s, th};
 }
 
+// grey-world white balance: channel gains so a warm (or cold) light doesn't hide the red and green rings
+function balance(px) {
+  let r = 0, g = 0, b = 0;
+  for (let j = 0; j < px.length; j += 16) { r += px[j]; g += px[j+1]; b += px[j+2]; }
+  const m = (r + g + b) / 3, cl = v => Math.min(1.5, Math.max(0.67, v));
+  // a dim picture is brightened too, so the absolute thresholds still work
+  const lift = Math.min(1.8, Math.max(1, 95 / Math.max(1, m / (px.length / 16))));
+  return [cl(m / Math.max(1, r)) * lift, cl(m / Math.max(1, g)) * lift, cl(m / Math.max(1, b)) * lift];
+}
+// 1 = red, 2 = green, 0 = anything else
+function colourOf(r, g, b) {
+  return r > 80 && r > g * 1.6 && r > b * 1.45 ? 1 : g > 55 && g > r * 1.25 && g > b * 1.05 ? 2 : 0;
+}
 function findBoard(px, w, h) {
-  const col = new Uint8Array(w * h);
+  const col = new Uint8Array(w * h), [kr, kg, kb] = balance(px);
   let n = 0, sx = 0, sy = 0;
   for (let i = 0, j = 0; i < w * h; i++, j += 4) {
-    const r = px[j], g = px[j+1], b = px[j+2];
-    if ((r > 80 && r > g * 1.7 && r > b * 1.5) || (g > 60 && g > r * 1.3 && g > b * 1.05)) { col[i] = 1; n++; sx += i % w; sy += (i / w) | 0; }
+    const c = colourOf(px[j] * kr, px[j+1] * kg, px[j+2] * kb);
+    if (c) { col[i] = c; n++; sx += i % w; sy += (i / w) | 0; }
   }
   if (n < w * h * 0.004) return null;
   let cx = sx / n, cy = sy / n, fit = null, used = 0;
@@ -110,7 +123,7 @@ function findBoard(px, w, h) {
   const lo = Math.min(fit.a, fit.b), hi = Math.max(fit.a, fit.b);
   if (lo / hi < 0.3 || hi < w * 0.06 || hi > w * 1.2) return null;
   fit.quality = used / RAYS;
-  fit.rot = findRotation(px, w, h, fit);
+  fit.rot = findRotation(col, w, h, fit);
   fit.persp = perspective(px, col, w, h, fit);
   return fit;
 }
@@ -150,6 +163,7 @@ function findBull(col, w, h, f) {
 }
 
 function perspective(px, col, w, h, f) {
+  const cmap = col;
   const bull = findBull(col, w, h, f);
   if (!bull) return null;
   const C = conicOf(f), B0 = [bull[0], bull[1], 1], L = mv(C, B0);   // L: image of the line at infinity
@@ -172,8 +186,7 @@ function perspective(px, col, w, h, f) {
   const colour = (x, y) => {
     x = Math.round(x); y = Math.round(y);
     if (x < 0 || y < 0 || x >= w || y >= h) return 0;
-    const j = (y * w + x) * 4, r = px[j], g = px[j+1], b = px[j+2];
-    return r > 80 && r > g * 1.5 && r > b * 1.4 ? 1 : g > 60 && g > r * 1.2 && g > b * 1.05 ? 2 : 0;
+    return cmap[y * w + x];
   };
   const S = [];
   for (let i = 0; i < 20; i++) for (const o of [-7.5, -4, 0, 4, 7.5]) for (const r of [103, 166]) S.push([P(r, i * 18 + o), i % 2 ? 2 : 1]);
@@ -213,13 +226,12 @@ function perspective(px, col, w, h, f) {
 // The rings alternate red (even segments: 20, 18, 13 …) and green, which repeats
 // every 36°. Assuming the 20 is within ±18° of the top, the colour pattern
 // gives the exact rotation of the board in the picture.
-function findRotation(px, w, h, f) {
+function findRotation(cmap, w, h, f) {
   const M = stretch(f);
   const col = (x, y) => {
     x = Math.round(x); y = Math.round(y);
     if (x < 0 || y < 0 || x >= w || y >= h) return 0;
-    const j = (y * w + x) * 4, r = px[j], g = px[j+1], b = px[j+2];
-    return r > 80 && r > g * 1.5 && r > b * 1.4 ? 1 : g > 60 && g > r * 1.2 && g > b * 1.05 ? 2 : 0;
+    return cmap[y * w + x];
   };
   // score each rotation; samples near the segment edges make the best range narrow,
   // and the middle of that range is the answer

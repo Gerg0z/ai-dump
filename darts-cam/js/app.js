@@ -212,6 +212,24 @@ const Cam = {
     return [(this.w - side) / 2, (this.h - side) / 2, side, side];
   },
 };
+/* Turning the phone swaps the picture's width and height. Follow it: new crop,
+   new empty-board reference, and find the board again once the picture settles. */
+let turnT = 0;
+vid.addEventListener('resize', () => {
+  if (Cam.src !== vid || !vid.videoWidth || (vid.videoWidth === Cam.w && vid.videoHeight === Cam.h)) return;
+  use(vid, vid.videoWidth, vid.videoHeight);
+  lastSeen = 0; look = null; shown = null;
+  if (screen === 'game') { D.reset(); status('Screen turned: finding the board again…', 'warn'); }
+  clearTimeout(turnT);
+  turnT = setTimeout(refind, 700);
+});
+function refind(n = 0) {
+  if (screen === 'cal') return;              // the calibration screen keeps searching by itself
+  if (manual) { status('Screen turned: check the calibration', 'warn'); return; }
+  if (findOnce()) { rebuild(); D.reset(); status('Board found again', 'ok'); }
+  else if (n < 12) turnT = setTimeout(() => refind(n + 1), 500);
+  else status('Board not found: tap Calibrate', 'warn');
+}
 function applyZoom() {
   if (!Cam.hw || !Cam.track) return;
   const z = Math.min(Cam.hw.max, Math.max(Cam.hw.min, CFG.zoom));

@@ -236,6 +236,39 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 .win h2{font-size:30px;font-weight:900}
 .win .btns{width:100%}
 
+/* landscape phones: camera on the left at full height, everything else beside it */
+@media (orientation:landscape) and (max-height:640px){
+  #top{padding-top:8px}
+  .bar{padding:6px 12px}
+  .calbody{max-width:none;display:grid;grid-template-columns:auto minmax(260px,1fr);gap:4px 18px;align-items:start;padding:10px 16px 16px}
+  .calbody>*{grid-column:2}
+  .calbody>#calview{grid-column:1;grid-row:1 / span 8;width:calc(100dvh - 90px);max-width:58vw}
+  .calbody .banner{min-height:0}
+  .calbody .setup-tip,.calbody .note,.calbody #calx{display:none}
+  .zoom{margin:8px 0}
+  .banner{margin-bottom:8px;padding:8px 12px}
+  #sb{gap:6px}
+  .chips{margin:8px 0}
+  .tot b{font-size:20px}
+  .stack .pri{min-height:48px}
+  .game{grid-template-columns:auto minmax(0,1fr);padding:8px 12px 20px;gap:14px}
+  #gameview{width:calc(100dvh - 110px);max-width:52vw}
+  .camrow{margin-top:6px}
+  .camrow button{min-height:34px}
+  .pc{padding:8px 12px 8px 8px}
+  .pc .av{width:36px;height:36px;border-radius:11px;font-size:15px}
+  .sc{font-size:clamp(36px,7vh,52px)}
+  .pc:not(.on) .sc{font-size:clamp(28px,6vh,40px)}
+  .chip{min-height:46px;font-size:20px}
+  .chip small{display:none}
+  .turn{padding:12px;margin-top:8px}
+  .acts button{min-height:44px}
+  #tabs{bottom:calc(6px + env(safe-area-inset-bottom))}
+  #tabs button{min-height:42px}
+  .wrap{padding-bottom:84px}
+  .card{max-height:96dvh}
+}
+
 /* toast */
 #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;font-weight:900;font-size:clamp(54px,16vw,110px);letter-spacing:-.05em;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.6)}
 #toast.go{animation:toast 1.4s cubic-bezier(.2,1.4,.4,1) both}
@@ -469,7 +502,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 </div>
 
 <div id="toast" aria-hidden="true"></div>
-<video id="vid" playsinline muted hidden></video>
+<video id="vid" playsinline muted autoplay style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1"></video>
 <script src="js/vision.js"></script>
 <script src="js/modes.js"></script>
 <script src="js/app.js"></script>
