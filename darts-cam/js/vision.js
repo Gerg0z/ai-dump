@@ -100,22 +100,26 @@ function findBoard(px, w, h) {
   let cx = sx / n, cy = sy / n, fit = null, used = 0;
   // the red/green rings cover about 0.47·R² of a board of radius R
   const RAYS = 90, maxR = Math.hypot(w, h), minGap = 0.5 * Math.sqrt(n / 0.47);
+  let cut = 0;
   for (let it = 0; it < 3; it++) {
     const pts = [];
+    cut = 0;
     for (let k = 0; k < RAYS; k++) {
       const a = k / RAYS * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a);
-      let far = -1, gap = 0;
+      let far = -1, gap = 0, edge = false;
       for (let r = 2; r < maxR; r++) {
         const x = Math.round(cx + dx * r), y = Math.round(cy + dy * r);
-        if (x < 0 || y < 0 || x >= w || y >= h) break;
+        if (x < 0 || y < 0 || x >= w || y >= h) { edge = far > 0 && gap <= 3; break; }
         if (col[y*w + x]) { far = r; gap = 0; } else if (far > 0 && ++gap > Math.max(far * 0.7, minGap) + 3) break;
       }
+      // a ring that runs off the picture: its true edge is unknown, so leave it out of the fit
+      if (edge) { cut++; continue; }
       if (far > 0) pts.push([cx + dx * far, cy + dy * far, far]);
     }
-    if (pts.length < RAYS * 0.55) return null;
+    if (pts.length + cut < RAYS * 0.55 || pts.length < RAYS * 0.3) return null;
     const ds = pts.map(p => p[2]).sort((a, b) => a - b), med = ds[ds.length >> 1];
     const keep = pts.filter(p => p[2] > med * 0.55 && p[2] < med * 1.6);
-    if (keep.length < RAYS * 0.5) return null;
+    if (keep.length < RAYS * 0.3) return null;
     fit = fitEllipse(keep);
     if (!fit) return null;
     cx = fit.cx; cy = fit.cy; used = keep.length;
@@ -123,9 +127,36 @@ function findBoard(px, w, h) {
   const lo = Math.min(fit.a, fit.b), hi = Math.max(fit.a, fit.b);
   if (lo / hi < 0.3 || hi < w * 0.06 || hi > w * 1.2) return null;
   fit.quality = used / RAYS;
+  fit.cut = cut / RAYS;              // share of the board's edge outside the picture
   fit.rot = findRotation(col, w, h, fit);
   fit.persp = perspective(px, col, w, h, fit);
   return fit;
+}
+
+/* ---------- camera pose ----------
+   From the board→picture homography (picture in 0..1 units, principal point in the
+   middle) recover the camera's rotation and position, so we can tell where a point
+   standing off the board (a dart's flight) appears. Focal length is estimated from
+   the homography when the view is oblique enough, otherwise a typical phone value. */
+function cameraPose(H) {
+  const h = [[H[0] - 0.5*H[6], H[1] - 0.5*H[7], H[2] - 0.5*H[8]], [H[3] - 0.5*H[6], H[4] - 0.5*H[7], H[5] - 0.5*H[8]], [H[6], H[7], H[8]]];
+  let f = 1.4;
+  const den = h[2][0] * h[2][1];
+  if (Math.abs(den) > 1e-12) { const f2 = -(h[0][0]*h[0][1] + h[1][0]*h[1][1]) / den; if (f2 > 0.5 && f2 < 16) f = Math.sqrt(f2); }
+  const col = j => [h[0][j] / f, h[1][j] / f, h[2][j]];
+  let r1 = col(0), r2 = col(1), t = col(2);
+  const n1 = Math.hypot(...r1), n2 = Math.hypot(...r2), lam = 2 / (n1 + n2);
+  r1 = r1.map(v => v / n1); r2 = r2.map(v => v / n2); t = t.map(v => v * lam);
+  if (t[2] < 0) { r1 = r1.map(v => -v); r2 = r2.map(v => -v); t = t.map(v => -v); }
+  const r3 = [r1[1]*r2[2] - r1[2]*r2[1], r1[2]*r2[0] - r1[0]*r2[2], r1[0]*r2[1] - r1[1]*r2[0]];
+  // camera centre in board coordinates: C = -Rᵀt; its z sign says which side is the front
+  const Cz = -(r3[0]*t[0] + r3[1]*t[1] + r3[2]*t[2]);
+  const front = Cz > 0 ? 1 : -1;
+  const proj = (x, y, z) => {
+    const X = r1[0]*x + r2[0]*y + r3[0]*z + t[0], Y = r1[1]*x + r2[1]*y + r3[1]*z + t[1], Z = r1[2]*x + r2[2]*y + r3[2]*z + t[2];
+    return [f * X / Z + 0.5, f * Y / Z + 0.5];
+  };
+  return {f, front, proj};
 }
 
 /* ---------- perspective calibration ----------
@@ -151,15 +182,23 @@ const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 function findBull(col, w, h, f) {
   let x = f.cx, y = f.cy;
   const R = Math.max(f.a, f.b) * 0.11;
-  for (let it = 0; it < 4; it++) {
-    let sx = 0, sy = 0, n = 0;
-    for (let yy = Math.max(0, Math.floor(y - R)); yy <= Math.min(h - 1, Math.ceil(y + R)); yy++)
-      for (let xx = Math.max(0, Math.floor(x - R)); xx <= Math.min(w - 1, Math.ceil(x + R)); xx++)
-        if (col[yy*w + xx] && (xx - x) ** 2 + (yy - y) ** 2 <= R * R) { sx += xx; sy += yy; n++; }
-    if (n < 6) return null;
-    x = sx / n; y = sy / n;
+  // the inner bull is the red dot in the middle; fall back to red and green together
+  for (const want of [1, 0]) {
+    let ok = true;
+    x = f.cx; y = f.cy;
+    for (let it = 0; it < 4; it++) {
+      let sx = 0, sy = 0, n = 0;
+      for (let yy = Math.max(0, Math.floor(y - R)); yy <= Math.min(h - 1, Math.ceil(y + R)); yy++)
+        for (let xx = Math.max(0, Math.floor(x - R)); xx <= Math.min(w - 1, Math.ceil(x + R)); xx++) {
+          const c = col[yy*w + xx];
+          if (c && (!want || c === want) && (xx - x) ** 2 + (yy - y) ** 2 <= R * R) { sx += xx; sy += yy; n++; }
+        }
+      if (n < 6) { ok = false; break; }
+      x = sx / n; y = sy / n;
+    }
+    if (ok) return [x + 0.5, y + 0.5];
   }
-  return [x + 0.5, y + 0.5];
+  return null;
 }
 
 function perspective(px, col, w, h, f) {
@@ -272,7 +311,7 @@ function boardCal(f, w, h) {
    opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
 function makeDetector(opt) {
   const PW = 480, STABLE = 4, MINPX = 25;
-  let PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null;
+  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null;
 
   function size(w, h) {
     PH = Math.round(PW * h / w); N = PW * PH;
@@ -284,16 +323,21 @@ function makeDetector(opt) {
   function buildMask() {
     if (!pc) return;
     const H = opt.H();
-    mask = new Uint8Array(N); maskN = 0;
+    mask = new Uint8Array(N); maskN = 0; onBoard = new Uint8Array(N);
     if (!H) return;
     const lim = RAD.dout * 1.45;
     for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-      const [bx, by] = ap(H, (x + .5) / PW, (y + .5) / PH);
-      if (Math.hypot(bx, by) < lim) { mask[y*PW + x] = 1; maskN++; }
+      const [bx, by] = ap(H, (x + .5) / PW, (y + .5) / PH), r = Math.hypot(bx, by);
+      // the picture's border is left out: rounded corners, buttons and edge noise live there
+      const mg = PW * 0.025;
+      if (x < mg || y < mg || x > PW - 1 - mg || y > PH - 1 - mg) continue;
+      if (r < lim) { mask[y*PW + x] = 1; maskN++; }
+      if (r < RAD.dout + 8) onBoard[y*PW + x] = 1;
     }
     reset();
   }
-  function reset() { ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; }
+  let blocked = false;
+  function reset() { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; }
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
@@ -304,16 +348,39 @@ function makeDetector(opt) {
     let s = 0;
     for (let i = 0; i < N; i++) if (mask[i]) s += g[i];
     g.mean = s / maskN;
+    // edge strength: a real camera shimmers by a fraction of a pixel, which changes
+    // the brightness on wires and segment edges a lot and on flat areas hardly at all
+    const e = new Float32Array(N);
+    for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
+      const i = y*PW + x;
+      e[i] = Math.max(Math.abs(g[i+1] - g[i-1]), Math.abs(g[i+PW] - g[i-PW]));
+    }
+    g.edge = e;
     return g;
   }
-  function count(a, b, out) {
-    const T = opt.thr(), off = (a.mean || 0) - (b.mean || 0);
+  const tmp = new Uint8Array(1);
+  let cbin = tmp;
+  // changed pixels between two frames; edges need a bigger change, and lone thin specks don't count
+  function count(a, b, out, solid) {
+    const T = opt.thr(), off = (a.mean || 0) - (b.mean || 0), eb = b.edge;
+    if (cbin.length !== N) cbin = new Uint8Array(N);
+    const m = out || cbin;
+    m.fill(0);
     let c = 0;
-    if (out) out.fill(0);
-    for (let i = 0; i < N; i++) if (mask[i]) { const d = a[i] - b[i] - off; if (d > T || d < -T) { c++; if (out) out[i] = 1; } }
+    for (let i = 0; i < N; i++) if (mask[i]) {
+      const d = a[i] - b[i] - off, t = T + 0.7 * (eb ? eb[i] : 0);
+      if (d > t || d < -t) { m[i] = 1; c++; }
+    }
+    if (!solid) return c;
+    // keep only pixels that sit inside a changed patch (3 of 4 neighbours changed too)
+    c = 0;
+    for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
+      const i = y*PW + x;
+      if (m[i] && m[i-1] + m[i+1] + m[i-PW] + m[i+PW] >= 3) c++;
+    }
     return c;
   }
-  function locate(b) {
+  function locate(b, g, r) {
     dil.fill(0);
     for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
       const i = y*PW + x;
@@ -333,7 +400,8 @@ function makeDetector(opt) {
         const nb = [x > 0 ? j-1 : -1, x < PW-1 ? j+1 : -1, j-PW, j+PW];
         for (const k of nb) if (k >= 0 && k < N && dil[k] && !lab32[k]) { lab32[k] = id; st.push(k); }
       }
-      if (px.length >= 6) comps.push(px);
+      // a dart's point is in the board: pieces that never touch it are noise on the surround
+      if (px.length >= 6 && px.some(j => onBoard[j])) comps.push(px);
     }
     if (!comps.length) return null;
     comps.sort((a, b) => b.length - a.length);
@@ -366,7 +434,40 @@ function makeDetector(opt) {
       case 'high': tip = A[1] < B[1] ? A : B; break;
       case 'left': tip = A[0] < B[0] ? A : B; break;
       case 'right': tip = A[0] > B[0] ? A : B; break;
-      default: tip = nA <= nB ? A : B;   // the thin end is the point
+      default: {
+        // the flight stands off the board towards the camera: the camera pose says in which
+        // direction that shows up in the picture, so the other end is the point
+        const tl = opt.tail && opt.tail();
+        if (tl) {
+          const sc = (P, Q) => {
+            const p = [(P[0] + .5) / PW, (P[1] + .5) / PH], d = tl(p[0], p[1]);
+            if (!d) return 0;
+            const vx = (Q[0] - P[0]) / PW, vy = (Q[1] - P[1]) / PH, n = Math.hypot(vx, vy) || 1;
+            return (vx * d[0] + vy * d[1]) / n;
+          };
+          const sA = sc(A, B), sB = sc(B, A);
+          if (Math.max(sA, sB) > 0.3) { tip = sA >= sB ? A : B; break; }
+        }
+        tip = nA <= nB ? A : B;   // fallback: the thin end is the point
+      }
+    }
+    // the steel point is thin and faint (silver on cream): follow the dart's line past the
+    // detected end with a lower threshold, up to about a quarter of the dart's length
+    if (g && r) {
+      const atA = tip === A, other = atA ? B : A, L = Math.hypot(tip[0] - other[0], tip[1] - other[1]) || 1;
+      const ux2 = (tip[0] - other[0]) / L, uy2 = (tip[1] - other[1]) / L, T2 = opt.thr() * 0.45, off = (g.mean || 0) - (r.mean || 0);
+      let last = 0, miss = 0;
+      for (let k = 1; k <= L * 0.25 && miss <= 2; k++) {
+        let hit = false;
+        for (const s of [-1, 0, 1]) {
+          const x = Math.round(tip[0] + ux2 * k - uy2 * s), y = Math.round(tip[1] + uy2 * k + ux2 * s);
+          if (x < 1 || y < 1 || x >= PW - 1 || y >= PH - 1) continue;
+          const i = y * PW + x, d = g[i] - r[i] - off;
+          if (d > T2 + 0.4 * r.edge[i] || d < -T2 - 0.4 * r.edge[i]) hit = true;
+        }
+        if (hit) { last = k; miss = 0; } else miss++;
+      }
+      tip = [tip[0] + ux2 * last, tip[1] + uy2 * last];
     }
     lastBlob = {A, B};
     return [(tip[0] + .5) / PW, (tip[1] + .5) / PH];
@@ -375,20 +476,41 @@ function makeDetector(opt) {
     if (!pc || !maskN) return;
     const g = grab(src, crop);
     if (!ref) { ref = empty = prev = g; stable = 0; opt.status('Watching', 'ok'); return; }
-    const mv = count(g, prev);
+    const mv = count(g, prev, null, true);
     prev = g;
-    if (mv > MINPX) { stable = 0; opt.status('Movement…'); return; }
+    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; opt.status('Movement…'); return; }
     stable++;
     if (stable === STABLE) evaluate(g);
-    else if (stable > STABLE && stable % 20 === 0) drift(g);
+    // still blocked after ~1.5 s of no movement: that is the scene now (or the start
+    // picture had a hand in it), so take it as the new reference
+    else if (blocked && stable === STABLE + 16) {
+      blocked = false; ref = g;
+      if (opt.boardEmpty()) empty = g;
+      opt.status('Watching', 'ok');
+    }
+    // a thin dart can land without enough change to count as movement: look again now and then
+    else if (stable > STABLE && stable % 8 === 0 && !blocked) evaluate(g, true);
+    else if (stable > STABLE && stable % 20 === 1) drift(g);
   }
-  function evaluate(g) {
-    const dRef = count(g, ref, bin);
+  function evaluate(g, recheck) {
+    blocked = false;
+    const dRef = count(g, ref, bin), solid = count(g, ref, null, true);
     lastBin = bin.slice();
-    if (dRef < MINPX) { opt.status('Watching', 'ok'); return; }
-    if (count(g, empty) < MINPX * 2) { ref = g; empty = g; opt.status('Darts pulled', 'ok'); opt.onTakeout(); return; }
-    if (dRef > maskN * 0.12) { opt.status('Something is in front of the board', 'warn'); return; }
-    const t = locate(bin);
+    if (solid < (recheck ? MINPX * 1.5 : MINPX / 2)) { if (!recheck) opt.status('Watching', 'ok'); return; }
+    if (count(g, empty, null, true) < Math.max(MINPX * 2, maskN * 0.002)) { ref = g; empty = g; opt.status(opt.boardEmpty() ? 'Watching' : 'Darts pulled', 'ok'); opt.onTakeout(); return; }
+    blocked = dRef > maskN * 0.12;
+    if (blocked) { opt.status('Something is in front of the board', 'warn'); return; }
+    // change that sits mostly on the board's wires and edges is the camera shifting a
+    // little (focus, a nudge), not a dart: a dart also covers flat areas
+    let en = 0, hi = 0;
+    for (let i = 0; i < N; i++) if (bin[i]) { en++; if (ref.edge[i] > 25) hi++; }
+    if (hi > en * 0.35) {
+      ref = g;
+      if (opt.boardEmpty()) empty = g;
+      opt.status('Camera settled', 'ok');
+      return;
+    }
+    const t = locate(bin, g, ref);
     ref = g;
     if (t) opt.onDart(t[0], t[1]); else opt.status('Watching', 'ok');
   }

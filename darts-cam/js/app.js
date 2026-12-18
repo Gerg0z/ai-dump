@@ -255,10 +255,20 @@ function paintCam() {
 }
 
 /* ---------- dart detector ---------- */
+let pose = null;
 const D = makeDetector({
   thr: () => 46 - CFG.sens * 3.5,
   tip: () => CFG.tip,
   H: () => calOk ? Hi2b : null,
+  // picture direction in which a dart's flight appears from its point
+  tail: () => {
+    if (!calOk) return null;
+    if (!pose || pose.H !== Hb2i) pose = Object.assign(cameraPose(Hb2i), {H:Hb2i});
+    return (x, y) => {
+      const [bx, by] = ap(Hi2b, x, y), q = pose.proj(bx, by, pose.front * 110), d = [q[0] - x, q[1] - y], n = Math.hypot(d[0], d[1]);
+      return n > 1e-4 ? [d[0] / n, d[1] / n, n / 110] : null;   // direction, and picture length of 1 mm of dart
+    };
+  },
   onDart(x, y) {
     const [bx, by] = ap(Hi2b, x, y), [n, m] = scoreAt(bx, by);
     status('Dart: ' + lab(n, m), 'ok');
@@ -290,7 +300,7 @@ function findOnce() {
     calOk = true; setH();
     lastSeen = Date.now();
     const pp = f.persp;
-    look = {r:Math.max(f.a, f.b) / w, ratio:Math.min(f.a, f.b) / Math.max(f.a, f.b),
+    look = {cut:f.cut, r:Math.max(f.a, f.b) / w, ratio:Math.min(f.a, f.b) / Math.max(f.a, f.b),
       squash:pp ? pp.squash : null, side:pp ? pp.side : null};
   } else if (Date.now() - lastSeen > 1500) {
     look = null;
@@ -326,6 +336,7 @@ function guidance() {
     const way = [Math.abs(dx) > T ? (dx < 0 ? 'left' : 'right') : '', Math.abs(dy) > T ? (dy < 0 ? 'up' : 'down') : ''].filter(Boolean).join(' and ');
     return [`Turn the camera ${way} until the bullseye sits in the middle circle.`, 'warn', 'move'];
   }
+  if (look.cut > 0.02) return ['Part of the board is outside the square. Move the phone back or zoom out so the whole double ring is in view.', 'warn'];
   // best spot: to the left of the board, 30–55° to the side, so the thrower (right-handed) never blocks it
   if (look.squash != null) {
     if (look.ratio < 0.4 || look.squash < 0.45) return ['Too far to the side. Move the phone a little more in front of the board.', 'warn', 'right'];
