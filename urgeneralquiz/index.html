@@ -1098,7 +1098,7 @@ function finishWords(){
 }
 function renderWordsDone(){
   const x = tx(), score = wr.gain.filter(g=>g>0).length;
-  const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.ask)} = <b>${esc(it.opts[it.a])}</b></span><em></em></div>`).join("");
+  const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.dir?it.ask:it.opts[it.a])} = <b>${esc(it.dir?it.opts[it.a]:it.ask)}</b></span><em></em></div>`).join("");
   $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
     ${xpBox(wr)}
     ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:`<p>${x.perfectRound}</p>`}
