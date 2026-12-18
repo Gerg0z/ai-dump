@@ -136,8 +136,14 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .pbub b{font-size:18px}.pbub span{font-size:13px;color:var(--mute)}.pbub .btn{margin-top:8px}
 .pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pop),var(--acc))}
 .pend{font-size:34px;margin-top:14px}
+.pbtn.tap{animation:tapPop .45s cubic-bezier(.3,1.6,.5,1)}
+.pbtn.tap::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--acc);animation:ring .55s ease-out forwards;pointer-events:none}
+.pnode.sel .pbub{animation:bubIn .28s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tapPop{0%{transform:scale(.86)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
+@keyframes bubIn{from{opacity:0;transform:translateX(calc(var(--x) * -1)) translateY(-10px) scale(.92)}}
 @keyframes pulse{50%{transform:scale(1.07)}}@keyframes bob{50%{transform:translate(-50%,-4px)}}
-@media (prefers-reduced-motion:reduce){.pbtn.cur,.ptag{animation:none}}
+@media (prefers-reduced-motion:reduce){.pbtn.cur,.ptag,.pbtn.tap,.pbtn.tap::after,.pnode.sel .pbub{animation:none}}
 .unitdone{background:linear-gradient(135deg,#ffc93c,#ff8a3d);color:#3a2200;font-weight:800;font-size:18px;text-align:center;margin-bottom:10px}
 /* 3D buttons: a solid "edge" below that collapses when pressed */
 .btn,.catb,.opt,.choice,.tchip,.crsb,.sayb{--edge:rgba(0,0,0,.22);box-shadow:0 5px 0 var(--edge),0 9px 18px -8px rgba(40,10,90,.35);transition:transform .08s,box-shadow .08s,border-color .15s,background-color .15s}
@@ -939,7 +945,7 @@ const units = lang => "ABC".split("").flatMap(lvl => [...new Set(B.vocab[lang][l
 function unitProg(lang, u, ok){ const pool = wpool(lang, u.lvl, u.top); return [pool.filter(p => ok.has(`${lang}|${u.lvl}|${p[0]}`)).length, pool.length]; }
 const ZIG = [0, 52, 84, 52, 0, -52, -84, -52];
 let pathSel = null;
-function renderWordsHome(){
+function renderWordsHome(keep){
   wSel.lang = CL();
   wr = null; const x = tx(), L = wSel.lang, ok = new Set(S.wok), us = units(L), prog = us.map(u => unitProg(L, u, ok));
   const cur = Math.max(0, prog.findIndex(([a,n]) => a < n));
@@ -961,10 +967,15 @@ function renderWordsHome(){
     <p class="note" id="novoice" hidden>🔇 ${x.noVoice}</p>
     ${partyHtml()}`;
   voiceCss(); wireParty($("v-words"));
-  $("v-words").querySelectorAll("[data-u]").forEach(b => b.onclick = () => { pathSel = +b.dataset.u; renderWordsHome(); });
+  $("v-words").querySelectorAll("[data-u]").forEach(b => b.onclick = () => {
+    // keep the tapped stop exactly where it was on screen: redraw, then scroll by however far it moved
+    const i = +b.dataset.u, v = $("v-words"), y0 = b.getBoundingClientRect().top;
+    pathSel = pathSel === i ? -1 : i; renderWordsHome(true);
+    const nb = v.querySelector(`[data-u="${i}"]`); v.scrollTop += nb.getBoundingClientRect().top - y0; nb.classList.add("tap");
+  });
   if ($("ugo")) $("ugo").onclick = () => { const u = us[pathSel]; wSel.lvl = u.lvl; wSel.top = u.top; startWords(); };
   if ($("wmiss")) $("wmiss").onclick = startMissWords;
-  const sel = $("v-words").querySelector(".pnode.sel"); if (sel && !$("v-words").hidden) sel.scrollIntoView({block:"center"});
+  const sel = $("v-words").querySelector(".pnode.sel"); if (!keep && sel && !$("v-words").hidden) sel.scrollIntoView({block:"center"});
 }
 function startMissWords(){
   startWords(shuffle(myWmiss()).slice(0,10).map(k => { const [lang,lvl,w] = k.split("|"); return {lang, lvl, p:B.vocab[lang][lvl].find(p=>p[0]===w)}; }), true);
