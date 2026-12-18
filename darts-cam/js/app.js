@@ -226,7 +226,7 @@ vid.addEventListener('resize', () => {
 function refind(n = 0) {
   if (screen === 'cal') return;              // the calibration screen keeps searching by itself
   if (manual) { status('Screen turned: check the calibration', 'warn'); return; }
-  if (findOnce()) { rebuild(); D.reset(); status('Board found again', 'ok'); }
+  if (findOnce(true)) { rebuild(); D.reset(); status('Board found again', 'ok'); }
   else if (n < 12) turnT = setTimeout(() => refind(n + 1), 500);
   else status('Board not found: tap Calibrate', 'warn');
 }
@@ -285,8 +285,8 @@ function loop() { if (detecting()) D.step(Cam.src, Cam.crop()); setTimeout(loop,
    Runs all the time on the calibration screen, and every few seconds during a game
    while the board is empty, so a phone that gets bumped is followed. */
 const fc = document.createElement('canvas'), fctx = fc.getContext('2d', {willReadFrequently:true});
-let manual = false, look = null, lastSeen = 0, maskAt = null;
-function findOnce() {
+let manual = false, look = null, lastSeen = 0, maskAt = null, pend = null;
+function findOnce(force) {
   if (!Cam.src || manual || drag >= 0) return null;
   const w = 480, cr = Cam.crop();
   fc.width = fc.height = w;
@@ -296,6 +296,14 @@ function findOnce() {
     // the perspective fit is exact when the camera looks from the side; the plain ellipse fit is the fallback
     const pts = f.persp ? f.persp.pts : boardCal(f, w, w);
     const jump = cal ? Math.max(...pts.map((p, i) => Math.hypot(p[0] - cal[i][0], p[1] - cal[i][1]))) : 1;
+    // a big jump (a different rotation, or the board moved) must show up in a few frames
+    // in a row before we believe it; one noisy frame shouldn't throw the calibration away
+    if (cal && calOk && jump > 0.04 && !(force && f.score > 0.8)) {
+      const same = pend && Math.max(...pts.map((p, i) => Math.hypot(p[0] - pend.pts[i][0], p[1] - pend.pts[i][1]))) < 0.03;
+      pend = same ? {pts, n:pend.n + 1} : {pts, n:1};
+      if (pend.n < 3) return f;
+    }
+    pend = null;
     cal = jump > 0.04 ? pts : cal.map((p, i) => [p[0] * 0.6 + pts[i][0] * 0.4, p[1] * 0.6 + pts[i][1] * 0.4]);
     calOk = true; setH();
     lastSeen = Date.now();
@@ -319,7 +327,7 @@ let lastGameFind = 0;
 function gameFind() {
   if (screen !== 'game' || !G || !G.cam || !calOk || G.turn.length || G.over != null || !D.still()) return;
   lastGameFind = Date.now();
-  if (findOnce() && maskAt) {
+  if (findOnce(true) && maskAt) {
     const [x, y] = centre();
     if (Math.hypot(x - maskAt[0], y - maskAt[1]) > 0.01) { rebuild(); status('Camera moved: re-aligned', 'ok'); }
   }

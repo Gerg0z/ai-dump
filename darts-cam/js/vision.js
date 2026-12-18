@@ -87,14 +87,60 @@ function balance(px) {
 }
 // 1 = red, 2 = green, 0 = anything else
 function colourOf(r, g, b) {
-  return r > 80 && r > g * 1.6 && r > b * 1.45 ? 1 : g > 55 && g > r * 1.25 && g > b * 1.05 ? 2 : 0;
+  // strongly coloured only: board green is much greener than blue (unlike a teal wall)
+  if (Math.max(r, g, b) - Math.min(r, g, b) < 35) return 0;
+  return r > 80 && r > g * 1.6 && r > b * 1.45 ? 1 : g > 55 && g > r * 1.25 && g > b * 1.2 ? 2 : 0;
+}
+// colour corrections to try: grey world, brightness only, and "brightest pixels are white".
+// A strongly coloured wall fools grey world, so the one where the board pattern fits best wins.
+function gainSets(px) {
+  const gw = balance(px), n = px.length / 4;
+  let m = 0; for (let j = 0; j < px.length; j += 16) m += px[j] + px[j+1] + px[j+2];
+  m /= 3 * (n / 4);
+  const lift = Math.min(1.8, Math.max(1, 95 / Math.max(1, m)));
+  const hist = new Uint32Array(766);
+  for (let j = 0; j < px.length; j += 8) hist[px[j] + px[j+1] + px[j+2]]++;
+  let want = (n / 2) * 0.03, cut = 765;
+  while (cut > 0 && want > 0) want -= hist[cut--];
+  let r = 0, g = 0, b = 0, c = 0;
+  for (let j = 0; j < px.length; j += 8) if (px[j] + px[j+1] + px[j+2] > cut) { r += px[j]; g += px[j+1]; b += px[j+2]; c++; }
+  const mx = Math.max(r, g, b) / Math.max(1, c), cl = v => Math.min(1.5, Math.max(0.7, v));
+  const wp = c ? [cl(mx / (r / c)), cl(mx / (g / c)), cl(mx / (b / c))].map(v => v * lift) : null;
+  return [gw, [lift, lift, lift], wp].filter(Boolean);
 }
 function findBoard(px, w, h) {
-  const col = new Uint8Array(w * h), [kr, kg, kb] = balance(px);
+  let best = null;
+  for (const k of gainSets(px)) {
+    const f = findBoardWith(px, w, h, k);
+    if (!f) continue;
+    f.score = f.persp ? f.persp.score : 0;
+    if (!best || f.score > best.score) best = f;
+    if (best.score > 0.85) break;
+  }
+  return best;
+}
+function findBoardWith(px, w, h, [kr, kg, kb]) {
+  const col = new Uint8Array(w * h);
   let n = 0, sx = 0, sy = 0;
   for (let i = 0, j = 0; i < w * h; i++, j += 4) {
     const c = colourOf(px[j] * kr, px[j+1] * kg, px[j+2] * kb);
     if (c) { col[i] = c; n++; sx += i % w; sy += (i / w) | 0; }
+  }
+  // the rings are made of small separate segments: a big patch of colour is a wall, a
+  // cabinet or a shirt, so leave it out
+  {
+    const lab = new Int32Array(w * h), st = [], big = w * h * 0.02;
+    let id = 0;
+    for (let i = 0; i < w * h; i++) {
+      if (!col[i] || lab[i]) continue;
+      id++; const px = [i]; lab[i] = id; st.push(i);
+      while (st.length) {
+        const j = st.pop(), xx = j % w;
+        for (const k of [xx > 0 ? j - 1 : -1, xx < w - 1 ? j + 1 : -1, j - w, j + w])
+          if (k >= 0 && k < w * h && col[k] === col[i] && !lab[k]) { lab[k] = id; st.push(k); px.push(k); }
+      }
+      if (px.length > big) for (const j of px) { col[j] = 0; n--; sx -= j % w; sy -= (j / w) | 0; }
+    }
   }
   if (n < w * h * 0.004) return null;
   let cx = sx / n, cy = sy / n, fit = null, used = 0;
@@ -140,9 +186,12 @@ function findBoard(px, w, h) {
    the homography when the view is oblique enough, otherwise a typical phone value. */
 function cameraPose(H) {
   const h = [[H[0] - 0.5*H[6], H[1] - 0.5*H[7], H[2] - 0.5*H[8]], [H[3] - 0.5*H[6], H[4] - 0.5*H[7], H[5] - 0.5*H[8]], [H[6], H[7], H[8]]];
+  // two equations in w = 1/f² (r1 ⟂ r2, |r1| = |r2|), solved together by least squares
   let f = 1.4;
-  const den = h[2][0] * h[2][1];
-  if (Math.abs(den) > 1e-12) { const f2 = -(h[0][0]*h[0][1] + h[1][0]*h[1][1]) / den; if (f2 > 0.5 && f2 < 16) f = Math.sqrt(f2); }
+  const a1 = h[0][0]*h[0][1] + h[1][0]*h[1][1], b1 = h[2][0]*h[2][1];
+  const a2 = h[0][0]**2 + h[1][0]**2 - h[0][1]**2 - h[1][1]**2, b2 = h[2][0]**2 - h[2][1]**2;
+  const den = a1*a1 + a2*a2;
+  if (den > 1e-18) { const iw = -(a1*b1 + a2*b2) / den; if (iw > 1 / 16 && iw < 2) f = Math.sqrt(1 / iw); }
   const col = j => [h[0][j] / f, h[1][j] / f, h[2][j]];
   let r1 = col(0), r2 = col(1), t = col(2);
   const n1 = Math.hypot(...r1), n2 = Math.hypot(...r2), lam = 2 / (n1 + n2);
@@ -229,36 +278,43 @@ function perspective(px, col, w, h, f) {
   };
   const S = [];
   for (let i = 0; i < 20; i++) for (const o of [-7.5, -4, 0, 4, 7.5]) for (const r of [103, 166]) S.push([P(r, i * 18 + o), i % 2 ? 2 : 1]);
-  const cand = [];
-  for (let k = 0; k < 360; k++) {
-    const psi = k * Math.PI / 180, H = homog(CAL_B, pts4(psi));
-    if (!H.every(Number.isFinite)) { cand.push({k, s:-1}); continue; }
+  // Every candidate mapping is one base mapping with the board turned by some angle, so
+  // search that angle directly, in half-degree steps (stepping through picture directions
+  // instead skips the right angle in a steep view).
+  const H0 = homog(CAL_B, pts4(0));
+  if (!H0 || !H0.every(Number.isFinite)) return null;
+  const turn = (x, y, al) => { const c = Math.cos(al), s = Math.sin(al); return [x * c - y * s, x * s + y * c]; };
+  const STEP = 0.5, NA = 720, sc = new Int16Array(NA);
+  for (let k = 0; k < NA; k++) {
+    const al = k * STEP * Math.PI / 180;
     let s = 0;
-    for (const [[bx, by], want] of S) { const [x, y] = ap(H, bx, by); if (colour(x, y) === want) s++; }
-    const [ux, uy] = ap(H, 0, -120), up = Math.atan2(ux - bull[0], -(uy - bull[1])) * 180 / Math.PI;
-    cand.push({k, s, up});
+    for (const [[bx, by], want] of S) { const [x, y] = ap(H0, ...turn(bx, by, al)); if (colour(x, y) === want) s++; }
+    sc[k] = s;
   }
-  // best-scoring directions form clusters 36° apart; take the cluster whose "20" is nearest the top
-  const top = Math.max(...cand.map(c => c.s));
+  const top = Math.max(...sc);
   if (top < S.length * 0.5) return null;
-  const good = cand.filter(c => c.s >= top - 2).map(c => c.k), clusters = [];
-  for (const k of good) {
-    const last = clusters[clusters.length - 1];
-    if (last && k - last[last.length - 1] <= 2) last.push(k); else clusters.push([k]);
-  }
-  if (clusters.length > 1 && 360 - clusters[clusters.length - 1].at(-1) + clusters[0][0] <= 2) clusters[0] = clusters.pop().concat(clusters[0].map(k => k + 360));
+  // the board direction that shows straight up in the picture, under the base mapping
+  const H0i = homog(pts4(0), CAL_B), R = Math.max(f.a, f.b) * 0.5, q0 = ap(H0i, bull[0], bull[1] - R);
+  // runs of angles that fit the pattern (36° apart); take the one that puts the 20 on top
   let best = null;
-  for (const cl of clusters) {
-    const psi = cl.reduce((a, b) => a + b, 0) / cl.length * Math.PI / 180, pts = pts4(psi), H = homog(CAL_B, pts);
-    const [ux, uy] = ap(H, 0, -120), up = Math.abs(Math.atan2(ux - bull[0], -(uy - bull[1])) * 180 / Math.PI);
-    if (!best || up < best.up) best = {up, pts, H};
+  for (let k = 0; k < NA; k++) {
+    if (sc[k] < top - 1 || sc[(k + NA - 1) % NA] >= top - 1) continue;     // start of a run
+    let n = 0;
+    while (n < NA && sc[(k + n) % NA] >= top - 1) n++;
+    const al = (k + (n - 1) / 2) * STEP * Math.PI / 180, p = turn(q0[0], q0[1], -al);
+    const up = Math.abs(Math.atan2(p[0], -p[1]) * 180 / Math.PI);
+    if (!best || up < best.up) best = {up, al};
   }
-  if (!best || best.up > 25) return null;
+  if (best) {
+    const pts = CAL_B.map(([x, y]) => ap(H0, ...turn(x, y, best.al)));
+    best.pts = pts; best.H = homog(CAL_B, pts);
+  }
+  if (!best || best.up > 33) return null;
   // how the board sits in the picture: near half bigger on the camera's side
   const H = best.H, dist = (bx, by) => { const [x, y] = ap(H, bx, by); return Math.hypot(x - bull[0], y - bull[1]); };
   const wd = Math.hypot(...[0, 1].map(i => ap(H, 170, 0)[i] - ap(H, -170, 0)[i]));
   const ht = Math.hypot(...[0, 1].map(i => ap(H, 0, 170)[i] - ap(H, 0, -170)[i]));
-  return {pts:best.pts.map(([x, y]) => [x / w, y / h]), bull:[bull[0] / w, bull[1] / h],
+  return {score:top / S.length, pts:best.pts.map(([x, y]) => [x / w, y / h]), bull:[bull[0] / w, bull[1] / h],
     side:dist(-170, 0) / dist(170, 0), squash:wd / ht, tilt:dist(0, -170) / dist(0, 170)};
 }
 
@@ -341,21 +397,27 @@ function makeDetector(opt) {
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
-    const g = new Float32Array(N), t = new Float32Array(N);
-    for (let i = 0; i < N; i++) g[i] = (d[4*i] + 2*d[4*i+1] + d[4*i+2]) / 4;
-    for (let y = 0; y < PH; y++) { const o = y*PW; for (let x = 1; x < PW - 1; x++) t[o+x] = (g[o+x-1] + g[o+x] + g[o+x+1]) / 3; }
-    for (let y = 1; y < PH - 1; y++) { const o = y*PW; for (let x = 0; x < PW; x++) g[o+x] = (t[o+x-PW] + t[o+x] + t[o+x+PW]) / 3; }
-    let s = 0;
-    for (let i = 0; i < N; i++) if (mask[i]) s += g[i];
-    g.mean = s / maskN;
+    const g = new Float32Array(N), c = new Float32Array(N), t = new Float32Array(N);
+    // brightness, and a yellow–blue colour channel: a steel point on a cream segment is
+    // almost the same brightness but clearly less yellow
+    for (let i = 0; i < N; i++) { g[i] = (d[4*i] + 2*d[4*i+1] + d[4*i+2]) / 4; c[i] = d[4*i] - d[4*i+2]; }
+    const blur = a => {
+      for (let y = 0; y < PH; y++) { const o = y*PW; for (let x = 1; x < PW - 1; x++) t[o+x] = (a[o+x-1] + a[o+x] + a[o+x+1]) / 3; }
+      for (let y = 1; y < PH - 1; y++) { const o = y*PW; for (let x = 0; x < PW; x++) a[o+x] = (t[o+x-PW] + t[o+x] + t[o+x+PW]) / 3; }
+    };
+    blur(g); blur(c);
+    let s = 0, sc = 0;
+    for (let i = 0; i < N; i++) if (mask[i]) { s += g[i]; sc += c[i]; }
+    g.mean = s / maskN; g.c = c; g.cmean = sc / maskN;
     // edge strength: a real camera shimmers by a fraction of a pixel, which changes
     // the brightness on wires and segment edges a lot and on flat areas hardly at all
-    const e = new Float32Array(N);
+    const e = new Float32Array(N), ce = new Float32Array(N);
     for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
       const i = y*PW + x;
       e[i] = Math.max(Math.abs(g[i+1] - g[i-1]), Math.abs(g[i+PW] - g[i-PW]));
+      ce[i] = Math.max(Math.abs(c[i+1] - c[i-1]), Math.abs(c[i+PW] - c[i-PW]));
     }
-    g.edge = e;
+    g.edge = e; g.cedge = ce;
     return g;
   }
   const tmp = new Uint8Array(1);
@@ -363,13 +425,16 @@ function makeDetector(opt) {
   // changed pixels between two frames; edges need a bigger change, and lone thin specks don't count
   function count(a, b, out, solid) {
     const T = opt.thr(), off = (a.mean || 0) - (b.mean || 0), eb = b.edge;
+    const ac = a.c, bc = b.c, offc = (a.cmean || 0) - (b.cmean || 0), ceb = b.cedge, TC = T * 0.8;
     if (cbin.length !== N) cbin = new Uint8Array(N);
     const m = out || cbin;
     m.fill(0);
     let c = 0;
     for (let i = 0; i < N; i++) if (mask[i]) {
       const d = a[i] - b[i] - off, t = T + 0.7 * (eb ? eb[i] : 0);
-      if (d > t || d < -t) { m[i] = 1; c++; }
+      let hit = d > t || d < -t;
+      if (!hit && ac && bc) { const dc = ac[i] - bc[i] - offc, tc = TC + 0.7 * ceb[i]; hit = dc > tc || dc < -tc; }
+      if (hit) { m[i] = 1; c++; }
     }
     if (!solid) return c;
     // keep only pixels that sit inside a changed patch (3 of 4 neighbours changed too)
@@ -462,8 +527,9 @@ function makeDetector(opt) {
         for (const s of [-1, 0, 1]) {
           const x = Math.round(tip[0] + ux2 * k - uy2 * s), y = Math.round(tip[1] + uy2 * k + ux2 * s);
           if (x < 1 || y < 1 || x >= PW - 1 || y >= PH - 1) continue;
-          const i = y * PW + x, d = g[i] - r[i] - off;
+          const i = y * PW + x, d = g[i] - r[i] - off, dc = g.c[i] - r.c[i] - (g.cmean - r.cmean);
           if (d > T2 + 0.4 * r.edge[i] || d < -T2 - 0.4 * r.edge[i]) hit = true;
+          if (Math.abs(dc) > T2 * 0.8 + 0.4 * r.cedge[i]) hit = true;
         }
         if (hit) { last = k; miss = 0; } else miss++;
       }
@@ -497,14 +563,14 @@ function makeDetector(opt) {
     const dRef = count(g, ref, bin), solid = count(g, ref, null, true);
     lastBin = bin.slice();
     if (solid < (recheck ? MINPX * 1.5 : MINPX / 2)) { if (!recheck) opt.status('Watching', 'ok'); return; }
-    if (count(g, empty, null, true) < Math.max(MINPX * 2, maskN * 0.002)) { ref = g; empty = g; opt.status(opt.boardEmpty() ? 'Watching' : 'Darts pulled', 'ok'); opt.onTakeout(); return; }
+    if (!opt.boardEmpty() && count(g, empty, null, true) < Math.max(MINPX * 2, maskN * 0.001)) { ref = g; empty = g; opt.status(opt.boardEmpty() ? 'Watching' : 'Darts pulled', 'ok'); opt.onTakeout(); return; }
     blocked = dRef > maskN * 0.12;
     if (blocked) { opt.status('Something is in front of the board', 'warn'); return; }
     // change that sits mostly on the board's wires and edges is the camera shifting a
     // little (focus, a nudge), not a dart: a dart also covers flat areas
     let en = 0, hi = 0;
     for (let i = 0; i < N; i++) if (bin[i]) { en++; if (ref.edge[i] > 25) hi++; }
-    if (hi > en * 0.35) {
+    if (hi > en * 0.45) {
       ref = g;
       if (opt.boardEmpty()) empty = g;
       opt.status('Camera settled', 'ok');
@@ -515,7 +581,10 @@ function makeDetector(opt) {
     if (t) opt.onDart(t[0], t[1]); else opt.status('Watching', 'ok');
   }
   function drift(g) {
-    const blend = (a, k) => { for (let i = 0; i < N; i++) a[i] = a[i]*0.75 + g[i]*0.25; a.mean = a.mean*0.75 + g.mean*0.25; };
+    const blend = a => {
+      for (let i = 0; i < N; i++) { a[i] = a[i]*0.75 + g[i]*0.25; a.c[i] = a.c[i]*0.75 + g.c[i]*0.25; }
+      a.mean = a.mean*0.75 + g.mean*0.25; a.cmean = a.cmean*0.75 + g.cmean*0.25;
+    };
     if (count(g, ref) < MINPX / 2) blend(ref);
     if (opt.boardEmpty() && count(g, empty) < MINPX / 2) blend(empty);
   }
