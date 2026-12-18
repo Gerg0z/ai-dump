@@ -1,0 +1,26 @@
+{
+  "darts-cam/README.md": {
+    "mtime": 1797552980.3091893,
+    "seen": 1797553145.5477695,
+    "ast_hash": "484a14c7ddd161533f74b63546b5aeee",
+    "semantic_hash": "484a14c7ddd161533f74b63546b5aeee"
+  },
+  "darts-cam/index.html": {
+    "mtime": 1797552980.3098686,
+    "seen": 1797553145.5477753,
+    "ast_hash": "53f433d53f55e09f9ac96010a71548b9",
+    "semantic_hash": "53f433d53f55e09f9ac96010a71548b9"
+  },
+  "darts-cam/cam.png": {
+    "mtime": 1797552980.3098686,
+    "seen": 1797553145.547778,
+    "ast_hash": "62bf5769fb1c2b4b8b440eee13f81730",
+    "semantic_hash": "62bf5769fb1c2b4b8b440eee13f81730"
+  },
+  "darts-cam/m.png": {
+    "mtime": 1797552980.3098686,
+    "seen": 1797553145.547779,
+    "ast_hash": "276e82910417c950f9e07baddc974827",
+    "semantic_hash": "276e82910417c950f9e07baddc974827"
+  }
+}
