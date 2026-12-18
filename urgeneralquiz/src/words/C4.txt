@@ -1,0 +1,29 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+építészet|architecture|die Architektur|la arquitectura|l'architecture|l'architettura|a arquitetura|архитектура|建筑 (jiànzhù)|建築 (kenchiku)|العمارة
+szobrászat|sculpture|die Skulptur|la escultura|la sculpture|la scultura|a escultura|скульптура|雕塑 (diāosù)|彫刻 (chōkoku)|النحت
+mítosz|myth|der Mythos|el mito|le mythe|il mito|o mito|миф|神话 (shénhuà)|神話 (shinwa)|الميثولوجيا
+vallás|religion|die Religion|la religión|la religion|la religione|a religião|религия|宗教 (zōngjiào)|宗教 (shūkyō)|الدين
+szertartás|ceremony|die Zeremonie|la ceremonia|la cérémonie|la cerimonia|a cerimónia|церемония|仪式 (yíshì)|儀式 (gishiki)|المراسم
+remekmű|masterpiece|das Meisterwerk|la obra maestra|le chef-d'œuvre|il capolavoro|a obra-prima|шедевр|杰作 (jiézuò)|傑作 (kessaku)|التحفة
+kritikus|critic|der Kritiker|el crítico|le critique|il critico|o crítico|критик|评论家 (pínglùnjiā)|評論家 (hyōronka)|الناقد
+műfaj|genre|das Genre|el género|le genre|il genere|o género|жанр|体裁 (tǐcái)|ジャンル (janru)|النوع الأدبي
+folklór|folklore|die Folklore|el folclore|le folklore|il folclore|o folclore|фольклор|民俗 (mínsú)|民俗 (minzoku)|الفولكلور
+zeneszerző|composer|der Komponist|el compositor|le compositeur|il compositore|o compositor|композитор|作曲家 (zuòqǔjiā)|作曲家 (sakkyokuka)|الملحن
+filmrendező|film director|der Regisseur|el director de cine|le réalisateur|il regista|o realizador|режиссёр|导演 (dǎoyǎn)|監督 (kantoku)|المخرج
+közönség|audience|das Publikum|el público|le public|il pubblico|o público|публика|观众 (guānzhòng)|観客 (kankyaku)|الجمهور
+erkölcs|morality|die Moral|la moral|la morale|la morale|a moral|мораль|道德 (dàodé)|道徳 (dōtoku)|الأخلاق
+nemzedék|generation|die Generation|la generación|la génération|la generazione|a geração|поколение|世代 (shìdài)|世代 (sedai)|الجيل
+állampolgárság|citizenship|die Staatsbürgerschaft|la ciudadanía|la citoyenneté|la cittadinanza|a cidadania|гражданство|国籍 (guójí)|国籍 (kokuseki)|الجنسية
+parlament|parliament|das Parlament|el parlamento|le parlement|il parlamento|o parlamento|парламент|议会 (yìhuì)|議会 (gikai)|البرلمان
+törvényhozás|legislation|die Gesetzgebung|la legislación|la législation|la legislazione|a legislação|законодательство|立法 (lìfǎ)|立法 (rippō)|التشريع
+tüntetés|demonstration|die Demonstration|la manifestación|la manifestation|la manifestazione|a manifestação|демонстрация|示威 (shìwēi)|デモ (demo)|المظاهرة
+választópolgár|voter|der Wähler|el votante|l'électeur|l'elettore|o eleitor|избиратель|选民 (xuǎnmín)|有権者 (yūkensha)|الناخب
+bürokrácia|bureaucracy|die Bürokratie|la burocracia|la bureaucratie|la burocrazia|a burocracia|бюрократия|官僚主义 (guānliáo zhǔyì)|官僚主義 (kanryō shugi)|البيروقراطية
+ellenzék|opposition|die Opposition|la oposición|l'opposition|l'opposizione|a oposição|оппозиция|反对派 (fǎnduìpài)|野党 (yatō)|المعارضة
+adósság|debt|die Schulden|la deuda|la dette|il debito|a dívida|долг|债务 (zhàiwù)|借金 (shakkin)|الديون
+részvény|share (stock)|die Aktie|la acción|l'action|l'azione|a ação|акция|股票 (gǔpiào)|株 (kabu)|السهم
+tőzsde|stock exchange|die Börse|la bolsa de valores|la Bourse|la borsa|a bolsa de valores|биржа|股市 (gǔshì)|株式市場 (kabushiki shijō)|البورصة
+költségvetés|budget|der Haushalt|el presupuesto|le budget|il bilancio|o orçamento|бюджет|预算 (yùsuàn)|予算 (yosan)|الميزانية
+adófizető|taxpayer|der Steuerzahler|el contribuyente|le contribuable|il contribuente|o contribuinte|налогоплательщик|纳税人 (nàshuìrén)|納税者 (nōzeisha)|دافع الضرائب
+vállalkozó|entrepreneur|der Unternehmer|el empresario|l'entrepreneur|l'imprenditore|o empresário|предприниматель|企业家 (qǐyèjiā)|起業家 (kigyōka)|رجل الأعمال
+globalizáció|globalisation|die Globalisierung|la globalización|la mondialisation|la globalizzazione|a globalização|глобализация|全球化 (quánqiúhuà)|グローバル化 (gurōbaruka)|العولمة

@@ -1,0 +1,41 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+hobbi|hobby|das Hobby|el pasatiempo|le loisir|il passatempo|o passatempo|хобби|爱好 (àihào)|趣味 (shumi)|هواية
+labdarúgás|football|der Fußball|el fútbol|le football|il calcio|o futebol|футбол|足球 (zúqiú)|サッカー (sakkā)|كرة القدم
+úszás|swimming|das Schwimmen|la natación|la natation|il nuoto|a natação|плавание|游泳运动 (yóuyǒng yùndòng)|水泳 (suiei)|السباحة
+tánc|dance|der Tanz|el baile|la danse|il ballo|a dança|танец|舞蹈 (wǔdǎo)|ダンス (dansu)|الرقص
+gitár|guitar|die Gitarre|la guitarra|la guitare|la chitarra|a guitarra|гитара|吉他 (jítā)|ギター (gitā)|الغيتار
+zongora|piano|das Klavier|el piano|le piano|il pianoforte|o piano|пианино|钢琴 (gāngqín)|ピアノ (piano)|البيانو
+színész|actor|der Schauspieler|el actor|l'acteur|l'attore|o ator|актёр|演员 (yǎnyuán)|俳優 (haiyū)|الممثل
+énekes|singer|der Sänger|el cantante|le chanteur|il cantante|o cantor|певец|歌手 (gēshǒu)|歌手 (kashu)|المغني
+kirándulás|trip|der Ausflug|la excursión|l'excursion|la gita|a excursão|экскурсия|郊游 (jiāoyóu)|遠足 (ensoku)|الرحلة
+csapat|team|die Mannschaft|el equipo|l'équipe|la squadra|a equipa|команда|球队 (qiúduì)|チーム (chīmu)|الفريق
+mese|fairy tale|das Märchen|el cuento|le conte|la fiaba|o conto|сказка|童话 (tónghuà)|童話 (dōwa)|الحكاية
+hétvége|weekend|das Wochenende|el fin de semana|le week-end|il fine settimana|o fim de semana|выходные|周末 (zhōumò)|週末 (shūmatsu)|عطلة نهاية الأسبوع
+rádió|radio|das Radio|la radio|la radio|la radio|o rádio|радио|收音机 (shōuyīnjī)|ラジオ (rajio)|الراديو
+mérnök|engineer|der Ingenieur|el ingeniero|l'ingénieur|l'ingegnere|o engenheiro|инженер|工程师 (gōngchéngshī)|エンジニア (enjinia)|المهندس
+ügyvéd|lawyer|der Anwalt|el abogado|l'avocat|l'avvocato|o advogado|адвокат|律师 (lǜshī)|弁護士 (bengoshi)|المحامي
+földműves|farmer|der Bauer|el agricultor|l'agriculteur|il contadino|o agricultor|фермер|农民 (nóngmín)|農家 (nōka)|المزارع
+fodrász|hairdresser|der Friseur|el peluquero|le coiffeur|il parrucchiere|o cabeleireiro|парикмахер|理发师 (lǐfàshī)|美容師 (biyōshi)|الحلاق
+pilóta|pilot|der Pilot|el piloto|le pilote|il pilota|o piloto|пилот|飞行员 (fēixíngyuán)|パイロット (pairotto)|الطيار
+tűzoltó|firefighter|der Feuerwehrmann|el bombero|le pompier|il pompiere|o bombeiro|пожарный|消防员 (xiāofángyuán)|消防士 (shōbōshi)|رجل الإطفاء
+titkárnő|secretary|die Sekretärin|la secretaria|la secrétaire|la segretaria|a secretária|секретарь|秘书 (mìshū)|秘書 (hisho)|السكرتيرة
+újságíró|journalist|der Journalist|el periodista|le journaliste|il giornalista|o jornalista|журналист|记者 (jìzhě)|記者 (kisha)|الصحفي
+munkás|worker|der Arbeiter|el trabajador|l'ouvrier|l'operaio|o trabalhador|рабочий|工人 (gōngrén)|労働者 (rōdōsha)|العامل
+művész|artist|der Künstler|el artista|l'artiste|l'artista|o artista|художник|艺术家 (yìshùjiā)|芸術家 (geijutsuka)|الفنان
+motor|motorbike|das Motorrad|la moto|la moto|la moto|a moto|мотоцикл|摩托车 (mótuōchē)|バイク (baiku)|الدراجة النارية
+turista|tourist|der Tourist|el turista|le touriste|il turista|o turista|турист|游客 (yóukè)|観光客 (kankōkyaku)|السائح
+vízum|visa|das Visum|el visado|le visa|il visto|o visto|виза|签证 (qiānzhèng)|ビザ (biza)|التأشيرة
+megálló|stop (bus)|die Haltestelle|la parada|l'arrêt|la fermata|a paragem|остановка|车站 (chēzhàn)|バス停 (basutei)|موقف الحافلات
+teherautó|lorry|der Lastwagen|el camión|le camion|il camion|o camião|грузовик|卡车 (kǎchē)|トラック (torakku)|الشاحنة
+utas|passenger|der Fahrgast|el pasajero|le passager|il passeggero|o passageiro|пассажир|乘客 (chéngkè)|乗客 (jōkyaku)|الراكب
+kikötő|port|der Hafen|el puerto|le port|il porto|o porto|порт|港口 (gǎngkǒu)|港 (minato)|الميناء
+autópálya|motorway|die Autobahn|la autopista|l'autoroute|l'autostrada|a autoestrada|шоссе|高速公路 (gāosù gōnglù)|高速道路 (kōsoku dōro)|الطريق السريع
+gyertya|candle|die Kerze|la vela|la bougie|la candela|a vela|свеча|蜡烛 (làzhú)|ろうそく (rōsoku)|الشمعة
+fényképezőgép|camera|die Kamera|la cámara|l'appareil photo|la macchina fotografica|a câmara|фотоаппарат|相机 (xiàngjī)|カメラ (kamera)|الكاميرا
+karóra|watch|die Armbanduhr|el reloj de pulsera|la montre|l'orologio da polso|o relógio de pulso|наручные часы|手表 (shǒubiǎo)|腕時計 (udedokei)|ساعة اليد
+füzet|exercise book|das Heft|el cuaderno|le cahier|il quaderno|o caderno|тетрадь|本子 (běnzi)|ノート (nōto)|الدفتر
+csizma|boots|die Stiefel|las botas|les bottes|gli stivali|as botas|сапоги|靴子 (xuēzi)|ブーツ (būtsu)|الجزمة
+pizsama|pyjamas|der Schlafanzug|el pijama|le pyjama|il pigiama|o pijama|пижама|睡衣 (shuìyī)|パジャマ (pajama)|البيجامة
+nyakkendő|tie|die Krawatte|la corbata|la cravate|la cravatta|a gravata|галстук|领带 (lǐngdài)|ネクタイ (nekutai)|ربطة العنق
+fürdőruha|swimsuit|der Badeanzug|el bañador|le maillot de bain|il costume da bagno|o fato de banho|купальник|泳衣 (yǒngyī)|水着 (mizugi)|ملابس السباحة
+szandál|sandals|die Sandalen|las sandalias|les sandales|i sandali|as sandálias|сандалии|凉鞋 (liángxié)|サンダル (sandaru)|الصندل

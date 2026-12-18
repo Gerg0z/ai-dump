@@ -106,6 +106,15 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .sayb{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;cursor:pointer;justify-self:start}
 .catb{border:0;border-radius:14px;padding:12px;text-align:left;cursor:pointer;color:#fff;display:grid;gap:2px;transition:transform .12s}
 .catb:active{transform:scale(.97)}
+/* 3D buttons: a solid "edge" below that collapses when pressed */
+.btn,.catb,.opt,.choice,.tchip,.crsb,.sayb{--edge:rgba(0,0,0,.22);box-shadow:0 5px 0 var(--edge),0 9px 18px -8px rgba(40,10,90,.35);transition:transform .08s,box-shadow .08s,border-color .15s,background-color .15s}
+.btn:not(.ghost),.catb{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}
+.opt,.choice,.tchip,.btn.ghost{--edge:light-dark(#d9d3e8,#3a3546)}
+.choice[aria-pressed=true],.tchip[aria-pressed="true"]{--edge:var(--acc)}
+.opt.ok{--edge:var(--ok)}.opt.bad{--edge:var(--bad)}
+.btn:active:not(:disabled),.catb:active,.opt:active:not(:disabled),.choice:active,.tchip:active,.crsb:active,.sayb:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 3px 6px -4px rgba(40,10,90,.3)}
+.opt:disabled{box-shadow:0 2px 0 var(--edge)}
+@media (prefers-reduced-motion:reduce){.btn:active,.catb:active,.opt:active,.choice:active,.tchip:active{transform:none}}
 .catb b{font-size:15px;line-height:1.2}.catb span{font-size:12px;opacity:.88}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
 .chips::-webkit-scrollbar{display:none}
@@ -285,7 +294,7 @@ const TX = {
   duelSent:"Kihívás elküldve. Ha a barátod is lejátszotta, itt látod az eredményt.",duelOver:(r,a,b)=>`${r} · ${a} : ${b}`,
   whichLang:"Melyik nyelv?",level:"Szint",lv:{A:["B1","alapfok · hétköznapi szavak"],B:["B2","középfok · igék, jellem, társadalom"],C:["C1","felsőfok · választékos szavak"]},topic:"Témakör",allT:"Összes",
   langN:{en:"Angol",de:"Német",es:"Spanyol",fr:"Francia",it:"Olasz",pt:"Portugál",ru:"Orosz",zh:"Kínai",ja:"Japán",ar:"Arab"},nWords:n=>`${n} szó`,best:n=>`legjobb: ${n}/10`,go:"Indulhat a kör (10 szó)",
-  wordsNote:"A pontokat a kör végén váltjuk XP-re. A gyors válasz több pontot ér.",
+  wordsNote:"A pontokat a kör végén váltjuk XP-re. A gyors válasz több pontot ér.",noVoice:"Ezen az eszközön nincs természetes hangú felolvasó ehhez a nyelvhez, ezért a felolvasás ki van kapcsolva. iPhone-on: Beállítások › Kisegítő lehetőségek › Felolvasott tartalom › Hangok, ott tölts le egy „Továbbfejlesztett” vagy „Prémium” hangot.",
   howSay:l=>`Hogy mondod ${({en:"angolul",de:"németül",es:"spanyolul",fr:"franciául",it:"olaszul",pt:"portugálul",ru:"oroszul",zh:"kínaiul",ja:"japánul",ar:"arabul"})[l]}?`,meaning:"Mit jelent magyarul?",review:"Ezeket érdemes átismételni:",perfectRound:"Hibátlan kör!",otherLevel:"Másik szint",
   feedAll:"Mind",fun:{ok:["Zseni! 🧠","Ez az! 🎉","Na tessék, okostojás! 🥚","Tűz! 🔥","Ki adott neked ilyen agyat? 🤓","Bingó! 🎯"],bad:["Upsz! 🙈","Ajjaj, majdnem! 😅","Hát ez nem jött be 🫠","Semmi gond, legközelebb! 💪","Ezt most a szomszéd mondta? 🙃"],late:["Elaludtál? 😴","Csiga üzemmód 🐌"]},streakN:n=>`🔥 ${n} egymás után!`,guess:"Tippelj!",goalT:"Mai cél",goalDone:"Mai cél teljesítve! 🎉",goalN:(n,g)=>`${n}/${g} helyes válasz ma`,install:"Telepítés appként",installIos:"Appként: Safariban Megosztás gomb → „Főképernyőhöz adás”.",installOther:"Appként: a böngésző menüjében „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz”.",myCourses:"Tanfolyamaim",newCourse:"Új tanfolyam",learnQ:"Milyen nyelvet szeretnél tanulni?",close:"Bezárás",newWord:"Új szó",listen:"Meghallgatás",oneWord:"Egy szó, 10 nyelv",hooks:["🤯 Na ne!","Ezt biztos nem tudtad 👀","Mentsd el, jól jön még 💾","Ezzel nyersz a kocsmakvízen 🍻","Mondd el valakinek ma 🗣️","Megdöbbentő, de igaz 😮"],tag:"#tudtad",like:"Kedvelés",copy:"Másolás",copied:"Kimásolva",copyFail:"Nem sikerült másolni",swipe:"görgess felfelé",dyk:"Tudtad?",
   capital:"Főváros",continent:"Földrész",area:"Terület",currency:"Pénznem",
@@ -318,7 +327,7 @@ const TX = {
   duelSent:"Challenge sent. Once your friend has played, the result shows up here.",duelOver:(r,a,b)=>`${r} · ${a} : ${b}`,
   whichLang:"Which language?",level:"Level",lv:{A:["B1","everyday words"],B:["B2","verbs, character, society"],C:["C1","refined words"]},topic:"Topic",allT:"All",
   langN:{en:"English",de:"German",es:"Spanish",fr:"French",it:"Italian",pt:"Portuguese",ru:"Russian",zh:"Chinese",ja:"Japanese",ar:"Arabic"},nWords:n=>`${n} words`,best:n=>`best: ${n}/10`,go:"Start round (10 words)",
-  wordsNote:"Points turn into XP at the end of the round. Quick answers score more.",
+  wordsNote:"Points turn into XP at the end of the round. Quick answers score more.",noVoice:"This device has no natural-sounding voice for this language, so read-aloud is off. On iPhone: Settings › Accessibility › Spoken Content › Voices, download an “Enhanced” or “Premium” voice.",
   howSay:l=>`How do you say it in ${tx().langN[l]}?`,meaning:"What is it in Hungarian?",review:"Worth reviewing:",perfectRound:"Perfect round!",otherLevel:"Other level",
   feedAll:"All",fun:{ok:["Genius! 🧠","Nailed it! 🎉","Look at you, smarty pants! 👖","On fire! 🔥","Big brain energy 🤓","Bingo! 🎯"],bad:["Oops! 🙈","So close! 😅","Well, that didn't work 🫠","No worries, next one! 💪","Did your cat answer that? 🐱"],late:["Fell asleep? 😴","Snail mode 🐌"]},streakN:n=>`🔥 ${n} in a row!`,guess:"Take a guess!",goalT:"Today's goal",goalDone:"Goal reached! 🎉",goalN:(n,g)=>`${n}/${g} right answers today`,install:"Install as an app",installIos:"As an app: in Safari tap Share → “Add to Home Screen”.",installOther:"As an app: in the browser menu choose “Install app” or “Add to Home screen”.",myCourses:"My courses",newCourse:"New course",learnQ:"Which language do you want to learn?",close:"Close",newWord:"New word",listen:"Listen",oneWord:"One word, 10 languages",hooks:["🤯 No way!","Bet you didn't know this 👀","Save this for later 💾","Win pub quiz with this one 🍻","Tell someone today 🗣️","Weird but true 😮"],tag:"#didyouknow",like:"Like",copy:"Copy",copied:"Copied",copyFail:"Couldn't copy",swipe:"swipe up",dyk:"Did you know?",
   capital:"Capital",continent:"Continent",area:"Area",currency:"Currency",
@@ -351,7 +360,7 @@ const TX = {
   duelSent:"Herausforderung gesendet. Sobald dein Freund gespielt hat, siehst du hier das Ergebnis.",duelOver:(r,a,b)=>`${r} · ${a} : ${b}`,
   whichLang:"Welche Sprache?",level:"Stufe",lv:{A:["B1","Alltagswörter"],B:["B2","Verben, Charakter, Gesellschaft"],C:["C1","gehobene Wörter"]},topic:"Thema",allT:"Alle",
   langN:{en:"Englisch",de:"Deutsch",es:"Spanisch",fr:"Französisch",it:"Italienisch",pt:"Portugiesisch",ru:"Russisch",zh:"Chinesisch",ja:"Japanisch",ar:"Arabisch"},nWords:n=>`${n} Wörter`,best:n=>`Bestwert: ${n}/10`,go:"Runde starten (10 Wörter)",
-  wordsNote:"Die Punkte werden am Ende der Runde in XP umgewandelt. Schnelle Antworten bringen mehr.",
+  wordsNote:"Die Punkte werden am Ende der Runde in XP umgewandelt. Schnelle Antworten bringen mehr.",noVoice:"Auf diesem Gerät gibt es für diese Sprache keine natürlich klingende Stimme, daher ist das Vorlesen aus. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen, dort eine „Erweitert“- oder „Premium“-Stimme laden.",
   howSay:l=>`Wie sagt man das auf ${tx().langN[l]}?`,meaning:"Was heißt das auf Ungarisch?",review:"Zum Wiederholen:",perfectRound:"Fehlerfreie Runde!",otherLevel:"Andere Stufe",
   feedAll:"Alle",fun:{ok:["Genie! 🧠","Volltreffer! 🎉","Schlaumeier am Werk! 🤓","Läuft bei dir! 🔥","Bingo! 🎯"],bad:["Hoppla! 🙈","Knapp vorbei! 😅","Das war wohl nix 🫠","Kein Ding, nächste Runde! 💪","Hat das deine Katze getippt? 🐱"],late:["Eingeschlafen? 😴","Schneckenmodus 🐌"]},streakN:n=>`🔥 ${n} in Folge!`,guess:"Rate mal!",goalT:"Tagesziel",goalDone:"Ziel erreicht! 🎉",goalN:(n,g)=>`${n}/${g} richtige Antworten heute`,install:"Als App installieren",installIos:"Als App: in Safari Teilen → „Zum Home-Bildschirm“.",installOther:"Als App: im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“.",myCourses:"Meine Kurse",newCourse:"Neuer Kurs",learnQ:"Welche Sprache möchtest du lernen?",close:"Schließen",newWord:"Neues Wort",listen:"Anhören",oneWord:"Ein Wort, 10 Sprachen",hooks:["🤯 Echt jetzt?","Wetten, das wusstest du nicht 👀","Speicher dir das 💾","Damit gewinnst du jedes Kneipenquiz 🍻","Erzähl das heute jemandem 🗣️","Verrückt, aber wahr 😮"],tag:"#schongewusst",like:"Gefällt mir",copy:"Kopieren",copied:"Kopiert",copyFail:"Kopieren fehlgeschlagen",swipe:"nach oben wischen",dyk:"Schon gewusst?",
   capital:"Hauptstadt",continent:"Kontinent",area:"Fläche",currency:"Währung",
@@ -451,17 +460,18 @@ const FLAGS_OK = (() => { try { const c=document.createElement("canvas"); c.widt
 // ---------- sound + vibration ----------
 let AC = null;
 function sfx(kind){
-  if (S.vib && navigator.vibrate) { try { navigator.vibrate({ok:25, bad:[70,50,70], done:[20,40,20], level:[30,40,30,40,90], tick:8}[kind] || 0); } catch(_) {} }
+  if (S.vib && navigator.vibrate) { try { navigator.vibrate({ok:25, bad:[70,50,70], done:[20,40,20], level:[30,40,30,40,90], tick:8, tap:6}[kind] || 0); } catch(_) {} }
   if (!S.snd) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
-    const seq = {ok:[[784,.09],[1175,.16]], bad:[[220,.12],[165,.2]], done:[[523,.1],[659,.1],[784,.1],[1047,.24]], level:[[659,.1],[784,.1],[988,.1],[1319,.14],[1568,.32]], tick:[[1400,.03]]}[kind];
+    const seq = {ok:[[784,.09],[1175,.16]], bad:[[220,.12],[165,.2]], done:[[523,.1],[659,.1],[784,.1],[1047,.24]], level:[[659,.1],[784,.1],[988,.1],[1319,.14],[1568,.32]], tick:[[1400,.03]], tap:[[420,.05]]}[kind];
     let t = AC.currentTime;
-    seq.forEach(([f,d]) => { const o=AC.createOscillator(), g=AC.createGain(); o.type = kind==="bad" ? "square" : "triangle"; o.frequency.value=f;
-      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(kind==="bad"?.07:.16,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    seq.forEach(([f,d]) => { const o=AC.createOscillator(), g=AC.createGain(); o.type = kind==="bad" ? "square" : kind==="tap" ? "sine" : "triangle"; o.frequency.setValueAtTime(f,t); if (kind==="tap") o.frequency.exponentialRampToValueAtTime(f*1.9,t+d);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(kind==="bad"?.07:kind==="tap"?.09:.16,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+d);
       o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); t += d*.8; });
   } catch(_) {}
 }
+document.addEventListener("pointerdown", e => { const b = e.target.closest("button:not(:disabled), summary"); if (b && !b.matches(".opt")) sfx("tap"); });   // answers get their own ok/bad sound
 function boom(el){
   const m=$("main"), r=el.getBoundingClientRect(), mr=m.getBoundingClientRect(), E=["🎉","⭐","✨","🥳","💥","🌈"];
   for (let i=0;i<12;i++){ const s=document.createElement("span"), a=Math.random()*Math.PI*2, d=50+Math.random()*70;
@@ -905,7 +915,8 @@ function renderWordsHome(){
     <div class="tchips"><button class="tchip" data-wt="" aria-pressed="${!wSel.top}">${x.allT}</button>${[...new Set(B.vocab[wSel.lang][wSel.lvl].map(p=>p[3]))].filter(Boolean).map(k=>`<button class="tchip" data-wt="${k}" aria-pressed="${wSel.top===k}">${esc(topName(k))} <span>${wpool(wSel.lang,wSel.lvl,k).length}</span></button>`).join("")}</div>
     <button class="btn acc" id="wgo">${x.go}</button>
     ${myWmiss().length ? `<button class="btn" id="wmiss">${x.missW(myWmiss().length)}</button>` : ""}
-    <p class="note">${x.wordsNote}</p>`;
+    <p class="note">${x.wordsNote}</p><p class="note" id="novoice" hidden>🔇 ${x.noVoice}</p>`;
+  voiceCss();
   $("v-words").querySelectorAll("[data-wv]").forEach(b=>b.onclick=()=>{wSel.lvl=b.dataset.wv;wSel.top="";renderWordsHome();});
   $("v-words").querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{wSel.top=b.dataset.wt;renderWordsHome();});
   $("wgo").onclick = () => startWords();
@@ -981,9 +992,25 @@ const polled = {};
 const SPEECH = {en:"en-GB", de:"de-DE", es:"es-ES", fr:"fr-FR", it:"it-IT", pt:"pt-PT", ru:"ru-RU", zh:"zh-CN", ja:"ja-JP", ar:"ar-SA"};
 const sayI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 let speechOk = false;   // browsers only allow speech after the first tap
+// Only natural-sounding voices: robotic default voices are worse than none.
+const GOOD_VOICE = /natural|neural|online|premium|enhanced|siri|google|wavenet/i;
+function voiceFor(lang){
+  if (!window.speechSynthesis) return null;
+  const want = SPEECH[lang] || lang, vs = speechSynthesis.getVoices().filter(v => v.lang.replace("_","-").toLowerCase().startsWith(want.slice(0,2)));
+  const good = vs.filter(v => GOOD_VOICE.test(v.name + " " + v.voiceURI));
+  if (good.length) return good.find(v => v.lang.replace("_","-") === want) || good[0];
+  return /Android/.test(navigator.userAgent) && vs.length ? vs[0] : null;   // Android's system voices are Google's neural ones
+}
+function voiceCss(){
+  const off = BIG.filter(l => !voiceFor(l)), st = document.getElementById("nosay") || document.head.appendChild(Object.assign(document.createElement("style"), {id:"nosay"}));
+  st.textContent = off.map(l => `.sayb[data-l="${l}"],.icon.say[data-l="${l}"],.rword[data-l="${l}"] small`).join(",") + (off.length ? "{display:none}" : "");
+  const n = document.getElementById("novoice"); if (n) try { n.hidden = !window.speechSynthesis || !off.includes(CL()); } catch(_) {}
+}
+if (window.speechSynthesis) { speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", voiceCss); setTimeout(voiceCss, 0); }
 function say(text, lang){
-  if (!S.snd || !window.speechSynthesis || !text) return;
-  const u = new SpeechSynthesisUtterance(text.replace(/\s*\(.*?\)\s*/g, " ").trim()); u.lang = SPEECH[lang] || lang; u.rate = .9;
+  const v = voiceFor(lang);
+  if (!S.snd || !v || !text) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/\s*\(.*?\)\s*/g, " ").trim()); u.voice = v; u.lang = v.lang; u.rate = .9;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 document.addEventListener("pointerdown", () => { if (!speechOk && window.speechSynthesis) { speechOk = true; speechSynthesis.speak(new SpeechSynthesisUtterance("")); } }, {once:true});
