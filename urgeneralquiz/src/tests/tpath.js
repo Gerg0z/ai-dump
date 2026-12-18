@@ -10,7 +10,11 @@ const { chromium } = require('playwright');
   // complete the first topic (family, 25 words) by always answering right
   const answerRound = async () => {
     await p.click('#ugo');
-    for (let k=0;k<10;k++){ if (!(await p.$('#v-words .opt'))) break;
+    for (let k=0;k<10;k++){
+      if (await p.$('#tform')) { const ask = await p.textContent('#v-words .qcard .word');
+        const ans = await p.evaluate(async a => { const B = window.__B || (window.__B = await (await fetch('bank.json')).json()); for (const lv of 'ABC') for (const [w,hu] of B.vocab.es[lv]) if (hu===a) return w; }, ask);
+        await p.fill('#tin', ans); await p.keyboard.press('Enter'); await p.click('#wnext'); continue; }
+      if (!(await p.$('#v-words .opt'))) break;
       const right = await p.evaluate(async () => { const B = window.__B || (window.__B = await (await fetch('bank.json')).json()), m = {};
         for (const lv of 'ABC') for (const [w,hu] of B.vocab.es[lv]) { m[w] = hu; m[hu] = w; }
         const ask = document.querySelector('#v-words .qcard .word').textContent, want = m[ask];
