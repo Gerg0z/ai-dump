@@ -1,0 +1,103 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+egyetem|university|die Universität|la universidad|l'université|l'università|a universidade|университет|大学 (dàxué)|大学 (daigaku)|جامعة
+osztály (iskolai)|class|die Klasse|la clase|la classe|la classe|a turma|класс|班 (bān)|クラス (kurasu)|صف
+tantárgy|subject|das Fach|la asignatura|la matière|la materia|a disciplina|предмет|科目 (kēmù)|科目 (kamoku)|مادة دراسية
+vizsga|exam|die Prüfung|el examen|l'examen|l'esame|a prova|экзамен|考试 (kǎoshì)|試験 (shiken)|امتحان
+jegy (osztályzat)|grade|die Note|la nota|la note|il voto|a nota|оценка|成绩 (chéngjì)|成績 (seiseki)|درجة
+házi feladat|homework|die Hausaufgabe|los deberes|les devoirs|i compiti|o dever de casa|домашнее задание|作业 (zuòyè)|宿題 (shukudai)|واجب منزلي
+tankönyv|textbook|das Lehrbuch|el libro de texto|le manuel|il libro di testo|o livro didático|учебник|课本 (kèběn)|教科書 (kyōkasho)|كتاب مدرسي
+szótár|dictionary|das Wörterbuch|el diccionario|le dictionnaire|il dizionario|o dicionário|словарь|词典 (cídiǎn)|辞書 (jisho)|قاموس
+oklevél|diploma|das Diplom|el título|le diplôme|il diploma|o diploma|диплом|文凭 (wénpíng)|卒業証書 (sotsugyō shōsho)|شهادة
+tudás|knowledge|das Wissen|el conocimiento|la connaissance|la conoscenza|o conhecimento|знание|知识 (zhīshi)|知識 (chishiki)|معرفة
+kutatás|research|die Forschung|la investigación|la recherche|la ricerca|a pesquisa|исследование|研究 (yánjiū)|研究 (kenkyū)|بحث
+kísérlet|experiment|das Experiment|el experimento|l'expérience scientifique|l'esperimento|o experimento|эксперимент|实验 (shíyàn)|実験 (jikken)|تجربة
+szomszédság|neighbourhood|die Nachbarschaft|el barrio|le quartier|il quartiere|o bairro|район|社区 (shèqū)|近所 (kinjo)|حي
+központ|centre|das Zentrum|el centro|le centre|il centro|o centro|центр|中心 (zhōngxīn)|中心 (chūshin)|مركز
+külváros|suburb|der Vorort|las afueras|la banlieue|la periferia|o subúrbio|пригород|郊区 (jiāoqū)|郊外 (kōgai)|ضاحية
+épület|building|das Gebäude|el edificio|le bâtiment|l'edificio|o prédio|здание|建筑 (jiànzhù)|建物 (tatemono)|مبنى
+emelet|floor (storey)|das Stockwerk|el piso (planta)|l'étage|il piano (edificio)|o andar|этаж|楼层 (lóucéng)|階 (kai)|طابق
+lift|lift|der Aufzug|el ascensor|l'ascenseur|l'ascensore|o elevador|лифт|电梯 (diàntī)|エレベーター (erebētā)|مصعد
+bejárat|entrance|der Eingang|la entrada|l'entrée|l'ingresso|a entrada|вход|入口 (rùkǒu)|入口 (iriguchi)|مدخل
+kijárat|exit|der Ausgang|la salida (puerta)|la sortie|l'uscita|a saída|выход|出口 (chūkǒu)|出口 (deguchi)|مخرج
+járda|pavement|der Gehweg|la acera|le trottoir|il marciapiede|a calçada|тротуар|人行道 (rénxíngdào)|歩道 (hodō)|رصيف المشاة
+kereszteződés|crossroads|die Kreuzung|el cruce|le carrefour|l'incrocio|o cruzamento|перекрёсток|十字路口 (shízì lùkǒu)|交差点 (kōsaten)|تقاطع
+közlekedési lámpa|traffic light|die Ampel|el semáforo|le feu rouge|il semaforo|o semáforo|светофор|红绿灯 (hónglǜdēng)|信号 (shingō)|إشارة المرور
+forgalom|traffic|der Verkehr|el tráfico|la circulation|il traffico|o trânsito|движение (транспорт)|交通 (jiāotōng)|交通 (kōtsū)|حركة المرور
+parkoló|car park|der Parkplatz|el aparcamiento|le parking|il parcheggio|o estacionamento|парковка|停车场 (tíngchēchǎng)|駐車場 (chūshajō)|موقف سيارات
+benzinkút|petrol station|die Tankstelle|la gasolinera|la station-service|il distributore di benzina|o posto de gasolina|заправка|加油站 (jiāyóuzhàn)|ガソリンスタンド (gasorin sutando)|محطة وقود
+áruház|department store|das Kaufhaus|los grandes almacenes|le grand magasin|il grande magazzino|a loja de departamentos|универмаг|百货商店 (bǎihuò shāngdiàn)|デパート (depāto)|متجر كبير
+pékség|bakery|die Bäckerei|la panadería|la boulangerie|il panificio|a padaria|пекарня|面包店 (miànbāodiàn)|パン屋 (pan'ya)|مخبز
+hentes|butcher's|die Metzgerei|la carnicería|la boucherie|la macelleria|o açougue|мясная лавка|肉店 (ròudiàn)|肉屋 (nikuya)|ملحمة
+pénztár|checkout|die Kasse|la caja (pago)|la caisse|la cassa|o caixa|касса|收银台 (shōuyíntái)|レジ (reji)|صندوق الدفع
+bankkártya|bank card|die Bankkarte|la tarjeta bancaria|la carte bancaire|la carta bancaria|o cartão bancário|банковская карта|银行卡 (yínhángkǎ)|キャッシュカード (kyasshu kādo)|بطاقة بنكية
+készpénz|cash|das Bargeld|el efectivo|l'argent liquide|i contanti|o dinheiro vivo|наличные|现金 (xiànjīn)|現金 (genkin)|نقود
+pénztárca|wallet|die Geldbörse|la cartera|le portefeuille|il portafoglio|a carteira|кошелёк|钱包 (qiánbāo)|財布 (saifu)|محفظة
+méret|size|die Größe|la talla|la taille|la taglia|o tamanho|размер|尺寸 (chǐcun)|サイズ (saizu)|مقاس
+minőség|quality|die Qualität|la calidad|la qualité|la qualità|a qualidade|качество|质量 (zhìliàng)|品質 (hinshitsu)|جودة
+termék|product|das Produkt|el producto|le produit|il prodotto|o produto|продукт|产品 (chǎnpǐn)|製品 (seihin)|منتج
+csomag|parcel|das Paket|el paquete|le colis|il pacco|o pacote|посылка|包裹 (bāoguǒ)|小包 (kozutsumi)|طرد
+cím (lakcím)|address|die Adresse|la dirección|l'adresse|l'indirizzo|o endereço|адрес|地址 (dìzhǐ)|住所 (jūsho)|عنوان
+bélyeg|stamp|die Briefmarke|el sello|le timbre|il francobollo|o selo|марка|邮票 (yóupiào)|切手 (kitte)|طابع بريدي
+boríték|envelope|der Umschlag|el sobre|l'enveloppe|la busta|o envelope|конверт|信封 (xìnfēng)|封筒 (fūtō)|ظرف
+bútor|furniture|die Möbel|los muebles|les meubles|i mobili|os móveis|мебель|家具 (jiājù)|家具 (kagu)|أثاث
+szőnyeg|carpet|der Teppich|la alfombra|le tapis|il tappeto|o tapete|ковёр|地毯 (dìtǎn)|絨毯 (jūtan)|سجادة
+függöny|curtain|der Vorhang|la cortina|le rideau|la tenda|a cortina|занавеска|窗帘 (chuānglián)|カーテン (kāten)|ستارة
+fűtés|heating|die Heizung|la calefacción|le chauffage|il riscaldamento|o aquecimento|отопление|暖气 (nuǎnqì)|暖房 (danbō)|تدفئة
+mosógép|washing machine|die Waschmaschine|la lavadora|la machine à laver|la lavatrice|a máquina de lavar|стиральная машина|洗衣机 (xǐyījī)|洗濯機 (sentakuki)|غسالة
+porszívó|vacuum cleaner|der Staubsauger|la aspiradora|l'aspirateur|l'aspirapolvere|o aspirador|пылесос|吸尘器 (xīchénqì)|掃除機 (sōjiki)|مكنسة كهربائية
+szemét|rubbish|der Müll|la basura|les ordures|la spazzatura|o lixo|мусор|垃圾 (lājī)|ゴミ (gomi)|قمامة
+bérleti díj|rent|die Miete|el alquiler|le loyer|l'affitto|o aluguel|арендная плата|房租 (fángzū)|家賃 (yachin)|إيجار
+tulajdonos|owner|der Besitzer|el dueño|le propriétaire|il proprietario|o dono|владелец|主人 (zhǔrén)|持ち主 (mochinushi)|مالك
+táj|landscape|die Landschaft|el paisaje|le paysage|il paesaggio|a paisagem|пейзаж|风景 (fēngjǐng)|風景 (fūkei)|منظر طبيعي
+völgy|valley|das Tal|el valle|la vallée|la valle|o vale|долина|山谷 (shāngǔ)|谷 (tani)|واد
+domb|hill|der Hügel|la colina|la colline|la collina|a colina|холм|小山 (xiǎoshān)|丘 (oka)|تل
+barlang|cave|die Höhle|la cueva|la grotte|la grotta|a caverna|пещера|山洞 (shāndòng)|洞窟 (dōkutsu)|كهف
+sivatag|desert|die Wüste|el desierto|le désert|il deserto|o deserto|пустыня|沙漠 (shāmò)|砂漠 (sabaku)|صحراء
+vulkán|volcano|der Vulkan|el volcán|le volcan|il vulcano|o vulcão|вулкан|火山 (huǒshān)|火山 (kazan)|بركان
+part (tengeri)|coast|die Küste|la costa|la côte|la costa|a costa|побережье|海岸 (hǎi'àn)|海岸 (kaigan)|ساحل
+óceán|ocean|der Ozean|el océano|l'océan|l'oceano|o oceano|океан|海洋 (hǎiyáng)|海洋 (kaiyō)|محيط
+hullám|wave|die Welle|la ola|la vague|l'onda|a onda|волна|波浪 (bōlàng)|波 (nami)|موجة
+vihar|storm|der Sturm|la tormenta|la tempête|la tempesta|a tempestade|буря|暴风雨 (bàofēngyǔ)|嵐 (arashi)|عاصفة
+villám|lightning|der Blitz|el relámpago|l'éclair|il fulmine|o relâmpago|молния|闪电 (shǎndiàn)|稲妻 (inazuma)|برق
+mennydörgés|thunder|der Donner|el trueno|le tonnerre|il tuono|o trovão|гром|雷 (léi)|雷 (kaminari)|رعد
+köd|fog|der Nebel|la niebla|le brouillard|la nebbia|o nevoeiro|туман|雾 (wù)|霧 (kiri)|ضباب
+jég|ice|das Eis|el hielo|la glace (eau gelée)|il ghiaccio|o gelo|лёд|冰 (bīng)|氷 (kōri)|جليد
+hőmérséklet|temperature|die Temperatur|la temperatura|la température|la temperatura|a temperatura|температура|温度 (wēndù)|温度 (ondo)|درجة الحرارة
+árvíz|flood|die Überschwemmung|la inundación|l'inondation|l'alluvione|a inundação|наводнение|洪水 (hóngshuǐ)|洪水 (kōzui)|فيضان
+földrengés|earthquake|das Erdbeben|el terremoto|le tremblement de terre|il terremoto|o terremoto|землетрясение|地震 (dìzhèn)|地震 (jishin)|زلزال
+növény|plant|die Pflanze|la planta|la plante|la pianta|a planta|растение|植物 (zhíwù)|植物 (shokubutsu)|نبات
+gyökér|root|die Wurzel|la raíz|la racine|la radice|a raiz|корень|根 (gēn)|根 (ne)|جذر
+ág|branch|der Ast|la rama|la branche|il ramo|o galho|ветка|树枝 (shùzhī)|枝 (eda)|غصن
+mag|seed|der Samen|la semilla|la graine|il seme|a semente|семя|种子 (zhǒngzi)|種 (tane)|بذرة
+rovar|insect|das Insekt|el insecto|l'insecte|l'insetto|o inseto|насекомое|昆虫 (kūnchóng)|昆虫 (konchū)|حشرة
+szúnyog|mosquito|die Mücke|el mosquito|le moustique|la zanzara|o mosquito|комар|蚊子 (wénzi)|蚊 (ka)|بعوضة
+pók|spider|die Spinne|la araña|l'araignée|il ragno|a aranha|паук|蜘蛛 (zhīzhū)|蜘蛛 (kumo)|عنكبوت
+bálna|whale|der Wal|la ballena|la baleine|la balena|a baleia|кит|鲸鱼 (jīngyú)|鯨 (kujira)|حوت
+cápa|shark|der Hai|el tiburón|le requin|lo squalo|o tubarão|акула|鲨鱼 (shāyú)|鮫 (same)|قرش
+delfin|dolphin|der Delfin|el delfín|le dauphin|il delfino|o golfinho|дельфин|海豚 (hǎitún)|イルカ (iruka)|دلفين
+teknős|turtle|die Schildkröte|la tortuga|la tortue|la tartaruga|a tartaruga|черепаха|乌龟 (wūguī)|亀 (kame)|سلحفاة
+sas|eagle|der Adler|el águila|l'aigle|l'aquila|a águia|орёл|鹰 (yīng)|鷲 (washi)|نسر
+bagoly|owl|die Eule|el búho|le hibou|il gufo|a coruja|сова|猫头鹰 (māotóuyīng)|フクロウ (fukurō)|بومة
+kacsa|duck|die Ente|el pato|le canard|l'anatra|o pato|утка|鸭子 (yāzi)|アヒル (ahiru)|بطة
+liba|goose|die Gans|el ganso|l'oie|l'oca|o ganso|гусь|鹅 (é)|ガチョウ (gachō)|إوزة
+szarvas|deer|der Hirsch|el ciervo|le cerf|il cervo|o veado|олень|鹿 (lù)|鹿 (shika)|غزال
+zsiráf|giraffe|die Giraffe|la jirafa|la girafe|la giraffa|a girafa|жираф|长颈鹿 (chángjǐnglù)|キリン (kirin)|زرافة
+teve|camel|das Kamel|el camello|le chameau|il cammello|o camelo|верблюд|骆驼 (luòtuo)|ラクダ (rakuda)|جمل
+mókus|squirrel|das Eichhörnchen|la ardilla|l'écureuil|lo scoiattolo|o esquilo|белка|松鼠 (sōngshǔ)|リス (risu)|سنجاب
+fészek|nest|das Nest|el nido|le nid|il nido|o ninho|гнездо|鸟巢 (niǎocháo)|巣 (su)|عش
+toll (madáré)|feather|die Feder|la pluma|la plume|la piuma|a pena|перо|羽毛 (yǔmáo)|羽 (hane)|ريشة
+farok|tail|der Schwanz|la cola|la queue|la coda|o rabo|хвост|尾巴 (wěiba)|尻尾 (shippo)|ذيل
+szárny|wing|der Flügel|el ala|l'aile|l'ala|a asa|крыло|翅膀 (chìbǎng)|翼 (tsubasa)|جناح
+kalapács|hammer|der Hammer|el martillo|le marteau|il martello|o martelo|молоток|锤子 (chuízi)|金槌 (kanazuchi)|مطرقة
+szög|nail|der Nagel|el clavo|le clou|il chiodo|o prego|гвоздь|钉子 (dīngzi)|釘 (kugi)|مسمار
+olló|scissors|die Schere|las tijeras|les ciseaux|le forbici|a tesoura|ножницы|剪刀 (jiǎndāo)|鋏 (hasami)|مقص
+kötél|rope|das Seil|la cuerda|la corde|la corda|a corda|верёвка|绳子 (shéngzi)|縄 (nawa)|حبل
+fa (anyag)|wood|das Holz|la madera|le bois|il legno|a madeira|дерево (материал)|木头 (mùtou)|木材 (mokuzai)|خشب
+vas|iron|das Eisen|el hierro|le fer|il ferro|o ferro|железо|铁 (tiě)|鉄 (tetsu)|حديد
+arany|gold|das Gold|el oro|l'or|l'oro|o ouro|золото|金 (jīn)|金 (kin)|ذهب
+ezüst|silver|das Silber|la plata|l'argent (métal)|l'argento|a prata|серебро|银 (yín)|銀 (gin)|فضة
+üveg (anyag)|glass (material)|das Glas (Material)|el vidrio|le verre (matière)|il vetro|o vidro|стекло|玻璃 (bōli)|ガラス (garasu)|زجاج
+műanyag|plastic|der Kunststoff|el plástico|le plastique|la plastica|o plástico|пластик|塑料 (sùliào)|プラスチック (purasuchikku)|بلاستيك
+gyapjú|wool|die Wolle|la lana|la laine|la lana|a lã|шерсть|羊毛 (yángmáo)|羊毛 (yōmō)|صوف
+selyem|silk|die Seide|la seda|la soie|la seta|a seda|шёлк|丝绸 (sīchóu)|絹 (kinu)|حرير
+pamut|cotton|die Baumwolle|el algodón|le coton|il cotone|o algodão|хлопок|棉花 (miánhua)|綿 (men)|قطن

@@ -1,0 +1,110 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+munkahely|workplace|der Arbeitsplatz|el lugar de trabajo|le lieu de travail|il posto di lavoro|o local de trabalho|рабочее место|工作单位 (gōngzuò dānwèi)|職場 (shokuba)|مكان العمل
+iroda|office|das Büro|la oficina|le bureau|l'ufficio|o escritório|офис|办公室 (bàngōngshì)|事務所 (jimusho)|مكتب
+főnök|boss|der Chef|el jefe|le patron|il capo|o chefe|начальник|老板 (lǎobǎn)|上司 (jōshi)|رئيس
+kolléga|colleague|der Kollege|el colega|le collègue|il collega|o colega|коллега|同事 (tóngshì)|同僚 (dōryō)|زميل
+vállalat|company|das Unternehmen|la empresa|l'entreprise|l'azienda|a empresa|компания|公司 (gōngsī)|会社 (kaisha)|شركة
+ügyfél|customer|der Kunde|el cliente|le client|il cliente|o cliente|клиент|顾客 (gùkè)|顧客 (kokyaku)|زبون
+fizetés|salary|das Gehalt|el sueldo|le salaire|lo stipendio|o salário|зарплата|工资 (gōngzī)|給料 (kyūryō)|راتب
+szerződés|contract|der Vertrag|el contrato|le contrat|il contratto|o contrato|договор|合同 (hétong)|契約 (keiyaku)|عقد
+értekezlet|meeting|die Besprechung|la reunión|la réunion|la riunione|a reunião|совещание|会议 (huìyì)|会議 (kaigi)|اجتماع
+állásinterjú|job interview|das Vorstellungsgespräch|la entrevista de trabajo|l'entretien d'embauche|il colloquio di lavoro|a entrevista de emprego|собеседование|面试 (miànshì)|面接 (mensetsu)|مقابلة عمل
+tapasztalat|experience|die Erfahrung|la experiencia|l'expérience|l'esperienza|a experiência|опыт|经验 (jīngyàn)|経験 (keiken)|خبرة
+feladat|task|die Aufgabe|la tarea|la tâche|il compito|a tarefa|задача|任务 (rènwu)|課題 (kadai)|مهمة
+határidő|deadline|die Frist|el plazo|le délai|la scadenza|o prazo|срок|期限 (qīxiàn)|締め切り (shimekiri)|موعد نهائي
+számla|bill|die Rechnung|la factura|la facture|la fattura|a fatura|счёт|账单 (zhàngdān)|請求書 (seikyūsho)|فاتورة
+nyugta|receipt|die Quittung|el recibo|le reçu|la ricevuta|o recibo|чек|收据 (shōujù)|領収書 (ryōshūsho)|إيصال
+kedvezmény|discount|der Rabatt|el descuento|la réduction|lo sconto|o desconto|скидка|折扣 (zhékòu)|割引 (waribiki)|خصم
+adó|tax|die Steuer|el impuesto|l'impôt|la tassa|o imposto|налог|税 (shuì)|税金 (zeikin)|ضريبة
+kölcsön|loan|der Kredit|el préstamo|le prêt|il prestito|o empréstimo|кредит|贷款 (dàikuǎn)|ローン (rōn)|قرض
+megtakarítás|savings|die Ersparnisse|los ahorros|les économies|i risparmi|as economias|сбережения|存款 (cúnkuǎn)|貯金 (chokin)|مدخرات
+egészség|health|die Gesundheit|la salud|la santé|la salute|a saúde|здоровье|健康 (jiànkāng)|健康 (kenkō)|صحة
+betegség|illness|die Krankheit|la enfermedad|la maladie|la malattia|a doença|болезнь|疾病 (jíbìng)|病気 (byōki)|مرض
+gyógyszer|medicine|das Medikament|el medicamento|le médicament|la medicina|o remédio|лекарство|药 (yào)|薬 (kusuri)|دواء
+fájdalom|pain|der Schmerz|el dolor|la douleur|il dolore|a dor|боль|疼痛 (téngtòng)|痛み (itami)|ألم
+láz|fever|das Fieber|la fiebre|la fièvre|la febbre|a febre|температура (жар)|发烧 (fāshāo)|熱 (netsu)|حمى
+megfázás|cold (illness)|die Erkältung|el resfriado|le rhume|il raffreddore|o resfriado|простуда|感冒 (gǎnmào)|風邪 (kaze)|زكام
+köhögés|cough|der Husten|la tos|la toux|la tosse|a tosse|кашель|咳嗽 (késou)|咳 (seki)|سعال
+baleset|accident|der Unfall|el accidente|l'accident|l'incidente|o acidente|авария|事故 (shìgù)|事故 (jiko)|حادث
+sérülés|injury|die Verletzung|la herida|la blessure|la ferita|o ferimento|травма|受伤 (shòushāng)|怪我 (kega)|إصابة
+mentőautó|ambulance|der Krankenwagen|la ambulancia|l'ambulance|l'ambulanza|a ambulância|скорая помощь|救护车 (jiùhùchē)|救急車 (kyūkyūsha)|سيارة إسعاف
+fogorvos|dentist|der Zahnarzt|el dentista|le dentiste|il dentista|o dentista|стоматолог|牙医 (yáyī)|歯医者 (haisha)|طبيب أسنان
+ápoló|nurse|die Krankenschwester|la enfermera|l'infirmière|l'infermiera|a enfermeira|медсестра|护士 (hùshi)|看護師 (kangoshi)|ممرضة
+recept (orvosi)|prescription|das Rezept|la receta médica|l'ordonnance|la ricetta medica|a receita médica|рецепт врача|处方 (chǔfāng)|処方箋 (shohōsen)|وصفة طبية
+vizsgálat (orvosi)|examination|die Untersuchung|el examen médico|l'examen médical|la visita medica|o exame médico|обследование|检查 (jiǎnchá)|検査 (kensa)|فحص
+fogyás|weight loss|die Gewichtsabnahme|la pérdida de peso|la perte de poids|la perdita di peso|a perda de peso|похудение|减肥 (jiǎnféi)|減量 (genryō)|فقدان الوزن
+diéta|diet|die Diät|la dieta|le régime|la dieta|a dieta|диета|节食 (jiéshí)|ダイエット (daietto)|حمية
+edzés|training|das Training|el entrenamiento|l'entraînement|l'allenamento|o treino|тренировка|训练 (xùnliàn)|トレーニング (torēningu)|تدريب
+szabadság (pihenés)|holiday|der Urlaub|las vacaciones|les vacances|le vacanze|as férias|отпуск|假期 (jiàqī)|休暇 (kyūka)|عطلة
+ünnepnap|public holiday|der Feiertag|el día festivo|le jour férié|il giorno festivo|o feriado|праздник|节日 (jiérì)|祝日 (shukujitsu)|عطلة رسمية
+határ (országé)|border|die Grenze|la frontera|la frontière|il confine|a fronteira|граница|边境 (biānjìng)|国境 (kokkyō)|حدود
+vám|customs|der Zoll|la aduana|la douane|la dogana|a alfândega|таможня|海关 (hǎiguān)|税関 (zeikan)|جمارك
+poggyász|luggage|das Gepäck|el equipaje|les bagages|i bagagli|a bagagem|багаж|行李 (xíngli)|荷物 (nimotsu)|أمتعة
+foglalás|reservation|die Reservierung|la reserva|la réservation|la prenotazione|a reserva|бронирование|预订 (yùdìng)|予約 (yoyaku)|حجز
+késés|delay|die Verspätung|el retraso|le retard|il ritardo|o atraso|задержка|延误 (yánwù)|遅延 (chien)|تأخير
+indulás|departure|die Abfahrt|la salida|le départ|la partenza|a partida|отправление|出发 (chūfā)|出発 (shuppatsu)|مغادرة
+érkezés|arrival|die Ankunft|la llegada|l'arrivée|l'arrivo|a chegada|прибытие|到达 (dàodá)|到着 (tōchaku)|وصول
+peron|platform|der Bahnsteig|el andén|le quai|il binario|a plataforma|платформа|站台 (zhàntái)|ホーム (hōmu)|رصيف
+átszállás|change (transfer)|das Umsteigen|el transbordo|la correspondance|il cambio|a baldeação|пересадка|换乘 (huànchéng)|乗り換え (norikae)|تغيير الخط
+idegenvezető|tour guide|der Reiseführer (Person)|el guía turístico|le guide touristique|la guida turistica|o guia turístico|экскурсовод|导游 (dǎoyóu)|ガイド (gaido)|مرشد سياحي
+látnivaló|sight|die Sehenswürdigkeit|el lugar de interés|le site touristique|l'attrazione|o ponto turístico|достопримечательность|景点 (jǐngdiǎn)|名所 (meisho)|معلم سياحي
+emlék (tárgy)|souvenir|das Andenken|el recuerdo|le souvenir|il souvenir|a lembrança|сувенир|纪念品 (jìniànpǐn)|お土産 (omiyage)|تذكار
+szállás|accommodation|die Unterkunft|el alojamiento|l'hébergement|l'alloggio|a hospedagem|жильё|住宿 (zhùsù)|宿泊 (shukuhaku)|سكن
+kilátás|view|die Aussicht|la vista|la vue|la vista|a vista|вид|景色 (jǐngsè)|景色 (keshiki)|منظر
+érzés|feeling|das Gefühl|el sentimiento|le sentiment|il sentimento|o sentimento|чувство|感觉 (gǎnjué)|気持ち (kimochi)|شعور
+öröm|joy|die Freude|la alegría|la joie|la gioia|a alegria|радость|快乐 (kuàilè)|喜び (yorokobi)|فرح
+félelem|fear|die Angst|el miedo|la peur|la paura|o medo|страх|害怕 (hàipà)|恐怖 (kyōfu)|خوف
+düh|anger|die Wut|la ira|la colère|la rabbia|a raiva|гнев|愤怒 (fènnù)|怒り (ikari)|غضب
+remény|hope|die Hoffnung|la esperanza|l'espoir|la speranza|a esperança|надежда|希望 (xīwàng)|希望 (kibō)|أمل
+bizalom|trust|das Vertrauen|la confianza|la confiance|la fiducia|a confiança|доверие|信任 (xìnrèn)|信頼 (shinrai)|ثقة
+szerelem|love|die Liebe|el amor|l'amour|l'amore|o amor|любовь|爱情 (àiqíng)|恋愛 (ren'ai)|حب
+barátság|friendship|die Freundschaft|la amistad|l'amitié|l'amicizia|a amizade|дружба|友谊 (yǒuyì)|友情 (yūjō)|صداقة
+kapcsolat|relationship|die Beziehung|la relación|la relation|la relazione|o relacionamento|отношения|关系 (guānxi)|関係 (kankei)|علاقة
+magány|loneliness|die Einsamkeit|la soledad|la solitude|la solitudine|a solidão|одиночество|孤独 (gūdú)|孤独 (kodoku)|وحدة
+büszkeség|pride|der Stolz|el orgullo|la fierté|l'orgoglio|o orgulho|гордость|骄傲 (jiāo'ào)|誇り (hokori)|فخر
+szégyen|shame|die Scham|la vergüenza|la honte|la vergogna|a vergonha|стыд|羞耻 (xiūchǐ)|恥 (haji)|خجل
+irigység|envy|der Neid|la envidia|l'envie|l'invidia|a inveja|зависть|嫉妒 (jídù)|嫉妬 (shitto)|حسد
+meglepetés|surprise|die Überraschung|la sorpresa|la surprise|la sorpresa|a surpresa|сюрприз|惊喜 (jīngxǐ)|驚き (odoroki)|مفاجأة
+unalom|boredom|die Langeweile|el aburrimiento|l'ennui|la noia|o tédio|скука|无聊 (wúliáo)|退屈 (taikutsu)|ملل
+stressz|stress|der Stress|el estrés|le stress|lo stress|o estresse|стресс|压力 (yālì)|ストレス (sutoresu)|توتر
+siker|success|der Erfolg|el éxito|le succès|il successo|o sucesso|успех|成功 (chénggōng)|成功 (seikō)|نجاح
+kudarc|failure|der Misserfolg|el fracaso|l'échec|il fallimento|o fracasso|неудача|失败 (shībài)|失敗 (shippai)|فشل
+hiba|mistake|der Fehler|el error|l'erreur|l'errore|o erro|ошибка|错误 (cuòwù)|間違い (machigai)|خطأ
+ötlet|idea|die Idee|la idea|l'idée|l'idea|a ideia|идея|主意 (zhǔyi)|アイデア (aidea)|فكرة
+döntés|decision|die Entscheidung|la decisión|la décision|la decisione|a decisão|решение|决定 (juédìng)|決定 (kettei)|قرار
+lehetőség|opportunity|die Gelegenheit|la oportunidad|l'occasion|l'opportunità|a oportunidade|возможность|机会 (jīhuì)|機会 (kikai)|فرصة
+probléma|problem|das Problem|el problema|le problème|il problema|o problema|проблема|难题 (nántí)|問題 (mondai)|مشكلة
+megoldás|solution|die Lösung|la solución|la solution|la soluzione|a solução|решение (задачи)|解决办法 (jiějué bànfǎ)|解決策 (kaiketsusaku)|حل
+ok|reason|der Grund|la razón|la raison|la ragione|a razão|причина|原因 (yuányīn)|理由 (riyū)|سبب
+eredmény|result|das Ergebnis|el resultado|le résultat|il risultato|o resultado|результат|结果 (jiéguǒ)|結果 (kekka)|نتيجة
+cél|goal|das Ziel|el objetivo|l'objectif|l'obiettivo|o objetivo|цель|目标 (mùbiāo)|目標 (mokuhyō)|هدف
+terv|plan|der Plan|el plan|le plan|il piano|o plano|план|计划 (jìhuà)|計画 (keikaku)|خطة
+előny|advantage|der Vorteil|la ventaja|l'avantage|il vantaggio|a vantagem|преимущество|优点 (yōudiǎn)|利点 (riten)|ميزة
+hátrány|disadvantage|der Nachteil|la desventaja|l'inconvénient|lo svantaggio|a desvantagem|недостаток|缺点 (quēdiǎn)|欠点 (ketten)|عيب
+szokás|habit|die Gewohnheit|el hábito|l'habitude|l'abitudine|o hábito|привычка|习惯 (xíguàn)|習慣 (shūkan)|عادة
+viselkedés|behaviour|das Verhalten|el comportamiento|le comportement|il comportamento|o comportamento|поведение|行为 (xíngwéi)|行動 (kōdō)|سلوك
+vélemény|opinion|die Meinung|la opinión|l'avis|l'opinione|a opinião|мнение|意见 (yìjiàn)|意見 (iken)|رأي
+tanács|advice|der Rat|el consejo|le conseil|il consiglio|o conselho|совет|建议 (jiànyì)|助言 (jogen)|نصيحة
+ígéret|promise|das Versprechen|la promesa|la promesse|la promessa|a promessa|обещание|诺言 (nuòyán)|約束 (yakusoku)|وعد
+titok|secret|das Geheimnis|el secreto|le secret|il segreto|o segredo|секрет|秘密 (mìmì)|秘密 (himitsu)|سر
+emlék (gondolat)|memory|die Erinnerung|el recuerdo (memoria)|le souvenir (mémoire)|il ricordo|a memória|воспоминание|回忆 (huíyì)|思い出 (omoide)|ذكرى
+álom|dream|der Traum|el sueño|le rêve|il sogno|o sonho|мечта|梦 (mèng)|夢 (yume)|حلم
+élet|life|das Leben|la vida|la vie|la vita|a vida|жизнь|生命 (shēngmìng)|人生 (jinsei)|حياة
+halál|death|der Tod|la muerte|la mort|la morte|a morte|смерть|死亡 (sǐwáng)|死 (shi)|موت
+születésnap|birthday|der Geburtstag|el cumpleaños|l'anniversaire|il compleanno|o aniversário|день рождения|生日 (shēngrì)|誕生日 (tanjōbi)|عيد ميلاد
+esküvő|wedding|die Hochzeit|la boda|le mariage|il matrimonio|o casamento|свадьба|婚礼 (hūnlǐ)|結婚式 (kekkonshiki)|زفاف
+buli|party|die Party|la fiesta|la fête|la festa|a festa|вечеринка|聚会 (jùhuì)|パーティー (pātī)|حفلة
+vendég|guest|der Gast|el invitado|l'invité|l'ospite|o convidado|гость|客人 (kèrén)|客 (kyaku)|ضيف
+meghívás|invitation|die Einladung|la invitación|l'invitation|l'invito|o convite|приглашение|邀请 (yāoqǐng)|招待 (shōtai)|دعوة
+hagyomány|tradition|die Tradition|la tradición|la tradition|la tradizione|a tradição|традиция|传统 (chuántǒng)|伝統 (dentō)|تقليد
+kultúra|culture|die Kultur|la cultura|la culture|la cultura|a cultura|культура|文化 (wénhuà)|文化 (bunka)|ثقافة
+történelem|history|die Geschichte|la historia|l'histoire|la storia|a história|история|历史 (lìshǐ)|歴史 (rekishi)|تاريخ
+tudomány|science|die Wissenschaft|la ciencia|la science|la scienza|a ciência|наука|科学 (kēxué)|科学 (kagaku)|علم
+művészet|art|die Kunst|el arte|l'art|l'arte|a arte|искусство|艺术 (yìshù)|芸術 (geijutsu)|فن
+irodalom|literature|die Literatur|la literatura|la littérature|la letteratura|a literatura|литература|文学 (wénxué)|文学 (bungaku)|أدب
+vers|poem|das Gedicht|el poema|le poème|la poesia|o poema|стихотворение|诗 (shī)|詩 (shi)|قصيدة
+regény|novel|der Roman|la novela|le roman|il romanzo|o romance|роман|小说 (xiǎoshuō)|小説 (shōsetsu)|رواية
+festmény|painting|das Gemälde|la pintura|la peinture|il dipinto|a pintura|живопись|油画 (yóuhuà)|絵画 (kaiga)|لوحة
+színház|theatre|das Theater|el teatro|le théâtre|il teatro|o teatro|театр|剧院 (jùyuàn)|劇場 (gekijō)|مسرح
+koncert|concert|das Konzert|el concierto|le concert|il concerto|o concerto|концерт|音乐会 (yīnyuèhuì)|コンサート (konsāto)|حفلة موسيقية
+kiállítás|exhibition|die Ausstellung|la exposición|l'exposition|la mostra|a exposição|выставка|展览 (zhǎnlǎn)|展示会 (tenjikai)|معرض

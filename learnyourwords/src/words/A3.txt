@@ -1,0 +1,90 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+autó|car|das Auto|el coche|la voiture|la macchina|o carro|машина|汽车 (qìchē)|車 (kuruma)|سيارة
+busz|bus|der Bus|el autobús|le bus|l'autobus|o ônibus|автобус|公共汽车 (gōnggòng qìchē)|バス (basu)|حافلة
+vonat|train|der Zug|el tren|le train|il treno|o trem|поезд|火车 (huǒchē)|電車 (densha)|قطار
+repülőgép|aeroplane|das Flugzeug|el avión|l'avion|l'aereo|o avião|самолёт|飞机 (fēijī)|飛行機 (hikōki)|طائرة
+hajó|ship|das Schiff|el barco|le bateau|la nave|o navio|корабль|船 (chuán)|船 (fune)|سفينة
+kerékpár|bicycle|das Fahrrad|la bicicleta|le vélo|la bicicletta|a bicicleta|велосипед|自行车 (zìxíngchē)|自転車 (jitensha)|دراجة
+taxi|taxi|das Taxi|el taxi|le taxi|il taxi|o táxi|такси|出租车 (chūzūchē)|タクシー (takushī)|سيارة أجرة
+metró|underground|die U-Bahn|el metro|le métro|la metropolitana|o metrô|метро|地铁 (dìtiě)|地下鉄 (chikatetsu)|مترو
+jegy|ticket|die Fahrkarte|el billete|le billet|il biglietto|o bilhete|билет|票 (piào)|切符 (kippu)|تذكرة
+útlevél|passport|der Reisepass|el pasaporte|le passeport|il passaporto|o passaporte|паспорт|护照 (hùzhào)|パスポート (pasupōto)|جواز سفر
+bőrönd|suitcase|der Koffer|la maleta|la valise|la valigia|a mala|чемодан|行李箱 (xínglixiāng)|スーツケース (sūtsukēsu)|حقيبة سفر
+térkép|map|die Karte (Landkarte)|el mapa|la carte|la mappa|o mapa|карта|地图 (dìtú)|地図 (chizu)|خريطة
+utazás|journey|die Reise|el viaje|le voyage|il viaggio|a viagem|путешествие|旅行 (lǚxíng)|旅行 (ryokō)|رحلة
+ruha (női)|dress|das Kleid|el vestido|la robe|il vestito|o vestido|платье|连衣裙 (liányīqún)|ワンピース (wanpīsu)|فستان
+ruhák|clothes|die Kleidung|la ropa|les vêtements|i vestiti|a roupa|одежда|衣服 (yīfu)|服 (fuku)|ملابس
+ing|shirt|das Hemd|la camisa|la chemise|la camicia|a camisa|рубашка|衬衫 (chènshān)|シャツ (shatsu)|قميص
+póló|T-shirt|das T-Shirt|la camiseta|le tee-shirt|la maglietta|a camiseta|футболка|T恤 (T xù)|Tシャツ (tīshatsu)|تي شيرت
+nadrág|trousers|die Hose|los pantalones|le pantalon|i pantaloni|as calças|брюки|裤子 (kùzi)|ズボン (zubon)|بنطلون
+szoknya|skirt|der Rock|la falda|la jupe|la gonna|a saia|юбка|裙子 (qúnzi)|スカート (sukāto)|تنورة
+kabát|coat|der Mantel|el abrigo|le manteau|il cappotto|o casaco|пальто|大衣 (dàyī)|コート (kōto)|معطف
+pulóver|jumper|der Pullover|el jersey|le pull|il maglione|a blusa de lã|свитер|毛衣 (máoyī)|セーター (sētā)|كنزة
+cipő|shoe|der Schuh|el zapato|la chaussure|la scarpa|o sapato|туфля|鞋 (xié)|靴 (kutsu)|حذاء
+zokni|sock|die Socke|el calcetín|la chaussette|il calzino|a meia|носок|袜子 (wàzi)|靴下 (kutsushita)|جورب
+kalap|hat|der Hut|el sombrero|le chapeau|il cappello|o chapéu|шляпа|帽子 (màozi)|帽子 (bōshi)|قبعة
+sál|scarf|der Schal|la bufanda|l'écharpe|la sciarpa|o cachecol|шарф|围巾 (wéijīn)|マフラー (mafurā)|وشاح
+kesztyű|glove|der Handschuh|el guante|le gant|il guanto|a luva|перчатка|手套 (shǒutào)|手袋 (tebukuro)|قفاز
+öv|belt|der Gürtel|el cinturón|la ceinture|la cintura|o cinto|ремень|腰带 (yāodài)|ベルト (beruto)|حزام
+szemüveg|glasses|die Brille|las gafas|les lunettes|gli occhiali|os óculos|очки|眼镜 (yǎnjìng)|眼鏡 (megane)|نظارة
+esernyő|umbrella|der Regenschirm|el paraguas|le parapluie|l'ombrello|o guarda-chuva|зонт|雨伞 (yǔsǎn)|傘 (kasa)|مظلة
+idő (időtartam)|time|die Zeit|el tiempo|le temps|il tempo|o tempo|время|时间 (shíjiān)|時間 (jikan)|وقت
+nap (24 óra)|day|der Tag|el día|le jour|il giorno|o dia|день|天 (tiān)|日 (hi)|يوم
+hét (7 nap)|week|die Woche|la semana|la semaine|la settimana|a semana|неделя|星期 (xīngqī)|週 (shū)|أسبوع
+hónap|month|der Monat|el mes|le mois|il mese|o mês|месяц|月 (yuè)|一か月 (ikkagetsu)|شهر
+év|year|das Jahr|el año|l'an|l'anno|o ano|год|年 (nián)|年 (toshi)|سنة
+óra (60 perc)|hour|die Stunde|la hora|l'heure|l'ora|a hora|час|小时 (xiǎoshí)|一時間 (ichijikan)|ساعة زمنية
+perc|minute|die Minute|el minuto|la minute|il minuto|o minuto|минута|分钟 (fēnzhōng)|分 (fun)|دقيقة
+másodperc|second|die Sekunde|el segundo|la seconde|il secondo|o segundo|секунда|秒 (miǎo)|秒 (byō)|ثانية
+reggel|morning|der Morgen|la mañana|le matin|la mattina|a manhã|утро|早上 (zǎoshang)|朝 (asa)|صباح
+dél|noon|der Mittag|el mediodía|midi|il mezzogiorno|o meio-dia|полдень|中午 (zhōngwǔ)|正午 (shōgo)|الظهيرة
+este|evening|der Abend|la tarde|le soir|la sera||вечер|晚上 (wǎnshang)|夕方 (yūgata)|مساء
+éjszaka|night|die Nacht|la noche|la nuit|la notte|a noite|ночь|夜 (yè)|夜 (yoru)|ليل
+ma|today|heute|hoy|aujourd'hui|oggi|hoje|сегодня|今天 (jīntiān)|今日 (kyō)|اليوم
+holnap|tomorrow|morgen|mañana|demain|domani|amanhã|завтра|明天 (míngtiān)|明日 (ashita)|غدا
+tegnap|yesterday|gestern|ayer|hier|ieri|ontem|вчера|昨天 (zuótiān)|昨日 (kinō)|أمس
+most|now|jetzt|ahora|maintenant|adesso|agora|сейчас|现在 (xiànzài)|今 (ima)|الآن
+mindig|always|immer|siempre|toujours|sempre|sempre|всегда|总是 (zǒngshì)|いつも (itsumo)|دائما
+soha|never|nie|nunca|jamais|mai|nunca|никогда|从不 (cóngbù)|決して (kesshite)|أبدا
+gyakran|often|oft|a menudo|souvent|spesso|frequentemente|часто|经常 (jīngcháng)|よく (yoku)|غالبا
+néha|sometimes|manchmal|a veces|parfois|a volte|às vezes|иногда|有时 (yǒushí)|時々 (tokidoki)|أحيانا
+korán|early|früh|temprano|tôt|presto|cedo|рано|早 (zǎo)|早く (hayaku)|مبكرا
+későn|late|spät|tarde|tard|tardi|tarde (hora)|поздно|晚 (wǎn)|遅く (osoku)|متأخرا
+hétfő|Monday|der Montag|el lunes|lundi|il lunedì|a segunda-feira|понедельник|星期一 (xīngqī yī)|月曜日 (getsuyōbi)|الاثنين
+kedd|Tuesday|der Dienstag|el martes|mardi|il martedì|a terça-feira|вторник|星期二 (xīngqī èr)|火曜日 (kayōbi)|الثلاثاء
+szerda|Wednesday|der Mittwoch|el miércoles|mercredi|il mercoledì|a quarta-feira|среда|星期三 (xīngqī sān)|水曜日 (suiyōbi)|الأربعاء
+csütörtök|Thursday|der Donnerstag|el jueves|jeudi|il giovedì|a quinta-feira|четверг|星期四 (xīngqī sì)|木曜日 (mokuyōbi)|الخميس
+péntek|Friday|der Freitag|el viernes|vendredi|il venerdì|a sexta-feira|пятница|星期五 (xīngqī wǔ)|金曜日 (kin'yōbi)|الجمعة
+szombat|Saturday|der Samstag|el sábado|samedi|il sabato|o sábado|суббота|星期六 (xīngqī liù)|土曜日 (doyōbi)|السبت
+vasárnap|Sunday|der Sonntag|el domingo|dimanche|la domenica|o domingo|воскресенье|星期天 (xīngqī tiān)|日曜日 (nichiyōbi)|الأحد
+tavasz|spring (season)|der Frühling|la primavera|le printemps|la primavera|a primavera|весна|春天 (chūntiān)|春 (haru)|ربيع
+nyár|summer|der Sommer|el verano|l'été|l'estate|o verão|лето|夏天 (xiàtiān)|夏 (natsu)|صيف
+ősz|autumn|der Herbst|el otoño|l'automne|l'autunno|o outono|осень|秋天 (qiūtiān)|秋 (aki)|خريف
+tél|winter|der Winter|el invierno|l'hiver|l'inverno|o inverno|зима|冬天 (dōngtiān)|冬 (fuyu)|شتاء
+szín|colour|die Farbe|el color|la couleur|il colore|a cor|цвет|颜色 (yánsè)|色 (iro)|لون
+piros|red|rot|rojo|rouge|rosso|vermelho|красный|红色 (hóngsè)|赤 (aka)|أحمر
+kék|blue|blau|azul|bleu|blu|azul|синий|蓝色 (lánsè)|青 (ao)|أزرق
+zöld|green|grün|verde|vert|verde|verde|зелёный|绿色 (lǜsè)|緑 (midori)|أخضر
+sárga|yellow|gelb|amarillo|jaune|giallo|amarelo|жёлтый|黄色 (huángsè)|黄色 (kiiro)|أصفر
+fekete|black|schwarz|negro|noir|nero|preto|чёрный|黑色 (hēisè)|黒 (kuro)|أسود
+fehér|white|weiß|blanco|blanc|bianco|branco|белый|白色 (báisè)|白 (shiro)|أبيض
+szürke|grey|grau|gris|gris|grigio|cinza|серый|灰色 (huīsè)|灰色 (haiiro)|رمادي
+barna|brown|braun|marrón|marron|marrone|marrom|коричневый|棕色 (zōngsè)|茶色 (chairo)|بني
+rózsaszín|pink|rosa|rosa|rose|rosa|cor-de-rosa|розовый|粉色 (fěnsè)|ピンク (pinku)|وردي
+lila|purple|lila|morado|violet|viola|roxo|фиолетовый|紫色 (zǐsè)|紫 (murasaki)|بنفسجي
+narancssárga|orange (colour)|orange|naranja (color)|orange (couleur)|arancione|laranja (cor)|оранжевый|橙色 (chéngsè)|オレンジ色 (orenjiiro)|برتقالي
+egy|one|eins|uno|un|uno|um|один|一 (yī)|一 (ichi)|واحد
+kettő|two|zwei|dos|deux|due|dois|два|二 (èr)|二 (ni)|اثنان
+három|three|drei|tres|trois|tre|três|три|三 (sān)|三 (san)|ثلاثة
+négy|four|vier|cuatro|quatre|quattro|quatro|четыре|四 (sì)|四 (yon)|أربعة
+öt|five|fünf|cinco|cinq|cinque|cinco|пять|五 (wǔ)|五 (go)|خمسة
+hat (szám)|six|sechs|seis|six|sei|seis|шесть|六 (liù)|六 (roku)|ستة
+hét (szám)|seven|sieben|siete|sept|sette|sete|семь|七 (qī)|七 (nana)|سبعة
+nyolc|eight|acht|ocho|huit|otto|oito|восемь|八 (bā)|八 (hachi)|ثمانية
+kilenc|nine|neun|nueve|neuf|nove|nove|девять|九 (jiǔ)|九 (kyū)|تسعة
+tíz|ten|zehn|diez|dix|dieci|dez|десять|十 (shí)|十 (jū)|عشرة
+húsz|twenty|zwanzig|veinte|vingt|venti|vinte|двадцать|二十 (èrshí)|二十 (nijū)|عشرون
+száz|hundred|hundert|cien|cent|cento|cem|сто|百 (bǎi)|百 (hyaku)|مئة
+ezer|thousand|tausend|mil|mille|mille|mil|тысяча|千 (qiān)|千 (sen)|ألف
+első|first|erste|primero|premier|primo|primeiro|первый|第一 (dì yī)|最初 (saisho)|أول
+utolsó|last|letzte|último|dernier|ultimo|último|последний|最后 (zuìhòu)|最後 (saigo)|آخر

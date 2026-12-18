@@ -1,0 +1,58 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+erkély|balcony|der Balkon|el balcón|le balcon|il balcone|a varanda|балкон|阳台 (yángtái)|ベランダ (beranda)|الشرفة
+pince|cellar|der Keller|el sótano|la cave|la cantina|a cave|подвал|地下室 (dìxiàshì)|地下室 (chikashitsu)|القبو
+padlás|attic|der Dachboden|el desván|le grenier|la soffitta|o sótão|чердак|阁楼 (gélóu)|屋根裏 (yaneura)|العلية
+kerítés|fence|der Zaun|la valla|la clôture|la recinzione|a cerca|забор|篱笆 (líba)|フェンス (fensu)|السياج
+fiók|drawer|die Schublade|el cajón|le tiroir|il cassetto|a gaveta|ящик|抽屉 (chōuti)|引き出し (hikidashi)|الدرج
+csap|tap|der Wasserhahn|el grifo|le robinet|il rubinetto|a torneira|кран|水龙头 (shuǐlóngtóu)|蛇口 (jaguchi)|الصنبور
+mosdó|washbasin|das Waschbecken|el lavabo|le lavabo|il lavandino|o lavatório|раковина|水槽 (shuǐcáo)|流し (nagashi)|المغسلة
+zuhany|shower|die Dusche|la ducha|la douche|la doccia|o chuveiro|душ|淋浴 (línyù)|シャワー (shawā)|الدش
+fürdőkád|bathtub|die Badewanne|la bañera|la baignoire|la vasca da bagno|a banheira|ванна|浴缸 (yùgāng)|浴槽 (yokusō)|حوض الاستحمام
+lakótárs|flatmate|der Mitbewohner|el compañero de piso|le colocataire|il coinquilino|o colega de casa|сосед по квартире|室友 (shìyǒu)|ルームメイト (rūmumeito)|زميل السكن
+vasaló|iron (for clothes)|das Bügeleisen|la plancha|le fer à repasser|il ferro da stiro|o ferro de engomar|утюг|熨斗 (yùndǒu)|アイロン (airon)|المكواة
+nyomtató|printer|der Drucker|la impresora|l'imprimante|la stampante|a impressora|принтер|打印机 (dǎyìnjī)|プリンター (purintā)|الطابعة
+töltő|charger|das Ladegerät|el cargador|le chargeur|il caricabatterie|o carregador|зарядка|充电器 (chōngdiànqì)|充電器 (jūdenki)|الشاحن
+letöltés|download|der Download|la descarga|le téléchargement|il download|o download|загрузка|下载 (xiàzài)|ダウンロード (daunrōdo)|التحميل
+felhasználó|user|der Benutzer|el usuario|l'utilisateur|l'utente|o utilizador|пользователь|用户 (yònghù)|ユーザー (yūzā)|المستخدم
+adat|data|die Daten|los datos|les données|i dati|os dados|данные|数据 (shùjù)|データ (dēta)|البيانات
+robot|robot|der Roboter|el robot|le robot|il robot|o robô|робот|机器人 (jīqìrén)|ロボット (robotto)|الروبوت
+frissítés|update|das Update|la actualización|la mise à jour|l'aggiornamento|a atualização|обновление|更新 (gēngxīn)|更新 (kōshin)|التحديث
+hálózat|network|das Netzwerk|la red|le réseau|la rete|a rede|сеть|网络 (wǎngluò)|ネットワーク (nettowāku)|الشبكة
+tanterem|classroom|das Klassenzimmer|el aula|la salle de classe|l'aula|a sala de aula|классная комната|教室 (jiàoshì)|教室 (kyōshitsu)|قاعة الدراسة
+tábla|blackboard|die Tafel|la pizarra|le tableau noir|la lavagna|o quadro|доска|黑板 (hēibǎn)|黒板 (kokuban)|السبورة
+tanóra|lesson|die Unterrichtsstunde|la lección|la leçon|la lezione|a lição|урок|课 (kè)|授業 (jugyō)|الدرس
+matematika|mathematics|die Mathematik|las matemáticas|les mathématiques|la matematica|a matemática|математика|数学 (shùxué)|数学 (sūgaku)|الرياضيات
+földrajz|geography|die Erdkunde|la geografía|la géographie|la geografia|a geografia|география|地理 (dìlǐ)|地理 (chiri)|الجغرافيا
+fizika|physics|die Physik|la física|la physique|la fisica|a física|физика|物理 (wùlǐ)|物理 (butsuri)|الفيزياء
+kémia|chemistry|die Chemie|la química|la chimie|la chimica|a química|химия|化学 (huàxué)|化学 (kagaku)|الكيمياء
+biológia|biology|die Biologie|la biología|la biologie|la biologia|a biologia|биология|生物 (shēngwù)|生物 (seibutsu)|علم الأحياء
+osztálytárs|classmate|der Mitschüler|el compañero de clase|le camarade de classe|il compagno di classe|o colega de turma|одноклассник|同学 (tóngxué)|同級生 (dōkyūsei)|زميل الدراسة
+csavar|screw|die Schraube|el tornillo|la vis|la vite|o parafuso|винт|螺丝 (luósī)|ねじ (neji)|البرغي
+fűrész|saw|die Säge|la sierra|la scie|la sega|o serrote|пила|锯 (jù)|のこぎり (nokogiri)|المنشار
+létra|ladder|die Leiter|la escalera de mano|l'échelle|la scala|o escadote|стремянка|梯子 (tīzi)|はしご (hashigo)|السلم
+réz|copper|das Kupfer|el cobre|le cuivre|il rame|o cobre|медь|铜 (tóng)|銅 (dō)|النحاس
+bőr (anyag)|leather|das Leder|el cuero|le cuir|il cuoio|o couro|кожа|皮革 (pígé)|革 (kawa)|الجلد
+ragasztó|glue|der Kleber|el pegamento|la colle|la colla|a cola|клей|胶水 (jiāoshuǐ)|接着剤 (setchakuzai)|الغراء
+beton|concrete|der Beton|el hormigón|le béton|il cemento|o betão|бетон|混凝土 (hùnníngtǔ)|コンクリート (konkurīto)|الخرسانة
+csavarhúzó|screwdriver|der Schraubenzieher|el destornillador|le tournevis|il cacciavite|a chave de fendas|отвёртка|螺丝刀 (luósīdāo)|ドライバー (doraibā)|مفك البراغي
+városháza|town hall|das Rathaus|el ayuntamiento|la mairie|il municipio|a câmara municipal|мэрия|市政厅 (shìzhèngtīng)|市役所 (shiyakusho)|دار البلدية
+rendőrség|police station|die Polizeiwache|la comisaría|le commissariat|la questura|a esquadra|полицейский участок|警察局 (jǐngchájú)|警察署 (keisatsusho)|مركز الشرطة
+szökőkút|fountain|der Brunnen|la fuente|la fontaine|la fontana|a fonte|фонтан|喷泉 (pēnquán)|噴水 (funsui)|النافورة
+stadion|stadium|das Stadion|el estadio|le stade|lo stadio|o estádio|стадион|体育场 (tǐyùchǎng)|競技場 (kyōgijō)|الملعب
+emlékmű|monument|das Denkmal|el monumento|le monument|il monumento|o monumento|памятник|纪念碑 (jìniànbēi)|記念碑 (kinenhi)|النصب التذكاري
+állatkert|zoo|der Zoo|el zoo|le zoo|lo zoo|o jardim zoológico|зоопарк|动物园 (dòngwùyuán)|動物園 (dōbutsuen)|حديقة الحيوانات
+kosár|basket|der Korb|la cesta|le panier|il cestino|o cesto|корзина|篮子 (lánzi)|かご (kago)|السلة
+bevásárlókocsi|shopping trolley|der Einkaufswagen|el carrito|le chariot|il carrello|o carrinho|тележка|购物车 (gòuwùchē)|カート (kāto)|عربة التسوق
+pénztáros|cashier|der Kassierer|el cajero|le caissier|il cassiere|o operador de caixa|кассир|收银员 (shōuyínyuán)|レジ係 (rejigakari)|أمين الصندوق
+próbafülke|fitting room|die Umkleidekabine|el probador|la cabine d'essayage|il camerino|o provador|примерочная|试衣间 (shìyījiān)|試着室 (shichakushitsu)|غرفة القياس
+visszajáró|change (money)|das Wechselgeld|la vuelta|la monnaie|il resto|o troco|сдача|零钱 (língqián)|おつり (otsuri)|الباقي
+nyitvatartás|opening hours|die Öffnungszeiten|el horario|les horaires d'ouverture|l'orario di apertura|o horário|часы работы|营业时间 (yíngyè shíjiān)|営業時間 (eigyō jikan)|ساعات العمل
+garancia|guarantee|die Garantie|la garantía|la garantie|la garanzia|a garantia|гарантия|保修 (bǎoxiū)|保証 (hoshō)|الضمان
+kemping|campsite|der Campingplatz|el camping|le camping|il campeggio|o parque de campismo|кемпинг|露营地 (lùyíngdì)|キャンプ場 (kyanpujō)|المخيم
+sátor|tent|das Zelt|la tienda de campaña|la tente|la tenda da campeggio|a tenda|палатка|帐篷 (zhàngpeng)|テント (tento)|الخيمة
+útvonal|route|die Strecke|la ruta|l'itinéraire|il percorso|o percurso|маршрут|路线 (lùxiàn)|ルート (rūto)|المسار
+hátizsák|backpack|der Rucksack|la mochila|le sac à dos|lo zaino|a mochila|рюкзак|背包 (bēibāo)|リュック (ryukku)|حقيبة الظهر
+vérnyomás|blood pressure|der Blutdruck|la presión arterial|la tension artérielle|la pressione sanguigna|a pressão arterial|давление|血压 (xuèyā)|血圧 (ketsuatsu)|ضغط الدم
+allergia|allergy|die Allergie|la alergia|l'allergie|l'allergia|a alergia|аллергия|过敏 (guòmǐn)|アレルギー (arerugī)|الحساسية
+tabletta|pill|die Tablette|la pastilla|le comprimé|la pillola|o comprimido|таблетка|药片 (yàopiàn)|錠剤 (jōzai)|الحبة
+kötés|bandage|der Verband|la venda|le pansement|la benda|a ligadura|повязка|绷带 (bēngdài)|包帯 (hōtai)|الضمادة

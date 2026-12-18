@@ -1,0 +1,71 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+elismerni|to acknowledge|anerkennen|reconocer|reconnaître|riconoscere|reconhecer|признавать|承认 (chéngrèn)|認める (mitomeru)|يعترف
+szorgalmazni|to advocate|befürworten|abogar|préconiser|sostenere (promuovere)|defender|выступать за|倡导 (chàngdǎo)|提唱する (teishō suru)|يدعو إلى
+szétosztani|to allocate|zuteilen|asignar|allouer|assegnare|alocar|распределять|分配 (fēnpèi)|割り当てる (wariateru)|يخصص
+megállapítani|to ascertain|feststellen|averiguar|constater|accertare|apurar|устанавливать|查明 (chámíng)|確かめる (tashikameru)|يتحقق
+megkerülni|to circumvent|umgehen|eludir|contourner|aggirare|contornar|обходить|规避 (guībì)|回避する (kaihi suru)|يتحايل
+kényszeríteni|to force|zwingen|obligar|forcer|costringere|forçar|заставлять|强迫 (qiǎngpò)|強いる (shiiru)|يجبر
+betartani|to comply|einhalten|cumplir|respecter (une règle)|rispettare (osservare)|cumprir|соблюдать|遵守 (zūnshǒu)|遵守する (junshu suru)|يمتثل
+beismerni|to admit|zugeben|admitir|admettre|ammettere|admitir|признаваться|坦白 (tǎnbái)|白状する (hakujō suru)|يقر
+elítélni|to condemn|verurteilen|condenar|condamner|condannare|condenar|осуждать|谴责 (qiǎnzé)|非難する (hinan suru)|يدين
+fontolgatni|to consider|erwägen|considerar|envisager|considerare|considerar|рассматривать|考虑 (kǎolǜ)|検討する (kentō suru)|يدرس (يفكر في)
+alátámasztani|to support (an argument)|untermauern|respaldar|étayer|avvalorare|fundamentar|подкреплять|佐证 (zuǒzhèng)|裏付ける (urazukeru)|يدعم
+csökkenteni|to reduce|verringern|reducir|réduire|ridurre|reduzir|сокращать|减少 (jiǎnshǎo)|減らす (herasu)|يقلل
+növelni|to increase|erhöhen|aumentar|augmenter|aumentare|aumentar|увеличивать|增加 (zēngjiā)|増やす (fuyasu)|يزيد
+elrettenteni|to deter|abschrecken|disuadir|dissuader|dissuadere|dissuadir|отпугивать|威慑 (wēishè)|抑止する (yokushi suru)|يردع
+megkülönböztetni|to distinguish|unterscheiden|distinguir|distinguer|distinguere|distinguir|различать|区分 (qūfēn)|区別する (kubetsu suru)|يميز
+jóváhagyni|to approve|genehmigen|aprobar|approuver|approvare|aprovar|одобрять|批准 (pīzhǔn)|承認する (shōnin suru)|يوافق على
+fokozni|to enhance|steigern|potenciar|renforcer|potenziare|aprimorar|усиливать|增强 (zēngqiáng)|高める (takameru)|يعزز
+kihasználni|to exploit|ausnutzen|explotar|exploiter|sfruttare|explorar (abusar)|эксплуатировать|利用 (lìyòng)|搾取する (sakushu suru)|يستغل
+megkönnyíteni|to facilitate|erleichtern|facilitar|faciliter|facilitare|facilitar|облегчать|促进 (cùjìn)|容易にする (yōi ni suru)|يسهل
+ingadozni|to fluctuate|schwanken|fluctuar|fluctuer|oscillare|oscilar|колебаться|波动 (bōdòng)|変動する (hendō suru)|يتقلب
+elősegíteni|to promote|fördern|fomentar|favoriser|promuovere|promover|способствовать|推动 (tuīdòng)|促進する (sokushin suru)|يروج
+akadályozni|to hinder|behindern|obstaculizar|entraver|ostacolare|dificultar|препятствовать|阻碍 (zǔ'ài)|妨げる (samatageru)|يعيق
+végrehajtani|to implement|umsetzen|implementar|mettre en œuvre|attuare|implementar|внедрять|实施 (shíshī)|実施する (jisshi suru)|ينفذ
+sugallni|to imply|andeuten|insinuar|sous-entendre|sottintendere|insinuar|подразумевать|暗示 (ànshì)|ほのめかす (honomekasu)|يلمح
+következtetni|to infer|folgern|deducir|déduire|dedurre|deduzir|делать вывод|推断 (tuīduàn)|推測する (suisoku suru)|يستنتج
+veszélyeztetni|to endanger|gefährden|poner en peligro|mettre en danger|mettere in pericolo|pôr em perigo|подвергать опасности|危及 (wēijí)|危険にさらす (kiken ni sarasu)|يعرض للخطر
+közvetíteni (vitában)|to mediate|vermitteln|mediar|servir de médiateur|mediare|mediar|посредничать|调解 (tiáojiě)|仲裁する (chūsai suru)|يتوسط
+kitartani|to persevere|durchhalten|perseverar|persévérer|perseverare|perseverar|упорствовать|坚持 (jiānchí)|やり抜く (yarinuku)|يثابر
+elhalasztani|to postpone|verschieben|aplazar|reporter|rimandare|adiar|откладывать|推迟 (tuīchí)|延期する (enki suru)|يؤجل
+feltételezni|to assume|annehmen|suponer|supposer|supporre|supor|предполагать|假设 (jiǎshè)|仮定する (katei suru)|يفترض
+cáfolni|to refute|widerlegen|refutar|réfuter|confutare|refutar|опровергать|反驳 (fǎnbó)|反論する (hanron suru)|يدحض
+feladni|to give up|aufgeben|rendirse|abandonner|rinunciare|desistir|сдаваться|放弃 (fàngqì)|諦める (akirameru)|يستسلم
+igazolni|to prove|beweisen|demostrar|prouver|dimostrare|provar (demonstrar)|доказывать|证明 (zhèngmíng)|証明する (shōmei suru)|يثبت
+virágozni (prosperálni)|to thrive|gedeihen|prosperar|prospérer|prosperare|prosperar|процветать|蓬勃发展 (péngbó fāzhǎn)|栄える (sakaeru)|يزدهر
+ellenállni|to resist|widerstehen|resistir|résister|resistere|resistir|сопротивляться|抵抗 (dǐkàng)|抵抗する (teikō suru)|يقاوم
+engedni (nyomásnak)|to yield|nachgeben|ceder|céder|cedere|ceder|уступать|屈服 (qūfú)|屈する (kussuru)|يخضع
+értékelni|to evaluate|bewerten|evaluar|évaluer|valutare|avaliar|оценивать|评估 (pínggū)|評価する (hyōka suru)|يقيم
+elemezni|to analyse|analysieren|analizar|analyser|analizzare|analisar|анализировать|分析 (fēnxī)|分析する (bunseki suru)|يحلل
+értelmezni|to interpret|interpretieren|interpretar|interpréter|interpretare|interpretar|толковать|解读 (jiědú)|解釈する (kaishaku suru)|يفسر
+hangsúlyozni|to emphasise|betonen|subrayar|souligner|sottolineare|enfatizar|подчёркивать|强调 (qiángdiào)|強調する (kyōchō suru)|يؤكد
+megjósolni|to predict|vorhersagen|predecir|prédire|prevedere|prever|предсказывать|预测 (yùcè)|予測する (yosoku suru)|يتنبأ
+befolyásolni|to influence|beeinflussen|influir|influencer|influenzare|influenciar|влиять|影响 (yǐngxiǎng)|影響する (eikyō suru)|يؤثر
+tükrözni|to reflect|widerspiegeln|reflejar|refléter|riflettere|refletir|отражать|反映 (fǎnyìng)|反映する (han'ei suru)|يعكس
+tárgyalni|to negotiate|verhandeln|negociar|négocier|negoziare|negociar|вести переговоры|协商 (xiéshāng)|交渉する (kōshō suru)|يتفاوض
+felülvizsgálni|to review|überprüfen|revisar|réviser|rivedere|revisar|пересматривать|审查 (shěnchá)|見直す (minaosu)|يراجع
+mérlegelni|to weigh up|abwägen|sopesar|peser le pour et le contre|soppesare|ponderar|взвешивать|权衡 (quánhéng)|比較検討する (hikaku kentō suru)|يوازن
+megszüntetni|to abolish|abschaffen|abolir|abolir|abolire|abolir|отменять (упразднять)|废除 (fèichú)|廃止する (haishi suru)|يلغي (يبطل)
+helyreállítani|to restore|wiederherstellen|restaurar|restaurer|restaurare|restaurar|восстанавливать|恢复 (huīfù)|復元する (fukugen suru)|يستعيد
+fenntartani|to maintain|aufrechterhalten|mantener|maintenir|mantenere|manter|поддерживать|维持 (wéichí)|維持する (iji suru)|يحافظ
+megelőzni|to prevent|verhindern|prevenir|prévenir|prevenire|prevenir|предотвращать|预防 (yùfáng)|防ぐ (fusegu)|يمنع (يحول دون)
+alkalmazkodni|to adapt|sich anpassen|adaptarse|s'adapter|adattarsi|adaptar-se|приспосабливаться|适应 (shìyìng)|適応する (tekiō suru)|يتكيف
+hozzájárulni|to contribute|beitragen|contribuir|contribuer|contribuire|contribuir|вносить вклад|贡献 (gòngxiàn)|貢献する (kōken suru)|يساهم
+gyanakodni|to suspect|verdächtigen|sospechar|soupçonner|sospettare|suspeitar|подозревать|怀疑 (huáiyí)|疑う (utagau)|يشتبه
+megsérteni|to offend|beleidigen|ofender|offenser|offendere|ofender|обижать|冒犯 (màofàn)|傷つける (kizutsukeru)|يسيء
+csodálni|to admire|bewundern|admirar|admirer|ammirare|admirar|восхищаться|钦佩 (qīnpèi)|感心する (kanshin suru)|يعجب
+megérdemelni|to deserve|verdienen|merecer|mériter|meritare|merecer|заслуживать|值得 (zhídé)|値する (atai suru)|يستحق
+lemondani (pozícióról)|to resign|zurücktreten|dimitir|démissionner|dimettersi|renunciar|уходить в отставку|辞职 (cízhí)|辞任する (jinin suru)|يستقيل
+kinevezni|to appoint|ernennen|nombrar|nommer|nominare|nomear|назначать|任命 (rènmìng)|任命する (ninmei suru)|يعين
+tiltakozni|to protest|protestieren|protestar|protester|protestare|protestar|протестовать|抗议 (kàngyì)|抗議する (kōgi suru)|يحتج
+lázadni|to rebel|rebellieren|rebelarse|se rebeller|ribellarsi|rebelar-se|бунтовать|反叛 (fǎnpàn)|反抗する (hankō suru)|يتمرد
+elnyomni|to oppress|unterdrücken|oprimir|opprimer|opprimere|oprimir|угнетать|压迫 (yāpò)|抑圧する (yokuatsu suru)|يضطهد
+megtéveszteni|to deceive|täuschen|engañar|tromper|ingannare|enganar|обманывать|欺骗 (qīpiàn)|騙す (damasu)|يخدع
+eltúlozni|to exaggerate|übertreiben|exagerar|exagérer|esagerare|exagerar|преувеличивать|夸张 (kuāzhāng)|誇張する (kochō suru)|يبالغ
+elhanyagolni|to neglect|vernachlässigen|descuidar|négliger|trascurare|negligenciar|пренебрегать|忽视 (hūshì)|怠る (okotaru)|يهمل
+lebecsülni|to underestimate|unterschätzen|subestimar|sous-estimer|sottovalutare|subestimar|недооценивать|低估 (dīgū)|過小評価する (kashō hyōka suru)|يستخف
+túlbecsülni|to overestimate|überschätzen|sobrestimar|surestimer|sopravvalutare|superestimar|переоценивать|高估 (gāogū)|過大評価する (kadai hyōka suru)|يبالغ في التقدير
+tisztázni|to clarify|klären|aclarar|clarifier|chiarire|esclarecer|прояснять|澄清 (chéngqīng)|明確にする (meikaku ni suru)|يوضح
+összefoglalni|to summarise|zusammenfassen|resumir|résumer|riassumere|resumir|резюмировать|总结 (zǒngjié)|要約する (yōyaku suru)|يلخص
+idézni|to quote|zitieren|citar|citer|citare|citar|цитировать|引用 (yǐnyòng)|引用する (in'yō suru)|يقتبس
+kifejezni|to express|ausdrücken|expresar|exprimer|esprimere|expressar|выражать|表达 (biǎodá)|表現する (hyōgen suru)|يعبر

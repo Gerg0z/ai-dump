@@ -1,0 +1,119 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+étel|food|das Essen|la comida|la nourriture|il cibo|a comida|еда|食物 (shíwù)|食べ物 (tabemono)|طعام
+víz|water|das Wasser|el agua|l'eau|l'acqua|a água|вода|水 (shuǐ)|水 (mizu)|ماء
+kenyér|bread|das Brot|el pan|le pain|il pane|o pão|хлеб|面包 (miànbāo)|パン (pan)|خبز
+tej|milk|die Milch|la leche|le lait|il latte|o leite|молоко|牛奶 (niúnǎi)|牛乳 (gyūnyū)|حليب
+tojás|egg|das Ei|el huevo|l'œuf|l'uovo|o ovo|яйцо|鸡蛋 (jīdàn)|卵 (tamago)|بيضة
+sajt|cheese|der Käse|el queso|le fromage|il formaggio|o queijo|сыр|奶酪 (nǎilào)|チーズ (chīzu)|جبن
+vaj|butter|die Butter|la mantequilla|le beurre|il burro|a manteiga|масло (сливочное)|黄油 (huángyóu)|バター (batā)|زبدة
+hús|meat|das Fleisch|la carne|la viande|la carne|a carne|мясо|肉 (ròu)|肉 (niku)|لحم
+csirke|chicken|das Hähnchen|el pollo|le poulet|il pollo|o frango|курица|鸡肉 (jīròu)|鶏肉 (toriniku)|دجاج
+hal|fish|der Fisch|el pescado|le poisson|il pesce|o peixe|рыба|鱼 (yú)|魚 (sakana)|سمك
+rizs|rice|der Reis|el arroz|le riz|il riso|o arroz|рис|米饭 (mǐfàn)|ご飯 (gohan)|أرز
+tészta|pasta|die Nudeln|la pasta|les pâtes|la pasta|o macarrão|макароны|面条 (miàntiáo)|麺 (men)|معكرونة
+leves|soup|die Suppe|la sopa|la soupe|la zuppa|a sopa|суп|汤 (tāng)|スープ (sūpu)|حساء
+só|salt|das Salz|la sal|le sel|il sale|o sal|соль|盐 (yán)|塩 (shio)|ملح
+cukor|sugar|der Zucker|el azúcar|le sucre|lo zucchero|o açúcar|сахар|糖 (táng)|砂糖 (satō)|سكر
+bors|pepper|der Pfeffer|la pimienta|le poivre|il pepe|a pimenta|перец|胡椒 (hújiāo)|胡椒 (koshō)|فلفل
+olaj|oil|das Öl|el aceite|l'huile|l'olio|o óleo|растительное масло|油 (yóu)|油 (abura)|زيت
+méz|honey|der Honig|la miel|le miel|il miele|o mel|мёд|蜂蜜 (fēngmì)|蜂蜜 (hachimitsu)|عسل
+gyümölcs|fruit|das Obst|la fruta|le fruit|la frutta|a fruta|фрукты|水果 (shuǐguǒ)|果物 (kudamono)|فاكهة
+zöldség|vegetable|das Gemüse|la verdura|le légume|la verdura|o legume|овощи|蔬菜 (shūcài)|野菜 (yasai)|خضار
+alma|apple|der Apfel|la manzana|la pomme|la mela|a maçã|яблоко|苹果 (píngguǒ)|りんご (ringo)|تفاحة
+körte|pear|die Birne|la pera|la poire|la pera|a pera|груша|梨 (lí)|梨 (nashi)|كمثرى
+banán|banana|die Banane|el plátano|la banane|la banana|a banana|банан|香蕉 (xiāngjiāo)|バナナ (banana)|موز
+narancs|orange|die Orange|la naranja|l'orange|l'arancia|a laranja|апельсин|橙子 (chéngzi)|オレンジ (orenji)|برتقال
+citrom|lemon|die Zitrone|el limón|le citron|il limone|o limão|лимон|柠檬 (níngméng)|レモン (remon)|ليمون
+szőlő|grape|die Traube|la uva|le raisin|l'uva|a uva|виноград|葡萄 (pútao)|ぶどう (budō)|عنب
+eper|strawberry|die Erdbeere|la fresa|la fraise|la fragola|o morango|клубника|草莓 (cǎoméi)|いちご (ichigo)|فراولة
+cseresznye|cherry|die Kirsche|la cereza|la cerise|la ciliegia|a cereja|вишня|樱桃 (yīngtáo)|さくらんぼ (sakuranbo)|كرز
+dinnye|melon|die Melone|el melón|le melon|il melone|o melão|дыня|甜瓜 (tiánguā)|メロン (meron)|شمام
+burgonya|potato|die Kartoffel|la patata|la pomme de terre|la patata|a batata|картофель|土豆 (tǔdòu)|じゃがいも (jagaimo)|بطاطس
+paradicsom|tomato|die Tomate|el tomate|la tomate|il pomodoro|o tomate|помидор|西红柿 (xīhóngshì)|トマト (tomato)|طماطم
+hagyma|onion|die Zwiebel|la cebolla|l'oignon|la cipolla|a cebola|лук|洋葱 (yángcōng)|玉ねぎ (tamanegi)|بصل
+fokhagyma|garlic|der Knoblauch|el ajo|l'ail|l'aglio|o alho|чеснок|大蒜 (dàsuàn)|にんにく (ninniku)|ثوم
+répa|carrot|die Karotte|la zanahoria|la carotte|la carota|a cenoura|морковь|胡萝卜 (húluóbo)|人参 (ninjin)|جزر
+uborka|cucumber|die Gurke|el pepino|le concombre|il cetriolo|o pepino|огурец|黄瓜 (huángguā)|きゅうり (kyūri)|خيار
+saláta|salad|der Salat|la ensalada|la salade|l'insalata|a salada|салат|沙拉 (shālā)|サラダ (sarada)|سلطة
+torta|cake|der Kuchen|el pastel|le gâteau|la torta|o bolo|торт|蛋糕 (dàngāo)|ケーキ (kēki)|كعكة
+csokoládé|chocolate|die Schokolade|el chocolate|le chocolat|il cioccolato|o chocolate|шоколад|巧克力 (qiǎokèlì)|チョコレート (chokorēto)|شوكولاتة
+fagylalt|ice cream|das Eis (Speiseeis)|el helado|la glace|il gelato|o sorvete|мороженое|冰淇淋 (bīngqílín)|アイスクリーム (aisukurīmu)|آيس كريم
+kávé|coffee|der Kaffee|el café|le café|il caffè|o café|кофе|咖啡 (kāfēi)|コーヒー (kōhī)|قهوة
+tea|tea|der Tee|el té|le thé|il tè|o chá|чай|茶 (chá)|お茶 (ocha)|شاي
+gyümölcslé|juice|der Saft|el zumo|le jus|il succo|o suco|сок|果汁 (guǒzhī)|ジュース (jūsu)|عصير
+sör|beer|das Bier|la cerveza|la bière|la birra|a cerveja|пиво|啤酒 (píjiǔ)|ビール (bīru)|بيرة
+bor|wine|der Wein|el vino|le vin|il vino|o vinho|вино|葡萄酒 (pútaojiǔ)|ワイン (wain)|نبيذ
+reggeli|breakfast|das Frühstück|el desayuno|le petit-déjeuner|la colazione|o café da manhã|завтрак|早饭 (zǎofàn)|朝ご飯 (asagohan)|فطور
+ebéd|lunch|das Mittagessen|el almuerzo|le déjeuner|il pranzo|o almoço|обед|午饭 (wǔfàn)|昼ご飯 (hirugohan)|غداء
+vacsora|dinner|das Abendessen|la cena|le dîner|la cena|o jantar|ужин|晚饭 (wǎnfàn)|晩ご飯 (bangohan)|عشاء
+nap (égitest)|sun|die Sonne|el sol|le soleil|il sole|o sol|солнце|太阳 (tàiyáng)|太陽 (taiyō)|شمس
+hold|moon|der Mond|la luna|la lune|la luna|a lua|луна|月亮 (yuèliang)|月 (tsuki)|قمر
+csillag|star|der Stern|la estrella|l'étoile|la stella|a estrela|звезда|星星 (xīngxing)|星 (hoshi)|نجمة
+ég (égbolt)|sky|der Himmel|el cielo|le ciel|il cielo|o céu|небо|天空 (tiānkōng)|空 (sora)|سماء
+felhő|cloud|die Wolke|la nube|le nuage|la nuvola|a nuvem|облако|云 (yún)|雲 (kumo)|سحابة
+eső|rain|der Regen|la lluvia|la pluie|la pioggia|a chuva|дождь|雨 (yǔ)|雨 (ame)|مطر
+hó|snow|der Schnee|la nieve|la neige|la neve|a neve|снег|雪 (xuě)|雪 (yuki)|ثلج
+szél|wind|der Wind|el viento|le vent|il vento|o vento|ветер|风 (fēng)|風 (kaze)|ريح
+időjárás|weather|das Wetter|el tiempo (clima)|la météo|il tempo (meteo)|o tempo (clima)|погода|天气 (tiānqì)|天気 (tenki)|طقس
+tűz|fire|das Feuer|el fuego|le feu|il fuoco|o fogo|огонь|火 (huǒ)|火 (hi)|نار
+levegő|air|die Luft|el aire|l'air|l'aria|o ar|воздух|空气 (kōngqì)|空気 (kūki)|هواء
+föld (talaj)|soil|die Erde|la tierra|la terre|la terra|a terra|земля|土 (tǔ)|土 (tsuchi)|تربة
+tenger|sea|das Meer|el mar|la mer|il mare|o mar|море|海 (hǎi)|海 (umi)|بحر
+folyó|river|der Fluss|el río|la rivière|il fiume|o rio|река|河 (hé)|川 (kawa)|نهر
+tó|lake|der See|el lago|le lac|il lago|o lago|озеро|湖 (hú)|湖 (mizuumi)|بحيرة
+hegy|mountain|der Berg|la montaña|la montagne|la montagna|a montanha|гора|山 (shān)|山 (yama)|جبل
+erdő|forest|der Wald|el bosque|la forêt|il bosco|a floresta|лес|森林 (sēnlín)|森 (mori)|غابة
+sziget|island|die Insel|la isla|l'île|l'isola|a ilha|остров|岛 (dǎo)|島 (shima)|جزيرة
+strand|beach|der Strand|la playa|la plage|la spiaggia|a praia|пляж|海滩 (hǎitān)|浜辺 (hamabe)|شاطئ
+fa (növény)|tree|der Baum|el árbol|l'arbre|l'albero|a árvore|дерево|树 (shù)|木 (ki)|شجرة
+virág|flower|die Blume|la flor|la fleur|il fiore|a flor|цветок|花 (huā)|花 (hana)|زهرة
+fű|grass|das Gras|la hierba|l'herbe|l'erba|a grama|трава|草 (cǎo)|草 (kusa)|عشب
+levél (növényé)|leaf|das Blatt|la hoja|la feuille|la foglia|a folha|лист|叶子 (yèzi)|葉 (ha)|ورقة شجر
+kő|stone|der Stein|la piedra|la pierre|la pietra|a pedra|камень|石头 (shítou)|石 (ishi)|حجر
+állat|animal|das Tier|el animal|l'animal|l'animale|o animal|животное|动物 (dòngwù)|動物 (dōbutsu)|حيوان
+kutya|dog|der Hund|el perro|le chien|il cane|o cachorro|собака|狗 (gǒu)|犬 (inu)|كلب
+macska|cat|die Katze|el gato|le chat|il gatto|o gato|кошка|猫 (māo)|猫 (neko)|قطة
+ló|horse|das Pferd|el caballo|le cheval|il cavallo|o cavalo|лошадь|马 (mǎ)|馬 (uma)|حصان
+tehén|cow|die Kuh|la vaca|la vache|la mucca|a vaca|корова|奶牛 (nǎiniú)|牛 (ushi)|بقرة
+disznó|pig|das Schwein|el cerdo|le cochon|il maiale|o porco|свинья|猪 (zhū)|豚 (buta)|خنزير
+juh|sheep|das Schaf|la oveja|le mouton|la pecora|a ovelha|овца|羊 (yáng)|羊 (hitsuji)|خروف
+kecske|goat|die Ziege|la cabra|la chèvre|la capra|a cabra|коза|山羊 (shānyáng)|山羊 (yagi)|ماعز
+tyúk|hen|das Huhn|la gallina|la poule|la gallina|a galinha|курица (птица)|母鸡 (mǔjī)|鶏 (niwatori)|دجاجة
+madár|bird|der Vogel|el pájaro|l'oiseau|l'uccello|o pássaro|птица|鸟 (niǎo)|鳥 (tori)|طائر
+egér|mouse|die Maus|el ratón|la souris|il topo|o rato|мышь|老鼠 (lǎoshǔ)|ねずみ (nezumi)|فأر
+nyúl|rabbit|das Kaninchen|el conejo|le lapin|il coniglio|o coelho|кролик|兔子 (tùzi)|うさぎ (usagi)|أرنب
+medve|bear|der Bär|el oso|l'ours|l'orso|o urso|медведь|熊 (xióng)|熊 (kuma)|دب
+farkas|wolf|der Wolf|el lobo|le loup|il lupo|o lobo|волк|狼 (láng)|狼 (ōkami)|ذئب
+róka|fox|der Fuchs|el zorro|le renard|la volpe|a raposa|лиса|狐狸 (húli)|狐 (kitsune)|ثعلب
+oroszlán|lion|der Löwe|el león|le lion|il leone|o leão|лев|狮子 (shīzi)|ライオン (raion)|أسد
+tigris|tiger|der Tiger|el tigre|le tigre|la tigre|o tigre|тигр|老虎 (lǎohǔ)|虎 (tora)|نمر
+elefánt|elephant|der Elefant|el elefante|l'éléphant|l'elefante|o elefante|слон|大象 (dàxiàng)|象 (zō)|فيل
+majom|monkey|der Affe|el mono|le singe|la scimmia|o macaco|обезьяна|猴子 (hóuzi)|猿 (saru)|قرد
+kígyó|snake|die Schlange|la serpiente|le serpent|il serpente|a cobra|змея|蛇 (shé)|蛇 (hebi)|ثعبان
+béka|frog|der Frosch|la rana|la grenouille|la rana|o sapo|лягушка|青蛙 (qīngwā)|蛙 (kaeru)|ضفدع
+méh|bee|die Biene|la abeja|l'abeille|l'ape|a abelha|пчела|蜜蜂 (mìfēng)|蜂 (hachi)|نحلة
+pillangó|butterfly|der Schmetterling|la mariposa|le papillon|la farfalla|a borboleta|бабочка|蝴蝶 (húdié)|蝶 (chō)|فراشة
+hangya|ant|die Ameise|la hormiga|la fourmi|la formica|a formiga|муравей|蚂蚁 (mǎyǐ)|蟻 (ari)|نملة
+város|city|die Stadt|la ciudad|la ville|la città|a cidade|город|城市 (chéngshì)|都市 (toshi)|مدينة
+falu|village|das Dorf|el pueblo|le village|il villaggio|a aldeia|деревня|村子 (cūnzi)|村 (mura)|قرية
+ország|country|das Land|el país|le pays|il paese|o país|страна|国家 (guójiā)|国 (kuni)|بلد
+utca|street|die Straße|la calle|la rue|la via|a rua|улица|街 (jiē)|通り (tōri)|شارع
+út|road|der Weg|el camino|le chemin|la strada|o caminho|дорога|路 (lù)|道 (michi)|طريق
+tér (városi)|square|der Platz|la plaza|la place|la piazza|a praça|площадь|广场 (guǎngchǎng)|広場 (hiroba)|ساحة
+híd|bridge|die Brücke|el puente|le pont|il ponte|a ponte|мост|桥 (qiáo)|橋 (hashi)|جسر
+park|park|der Park|el parque|le parc|il parco|o parque|парк|公园 (gōngyuán)|公園 (kōen)|منتزه
+bolt|shop|der Laden|la tienda|le magasin|il negozio|a loja|магазин|商店 (shāngdiàn)|店 (mise)|متجر
+piac|market|der Markt|el mercado|le marché|il mercato|o mercado|рынок|市场 (shìchǎng)|市場 (ichiba)|سوق
+iskola|school|die Schule|la escuela|l'école|la scuola|a escola|школа|学校 (xuéxiào)|学校 (gakkō)|مدرسة
+kórház|hospital|das Krankenhaus|el hospital|l'hôpital|l'ospedale|o hospital|больница|医院 (yīyuàn)|病院 (byōin)|مستشفى
+templom|church|die Kirche|la iglesia|l'église|la chiesa|a igreja|церковь|教堂 (jiàotáng)|教会 (kyōkai)|كنيسة
+étterem|restaurant|das Restaurant|el restaurante|le restaurant|il ristorante|o restaurante|ресторан|饭店 (fàndiàn)|レストラン (resutoran)|مطعم
+szálloda|hotel|das Hotel|el hotel|l'hôtel|l'albergo|o hotel|гостиница|酒店 (jiǔdiàn)|ホテル (hoteru)|فندق
+bank|bank|die Bank|el banco|la banque|la banca|o banco|банк|银行 (yínháng)|銀行 (ginkō)|بنك
+posta|post office|die Post|correos|la poste|l'ufficio postale|os correios|почта|邮局 (yóujú)|郵便局 (yūbinkyoku)|مكتب البريد
+mozi|cinema|das Kino|el cine|le cinéma|il cinema|o cinema|кинотеатр|电影院 (diànyǐngyuàn)|映画館 (eigakan)|سينما
+múzeum|museum|das Museum|el museo|le musée|il museo|o museu|музей|博物馆 (bówùguǎn)|博物館 (hakubutsukan)|متحف
+könyvtár|library|die Bibliothek|la biblioteca|la bibliothèque|la biblioteca|a biblioteca|библиотека|图书馆 (túshūguǎn)|図書館 (toshokan)|مكتبة
+gyógyszertár|pharmacy|die Apotheke|la farmacia|la pharmacie|la farmacia|a farmácia|аптека|药店 (yàodiàn)|薬局 (yakkyoku)|صيدلية
+vasútállomás|railway station|der Bahnhof|la estación de tren|la gare|la stazione|a estação de trem|вокзал|火车站 (huǒchēzhàn)|駅 (eki)|محطة القطار
+repülőtér|airport|der Flughafen|el aeropuerto|l'aéroport|l'aeroporto|o aeroporto|аэропорт|机场 (jīchǎng)|空港 (kūkō)|مطار

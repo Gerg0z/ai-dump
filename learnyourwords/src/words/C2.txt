@@ -1,0 +1,71 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+bőséges|abundant|reichlich|abundante|abondant|abbondante|abundante|обильный|丰富 (fēngfù)|豊富 (hōfu)|وفير
+kedvezőtlen|adverse|ungünstig|adverso|défavorable|sfavorevole|desfavorável|неблагоприятный|不利 (búlì)|不利 (furi)|غير موات
+önkényes|arbitrary|willkürlich|arbitrario|arbitraire|arbitrario|arbitrário|произвольный|任意 (rènyì)|恣意的 (shiiteki)|تعسفي
+összefüggő|coherent|zusammenhängend|coherente|cohérent|coerente|coerente|связный|连贯 (liánguàn)|一貫した (ikkan shita)|متماسك
+önelégült|complacent|selbstgefällig|complaciente (satisfecho)|suffisant|compiaciuto|complacente|самодовольный|自满 (zìmǎn)|自己満足の (jiko manzoku no)|متهاون
+átfogó|comprehensive|umfassend|exhaustivo|exhaustif|esauriente|abrangente|всеобъемлющий|全面 (quánmiàn)|包括的 (hōkatsuteki)|شامل
+kortárs|contemporary|zeitgenössisch|contemporáneo|contemporain|contemporaneo|contemporâneo|современный|当代 (dāngdài)|現代の (gendai no)|معاصر
+vitatott|controversial|umstritten|polémico|controversé|controverso|polêmico|спорный|有争议 (yǒu zhēngyì)|物議を醸す (butsugi o kamosu)|مثير للجدل
+hihető|credible|glaubwürdig|creíble|crédible|credibile|credível|достоверный|可信 (kěxìn)|信頼できる (shinrai dekiru)|موثوق
+nehézkes|cumbersome|umständlich|engorroso|encombrant|ingombrante|incômodo|громоздкий|笨重 (bènzhòng)|厄介な (yakkai na)|مرهق
+megfoghatatlan|elusive|schwer fassbar|esquivo|insaisissable|sfuggente|esquivo|неуловимый|难以捉摸 (nányǐ zhuōmō)|捉えにくい (toraenikui)|بعيد المنال
+megvalósítható|feasible|machbar|factible|faisable|fattibile|viável|осуществимый|可行 (kěxíng)|実行可能 (jikkō kanō)|ممكن التنفيذ
+takarékos|frugal|sparsam|ahorrativo|économe|parsimonioso|econômico (poupado)|бережливый|节俭 (jiéjiǎn)|倹約な (ken'yaku na)|مقتصد
+hiszékeny|gullible|leichtgläubig|crédulo|crédule|credulone|crédulo|доверчивый|轻信 (qīngxìn)|騙されやすい (damasareyasui)|ساذج
+pártatlan|impartial|unparteiisch|imparcial|impartial|imparziale|imparcial|беспристрастный|公正 (gōngzhèng)|公平な (kōhei na)|محايد
+közömbös|indifferent|gleichgültig|indiferente|indifférent|indifferente|indiferente|равнодушный|冷漠 (lěngmò)|無関心 (mukanshin)|غير مبال
+szövevényes|intricate|verwickelt|intrincado|complexe (enchevêtré)|intricato|intrincado|запутанный|错综复杂 (cuòzōng fùzá)|入り組んだ (irikunda)|معقد (متشابك)
+engedékeny|lenient|nachsichtig|indulgente|indulgent|indulgente|indulgente|снисходительный|宽容 (kuānróng)|寛大な (kandai na)|متساهل
+hétköznapi|mundane|alltäglich|cotidiano|banal|banale|corriqueiro|обыденный|平凡 (píngfán)|平凡な (heibon na)|عادي
+elhanyagolható|negligible|vernachlässigbar|insignificante|négligeable|trascurabile|insignificante|незначительный|微不足道 (wēi bù zú dào)|無視できる (mushi dekiru)|ضئيل
+elavult|obsolete|veraltet|obsoleto|obsolète|obsoleto|obsoleto|устаревший|过时 (guòshí)|時代遅れ (jidai okure)|قديم الطراز
+bizonytalan|uncertain|unsicher|incierto|incertain|incerto|incerto|неопределённый|不确定 (bú quèdìng)|不確か (futashika)|غير مؤكد
+termékeny|prolific|produktiv|prolífico|prolifique|prolifico|prolífico|плодовитый|多产 (duōchǎn)|多作 (tasaku)|غزير الإنتاج
+körültekintő|prudent|umsichtig|prudente|prudent|prudente|prudente|благоразумный|谨慎 (jǐnshèn)|慎重 (shinchō)|حكيم (متأن)
+vonakodó|reluctant|widerwillig|reacio|réticent|riluttante|relutante|неохотный|不情愿 (bù qíngyuàn)|気が進まない (ki ga susumanai)|متردد
+strapabíró|robust|robust|robusto|robuste|robusto|robusto|прочный|坚固 (jiāngù)|頑丈 (ganjō)|متين
+szigorú|strict|streng|estricto|strict|severo|rigoroso|строгий|严格 (yángé)|厳しい (kibishii)|صارم
+árnyalt|subtle|subtil|sutil|subtil|sottile (sfumato)|sutil|тонкий (едва заметный)|微妙 (wēimiào)|微妙 (bimyō)|دقيق (خفي)
+fölösleges|superfluous|überflüssig|superfluo|superflu|superfluo|supérfluo|излишний|多余 (duōyú)|余計な (yokei na)|زائد عن الحاجة
+fárasztó|tedious|mühsam|tedioso|fastidieux|noioso (faticoso)|tedioso|утомительный|乏味 (fáwèi)|退屈な (taikutsu na)|ممل (مضجر)
+jelentéktelen|trivial|belanglos|trivial|insignifiant|irrilevante|trivial|пустяковый|琐碎 (suǒsuì)|些細な (sasai na)|تافه
+sebezhető|vulnerable|verletzlich|vulnerable|vulnérable|vulnerabile|vulnerável|уязвимый|脆弱 (cuìruò)|脆弱な (zeijaku na)|ضعيف (معرض للخطر)
+óvatos|cautious|vorsichtig|cauteloso|prudent (attentif)|cauto|cauteloso|осторожный|小心 (xiǎoxīn)|用心深い (yōjinbukai)|حذر
+buzgó|zealous|eifrig|celoso (ferviente)|zélé|zelante|zeloso|рьяный|热心 (rèxīn)|熱心な (nesshin na)|متحمس
+élénk|vivid|lebhaft|vívido|vif|vivido|vívido|яркий|生动 (shēngdòng)|鮮やか (azayaka)|حيوي
+sokoldalú|versatile|vielseitig|versátil|polyvalent|versatile|versátil|разносторонний|多才多艺 (duōcái duōyì)|多才な (tasai na)|متعدد المواهب
+példátlan|unprecedented|beispiellos|sin precedentes|sans précédent|senza precedenti|sem precedentes|беспрецедентный|史无前例 (shǐ wú qián lì)|前例のない (zenrei no nai)|غير مسبوق
+kézzelfogható|tangible|greifbar|tangible|tangible|tangibile|tangível|ощутимый|有形 (yǒuxíng)|具体的な (gutaiteki na)|ملموس
+kíméletlen|ruthless|rücksichtslos|despiadado|impitoyable|spietato|implacável|беспощадный|无情 (wúqíng)|冷酷な (reikoku na)|قاس
+mélyreható|profound|tiefgreifend|profundo (hondo)|profond (radical)|profondo (radicale)|profundo (radical)|глубокий (основательный)|深刻 (shēnkè)|深遠な (shin'en na)|عميق (جذري)
+nagyvonalú|generous|großzügig|generoso|généreux|generoso|generoso|щедрый|慷慨 (kāngkǎi)|気前のいい (kimae no ii)|كريم
+önző|selfish|egoistisch|egoísta|égoïste|egoista|egoísta|эгоистичный|自私 (zìsī)|利己的 (rikoteki)|أناني
+hálás|grateful|dankbar|agradecido|reconnaissant|grato|grato|благодарный|感激 (gǎnjī)|感謝している (kansha shite iru)|ممتن
+hálátlan|ungrateful|undankbar|desagradecido|ingrat|ingrato|ingrato|неблагодарный|忘恩负义 (wàng'ēn fùyì)|恩知らず (onshirazu)|جاحد
+ravasz|cunning|listig|astuto|rusé|astuto|astuto|хитрый|狡猾 (jiǎohuá)|ずる賢い (zurugashikoi)|ماكر
+naiv|naive|naiv|ingenuo|naïf|ingenuo|ingênuo|наивный|天真 (tiānzhēn)|世間知らず (sekenshirazu)|ساذج (بريء)
+makacs|stubborn|stur|terco|têtu|testardo|teimoso|упрямый|固执 (gùzhí)|頑固 (ganko)|عنيد
+rugalmas|flexible|flexibel|flexible|flexible|flessibile|flexível|гибкий|灵活 (línghuó)|柔軟 (jūnan)|مرن
+tartós|durable|langlebig|duradero|durable|duraturo|durável|долговечный|耐用 (nàiyòng)|耐久性のある (taikyūsei no aru)|متين (دائم)
+megvesztegethetetlen|incorruptible|unbestechlich|incorruptible|incorruptible|incorruttibile|incorruptível|неподкупный|廉洁 (liánjié)|清廉な (seiren na)|نزيه
+mértéktartó|moderate|maßvoll|moderado|modéré|moderato|moderado|умеренный|适度 (shìdù)|穏健な (onken na)|معتدل
+ellentmondásos|contradictory|widersprüchlich|contradictorio|contradictoire|contraddittorio|contraditório|противоречивый|矛盾 (máodùn)|矛盾した (mujun shita)|متناقض
+kétértelmű|ambiguous|mehrdeutig|ambiguo|ambigu|ambiguo|ambíguo|двусмысленный|模棱两可 (móléng liǎngkě)|曖昧な (aimai na)|غامض
+egyértelmű|unambiguous|eindeutig|inequívoco|sans ambiguïté|inequivocabile|inequívoco|однозначный|明确 (míngquè)|明白な (meihaku na)|واضح
+lényeges|essential|wesentlich|esencial|essentiel|essenziale|essencial|существенный|本质 (běnzhì)|本質的 (honshitsuteki)|جوهري
+időszerű|timely|zeitgemäß|oportuno|opportun|tempestivo|oportuno|своевременный|及时 (jíshí)|タイムリーな (taimurī na)|في الوقت المناسب
+kötelező|compulsory|verpflichtend|obligatorio|obligatoire|obbligatorio|obrigatório|обязательный|义务的 (yìwù de)|義務的 (gimuteki)|إلزامي
+önkéntes|voluntary|freiwillig|voluntario|volontaire|volontario|voluntário|добровольный|自愿 (zìyuàn)|自発的 (jihatsuteki)|طوعي
+fenntartható|sustainable|nachhaltig|sostenible|durable (écologique)|sostenibile|sustentável|устойчивый|可持续 (kě chíxù)|持続可能な (jizoku kanō na)|مستدام
+átlátható|transparent|transparent|transparente|transparent|trasparente|transparente|прозрачный|透明 (tòumíng)|透明な (tōmei na)|شفاف
+hatékony|efficient|effizient|eficiente|efficace|efficiente|eficiente|эффективный|高效 (gāoxiào)|効率的 (kōritsuteki)|فعال
+eredeti|original|ursprünglich|original|original|originale|original|оригинальный|原始 (yuánshǐ)|独創的 (dokusōteki)|أصلي
+lenyűgöző|impressive|beeindruckend|impresionante|impressionnant|impressionante|impressionante|впечатляющий|令人印象深刻 (lìng rén yìnxiàng shēnkè)|印象的 (inshōteki)|مثير للإعجاب
+undorító|disgusting|ekelhaft|asqueroso|dégoûtant|disgustoso|nojento|отвратительный|恶心 (ěxin)|気持ち悪い (kimochi warui)|مقرف
+csodálatos|wonderful|wunderbar|maravilloso|merveilleux|meraviglioso|maravilhoso|чудесный|精彩 (jīngcǎi)|素晴らしい (subarashii)|رائع
+borzasztó|terrible|schrecklich|terrible|terrible|terribile|terrível|ужасный|可怕 (kěpà)|ひどい (hidoi)|فظيع
+nevetséges|ridiculous|lächerlich|ridículo|ridicule|ridicolo|ridículo|нелепый|荒谬 (huāngmiù)|馬鹿げた (bakageta)|سخيف
+gyanús|suspicious|verdächtig|sospechoso|suspect|sospetto|suspeito|подозрительный|可疑 (kěyí)|怪しい (ayashii)|مشبوه
+hűséges|loyal|treu|leal|fidèle|fedele|leal|верный|忠诚 (zhōngchéng)|忠実な (chūjitsu na)|وفي
+irigy|envious|neidisch|envidioso|envieux|invidioso|invejoso|завистливый|嫉妒的 (jídù de)|羨ましがる (urayamashigaru)|حسود
