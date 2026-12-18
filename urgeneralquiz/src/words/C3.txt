@@ -1,0 +1,98 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+elszámoltathatóság|accountability|die Rechenschaftspflicht|la rendición de cuentas|la responsabilité (redevabilité)|la responsabilità (rendicontazione)|a prestação de contas|подотчётность|问责 (wènzé)|説明責任 (setsumei sekinin)|المساءلة
+viszontagság|adversity|die Widrigkeit|la adversidad|l'adversité|l'avversità|a adversidade|невзгоды|逆境 (nìjìng)|逆境 (gyakkyō)|الشدائد
+kétértelműség|ambiguity|die Mehrdeutigkeit|la ambigüedad|l'ambiguïté|l'ambiguità|a ambiguidade|двусмысленность|歧义 (qíyì)|曖昧さ (aimaisa)|الغموض
+elfogultság|bias|die Voreingenommenheit|el sesgo|le parti pris|il pregiudizio|o viés|предвзятость|偏见 (piānjiàn)|偏見 (henken)|التحيز
+kompromisszum|compromise|der Kompromiss|el compromiso (acuerdo)|le compromis|il compromesso|o compromisso|компромисс|妥协 (tuǒxié)|妥協 (dakyō)|تسوية
+konszenzus|consensus|der Konsens|el consenso|le consensus|il consenso|o consenso|консенсус|共识 (gòngshí)|合意 (gōi)|إجماع
+korlát|constraint|die Einschränkung|la restricción|la contrainte|il vincolo|a restrição|ограничение|限制 (xiànzhì)|制約 (seiyaku)|قيد
+eltérés|discrepancy|die Diskrepanz|la discrepancia|l'écart|la discrepanza|a discrepância|расхождение|差异 (chāyì)|食い違い (kuichigai)|تناقض
+dilemma|dilemma|das Dilemma|el dilema|le dilemme|il dilemma|o dilema|дилемма|两难 (liǎngnán)|ジレンマ (jirenma)|معضلة
+törekvés|endeavour|das Bestreben|el empeño|l'effort|lo sforzo|o empenho|стремление|努力 (nǔlì)|努力 (doryoku)|مسعى
+ösztönző|incentive|der Anreiz|el incentivo|l'incitation|l'incentivo|o incentivo|стимул|激励 (jīlì)|動機付け (dōkizuke)|حافز
+feddhetetlenség|integrity|die Integrität|la integridad|l'intégrité|l'integrità|a integridade|честность (принципиальность)|正直 (zhèngzhí)|誠実さ (seijitsusa)|النزاهة
+felelősség|responsibility|die Verantwortung|la responsabilidad|la responsabilité|la responsabilità|a responsabilidade|ответственность|责任 (zérèn)|責任 (sekinin)|مسؤولية
+érdem|merit|der Verdienst|el mérito|le mérite|il merito|o mérito|заслуга|功劳 (gōngláo)|功績 (kōseki)|استحقاق
+árnyalat|nuance|die Nuance|el matiz|la nuance|la sfumatura|a nuance|нюанс|细微差别 (xìwēi chābié)|ニュアンス (nyuansu)|فارق دقيق
+kimenetel|outcome|der Ausgang|el desenlace|l'issue|l'esito|o desfecho|исход|结局 (jiéjú)|結末 (ketsumatsu)|حصيلة
+paradoxon|paradox|das Paradoxon|la paradoja|le paradoxe|il paradosso|o paradoxo|парадокс|悖论 (bèilùn)|逆説 (gyakusetsu)|مفارقة
+észlelés|perception|die Wahrnehmung|la percepción|la perception|la percezione|a percepção|восприятие|感知 (gǎnzhī)|知覚 (chikaku)|إدراك
+precedens|precedent|der Präzedenzfall|el precedente|le précédent|il precedente|o precedente|прецедент|先例 (xiānlì)|前例 (zenrei)|سابقة
+előfeltevés|premise|die Prämisse|la premisa|la prémisse|la premessa|a premissa|предпосылка|前提 (qiántí)|前提 (zentei)|فرضية
+kiváltság|privilege|das Privileg|el privilegio|le privilège|il privilegio|o privilégio|привилегия|特权 (tèquán)|特権 (tokken)|امتياز
+visszaesés|setback|der Rückschlag|el revés|le revers|la battuta d'arresto|o retrocesso|неудача (откат)|挫折 (cuòzhé)|挫折 (zasetsu)|انتكاسة
+megbélyegzés|stigma|die Stigmatisierung|el estigma|la stigmatisation|lo stigma|o estigma|стигма|污名 (wūmíng)|汚名 (omei)|وصمة
+többlet|surplus|der Überschuss|el excedente|l'excédent|l'eccedenza|o excedente|избыток|盈余 (yíngyú)|余剰 (yojō)|فائض
+hiány (pénzügyi)|deficit|das Defizit|el déficit|le déficit|il deficit|o déficit|дефицит|赤字 (chìzì)|赤字 (akaji)|عجز
+küszöb|threshold|die Schwelle|el umbral|le seuil|la soglia|o limiar|порог|门槛 (ménkǎn)|閾値 (ikichi)|عتبة
+zűrzavar|turmoil|der Aufruhr|el caos (alboroto)|le tumulte|il tumulto|o tumulto|смятение|动荡 (dòngdàng)|混乱 (konran)|اضطراب
+életképesség|viability|die Tragfähigkeit|la viabilidad|la viabilité|la fattibilità|a viabilidade|жизнеспособность|可行性 (kěxíngxìng)|実現可能性 (jitsugen kanōsei)|الجدوى
+bölcsesség|wisdom|die Weisheit|la sabiduría|la sagesse|la saggezza|a sabedoria|мудрость|智慧 (zhìhuì)|知恵 (chie)|حكمة
+belátás|insight|die Einsicht|la perspicacia|la perspicacité|l'intuizione|a percepção (compreensão)|понимание (прозрение)|洞察 (dòngchá)|洞察 (dōsatsu)|بصيرة
+empátia|empathy|die Empathie|la empatía|l'empathie|l'empatia|a empatia|эмпатия|同理心 (tónglǐxīn)|共感 (kyōkan)|التعاطف
+méltóság|dignity|die Würde|la dignidad|la dignité|la dignità|a dignidade|достоинство|尊严 (zūnyán)|尊厳 (songen)|كرامة
+igazságosság|justice|die Gerechtigkeit|la justicia|la justice|la giustizia|a justiça|справедливость|正义 (zhèngyì)|正義 (seigi)|عدالة
+egyenlőség|equality|die Gleichheit|la igualdad|l'égalité|l'uguaglianza|a igualdade|равенство|平等 (píngděng)|平等 (byōdō)|مساواة
+sokszínűség|diversity|die Vielfalt|la diversidad|la diversité|la diversità|a diversidade|разнообразие|多样性 (duōyàngxìng)|多様性 (tayōsei)|تنوع
+fejlődés|progress|der Fortschritt|el progreso|le progrès|il progresso|o progresso|прогресс|进步 (jìnbù)|進歩 (shinpo)|تقدم
+hanyatlás|decline|der Niedergang|el declive|le déclin|il declino|o declínio|упадок|衰落 (shuāiluò)|衰退 (suitai)|انحدار
+válság|crisis|die Krise|la crisis|la crise|la crisi|a crise|кризис|危机 (wēijī)|危機 (kiki)|أزمة
+fellendülés|recovery (economic)|der Aufschwung|la recuperación|la reprise|la ripresa|a recuperação|подъём|复苏 (fùsū)|回復 (kaifuku)|انتعاش
+befektetés|investment|die Investition|la inversión|l'investissement|l'investimento|o investimento|инвестиция|投资 (tóuzī)|投資 (tōshi)|استثمار
+nyereség|profit|der Gewinn|la ganancia|le bénéfice|il profitto|o lucro|прибыль|利润 (lìrùn)|利益 (rieki)|ربح
+veszteség|loss|der Verlust|la pérdida|la perte|la perdita|a perda|убыток|损失 (sǔnshī)|損失 (sonshitsu)|خسارة
+verseny (gazdasági)|competition|der Wettbewerb|la competencia|la concurrence|la concorrenza|a concorrência|конкуренция|竞争 (jìngzhēng)|競争 (kyōsō)|منافسة
+kereslet|demand|die Nachfrage|la demanda|la demande|la domanda (economia)|a demanda|спрос|需求 (xūqiú)|需要 (juyō)|طلب
+kínálat|supply|das Angebot|la oferta|l'offre|l'offerta|a oferta|предложение (товаров)|供应 (gōngyìng)|供給 (kyōkyū)|عرض
+infláció|inflation|die Inflation|la inflación|l'inflation|l'inflazione|a inflação|инфляция|通货膨胀 (tōnghuò péngzhàng)|インフレ (infure)|تضخم
+munkanélküliség|unemployment|die Arbeitslosigkeit|el desempleo|le chômage|la disoccupazione|o desemprego|безработица|失业 (shīyè)|失業 (shitsugyō)|بطالة
+szegénység|poverty|die Armut|la pobreza|la pauvreté|la povertà|a pobreza|бедность|贫困 (pínkùn)|貧困 (hinkon)|فقر
+jólét|prosperity|der Wohlstand|la prosperidad|la prospérité|la prosperità|a prosperidade|благосостояние|繁荣 (fánróng)|繁栄 (han'ei)|ازدهار
+korrupció|corruption|die Korruption|la corrupción|la corruption|la corruzione|a corrupção|коррупция|腐败 (fǔbài)|汚職 (oshoku)|فساد
+demokrácia|democracy|die Demokratie|la democracia|la démocratie|la democrazia|a democracia|демократия|民主 (mínzhǔ)|民主主義 (minshu shugi)|ديمقراطية
+diktatúra|dictatorship|die Diktatur|la dictadura|la dictature|la dittatura|a ditadura|диктатура|独裁 (dúcái)|独裁 (dokusai)|ديكتاتورية
+alkotmány|constitution|die Verfassung|la constitución|la constitution|la costituzione|a constituição|конституция|宪法 (xiànfǎ)|憲法 (kenpō)|دستور
+szuverenitás|sovereignty|die Souveränität|la soberanía|la souveraineté|la sovranità|a soberania|суверенитет|主权 (zhǔquán)|主権 (shuken)|سيادة
+tárgyalás (megbeszélés)|negotiation|die Verhandlung|la negociación|la négociation|la trattativa|a negociação|переговоры|谈判 (tánpàn)|交渉 (kōshō)|مفاوضة
+szövetség|alliance|das Bündnis|la alianza|l'alliance|l'alleanza|a aliança|союз|联盟 (liánméng)|同盟 (dōmei)|تحالف
+konfliktus|conflict|der Konflikt|el conflicto|le conflit|il conflitto|o conflito|конфликт|冲突 (chōngtū)|紛争 (funsō)|نزاع
+menekült|refugee|der Flüchtling|el refugiado|le réfugié|il rifugiato|o refugiado|беженец|难民 (nànmín)|難民 (nanmin)|لاجئ
+bevándorlás|immigration|die Einwanderung|la inmigración|l'immigration|l'immigrazione|a imigração|иммиграция|移民 (yímín)|移民 (imin)|هجرة
+emberi jogok|human rights|die Menschenrechte|los derechos humanos|les droits de l'homme|i diritti umani|os direitos humanos|права человека|人权 (rénquán)|人権 (jinken)|حقوق الإنسان
+tudat|consciousness|das Bewusstsein|la conciencia|la conscience|la coscienza|a consciência|сознание|意识 (yìshí)|意識 (ishiki)|وعي
+lelkiismeret|conscience|das Gewissen|la conciencia moral|la conscience morale|la coscienza morale|a consciência moral|совесть|良心 (liángxīn)|良心 (ryōshin)|ضمير
+képzelet|imagination|die Vorstellungskraft|la imaginación|l'imagination|l'immaginazione|a imaginação|воображение|想象力 (xiǎngxiànglì)|想像力 (sōzōryoku)|خيال
+kíváncsiság|curiosity|die Neugier|la curiosidad|la curiosité|la curiosità|a curiosidade|любопытство|好奇心 (hàoqíxīn)|好奇心 (kōkishin)|فضول
+alázat|humility|die Demut|la humildad|l'humilité|l'umiltà|a humildade|смирение|谦虚 (qiānxū)|謙虚 (kenkyo)|تواضع
+gőg|arrogance|die Arroganz|la arrogancia|l'arrogance|l'arroganza|a arrogância|высокомерие|傲慢 (àomàn)|傲慢 (gōman)|غطرسة
+megbánás|regret|die Reue|el arrepentimiento|le regret|il rimpianto|o arrependimento|сожаление|后悔 (hòuhuǐ)|後悔 (kōkai)|ندم
+bűntudat|guilt|die Schuld (Gefühl)|la culpa|la culpabilité|il senso di colpa|a culpa|чувство вины|内疚 (nèijiù)|罪悪感 (zaiakukan)|الشعور بالذنب
+elégedettség|satisfaction|die Zufriedenheit|la satisfacción|la satisfaction|la soddisfazione|a satisfação|удовлетворение|满意 (mǎnyì)|満足 (manzoku)|رضا
+csalódás|disappointment|die Enttäuschung|la decepción|la déception|la delusione|a decepção|разочарование|失望 (shīwàng)|失望 (shitsubō)|خيبة أمل
+kétség|doubt|der Zweifel|la duda|le doute|il dubbio|a dúvida|сомнение|疑问 (yíwèn)|疑い (utagai)|شك
+meggyőződés|conviction|die Überzeugung|la convicción|la conviction|la convinzione|a convicção|убеждение|信念 (xìnniàn)|信念 (shinnen)|قناعة
+előítélet|prejudice|das Vorurteil|el prejuicio|le préjugé|il preconcetto|o preconceito|предрассудок|成见 (chéngjiàn)|先入観 (sennyūkan)|تحامل
+hatás|impact|die Auswirkung|el impacto|l'impact|l'impatto|o impacto|воздействие|冲击 (chōngjī)|衝撃 (shōgeki)|أثر
+következmény|consequence|die Folge|la consecuencia|la conséquence|la conseguenza|a consequência|последствие|后果 (hòuguǒ)|帰結 (kiketsu)|عاقبة
+körülmény|circumstance|der Umstand|la circunstancia|la circonstance|la circostanza|a circunstância|обстоятельство|情况 (qíngkuàng)|状況 (jōkyō)|ظرف
+szempont|aspect|der Aspekt|el aspecto|l'aspect|l'aspetto|o aspecto|аспект|方面 (fāngmiàn)|側面 (sokumen)|جانب
+keret|framework|der Rahmen|el marco|le cadre|il quadro (struttura)|a estrutura|рамки|框架 (kuàngjià)|枠組み (wakugumi)|إطار
+folyamat|process|der Prozess|el proceso|le processus|il processo|o processo|процесс|过程 (guòchéng)|過程 (katei)|عملية
+módszer|method|die Methode|el método|la méthode|il metodo|o método|метод|方法 (fāngfǎ)|方法 (hōhō)|طريقة
+stratégia|strategy|die Strategie|la estrategia|la stratégie|la strategia|a estratégia|стратегия|战略 (zhànlüè)|戦略 (senryaku)|استراتيجية
+elmélet|theory|die Theorie|la teoría|la théorie|la teoria|a teoria|теория|理论 (lǐlùn)|理論 (riron)|نظرية
+bizonyíték|evidence|der Beweis|la prueba|la preuve|la prova|a prova|доказательство|证据 (zhèngjù)|証拠 (shōko)|دليل
+állítás|claim|die Behauptung|la afirmación|l'affirmation|l'affermazione|a afirmação|утверждение|主张 (zhǔzhāng)|主張 (shuchō)|ادعاء
+érv|argument (reason)|das Argument|el argumento|l'argument|l'argomento|o argumento|аргумент|论点 (lùndiǎn)|論拠 (ronkyo)|حجة
+következtetés|conclusion|die Schlussfolgerung|la conclusión|la conclusion|la conclusione|a conclusão|вывод|结论 (jiélùn)|結論 (ketsuron)|استنتاج
+hipotézis|hypothesis|die Hypothese|la hipótesis|l'hypothèse|l'ipotesi|a hipótese|гипотеза|假说 (jiǎshuō)|仮説 (kasetsu)|فرضية علمية
+jelenség|phenomenon|das Phänomen|el fenómeno|le phénomène|il fenomeno|o fenômeno|явление|现象 (xiànxiàng)|現象 (genshō)|ظاهرة
+tendencia|trend|der Trend|la tendencia|la tendance|la tendenza|a tendência|тенденция|趋势 (qūshì)|傾向 (keikō)|اتجاه
+mérföldkő|milestone|der Meilenstein|el hito|le jalon|la pietra miliare|o marco|веха|里程碑 (lǐchéngbēi)|節目 (fushime)|علامة فارقة
+örökség|heritage|das Erbe|el patrimonio|le patrimoine|il patrimonio|o patrimônio|наследие|遗产 (yíchǎn)|遺産 (isan)|تراث
+civilizáció|civilisation|die Zivilisation|la civilización|la civilisation|la civiltà|a civilização|цивилизация|文明 (wénmíng)|文明 (bunmei)|حضارة
+értékrend|values|die Werte|los valores|les valeurs|i valori|os valores|ценности|价值观 (jiàzhíguān)|価値観 (kachikan)|قيم
+identitás|identity|die Identität|la identidad|l'identité|l'identità|a identidade|идентичность|身份 (shēnfèn)|アイデンティティ (aidentiti)|هوية
+hiedelem|belief|der Glaube|la creencia|la croyance|la credenza|a crença|верование|信仰 (xìnyǎng)|信仰 (shinkō)|معتقد
+babona|superstition|der Aberglaube|la superstición|la superstition|la superstizione|a superstição|суеверие|迷信 (míxìn)|迷信 (meishin)|خرافة
+legenda|legend|die Legende|la leyenda|la légende|la leggenda|a lenda|легенда|传说 (chuánshuō)|伝説 (densetsu)|أسطورة

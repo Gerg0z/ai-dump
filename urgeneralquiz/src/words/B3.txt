@@ -1,0 +1,102 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+barátságos|friendly|freundlich|amable|aimable|gentile|simpático|дружелюбный|友好 (yǒuhǎo)|親切 (shinsetsu)|ودود
+türelmes|patient|geduldig|paciente|patient|paziente|paciente|терпеливый|耐心 (nàixīn)|我慢強い (gamanzuyoi)|صبور
+becsületes|honest|ehrlich|honesto|honnête|onesto|honesto|честный|诚实 (chéngshí)|正直 (shōjiki)|صادق
+okos|clever|klug|listo|intelligent|intelligente|inteligente|умный|聪明 (cōngming)|賢い (kashikoi)|ذكي
+buta|stupid|dumm|tonto|bête|stupido|burro|глупый|笨 (bèn)|馬鹿 (baka)|غبي
+vicces|funny|lustig|divertido|drôle|divertente|engraçado|смешной|有趣 (yǒuqù)|面白い (omoshiroi)|مضحك
+komoly|serious|ernst|serio|sérieux|serio|sério|серьёзный|严肃 (yánsù)|真面目 (majime)|جاد
+félénk|shy|schüchtern|tímido|timide|timido|tímido|застенчивый|害羞 (hàixiū)|内気 (uchiki)|خجول
+magabiztos|confident|selbstbewusst|seguro de sí mismo|sûr de soi|sicuro di sé|confiante|уверенный|自信 (zìxìn)|自信のある (jishin no aru)|واثق
+szorgalmas|hard-working|fleißig|trabajador|travailleur|laborioso|trabalhador|трудолюбивый|勤奋 (qínfèn)|勤勉 (kinben)|مجتهد
+lusta|lazy|faul|perezoso|paresseux|pigro|preguiçoso|ленивый|懒 (lǎn)|怠惰 (taida)|كسول
+kedves|kind|nett|amable (bondadoso)|gentil|carino|gentil|добрый|善良 (shànliáng)|優しい (yasashii)|لطيف
+udvarias|polite|höflich|educado|poli|educato|educado|вежливый|礼貌 (lǐmào)|丁寧 (teinei)|مهذب
+durva|rude|unhöflich|grosero|impoli|maleducato|grosseiro|грубый|粗鲁 (cūlǔ)|失礼 (shitsurei)|وقح
+bátor|brave|mutig|valiente|courageux|coraggioso|corajoso|храбрый|勇敢 (yǒnggǎn)|勇敢 (yūkan)|شجاع
+gyáva|cowardly|feige|cobarde|lâche|codardo|covarde|трусливый|胆小 (dǎnxiǎo)|臆病 (okubyō)|جبان
+nyugodt|calm|ruhig|tranquilo|calme|calmo|calmo|спокойный|平静 (píngjìng)|落ち着いた (ochitsuita)|هادئ
+ideges|nervous|nervös|nervioso|nerveux|nervoso|nervoso|нервный|紧张 (jǐnzhāng)|緊張した (kinchō shita)|عصبي
+izgalmas|exciting|spannend|emocionante|passionnant|emozionante|emocionante|захватывающий|激动人心 (jīdòng rénxīn)|わくわくする (wakuwaku suru)|مثير
+unalmas|boring|langweilig|aburrido|ennuyeux|noioso|chato|скучный|无聊的 (wúliáo de)|つまらない (tsumaranai)|ممل
+érdekes|interesting|interessant|interesante|intéressant|interessante|interessante|интересный|有意思 (yǒu yìsi)|興味深い (kyōmibukai)|مثير للاهتمام
+híres|famous|berühmt|famoso|célèbre|famoso|famoso|знаменитый|著名 (zhùmíng)|有名 (yūmei)|مشهور
+furcsa|strange|seltsam|extraño|étrange|strano|estranho|странный|奇怪 (qíguài)|変 (hen)|غريب
+kényelmes|comfortable|bequem|cómodo|confortable|comodo|confortável|удобный|舒服 (shūfu)|快適 (kaiteki)|مريح
+hasznos|useful|nützlich|útil|utile|utile|útil|полезный|有用 (yǒuyòng)|役に立つ (yaku ni tatsu)|مفيد
+fontos|important|wichtig|importante|important|importante|importante|важный|重要 (zhòngyào)|大切 (taisetsu)|مهم
+pontos (időben)|punctual|pünktlich|puntual|ponctuel|puntuale|pontual|пунктуальный|准时 (zhǔnshí)|時間に正確 (jikan ni seikaku)|دقيق في المواعيد
+friss|fresh|frisch|fresco|frais|fresco|fresco|свежий|新鲜 (xīnxiān)|新鮮 (shinsen)|طازج
+sós|salty|salzig|salado|salé|salato|salgado|солёный|咸 (xián)|しょっぱい (shoppai)|مالح
+édes|sweet|süß|dulce|sucré|dolce|doce|сладкий|甜 (tián)|甘い (amai)|حلو
+keserű|bitter|bitter|amargo|amer|amaro|amargo|горький|苦 (kǔ)|苦い (nigai)|مر
+savanyú|sour|sauer|ácido|acide|aspro|azedo|кислый|酸 (suān)|酸っぱい (suppai)|حامض
+csípős|spicy|scharf|picante|épicé|piccante|picante|острый|辣 (là)|辛い (karai)|حار (طعم)
+gazdag|rich|reich|rico|riche|ricco|rico|богатый|富有 (fùyǒu)|金持ち (kanemochi)|غني
+szegény|poor|arm|pobre|pauvre|povero|pobre|бедный|贫穷 (pínqióng)|貧しい (mazushii)|فقير
+biztonságos|safe|sicher|seguro|sûr|sicuro|seguro|безопасный|安全 (ānquán)|安全 (anzen)|آمن
+veszélyes|dangerous|gefährlich|peligroso|dangereux|pericoloso|perigoso|опасный|危险 (wēixiǎn)|危険 (kiken)|خطير
+mély|deep|tief|profundo|profond|profondo|profundo|глубокий|深 (shēn)|深い (fukai)|عميق
+széles|wide|breit|ancho|large|largo|largo|широкий|宽 (kuān)|広い (hiroi)|واسع
+keskeny|narrow|schmal|estrecho|étroit|stretto|estreito|узкий|窄 (zhǎi)|狭い (semai)|ضيق
+vastag|thick|dick|grueso|épais|spesso|grosso|толстый|厚 (hòu)|厚い (atsui)|سميك
+vékony|thin|dünn|delgado|mince|sottile|fino|тонкий|薄 (báo)|薄い (usui)|رقيق
+kerek|round|rund|redondo|rond|rotondo|redondo|круглый|圆 (yuán)|丸い (marui)|مستدير
+lapos|flat|flach|plano|plat|piatto (forma)|plano (liso)|плоский|平 (píng)|平らな (taira na)|مسطح
+puha|soft|weich|blando|mou|morbido|macio|мягкий|软 (ruǎn)|柔らかい (yawarakai)|ناعم
+kemény|hard|hart|duro|dur|duro|duro|твёрдый|硬 (yìng)|硬い (katai)|صلب
+csendes|quiet|leise|silencioso|silencieux|silenzioso|silencioso|тихий|安静 (ānjìng)|静か (shizuka)|صامت
+hangos|loud|laut|ruidoso|bruyant|rumoroso|barulhento|громкий|吵 (chǎo)|うるさい (urusai)|صاخب
+sötét|dark|dunkel|oscuro|sombre|scuro|escuro|тёмный|黑暗 (hēi'àn)|暗い (kurai)|مظلم
+világos|bright|hell|claro|clair|chiaro|claro|светлый|明亮 (míngliàng)|明るい (akarui)|مضيء
+száraz|dry|trocken|seco|sec|secco|seco|сухой|干燥 (gānzào)|乾いた (kawaita)|جاف
+nedves|wet|nass|mojado|mouillé|bagnato|molhado|мокрый|湿 (shī)|濡れた (nureta)|مبلل
+igaz|true|wahr|verdadero|vrai|vero|verdadeiro|правдивый|真 (zhēn)|本当 (hontō)|صحيح
+hamis|false|falsch|falso|faux|falso|falso|ложный|假 (jiǎ)|偽 (nise)|زائف
+lehetséges|possible|möglich|posible|possible|possibile|possível|возможный|可能 (kěnéng)|可能 (kanō)|ممكن
+lehetetlen|impossible|unmöglich|imposible|impossible|impossibile|impossível|невозможный|不可能 (bù kěnéng)|不可能 (fukanō)|مستحيل
+szükséges|necessary|notwendig|necesario|nécessaire|necessario|necessário|необходимый|必要 (bìyào)|必要 (hitsuyō)|ضروري
+szabad (nem foglalt)|free (available)|frei|libre|libre|libero|livre|свободный|空闲 (kòngxián)|空いている (aite iru)|حر
+foglalt|busy|beschäftigt|ocupado|occupé|occupato|ocupado|занятый|忙 (máng)|忙しい (isogashii)|مشغول
+ingyenes|free of charge|kostenlos|gratis|gratuit|gratuito|grátis|бесплатный|免费 (miǎnfèi)|無料 (muryō)|مجاني
+helyes|correct|richtig|correcto|correct|corretto|correto|правильный|正确 (zhèngquè)|正しい (tadashii)|صواب
+különböző|different|verschieden|diferente|différent|diverso|diferente|разный|不同 (bùtóng)|違う (chigau)|مختلف
+hasonló|similar|ähnlich|parecido|semblable|simile|parecido|похожий|相似 (xiāngsì)|似ている (nite iru)|مشابه
+ugyanaz|same|gleich|mismo|même|stesso|mesmo|одинаковый|一样 (yíyàng)|同じ (onaji)|نفس
+egyszerű|simple|einfach (schlicht)|sencillo|simple|semplice|simples|простой (несложный)|简单 (jiǎndān)|簡単 (kantan)|بسيط
+bonyolult|complicated|kompliziert|complicado|compliqué|complicato|complicado|сложный|复杂 (fùzá)|複雑 (fukuzatsu)|معقد
+társadalom|society|die Gesellschaft|la sociedad|la société|la società|a sociedade|общество|社会 (shèhuì)|社会 (shakai)|مجتمع
+kormány|government|die Regierung|el gobierno|le gouvernement|il governo|o governo|правительство|政府 (zhèngfǔ)|政府 (seifu)|حكومة
+választás|election|die Wahl|las elecciones|l'élection|le elezioni|a eleição|выборы|选举 (xuǎnjǔ)|選挙 (senkyo)|انتخابات
+törvény|law|das Gesetz|la ley|la loi|la legge|a lei|закон|法律 (fǎlǜ)|法律 (hōritsu)|قانون
+bíróság|court|das Gericht|el tribunal|le tribunal|il tribunale|o tribunal|суд|法院 (fǎyuàn)|裁判所 (saibansho)|محكمة
+bűncselekmény|crime|das Verbrechen|el delito|le crime|il crimine|o crime|преступление|犯罪 (fànzuì)|犯罪 (hanzai)|جريمة
+börtön|prison|das Gefängnis|la cárcel|la prison|la prigione|a prisão|тюрьма|监狱 (jiānyù)|刑務所 (keimusho)|سجن
+háború|war|der Krieg|la guerra|la guerre|la guerra|a guerra|война|战争 (zhànzhēng)|戦争 (sensō)|حرب
+béke|peace|der Frieden|la paz|la paix|la pace|a paz|мир (покой)|和平 (hépíng)|平和 (heiwa)|سلام
+hadsereg|army|die Armee|el ejército|l'armée|l'esercito|o exército|армия|军队 (jūnduì)|軍隊 (guntai)|جيش
+szabadság (jog)|freedom|die Freiheit|la libertad|la liberté|la libertà|a liberdade|свобода|自由 (zìyóu)|自由 (jiyū)|حرية
+jog|right|das Recht|el derecho|le droit|il diritto|o direito|право|权利 (quánlì)|権利 (kenri)|حق
+kötelesség|duty|die Pflicht|el deber|le devoir|il dovere|o dever|долг (обязанность)|义务 (yìwù)|義務 (gimu)|واجب
+polgár|citizen|der Bürger|el ciudadano|le citoyen|il cittadino|o cidadão|гражданин|公民 (gōngmín)|市民 (shimin)|مواطن
+lakosság|population|die Bevölkerung|la población|la population|la popolazione|a população|население|人口 (rénkǒu)|人口 (jinkō)|سكان
+hírek|news|die Nachrichten|las noticias|les nouvelles|le notizie|as notícias|новости|新闻 (xīnwén)|ニュース (nyūsu)|أخبار
+gazdaság|economy|die Wirtschaft|la economía|l'économie|l'economia|a economia|экономика|经济 (jīngjì)|経済 (keizai)|اقتصاد
+ipar|industry|die Industrie|la industria|l'industrie|l'industria|a indústria|промышленность|工业 (gōngyè)|産業 (sangyō)|صناعة
+mezőgazdaság|agriculture|die Landwirtschaft|la agricultura|l'agriculture|l'agricoltura|a agricultura|сельское хозяйство|农业 (nóngyè)|農業 (nōgyō)|زراعة
+környezet|environment|die Umwelt|el medio ambiente|l'environnement|l'ambiente|o meio ambiente|окружающая среда|环境 (huánjìng)|環境 (kankyō)|بيئة
+szennyezés|pollution|die Verschmutzung|la contaminación|la pollution|l'inquinamento|a poluição|загрязнение|污染 (wūrǎn)|汚染 (osen)|تلوث
+éghajlat|climate|das Klima|el clima|le climat|il clima|o clima|климат|气候 (qìhòu)|気候 (kikō)|مناخ
+energia|energy|die Energie|la energía|l'énergie|l'energia|a energia|энергия|能源 (néngyuán)|エネルギー (enerugī)|طاقة
+technológia|technology|die Technik|la tecnología|la technologie|la tecnologia|a tecnologia|технология|技术 (jìshù)|技術 (gijutsu)|تكنولوجيا
+internet|internet|das Internet|internet|l'internet|internet|a internet|интернет|互联网 (hùliánwǎng)|インターネット (intānetto)|إنترنت
+weboldal|website|die Webseite|el sitio web|le site web|il sito web|o site|сайт|网站 (wǎngzhàn)|ウェブサイト (webusaito)|موقع إلكتروني
+jelszó|password|das Passwort|la contraseña|le mot de passe|la password|a senha|пароль|密码 (mìmǎ)|パスワード (pasuwādo)|كلمة المرور
+képernyő|screen|der Bildschirm|la pantalla|l'écran|lo schermo|a tela|экран|屏幕 (píngmù)|画面 (gamen)|شاشة
+billentyűzet|keyboard|die Tastatur|el teclado|le clavier|la tastiera|o teclado|клавиатура|键盘 (jiànpán)|キーボード (kībōdo)|لوحة المفاتيح
+fájl|file|die Datei|el archivo|le fichier|il file|o arquivo|файл|文件 (wénjiàn)|ファイル (fairu)|ملف
+alkalmazás|app|die App|la aplicación|l'application|l'applicazione|o aplicativo|приложение|应用 (yìngyòng)|アプリ (apuri)|تطبيق
+üzenet|message|die Nachricht|el mensaje|le message|il messaggio|a mensagem|сообщение|消息 (xiāoxi)|メッセージ (messēji)|رسالة نصية
+akkumulátor|battery|der Akku|la batería|la batterie|la batteria|a bateria|аккумулятор|电池 (diànchí)|電池 (denchi)|بطارية
+gép|machine|die Maschine|la máquina|la machine|la macchina (dispositivo)|a máquina|машина (механизм)|机器 (jīqì)|機械 (kikai)|آلة
+eszköz|tool|das Werkzeug|la herramienta|l'outil|lo strumento|a ferramenta|инструмент|工具 (gōngjù)|道具 (dōgu)|أداة

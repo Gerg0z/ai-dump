@@ -1,0 +1,25 @@
+# urgeneralquiz
+
+Nyelvtanuló app magyaroknak (és angolul vagy németül beszélőknek): 10 nyelv, több mint 11 000 szó három szinten.
+
+- **Tanfolyamok:** az elején kiválasztod, milyen nyelven beszélsz (magyar, angol, német) és mit tanulsz (angol, német, spanyol, francia, olasz, portugál, orosz, kínai, japán, arab). Bármikor hozzáadhatsz újat.
+- **Kvíz:** gyakorló körök, hibák újragyakorlása, közös játék kóddal.
+- **Szavak:** szintenkénti körök. Az app megjegyzi, mit kérdezett már, és a rossz válaszok ugyanolyan szófajúak, mint a jó.
+- **Érdekességek:** Reels-szerű tanulókártyák képpel és kiejtéssel, plusz nyelvi érdekességek.
+- Napi cél, sorozat, XP, szintek, kiejtés a telefon beépített hangjával.
+
+## Megnyitás és telepítés
+
+Az app a GitHub Pages-en fut: `https://gerg0z.github.io/ai-dump/urgeneralquiz/`
+
+- **iPhone:** Safariban Megosztás → „Főképernyőhöz adás”.
+- **Android:** Chrome menü → „Alkalmazás telepítése”.
+
+Telepítés után saját ikonja van, teljes képernyőn nyílik, és internet nélkül is működik. A haladás a telefonon tárolódik.
+
+## Fájlok
+
+- `index.html`, `bank.json`, `sw.js`, `manifest.webmanifest`, ikonok: a kész app.
+- `src/`: a forrás. `words/*.txt` a szólista (egy sor = egy szó 11 nyelven), `lang_facts.py` az érdekességek, `pics.py` a képek a szavakhoz.
+  - `python3 make_lang_bank.py` újraépíti a `bank.json`-t.
+  - `python3 build_web.py` elkészíti a telepíthető weboldalt a `src/urgeneralquiz-web/` mappába.

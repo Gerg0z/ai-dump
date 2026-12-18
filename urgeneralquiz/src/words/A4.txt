@@ -1,0 +1,156 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+lenni|to be|sein|ser|être|essere|ser|быть|是 (shì)|である (de aru)|يكون
+van neki|to have|haben|tener|avoir|avere|ter|иметь|有 (yǒu)|持つ (motsu)|يملك
+menni|to go|gehen|ir|aller|andare|ir|идти|去 (qù)|行く (iku)|يذهب
+jönni|to come|kommen|venir|venir|venire|vir|приходить|来 (lái)|来る (kuru)|يأتي
+enni|to eat|essen|comer|manger|mangiare|comer|есть (кушать)|吃 (chī)|食べる (taberu)|يأكل
+inni|to drink|trinken|beber|boire|bere|beber|пить|喝 (hē)|飲む (nomu)|يشرب
+aludni|to sleep|schlafen|dormir|dormir|dormire|dormir|спать|睡觉 (shuìjiào)|寝る (neru)|ينام
+látni|to see|sehen|ver|voir|vedere|ver|видеть|看见 (kànjiàn)|見る (miru)|يرى
+hallani|to hear|hören|oír|entendre|sentire|ouvir|слышать|听见 (tīngjiàn)|聞く (kiku)|يسمع
+beszélni|to speak|sprechen|hablar|parler|parlare|falar|говорить|说话 (shuōhuà)|話す (hanasu)|يتكلم
+mondani|to say|sagen|decir|dire|dire|dizer|сказать|说 (shuō)|言う (iu)|يقول
+olvasni|to read|lesen|leer|lire|leggere|ler|читать|读 (dú)|読む (yomu)|يقرأ
+írni|to write|schreiben|escribir|écrire|scrivere|escrever|писать|写 (xiě)|書く (kaku)|يكتب
+tanulni|to learn|lernen|aprender|apprendre|imparare|aprender|учить|学习 (xuéxí)|学ぶ (manabu)|يتعلم
+tanítani|to teach|unterrichten|enseñar|enseigner|insegnare|ensinar|преподавать|教 (jiāo)|教える (oshieru)|يعلم
+dolgozni|to work|arbeiten|trabajar|travailler|lavorare|trabalhar|работать|工作 (gōngzuò)|働く (hataraku)|يعمل
+játszani|to play|spielen|jugar|jouer|giocare|jogar|играть|玩 (wán)|遊ぶ (asobu)|يلعب
+futni|to run|laufen|correr|courir|correre|correr|бегать|跑 (pǎo)|走る (hashiru)|يجري
+sétálni|to walk|spazieren gehen|caminar|marcher|camminare|caminhar|гулять|散步 (sànbù)|歩く (aruku)|يمشي
+úszni|to swim|schwimmen|nadar|nager|nuotare|nadar|плавать|游泳 (yóuyǒng)|泳ぐ (oyogu)|يسبح
+énekelni|to sing|singen|cantar|chanter|cantare|cantar|петь|唱歌 (chànggē)|歌う (utau)|يغني
+táncolni|to dance|tanzen|bailar|danser|ballare|dançar|танцевать|跳舞 (tiàowǔ)|踊る (odoru)|يرقص
+főzni|to cook|kochen|cocinar|cuisiner|cucinare|cozinhar|готовить|做饭 (zuòfàn)|料理する (ryōri suru)|يطبخ
+vásárolni|to buy|kaufen|comprar|acheter|comprare|comprar|покупать|买 (mǎi)|買う (kau)|يشتري
+eladni|to sell|verkaufen|vender|vendre|vendere|vender|продавать|卖 (mài)|売る (uru)|يبيع
+fizetni|to pay|bezahlen|pagar|payer|pagare|pagar|платить|付钱 (fùqián)|払う (harau)|يدفع
+adni|to give|geben|dar|donner|dare|dar|давать|给 (gěi)|あげる (ageru)|يعطي
+venni (elvenni)|to take|nehmen|tomar|prendre|prendere|pegar|брать|拿 (ná)|取る (toru)|يأخذ
+hozni|to bring|bringen|traer|apporter|portare|trazer|приносить|带来 (dàilái)|持ってくる (motte kuru)|يحضر
+kinyitni|to open|öffnen|abrir|ouvrir|aprire|abrir|открывать|打开 (dǎkāi)|開ける (akeru)|يفتح
+becsukni|to close|schließen|cerrar|fermer|chiudere|fechar|закрывать|关 (guān)|閉める (shimeru)|يغلق
+ülni|to sit|sitzen|sentarse|s'asseoir|sedersi|sentar-se|сидеть|坐 (zuò)|座る (suwaru)|يجلس
+állni|to stand|stehen|estar de pie|être debout|stare in piedi|ficar de pé|стоять|站 (zhàn)|立つ (tatsu)|يقف
+lakni|to live (reside)|wohnen|vivir|habiter|abitare|morar|жить|住 (zhù)|住む (sumu)|يسكن
+szeretni|to love|lieben|amar|aimer|amare|amar|любить|爱 (ài)|愛する (aisuru)|يحب
+akarni|to want|wollen|querer|vouloir|volere|querer|хотеть|想要 (xiǎngyào)|欲しい (hoshii)|يريد
+tudni (ismeret)|to know|wissen|saber|savoir|sapere|saber|знать|知道 (zhīdào)|知る (shiru)|يعرف
+gondolni|to think|denken|pensar|penser|pensare|pensar|думать|想 (xiǎng)|思う (omou)|يفكر
+érteni|to understand|verstehen|entender|comprendre|capire|entender|понимать|明白 (míngbai)|分かる (wakaru)|يفهم
+kérdezni|to ask|fragen|preguntar|demander|chiedere|perguntar|спрашивать|问 (wèn)|尋ねる (tazuneru)|يسأل
+válaszolni|to answer|antworten|responder|répondre|rispondere|responder|отвечать|回答 (huídá)|答える (kotaeru)|يجيب
+segíteni|to help|helfen|ayudar|aider|aiutare|ajudar|помогать|帮助 (bāngzhù)|手伝う (tetsudau)|يساعد
+várni|to wait|warten|esperar|attendre|aspettare|esperar|ждать|等 (děng)|待つ (matsu)|ينتظر
+keresni|to look for|suchen|buscar|chercher|cercare|procurar|искать|找 (zhǎo)|探す (sagasu)|يبحث
+találni|to find|finden|encontrar|trouver|trovare|encontrar|находить|找到 (zhǎodào)|見つける (mitsukeru)|يجد
+kezdeni|to begin|beginnen|empezar|commencer|cominciare|começar|начинать|开始 (kāishǐ)|始める (hajimeru)|يبدأ
+befejezni|to finish|beenden|terminar|finir|finire|terminar|заканчивать|完成 (wánchéng)|終える (oeru)|ينهي
+nevetni|to laugh|lachen|reír|rire|ridere|rir|смеяться|笑 (xiào)|笑う (warau)|يضحك
+sírni|to cry|weinen|llorar|pleurer|piangere|chorar|плакать|哭 (kū)|泣く (naku)|يبكي
+mosni|to wash|waschen|lavar|laver|lavare|lavar|мыть|洗 (xǐ)|洗う (arau)|يغسل
+takarítani|to clean|putzen|limpiar|nettoyer|pulire|limpar|убирать|打扫 (dǎsǎo)|掃除する (sōji suru)|ينظف
+vezetni (autót)|to drive|fahren|conducir|conduire|guidare|dirigir|водить|开车 (kāichē)|運転する (unten suru)|يقود
+utazni|to travel|reisen|viajar|voyager|viaggiare|viajar|путешествовать|去旅行 (qù lǚxíng)|旅行する (ryokō suru)|يسافر
+repülni|to fly|fliegen|volar|voler|volare|voar|летать|飞 (fēi)|飛ぶ (tobu)|يطير
+hívni (telefonon)|to call|anrufen|llamar|appeler|chiamare|ligar|звонить|打电话 (dǎ diànhuà)|電話する (denwa suru)|يتصل
+küldeni|to send|schicken|enviar|envoyer|mandare|enviar|отправлять|发送 (fāsòng)|送る (okuru)|يرسل
+kapni|to receive|bekommen|recibir|recevoir|ricevere|receber|получать|收到 (shōudào)|もらう (morau)|يستلم
+mutatni|to show|zeigen|mostrar|montrer|mostrare|mostrar|показывать|给…看 (gěi…kàn)|見せる (miseru)|يُظهر
+felejteni|to forget|vergessen|olvidar|oublier|dimenticare|esquecer|забывать|忘记 (wàngjì)|忘れる (wasureru)|ينسى
+emlékezni|to remember|sich erinnern|recordar|se souvenir|ricordare|lembrar|помнить|记得 (jìde)|覚える (oboeru)|يتذكر
+élni|to live|leben|vivir (existir)|vivre|vivere|viver|жить (существовать)|生活 (shēnghuó)|生きる (ikiru)|يعيش
+meghalni|to die|sterben|morir|mourir|morire|morrer|умирать|死 (sǐ)|死ぬ (shinu)|يموت
+nagy|big|groß|grande|grand|grande|grande|большой|大 (dà)|大きい (ōkii)|كبير
+kicsi|small|klein|pequeño|petit|piccolo|pequeno|маленький|小 (xiǎo)|小さい (chiisai)|صغير
+hosszú|long|lang|largo|long|lungo|longo|длинный|长 (cháng)|長い (nagai)|طويل
+rövid|short|kurz|corto|court|corto|curto|короткий|短 (duǎn)|短い (mijikai)|قصير
+magas|tall|hoch|alto|haut|alto|alto|высокий|高 (gāo)|高い (takai)|عال
+alacsony|low|niedrig|bajo|bas|basso|baixo|низкий|低 (dī)|低い (hikui)|منخفض
+új|new|neu|nuevo|nouveau|nuovo|novo|новый|新 (xīn)|新しい (atarashii)|جديد
+régi|old (thing)|alt|viejo|vieux|vecchio|velho|старый|旧 (jiù)|古い (furui)|قديم
+fiatal|young|jung|joven|jeune|giovane|jovem|молодой|年轻 (niánqīng)|若い (wakai)|شاب
+jó|good|gut|bueno|bon|buono|bom|хороший|好 (hǎo)|良い (yoi)|جيد
+rossz|bad|schlecht|malo|mauvais|cattivo|mau|плохой|坏 (huài)|悪い (warui)|سيء
+szép|beautiful|schön|bonito|beau|bello|bonito|красивый|美丽 (měilì)|美しい (utsukushii)|جميل
+csúnya|ugly|hässlich|feo|laid|brutto|feio|некрасивый|丑 (chǒu)|醜い (minikui)|قبيح
+meleg|warm|warm|cálido|chaud|caldo|quente|тёплый|暖和 (nuǎnhuo)|暖かい (atatakai)|دافئ
+hideg|cold|kalt|frío|froid|freddo|frio|холодный|冷 (lěng)|寒い (samui)|بارد
+forró|hot|heiß|caliente|brûlant|bollente|fervendo|горячий|热 (rè)|熱い (atsui)|حار
+gyors|fast|schnell|rápido|rapide|veloce|rápido|быстрый|快 (kuài)|速い (hayai)|سريع
+lassú|slow|langsam|lento|lent|lento|lento|медленный|慢 (màn)|遅い (osoi)|بطيء
+könnyű (súly)|light (weight)|leicht|ligero|léger|leggero|leve|лёгкий|轻 (qīng)|軽い (karui)|خفيف
+nehéz (súly)|heavy|schwer|pesado|lourd|pesante|pesado|тяжёлый|重 (zhòng)|重い (omoi)|ثقيل
+olcsó|cheap|billig|barato|bon marché|economico|barato|дешёвый|便宜 (piányi)|安い (yasui)|رخيص
+drága|expensive|teuer|caro|cher|caro|caro|дорогой|贵 (guì)|高価 (kōka)|غال
+tele|full|voll|lleno|plein|pieno|cheio|полный|满 (mǎn)|いっぱい (ippai)|ممتلئ
+üres|empty|leer|vacío|vide|vuoto|vazio|пустой|空 (kōng)|空っぽ (karappo)|فارغ
+tiszta|clean|sauber|limpio|propre|pulito|limpo|чистый|干净 (gānjìng)|きれい (kirei)|نظيف
+piszkos|dirty|schmutzig|sucio|sale|sporco|sujo|грязный|脏 (zāng)|汚い (kitanai)|متسخ
+boldog|happy|glücklich|feliz|heureux|felice|feliz|счастливый|幸福 (xìngfú)|幸せ (shiawase)|سعيد
+szomorú|sad|traurig|triste|triste|triste|triste|грустный|难过 (nánguò)|悲しい (kanashii)|حزين
+fáradt|tired|müde|cansado|fatigué|stanco|cansado|усталый|累 (lèi)|疲れた (tsukareta)|متعب
+beteg|ill|krank|enfermo|malade|malato|doente|больной|生病 (shēngbìng)|病気 (byōki)|مريض
+egészséges|healthy|gesund|sano|sain|sano|saudável|здоровый|健康 (jiànkāng)|健康 (kenkō)|صحي
+éhes|hungry|hungrig|hambriento|affamé|affamato|faminto|голодный|饿 (è)|空腹 (kūfuku)|جائع
+szomjas|thirsty|durstig|sediento|assoiffé|assetato|sedento|жаждущий|渴 (kě)|喉が渇いた (nodo ga kawaita)|عطشان
+erős|strong|stark|fuerte|fort|forte|forte|сильный|强 (qiáng)|強い (tsuyoi)|قوي
+gyenge|weak|schwach|débil|faible|debole|fraco|слабый|弱 (ruò)|弱い (yowai)|ضعيف
+könnyű (egyszerű)|easy|einfach|fácil|facile|facile|fácil|простой|容易 (róngyì)|易しい (yasashii)|سهل
+nehéz (bonyolult)|difficult|schwierig|difícil|difficile|difficile|difícil|трудный|难 (nán)|難しい (muzukashii)|صعب
+közel|near|nah|cerca|près|vicino (vicinanza)|perto|близко|近 (jìn)|近い (chikai)|قريب
+messze|far|weit|lejos|loin|lontano|longe|далеко|远 (yuǎn)|遠い (tōi)|بعيد
+igen|yes|ja|sí|oui|sì|sim|да|是的 (shì de)|はい (hai)|نعم
+nem|no|nein|no|non|no|não|нет|不 (bù)|いいえ (iie)|لا
+köszönöm|thank you|danke|gracias|merci|grazie|obrigado|спасибо|谢谢 (xièxie)|ありがとう (arigatō)|شكرا
+kérem|please|bitte|por favor|s'il vous plaît|per favore|por favor|пожалуйста|请 (qǐng)|ください (kudasai)|من فضلك
+szia|hello|hallo|hola|salut|ciao|olá|привет|你好 (nǐ hǎo)|こんにちは (konnichiwa)|مرحبا
+viszlát|goodbye|auf Wiedersehen|adiós|au revoir|arrivederci|tchau|до свидания|再见 (zàijiàn)|さようなら (sayōnara)|مع السلامة
+bocsánat|sorry|Entschuldigung|perdón|pardon|scusa|desculpa|извините|对不起 (duìbuqǐ)|すみません (sumimasen)|آسف
+itt|here|hier|aquí|ici|qui|aqui|здесь|这里 (zhèlǐ)|ここ (koko)|هنا
+ott|there|dort|allí|là|lì|ali|там|那里 (nàlǐ)|あそこ (asoko)|هناك
+ki?|who|wer|quién|qui|chi|quem|кто|谁 (shéi)|誰 (dare)|من
+mi?|what|was|qué|quoi|che cosa|o que|что|什么 (shénme)|何 (nani)|ماذا
+hol?|where|wo|dónde|où|dove|onde|где|哪里 (nǎlǐ)|どこ (doko)|أين
+mikor?|when|wann|cuándo|quand|quando|quando|когда|什么时候 (shénme shíhou)|いつ (itsu)|متى
+miért?|why|warum|por qué|pourquoi|perché|por que|почему|为什么 (wèishénme)|なぜ (naze)|لماذا
+hogyan?|how|wie|cómo|comment|come|como|как|怎么 (zěnme)|どうやって (dōyatte)|كيف
+mennyi?|how much|wie viel|cuánto|combien|quanto|quanto|сколько|多少 (duōshao)|いくら (ikura)|كم
+sok|many|viele|muchos|beaucoup|molti|muitos|много|多 (duō)|多い (ōi)|كثير
+kevés|few|wenige|pocos|peu|pochi|poucos|мало|少 (shǎo)|少ない (sukunai)|قليل
+minden|everything|alles|todo|tout|tutto|tudo|всё|一切 (yíqiè)|全部 (zenbu)|كل شيء
+semmi|nothing|nichts|nada|rien|niente|nada|ничего|没有什么 (méiyǒu shénme)|何も (nanimo)|لا شيء
+valami|something|etwas|algo|quelque chose|qualcosa|algo|что-то|某事 (mǒushì)|何か (nanika)|شيء ما
+mindenki|everyone|alle|todos|tout le monde|tutti|todos|все|大家 (dàjiā)|皆 (minna)|الجميع
+senki|nobody|niemand|nadie|personne (aucun)|nessuno|ninguém|никто|没有人 (méiyǒu rén)|誰も (daremo)|لا أحد
+és|and|und|y|et|e|e|и|和 (hé)|そして (soshite)|و
+vagy|or|oder|o|ou|o|ou|или|或者 (huòzhě)|または (mata wa)|أو
+de|but|aber|pero|mais|ma|mas|но|但是 (dànshì)|でも (demo)|لكن
+mert|because|weil|porque|parce que|perché (poiché)|porque|потому что|因为 (yīnwèi)|なぜなら (nazenara)|لأن
+ha|if|wenn|si|si|se|se|если|如果 (rúguǒ)|もし (moshi)|إذا
+nagyon|very|sehr|muy|très|molto|muito|очень|很 (hěn)|とても (totemo)|جدا
+is|also|auch|también|aussi|anche|também|тоже|也 (yě)|も (mo)|أيضا
+már|already|schon|ya|déjà|già|já|уже|已经 (yǐjīng)|もう (mō)|بالفعل
+még|still|noch|todavía|encore|ancora|ainda|ещё|还 (hái)|まだ (mada)|ما زال
+együtt|together|zusammen|juntos|ensemble|insieme|juntos|вместе|一起 (yìqǐ)|一緒に (issho ni)|معا
+egyedül|alone|allein|solo|seul|da solo|sozinho|один (одиноко)|一个人 (yí ge rén)|一人で (hitori de)|وحيدا
+munka|work|die Arbeit|el trabajo|le travail|il lavoro|o trabalho|работа||仕事 (shigoto)|عمل
+orvos|doctor|der Arzt|el médico|le médecin|il medico|o médico|врач|医生 (yīshēng)|医者 (isha)|طبيب
+tanár|teacher|der Lehrer|el profesor|le professeur|l'insegnante|o professor|учитель|老师 (lǎoshī)|先生 (sensei)|معلم
+diák|student|der Schüler|el estudiante|l'élève|lo studente|o aluno|ученик|学生 (xuésheng)|学生 (gakusei)|طالب
+rendőr|police officer|der Polizist|el policía|le policier|il poliziotto|o policial|полицейский|警察 (jǐngchá)|警察官 (keisatsukan)|شرطي
+szakács|cook|der Koch|el cocinero|le cuisinier|il cuoco|o cozinheiro|повар|厨师 (chúshī)|料理人 (ryōrinin)|طباخ
+pincér|waiter|der Kellner|el camarero|le serveur|il cameriere|o garçom|официант|服务员 (fúwùyuán)|ウェイター (weitā)|نادل
+eladó|shop assistant|der Verkäufer|el vendedor|le vendeur|il commesso|o vendedor|продавец|售货员 (shòuhuòyuán)|店員 (ten'in)|بائع
+sofőr|driver|der Fahrer|el conductor|le chauffeur|l'autista|o motorista|водитель|司机 (sījī)|運転手 (untenshu)|سائق
+zene|music|die Musik|la música|la musique|la musica|a música|музыка|音乐 (yīnyuè)|音楽 (ongaku)|موسيقى
+dal|song|das Lied|la canción|la chanson|la canzone|a canção|песня|歌 (gē)|歌 (uta)|أغنية
+film|film|der Film|la película|le film|il film|o filme|фильм|电影 (diànyǐng)|映画 (eiga)|فيلم
+játék (tevékenység)|game|das Spiel|el juego|le jeu|il gioco|o jogo|игра|游戏 (yóuxì)|ゲーム (gēmu)|لعبة (نشاط)
+sport|sport|der Sport|el deporte|le sport|lo sport|o esporte|спорт|运动 (yùndòng)|スポーツ (supōtsu)|رياضة
+nyelv (beszélt)|language|die Sprache|el idioma|la langue|la lingua|a língua|язык|语言 (yǔyán)|言語 (gengo)|لغة
+szó|word|das Wort|la palabra|le mot|la parola|a palavra|слово|词 (cí)|言葉 (kotoba)|كلمة
+mondat|sentence|der Satz|la frase|la phrase|la frase|a frase|предложение|句子 (jùzi)|文 (bun)|جملة
+kérdés|question|die Frage|la pregunta|la question|la domanda|a pergunta|вопрос|问题 (wèntí)|質問 (shitsumon)|سؤال
+válasz|answer|die Antwort|la respuesta|la réponse|la risposta|a resposta|ответ|答案 (dá'àn)|答え (kotae)|جواب
+ár|price|der Preis|el precio|le prix|il prezzo|o preço|цена|价格 (jiàgé)|値段 (nedan)|سعر

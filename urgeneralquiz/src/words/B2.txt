@@ -1,0 +1,108 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+megbeszélni|to discuss|besprechen|discutir|discuter|discutere|discutir|обсуждать|讨论 (tǎolùn)|話し合う (hanashiau)|يناقش
+javasolni|to suggest|vorschlagen|sugerir|suggérer|suggerire|sugerir|предлагать|提议 (tíyì)|提案する (teian suru)|يقترح
+ajánlani|to recommend|empfehlen|recomendar|recommander|raccomandare|recomendar|рекомендовать|推荐 (tuījiàn)|勧める (susumeru)|يوصي
+meggyőzni|to convince|überzeugen|convencer|convaincre|convincere|convencer|убеждать|说服 (shuōfú)|説得する (settoku suru)|يقنع
+bocsánatot kérni|to apologise|sich entschuldigen|disculparse|s'excuser|scusarsi|desculpar-se|извиняться|道歉 (dàoqiàn)|謝る (ayamaru)|يعتذر
+megbocsátani|to forgive|verzeihen|perdonar|pardonner|perdonare|perdoar|прощать|原谅 (yuánliàng)|許す (yurusu)|يسامح
+hinni|to believe|glauben|creer|croire|credere|acreditar|верить|相信 (xiāngxìn)|信じる (shinjiru)|يصدق
+remélni|to hope|hoffen|esperar (desear)|espérer|sperare|esperar (desejar)|надеяться|盼望 (pànwàng)|望む (nozomu)|يأمل
+aggódni|to worry|sich Sorgen machen|preocuparse|s'inquiéter|preoccuparsi|preocupar-se|волноваться|担心 (dānxīn)|心配する (shinpai suru)|يقلق
+ünnepelni|to celebrate|feiern|celebrar|célébrer|festeggiare|comemorar|праздновать|庆祝 (qìngzhù)|祝う (iwau)|يحتفل
+szervezni|to organise|organisieren|organizar|organiser|organizzare|organizar|организовывать|组织 (zǔzhī)|企画する (kikaku suru)|ينظم
+tervezni|to plan|planen|planear|planifier|pianificare|planejar|планировать|规划 (guīhuà)|計画する (keikaku suru)|يخطط
+lefoglalni|to book|buchen|reservar|réserver|prenotare|reservar|бронировать|订 (dìng)|予約する (yoyaku suru)|يحجز
+lemondani|to cancel|absagen|cancelar|annuler|annullare|cancelar|отменять|取消 (qǔxiāo)|キャンセルする (kyanseru suru)|يلغي
+költeni|to spend|ausgeben|gastar|dépenser|spendere|gastar|тратить|花钱 (huāqián)|使う (tsukau)|ينفق
+spórolni|to save (money)|sparen|ahorrar|économiser|risparmiare|economizar|копить|省钱 (shěngqián)|貯める (tameru)|يدخر
+kiválasztani|to choose|auswählen|elegir|choisir|scegliere|escolher|выбирать|选择 (xuǎnzé)|選ぶ (erabu)|يختار
+gyűjteni|to collect|sammeln|coleccionar|collectionner|collezionare|colecionar|собирать|收集 (shōují)|集める (atsumeru)|يجمع
+fejleszteni|to develop|entwickeln|desarrollar|développer|sviluppare|desenvolver|развивать|发展 (fāzhǎn)|開発する (kaihatsu suru)|يطور
+nőni|to grow|wachsen|crecer|grandir|crescere|crescer|расти|成长 (chéngzhǎng)|育つ (sodatsu)|ينمو
+mérni|to measure|messen|medir|mesurer|misurare|medir|измерять|测量 (cèliáng)|測る (hakaru)|يقيس
+számolni|to count|zählen|contar|compter|contare|contar|считать|数 (shǔ)|数える (kazoeru)|يعد
+megismételni|to repeat|wiederholen|repetir|répéter|ripetere|repetir|повторять|重复 (chóngfù)|繰り返す (kurikaesu)|يكرر
+gyakorolni|to practise|üben|practicar|pratiquer|esercitarsi|praticar|практиковаться|练习 (liànxí)|練習する (renshū suru)|يتمرن
+fordítani|to translate|übersetzen|traducir|traduire|tradurre|traduzir|переводить|翻译 (fānyì)|翻訳する (hon'yaku suru)|يترجم
+jelentkezni (állásra)|to apply|sich bewerben|solicitar|postuler|candidarsi|candidatar-se|подавать заявку|申请 (shēnqǐng)|応募する (ōbo suru)|يتقدم
+felvenni (munkára)|to hire|einstellen|contratar|embaucher|assumere|contratar|нанимать|雇用 (gùyōng)|雇う (yatou)|يوظف
+elbocsátani|to dismiss|entlassen|despedir|licencier|licenziare|demitir|увольнять|解雇 (jiěgù)|解雇する (kaiko suru)|يفصل
+nyugdíjba menni|to retire|in Rente gehen|jubilarse|prendre sa retraite|andare in pensione|aposentar-se|выходить на пенсию|退休 (tuìxiū)|退職する (taishoku suru)|يتقاعد
+elköltözni|to move house|umziehen|mudarse|déménager|traslocare|mudar-se|переезжать|搬家 (bānjiā)|引っ越す (hikkosu)|ينتقل
+bérelni|to rent|mieten|alquilar|louer|affittare|alugar|арендовать|租 (zū)|レンタルする (rentaru suru)|يستأجر
+megjavítani|to repair|reparieren|reparar|réparer|riparare|consertar|ремонтировать|修理 (xiūlǐ)|修理する (shūri suru)|يصلح
+építeni|to build|bauen|construir|construire|costruire|construir|строить|建造 (jiànzào)|建てる (tateru)|يبني
+ellopni|to steal|stehlen|robar|voler (dérober)|rubare|roubar|красть|偷 (tōu)|盗む (nusumu)|يسرق
+elrejteni|to hide|verstecken|esconder|cacher|nascondere|esconder|прятать|藏 (cáng)|隠す (kakusu)|يخفي
+észrevenni|to notice|bemerken|notar|remarquer|notare|notar|замечать|注意到 (zhùyìdào)|気づく (kizuku)|يلاحظ
+egyetérteni|to agree|zustimmen|estar de acuerdo|être d'accord|essere d'accordo|concordar|соглашаться|同意 (tóngyì)|同意する (dōi suru)|يوافق
+vitatkozni|to argue|streiten|discutir (pelear)|se disputer|litigare|brigar|спорить|争吵 (zhēngchǎo)|口論する (kōron suru)|يتجادل
+kezelni (beteget)|to treat|behandeln|tratar|traiter|curare|tratar|лечить|治疗 (zhìliáo)|治療する (chiryō suru)|يعالج
+felépülni|to recover|sich erholen|recuperarse|se rétablir|riprendersi|recuperar-se|выздоравливать|康复 (kāngfù)|回復する (kaifuku suru)|يتعافى
+edzeni|to train|trainieren|entrenar|s'entraîner|allenarsi|treinar|тренироваться|锻炼 (duànliàn)|鍛える (kitaeru)|يتدرب
+nyerni|to win|gewinnen|ganar|gagner|vincere|ganhar|выигрывать|赢 (yíng)|勝つ (katsu)|يفوز
+veszíteni|to lose|verlieren|perder|perdre|perdere|perder|проигрывать|输 (shū)|負ける (makeru)|يخسر
+elérni|to reach|erreichen|alcanzar|atteindre|raggiungere|alcançar|достигать|达到 (dádào)|達する (tassuru)|يصل
+megváltoztatni|to change|ändern|cambiar|changer|cambiare|mudar|менять|改变 (gǎibiàn)|変える (kaeru)|يغير
+fejlődni|to improve|sich verbessern|mejorar|s'améliorer|migliorare|melhorar|улучшаться|提高 (tígāo)|上達する (jōtatsu suru)|يتحسن
+összehasonlítani|to compare|vergleichen|comparar|comparer|confrontare|comparar|сравнивать|比较 (bǐjiào)|比べる (kuraberu)|يقارن
+megengedni|to allow|erlauben|permitir|permettre|permettere|permitir|разрешать|允许 (yǔnxǔ)|許可する (kyoka suru)|يسمح
+megtiltani|to forbid|verbieten|prohibir|interdire|vietare|proibir|запрещать|禁止 (jìnzhǐ)|禁止する (kinshi suru)|يمنع
+kölcsönkérni|to borrow|ausleihen|pedir prestado|emprunter|prendere in prestito|pegar emprestado|занимать|借 (jiè)|借りる (kariru)|يستعير
+kölcsönadni|to lend|leihen|prestar|prêter|prestare|emprestar|одалживать|借给 (jiègěi)|貸す (kasu)|يقرض
+tartalmazni|to contain|enthalten|contener|contenir|contenere|conter|содержать|包含 (bāohán)|含む (fukumu)|يحتوي
+függeni|to depend|abhängen|depender|dépendre|dipendere|depender|зависеть|取决于 (qǔjuéyú)|依存する (izon suru)|يعتمد
+létezni|to exist|existieren|existir|exister|esistere|existir|существовать|存在 (cúnzài)|存在する (sonzai suru)|يوجد
+tűnni|to seem|scheinen|parecer|sembler|sembrare|parecer|казаться|似乎 (sìhū)|思われる (omowareru)|يبدو
+érezni|to feel|fühlen|sentir|sentir|sentire (provare)|sentir|чувствовать|感到 (gǎndào)|感じる (kanjiru)|يشعر
+szagolni|to smell|riechen|oler|sentir (odeur)|annusare|cheirar|нюхать|闻 (wén)|嗅ぐ (kagu)|يشم
+kóstolni|to taste|probieren|probar|goûter|assaggiare|provar|пробовать|尝 (cháng)|味わう (ajiwau)|يتذوق
+megérinteni|to touch|berühren|tocar|toucher|toccare|tocar|трогать|摸 (mō)|触る (sawaru)|يلمس
+húzni|to pull|ziehen|tirar|tirer|tirare|puxar|тянуть|拉 (lā)|引く (hiku)|يسحب
+tolni|to push|drücken|empujar|pousser|spingere|empurrar|толкать|推 (tuī)|押す (osu)|يدفع
+dobni|to throw|werfen|lanzar|lancer|lanciare|jogar (lançar)|бросать|扔 (rēng)|投げる (nageru)|يرمي
+elkapni|to catch|fangen|atrapar|attraper|afferrare|pegar (apanhar)|ловить|抓住 (zhuāzhù)|捕まえる (tsukamaeru)|يمسك
+esni|to fall|fallen|caer|tomber|cadere|cair|падать|掉 (diào)|落ちる (ochiru)|يسقط
+ugrani|to jump|springen|saltar|sauter|saltare|pular|прыгать|跳 (tiào)|跳ぶ (tobu)|يقفز
+mászni|to climb|klettern|escalar|grimper|arrampicarsi|escalar (subir)|лазить|爬 (pá)|登る (noboru)|يتسلق
+cipelni|to carry|tragen|llevar|porter|portare (trasportare)|carregar|нести|搬 (bān)|運ぶ (hakobu)|يحمل
+felvenni (ruhát)|to put on|anziehen|ponerse|mettre (vêtement)|indossare|vestir|надевать|穿 (chuān)|着る (kiru)|يرتدي
+levenni (ruhát)|to take off|ausziehen|quitarse|enlever|togliere|tirar (roupa)|снимать|脱 (tuō)|脱ぐ (nugu)|يخلع
+felébredni|to wake up|aufwachen|despertarse|se réveiller|svegliarsi|acordar|просыпаться|醒 (xǐng)|起きる (okiru)|يستيقظ
+pihenni|to rest|sich ausruhen|descansar|se reposer|riposare|descansar|отдыхать|休息 (xiūxi)|休む (yasumu)|يستريح
+sietni|to hurry|sich beeilen|darse prisa|se dépêcher|sbrigarsi|apressar-se|спешить|赶快 (gǎnkuài)|急ぐ (isogu)|يستعجل
+eltévedni|to get lost|sich verirren|perderse|se perdre|perdersi|perder-se|заблудиться|迷路 (mílù)|迷う (mayou)|يضيع
+megérkezni|to arrive|ankommen|llegar|arriver|arrivare|chegar|прибывать|到 (dào)|着く (tsuku)|يصل (يبلغ)
+elindulni|to leave|abfahren|salir|partir|partire|partir|уезжать|离开 (líkāi)|出発する (shuppatsu suru)|يغادر
+visszatérni|to return|zurückkehren|volver|revenir|tornare|voltar|возвращаться|回来 (huílái)|戻る (modoru)|يعود
+belépni|to enter|eintreten|entrar|entrer|entrare|entrar|входить|进入 (jìnrù)|入る (hairu)|يدخل
+kimenni|to go out|hinausgehen|salir (afuera)|sortir|uscire|sair|выходить|出去 (chūqù)|出る (deru)|يخرج
+követni|to follow|folgen|seguir|suivre|seguire|seguir|следовать|跟随 (gēnsuí)|ついて行く (tsuite iku)|يتبع
+vezetni (irányítani)|to lead|führen|dirigir (guiar)|diriger|guidare (dirigere)|liderar|руководить|领导 (lǐngdǎo)|導く (michibiku)|يقود (يرأس)
+irányítani|to control|kontrollieren|controlar|contrôler|controllare|controlar|контролировать|控制 (kòngzhì)|管理する (kanri suru)|يتحكم
+védeni|to protect|schützen|proteger|protéger|proteggere|proteger|защищать|保护 (bǎohù)|守る (mamoru)|يحمي
+támadni|to attack|angreifen|atacar|attaquer|attaccare|atacar|нападать|攻击 (gōngjī)|攻撃する (kōgeki suru)|يهاجم
+megölni|to kill|töten|matar|tuer|uccidere|matar|убивать|杀 (shā)|殺す (korosu)|يقتل
+megmenteni|to save (rescue)|retten|salvar|sauver|salvare|salvar|спасать|救 (jiù)|救う (sukuu)|ينقذ
+elpusztítani|to destroy|zerstören|destruir|détruire|distruggere|destruir|разрушать|摧毁 (cuīhuǐ)|破壊する (hakai suru)|يدمر
+létrehozni|to create|erschaffen|crear|créer|creare|criar|создавать|创造 (chuàngzào)|作る (tsukuru)|يخلق
+használni|to use|benutzen|usar|utiliser|usare|usar|использовать|使用 (shǐyòng)|利用する (riyō suru)|يستخدم
+próbálni|to try|versuchen|intentar|essayer|provare|tentar|пытаться|尝试 (chángshì)|試す (tamesu)|يحاول
+sikerülni|to succeed|gelingen|lograr|réussir|riuscire|conseguir|удаваться|做成 (zuòchéng)|成功する (seikō suru)|ينجح
+elmagyarázni|to explain|erklären|explicar|expliquer|spiegare|explicar|объяснять|解释 (jiěshì)|説明する (setsumei suru)|يشرح
+leírni|to describe|beschreiben|describir|décrire|descrivere|descrever|описывать|描述 (miáoshù)|描写する (byōsha suru)|يصف
+bemutatni|to introduce|vorstellen|presentar|présenter|presentare|apresentar|представлять|介绍 (jièshào)|紹介する (shōkai suru)|يقدم
+meglátogatni|to visit|besuchen|visitar|visiter|visitare|visitar|посещать|访问 (fǎngwèn)|訪問する (hōmon suru)|يزور
+meghívni|to invite|einladen|invitar|inviter|invitare|convidar|приглашать|约请 (yuēqǐng)|招待する (shōtai suru)|يدعو
+elfogadni|to accept|akzeptieren|aceptar|accepter|accettare|aceitar|принимать|接受 (jiēshòu)|受け入れる (ukeireru)|يقبل
+elutasítani|to refuse|ablehnen|rechazar|refuser|rifiutare|recusar|отказывать|拒绝 (jùjué)|断る (kotowaru)|يرفض
+panaszkodni|to complain|sich beschweren|quejarse|se plaindre|lamentarsi|reclamar|жаловаться|抱怨 (bàoyuàn)|文句を言う (monku o iu)|يشتكي
+köszönetet mondani|to thank|danken|agradecer|remercier|ringraziare|agradecer|благодарить|感谢 (gǎnxiè)|感謝する (kansha suru)|يشكر
+gratulálni|to congratulate|gratulieren|felicitar|féliciter|congratularsi|parabenizar|поздравлять|祝贺 (zhùhè)|祝福する (shukufuku suru)|يهنئ
+tisztelni|to respect|respektieren|respetar|respecter|rispettare|respeitar|уважать|尊重 (zūnzhòng)|尊敬する (sonkei suru)|يحترم
+gyűlölni|to hate|hassen|odiar|détester|odiare|odiar|ненавидеть|恨 (hèn)|憎む (nikumu)|يكره
+félni|to be afraid|Angst haben|tener miedo|avoir peur|avere paura|ter medo|бояться|怕 (pà)|怖がる (kowagaru)|يخاف
+mosolyogni|to smile|lächeln|sonreír|sourire|sorridere|sorrir|улыбаться|微笑 (wēixiào)|微笑む (hohoemu)|يبتسم
+kiabálni|to shout|schreien|gritar|crier|gridare|gritar|кричать|喊 (hǎn)|叫ぶ (sakebu)|يصرخ
+suttogni|to whisper|flüstern|susurrar|chuchoter|sussurrare|sussurrar|шептать|低语 (dīyǔ)|囁く (sasayaku)|يهمس
+hazudni|to lie (deceive)|lügen|mentir|mentir|mentire|mentir|лгать|说谎 (shuōhuǎng)|嘘をつく (uso o tsuku)|يكذب

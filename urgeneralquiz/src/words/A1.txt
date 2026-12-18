@@ -1,0 +1,106 @@
+# hu|en|de|es|fr|it|pt|ru|zh|ja|ar
+anya|mother|die Mutter|la madre|la mère|la madre|a mãe|мать|母亲 (mǔqīn)|母 (haha)|أم
+apa|father|der Vater|el padre|le père|il padre|o pai|отец|父亲 (fùqīn)|父 (chichi)|أب
+fiútestvér|brother|der Bruder|el hermano|le frère|il fratello|o irmão|брат|兄弟 (xiōngdì)|兄弟 (kyōdai)|أخ
+lánytestvér|sister|die Schwester|la hermana|la sœur|la sorella|a irmã|сестра|姐妹 (jiěmèi)|姉妹 (shimai)|أخت
+fia (valakinek)|son|der Sohn|el hijo|le fils|il figlio|o filho|сын|儿子 (érzi)|息子 (musuko)|ابن
+lánya (valakinek)|daughter|die Tochter|la hija|la fille|la figlia|a filha|дочь|女儿 (nǚ'ér)|娘 (musume)|ابنة
+férj|husband|der Ehemann|el marido|le mari|il marito|o marido|муж|丈夫 (zhàngfu)|夫 (otto)|زوج
+feleség|wife|die Ehefrau|la esposa|l'épouse|la moglie|a esposa|жена|妻子 (qīzi)|妻 (tsuma)|زوجة
+nagymama|grandmother|die Großmutter|la abuela|la grand-mère|la nonna|a avó|бабушка|奶奶 (nǎinai)|祖母 (sobo)|جدة
+nagyapa|grandfather|der Großvater|el abuelo|le grand-père|il nonno|o avô|дедушка|爷爷 (yéye)|祖父 (sofu)|جد
+nagynéni|aunt|die Tante|la tía|la tante|la zia|a tia|тётя|阿姨 (āyí)|おば (oba)|عمة
+nagybácsi|uncle|der Onkel|el tío|l'oncle|lo zio|o tio|дядя|叔叔 (shūshu)|おじ (oji)|عم
+unokatestvér|cousin|der Cousin|el primo|le cousin|il cugino|o primo|двоюродный брат|表哥 (biǎogē)|いとこ (itoko)|ابن العم
+család|family|die Familie|la familia|la famille|la famiglia|a família|семья|家庭 (jiātíng)|家族 (kazoku)|عائلة
+gyerek|child|das Kind|el niño|l'enfant|il bambino|a criança|ребёнок|孩子 (háizi)|子供 (kodomo)|طفل
+baba (csecsemő)|baby|das Baby|el bebé|le bébé|il neonato|o bebê|младенец|婴儿 (yīng'ér)|赤ちゃん (akachan)|رضيع
+férfi|man|der Mann|el hombre|l'homme|l'uomo|o homem|мужчина|男人 (nánrén)|男性 (dansei)|رجل
+nő|woman|die Frau|la mujer|la femme|la donna|a mulher|женщина|女人 (nǚrén)|女性 (josei)|امرأة
+fiú|boy|der Junge|el chico|le garçon|il ragazzo|o menino|мальчик|男孩 (nánhái)|男の子 (otoko no ko)|ولد
+lány|girl|das Mädchen|la chica|la jeune fille|la ragazza|a menina|девочка|女孩 (nǚhái)|女の子 (onna no ko)|بنت
+barát|friend|der Freund|el amigo|l'ami|l'amico|o amigo|друг|朋友 (péngyou)|友達 (tomodachi)|صديق
+szomszéd|neighbour|der Nachbar|el vecino|le voisin|il vicino|o vizinho|сосед|邻居 (línjū)|隣人 (rinjin)|جار
+ember|person|der Mensch|la persona|la personne|la persona|a pessoa|человек|人 (rén)|人 (hito)|شخص
+emberek|people|die Leute|la gente|les gens|la gente|as pessoas|люди|人们 (rénmen)|人々 (hitobito)|ناس
+név|name|der Name|el nombre|le nom|il nome|o nome|имя|名字 (míngzi)|名前 (namae)|اسم
+fej|head|der Kopf|la cabeza|la tête|la testa|a cabeça|голова|头 (tóu)|頭 (atama)|رأس
+haj|hair|das Haar|el pelo|les cheveux|i capelli|o cabelo|волосы|头发 (tóufa)|髪 (kami)|شعر
+arc|face|das Gesicht|la cara|le visage|il viso|o rosto|лицо|脸 (liǎn)|顔 (kao)|وجه
+szem|eye|das Auge|el ojo|l'œil|l'occhio|o olho|глаз|眼睛 (yǎnjing)|目 (me)|عين
+fül|ear|das Ohr|la oreja|l'oreille|l'orecchio|a orelha|ухо|耳朵 (ěrduo)|耳 (mimi)|أذن
+orr|nose|die Nase|la nariz|le nez|il naso|o nariz|нос|鼻子 (bízi)|鼻 (hana)|أنف
+száj|mouth|der Mund|la boca|la bouche|la bocca|a boca|рот|嘴 (zuǐ)|口 (kuchi)|فم
+fog|tooth|der Zahn|el diente|la dent|il dente|o dente|зуб|牙齿 (yáchǐ)|歯 (ha)|سن
+nyelv (testrész)|tongue|die Zunge|la lengua|la langue (organe)|la lingua (organo)|a língua (órgão)|язык (орган)|舌头 (shétou)|舌 (shita)|لسان
+nyak|neck|der Hals|el cuello|le cou|il collo|o pescoço|шея|脖子 (bózi)|首 (kubi)|رقبة
+váll|shoulder|die Schulter|el hombro|l'épaule|la spalla|o ombro|плечо|肩膀 (jiānbǎng)|肩 (kata)|كتف
+kar|arm|der Arm|el brazo|le bras|il braccio|o braço||胳膊 (gēbo)|腕 (ude)|ذراع
+kéz|hand|die Hand|la mano|la main|la mano|a mão|рука|手 (shǒu)|手 (te)|يد
+ujj|finger|der Finger|el dedo|le doigt|il dito|o dedo|палец|手指 (shǒuzhǐ)|指 (yubi)|إصبع
+láb|leg|das Bein|la pierna|la jambe|la gamba|a perna|нога|腿 (tuǐ)|脚 (ashi)|ساق
+lábfej|foot|der Fuß|el pie|le pied|il piede|o pé|ступня|脚 (jiǎo)|足 (ashi)|قدم
+térd|knee|das Knie|la rodilla|le genou|il ginocchio|o joelho|колено|膝盖 (xīgài)|膝 (hiza)|ركبة
+hát (testrész)|back|der Rücken|la espalda|le dos|la schiena|as costas|спина|背 (bèi)|背中 (senaka)|ظهر
+has|belly|der Bauch|la barriga|le ventre|la pancia|a barriga|живот|肚子 (dùzi)|お腹 (onaka)|بطن
+szív|heart|das Herz|el corazón|le cœur|il cuore|o coração|сердце|心脏 (xīnzàng)|心臓 (shinzō)|قلب
+vér|blood|das Blut|la sangre|le sang|il sangue|o sangue|кровь|血 (xuè)|血 (chi)|دم
+csont|bone|der Knochen|el hueso|l'os|l'osso|o osso|кость|骨头 (gǔtou)|骨 (hone)|عظم
+bőr|skin|die Haut|la piel|la peau|la pelle|a pele|кожа|皮肤 (pífū)|肌 (hada)|جلد
+test|body|der Körper|el cuerpo|le corps|il corpo|o corpo|тело|身体 (shēntǐ)|体 (karada)|جسم
+ház|house|das Haus|la casa|la maison|la casa|a casa|дом|房子 (fángzi)|家 (ie)|بيت
+lakás|flat|die Wohnung|el piso|l'appartement|l'appartamento|o apartamento|квартира|公寓 (gōngyù)|アパート (apāto)|شقة
+szoba|room|das Zimmer|la habitación|la chambre|la camera|o quarto|комната|房间 (fángjiān)|部屋 (heya)|غرفة
+konyha|kitchen|die Küche|la cocina|la cuisine|la cucina|a cozinha|кухня|厨房 (chúfáng)|台所 (daidokoro)|مطبخ
+fürdőszoba|bathroom|das Badezimmer|el baño|la salle de bains|il bagno|o banheiro|ванная|浴室 (yùshì)|浴室 (yokushitsu)|حمام
+hálószoba|bedroom|das Schlafzimmer|el dormitorio|la chambre à coucher|la camera da letto|o dormitório|спальня|卧室 (wòshì)|寝室 (shinshitsu)|غرفة النوم
+nappali|living room|das Wohnzimmer|la sala de estar|le salon|il soggiorno|a sala de estar|гостиная|客厅 (kètīng)|居間 (ima)|غرفة المعيشة
+kert|garden|der Garten|el jardín|le jardin|il giardino|o jardim|сад|花园 (huāyuán)|庭 (niwa)|حديقة
+ajtó|door|die Tür|la puerta|la porte|la porta|a porta|дверь|门 (mén)|ドア (doa)|باب
+ablak|window|das Fenster|la ventana|la fenêtre|la finestra|a janela|окно|窗户 (chuānghu)|窓 (mado)|نافذة
+fal|wall|die Wand|la pared|le mur|il muro|a parede|стена|墙 (qiáng)|壁 (kabe)|جدار
+padló|floor|der Boden|el suelo|le sol|il pavimento|o chão|пол|地板 (dìbǎn)|床 (yuka)|أرضية
+tető|roof|das Dach|el tejado|le toit|il tetto|o telhado|крыша|屋顶 (wūdǐng)|屋根 (yane)|سقف
+lépcső|stairs|die Treppe|la escalera|l'escalier|la scala|a escada|лестница|楼梯 (lóutī)|階段 (kaidan)|درج
+asztal|table|der Tisch|la mesa|la table|il tavolo|a mesa|стол|桌子 (zhuōzi)|机 (tsukue)|طاولة
+szék|chair|der Stuhl|la silla|la chaise|la sedia|a cadeira|стул|椅子 (yǐzi)|椅子 (isu)|كرسي
+ágy|bed|das Bett|la cama|le lit|il letto|a cama|кровать|床 (chuáng)|ベッド (beddo)|سرير
+kanapé|sofa|das Sofa|el sofá|le canapé|il divano|o sofá|диван|沙发 (shāfā)|ソファー (sofā)|أريكة
+szekrény|wardrobe|der Schrank|el armario|l'armoire|l'armadio|o armário|шкаф|衣柜 (yīguì)|たんす (tansu)|خزانة
+polc|shelf|das Regal|la estantería|l'étagère|lo scaffale|a prateleira|полка|架子 (jiàzi)|棚 (tana)|رف
+lámpa|lamp|die Lampe|la lámpara|la lampe|la lampada|a lâmpada|лампа|灯 (dēng)|ランプ (ranpu)|مصباح
+tükör|mirror|der Spiegel|el espejo|le miroir|lo specchio|o espelho|зеркало|镜子 (jìngzi)|鏡 (kagami)|مرآة
+kulcs|key|der Schlüssel|la llave|la clé|la chiave|a chave|ключ|钥匙 (yàoshi)|鍵 (kagi)|مفتاح
+párna|pillow|das Kissen|la almohada|l'oreiller|il cuscino|o travesseiro|подушка|枕头 (zhěntou)|枕 (makura)|وسادة
+takaró|blanket|die Decke|la manta|la couverture|la coperta|o cobertor|одеяло|毯子 (tǎnzi)|毛布 (mōfu)|بطانية
+törölköző|towel|das Handtuch|la toalla|la serviette|l'asciugamano|a toalha|полотенце|毛巾 (máojīn)|タオル (taoru)|منشفة
+szappan|soap|die Seife|el jabón|le savon|il sapone|o sabão|мыло|肥皂 (féizào)|石鹸 (sekken)|صابون
+fogkefe|toothbrush|die Zahnbürste|el cepillo de dientes|la brosse à dents|lo spazzolino|a escova de dentes|зубная щётка|牙刷 (yáshuā)|歯ブラシ (haburashi)|فرشاة أسنان
+hűtő|fridge|der Kühlschrank|la nevera|le réfrigérateur|il frigorifero|a geladeira|холодильник|冰箱 (bīngxiāng)|冷蔵庫 (reizōko)|ثلاجة
+tűzhely|cooker|der Herd|el fogón|la cuisinière|il fornello|o fogão|плита|炉灶 (lúzào)|コンロ (konro)|موقد
+kés|knife|das Messer|el cuchillo|le couteau|il coltello|a faca|нож|刀 (dāo)|ナイフ (naifu)|سكين
+villa (evőeszköz)|fork|die Gabel|el tenedor|la fourchette|la forchetta|o garfo|вилка|叉子 (chāzi)|フォーク (fōku)|شوكة
+kanál|spoon|der Löffel|la cuchara|la cuillère|il cucchiaio|a colher|ложка|勺子 (sháozi)|スプーン (supūn)|ملعقة
+tányér|plate|der Teller|el plato|l'assiette|il piatto|o prato|тарелка|盘子 (pánzi)|皿 (sara)|طبق
+pohár|glass|das Glas|el vaso|le verre|il bicchiere|o copo|стакан|杯子 (bēizi)|コップ (koppu)|كوب
+csésze|cup|die Tasse|la taza|la tasse|la tazza|a xícara|чашка|茶杯 (chábēi)|カップ (kappu)|فنجان
+fazék|pot|der Topf|la olla|la casserole|la pentola|a panela|кастрюля|锅 (guō)|鍋 (nabe)|قدر
+üveg (palack)|bottle|die Flasche|la botella|la bouteille|la bottiglia|a garrafa|бутылка|瓶子 (píngzi)|瓶 (bin)|زجاجة
+doboz|box|die Schachtel|la caja|la boîte|la scatola|a caixa|коробка|盒子 (hézi)|箱 (hako)|صندوق
+táska|bag|die Tasche|la bolsa|le sac|la borsa|a bolsa|сумка|包 (bāo)|かばん (kaban)|حقيبة
+telefon|phone|das Telefon|el teléfono|le téléphone|il telefono|o telefone|телефон|电话 (diànhuà)|電話 (denwa)|هاتف
+számítógép|computer|der Computer|el ordenador|l'ordinateur|il computer|o computador|компьютер|电脑 (diànnǎo)|パソコン (pasokon)|حاسوب
+televízió|television|der Fernseher|la televisión|la télévision|il televisore|a televisão|телевизор|电视 (diànshì)|テレビ (terebi)|تلفاز
+óra (szerkezet)|clock|die Uhr|el reloj|l'horloge|l'orologio|o relógio|часы|钟 (zhōng)|時計 (tokei)|ساعة
+könyv|book|das Buch|el libro|le livre|il libro|o livro|книга|书 (shū)|本 (hon)|كتاب
+újság|newspaper|die Zeitung|el periódico|le journal|il giornale|o jornal|газета|报纸 (bàozhǐ)|新聞 (shinbun)|جريدة
+levél (posta)|letter|der Brief|la carta|la lettre|la lettera|a carta|письмо|信 (xìn)|手紙 (tegami)|رسالة
+toll|pen|der Kugelschreiber|el bolígrafo|le stylo|la penna|a caneta|ручка|笔 (bǐ)|ペン (pen)|قلم
+ceruza|pencil|der Bleistift|el lápiz|le crayon|la matita|o lápis|карандаш|铅笔 (qiānbǐ)|鉛筆 (enpitsu)|قلم رصاص
+papír|paper|das Papier|el papel|le papier|la carta|o papel|бумага|纸 (zhǐ)|紙 (kami)|ورق
+kép|picture|das Bild|el cuadro|le tableau|il quadro|o quadro|картина|画 (huà)|絵 (e)|صورة
+fénykép|photo|das Foto|la foto|la photo|la foto|a foto|фотография|照片 (zhàopiàn)|写真 (shashin)|صورة فوتوغرافية
+ajándék|gift|das Geschenk|el regalo|le cadeau|il regalo|o presente|подарок|礼物 (lǐwù)|プレゼント (purezento)|هدية
+pénz|money|das Geld|el dinero|l'argent|i soldi|o dinheiro|деньги|钱 (qián)|お金 (okane)|مال
+játék (tárgy)|toy|das Spielzeug|el juguete|le jouet|il giocattolo|o brinquedo|игрушка|玩具 (wánjù)|おもちゃ (omocha)|لعبة
+labda|ball|der Ball|la pelota|le ballon|la palla|a bola|мяч|球 (qiú)|ボール (bōru)|كرة
