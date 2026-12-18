@@ -284,6 +284,48 @@ function findBull(col, w, h, f) {
   return null;
 }
 
+/* Fine-tune the 4 calibration points so the model's red and green rings land on the
+   picture's: many samples across the double and treble rings and just outside them,
+   moved half a pixel at a time while the fit gets better. */
+const REF_S = (() => {
+  const S = [];
+  for (let k = 0; k < 240; k++) {
+    const a = k * 1.5, seg = Math.floor(((a + 9) % 360) / 18), want = seg % 2 ? 2 : 1;
+    // stay off the wires between segments, where the colour is mixed anyway
+    if (Math.abs(((a + 9) % 18) - 9) > 7.6) continue;
+    for (const r of [93, 96, 100, 103, 106, 110, 113]) S.push([...P(r, a), r > 99 && r < 107 ? want : 0]);
+    for (const r of [154, 158, 163, 166, 169, 173, 177]) S.push([...P(r, a), r > 162 && r < 170 ? want : 0]);
+  }
+  return S;
+})();
+function refine(pts, col, w, h) {
+  const fit = q => {
+    const H = homog(CAL_B, q);
+    if (!H) return -1;
+    let s = 0;
+    for (const [bx, by, want] of REF_S) {
+      const [x, y] = ap(H, bx, by), xi = Math.round(x), yi = Math.round(y);
+      if (xi < 0 || yi < 0 || xi >= w || yi >= h) continue;
+      const c = col[yi * w + xi];
+      if (want ? c === want : c === 0) s++;
+    }
+    return s;
+  };
+  let cur = pts.map(p => p.slice()), best = fit(cur);
+  for (const st of [1, 0.5, 0.25]) {
+    for (let it = 0, moved = true; moved && it < 8; it++) {
+      moved = false;
+      for (let i = 0; i < 4; i++) for (let d = 0; d < 2; d++) for (const sg of [-1, 1]) {
+        const q = cur.map(p => p.slice()); q[i][d] += sg * st;
+        const f = fit(q);
+        if (f > best) { best = f; cur = q; moved = true; }
+      }
+    }
+  }
+  // never wander far: this only polishes a fit that was already found
+  return cur.every((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) < w * 0.02) ? cur : pts;
+}
+
 function perspective(px, col, w, h, f) {
   const cmap = col;
   const bull = findBull(col, w, h, f);
@@ -341,7 +383,7 @@ function perspective(px, col, w, h, f) {
   }
   if (best) {
     const pts = CAL_B.map(([x, y]) => ap(H0, ...turn(x, y, best.al)));
-    best.pts = pts; best.H = homog(CAL_B, pts);
+    best.pts = refine(pts, cmap, w, h); best.H = homog(CAL_B, best.pts);
   }
   if (!best || best.up > 33) return null;
   // how the board sits in the picture: near half bigger on the camera's side
@@ -615,7 +657,10 @@ function makeDetector(opt) {
     const dRef = count(g, ref, bin), solid = count(g, ref, null, true);
     lastBin = bin.slice();
     if (solid < (recheck ? MINPX * 1.5 : MINPX / 2)) { if (!recheck) opt.status('Watching', 'ok'); return; }
-    if (!opt.boardEmpty() && count(g, empty, null, true) < Math.max(MINPX * 2, maskN * 0.001)) { ref = g; empty = g; opt.status(opt.boardEmpty() ? 'Watching' : 'Darts pulled', 'ok'); opt.onTakeout(); return; }
+    // darts pulled: the board looks empty again, and most of what was there is gone
+    // (a lone thin dart is a small change from the empty board too)
+    const left = opt.boardEmpty() ? 0 : count(g, empty, null, true);
+    if (!opt.boardEmpty() && left < Math.max(MINPX * 2, maskN * 0.001) && left < 0.4 * count(ref, empty, null, true)) { ref = g; empty = g; opt.status(opt.boardEmpty() ? 'Watching' : 'Darts pulled', 'ok'); opt.onTakeout(); return; }
     blocked = dRef > maskN * 0.12;
     if (blocked) { opt.status('Something is in front of the board', 'warn'); return; }
     // change that sits mostly on the board's wires and edges is the camera shifting a
