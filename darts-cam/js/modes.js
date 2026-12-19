@@ -51,6 +51,29 @@ function coHint(left, dartsLeft) {
   return c ? 'Checkout: ' + c.join(' · ') : `No finish from ${left} with ${dartsLeft} dart${dartsLeft > 1 ? 's' : ''}`;
 }
 
+// what to aim at with the darts still in hand: the checkout if there is one, else a dart
+// that leaves a finish for the darts after it, else treble 20 to score
+const VAL = l => l === 'Bull' ? 50 : l === '25' ? 25 : l[0] === 'T' ? 3 * +l.slice(1) : l[0] === 'D' ? 2 * +l.slice(1) : +l;
+function aimPlan(left, k, dout) {
+  if (k < 1 || left < (dout ? 2 : 1)) return [];
+  let c = left <= 170 ? checkout(left, k) : null;
+  if (!c && !dout && left <= 60) c = SET.some(d => d.v === left) ? [SET.find(d => d.v === left).l] : null;
+  if (!c && k > 1 && left <= 230) {
+    const d = SET.find(d => left - d.v >= 2 && checkout(left - d.v, k - 1));
+    if (d) c = [d.l, ...checkout(left - d.v, k - 1)];
+  }
+  // no finish this turn: score big, or set up a good double for the next one
+  if (!c && left > 100) c = ['T20'];
+  if (!c) {
+    const good = [32, 40, 16, 36, 24, 20, 8, 28, 12, 38, 34, 30, 26, 22, 18, 14, 10, 6, 4, 2];
+    let bestD = null, bi = 99;
+    for (const d of SET) { const gi = good.indexOf(left - d.v); if (gi >= 0 && gi < bi) { bi = gi; bestD = d; } }
+    c = bestD ? [bestD.l] : left - 60 >= 2 ? ['T20'] : [];
+  }
+  let r = left;
+  return c.map(l => ({l, rest:(r -= VAL(l))}));
+}
+
 // checkout route under a player's score, when it can be finished in three darts
 const route = left => { const c = left <= 170 && left > 1 ? checkout(left, 3) : null; return c ? `<span class="route">${c.map(x => `<i>${x}</i>`).join('')}</span>` : ''; };
 // one player card: colour avatar, name and details, big score on the right
@@ -115,6 +138,7 @@ const MODES = {
     board: (G, pv) => G.st.p.map((p, i) => card(G, i, i === G.cur && G.over == null ? pv.left : p.score,
       `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score), G.st.legsTo > 1 ? `Legs ${p.legs}` : '')).join(''),
     hint: (G, pv) => !pv.done ? coHint(pv.left, 3 - G.turn.length) : '',
+    plan: (G, pv) => pv.done || pv.bust ? [] : aimPlan(pv.left, 3 - G.turn.length, G.st.dout),
     result: G => G.st.p.map((p, i) => `${G.names[i]}: avg ${avg3(p.pts, p.thrown)}`).join(' · '),
   },
 

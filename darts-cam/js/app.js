@@ -421,7 +421,14 @@ function draw() {
     return;
   }
 
-  // game view: only the centre point and the darts of this turn
+  // game view: the double ring's outline (if it no longer sits on the board, the camera
+  // has moved), the centre point and the darts of this turn
+  if (calOk) {
+    vctx.strokeStyle = 'rgba(80,255,150,.9)'; vctx.lineWidth = 2.5 * u;
+    vctx.beginPath();
+    for (let a = 0; a <= 360; a += 4) { const [x, y] = pt(...P(RAD.dout + 4, a)); a ? vctx.lineTo(x, y) : vctx.moveTo(x, y); }
+    vctx.stroke();
+  }
   if (shown) bullMark(shown, 'rgba(47,212,122,.9)', u * 0.7);
   if (CFG.dbg) drawDebug(W, H);
   if (G) G.turn.forEach((d, i) => {
@@ -568,9 +575,15 @@ function render() {
   $('sb').innerHTML = md.board(G, e);
   $('who').textContent = G.over != null ? 'Game over' : (G.names.length > 1 ? G.names[G.cur] + ' to throw' : G.names[0]);
   $('round').textContent = `Round ${G.round}`;
+  const plan = md.plan && G.over == null && G.leg == null ? md.plan(G, e) : [];
   $('chips').innerHTML = [0, 1, 2].map(i => {
     const d = G.turn[i];
-    if (!d) return `<button type="button" class="chip empty" data-i="${i}" disabled aria-label="Dart ${i + 1}: not thrown">·</button>`;
+    if (!d) {
+      // an empty slot shows what to aim at, and what that leaves
+      const a = plan[i - G.turn.length];
+      if (a) return `<button type="button" class="chip empty aim" data-i="${i}" disabled aria-label="Dart ${i + 1}: aim at ${esc(a.l)}">${esc(a.l)}<small>${a.rest === 0 ? 'out' : 'leaves ' + a.rest}</small></button>`;
+      return `<button type="button" class="chip empty" data-i="${i}" disabled aria-label="Dart ${i + 1}: not thrown">·</button>`;
+    }
     const bust = e.bust && i >= e.at;
     return `<button type="button" class="chip${bust ? ' bust' : ''}" data-i="${i}" aria-label="Dart ${i + 1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
   }).join('');
