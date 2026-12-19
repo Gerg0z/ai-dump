@@ -473,27 +473,29 @@ function makeDetector(opt) {
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
-    const g = new Float32Array(N), c = new Float32Array(N), t = new Float32Array(N);
+    const g = new Float32Array(N), c = new Float32Array(N), m = new Float32Array(N), t = new Float32Array(N);
     // brightness, and a yellow–blue colour channel: a steel point on a cream segment is
     // almost the same brightness but clearly less yellow
-    for (let i = 0; i < N; i++) { g[i] = (d[4*i] + 2*d[4*i+1] + d[4*i+2]) / 4; c[i] = d[4*i] - d[4*i+2]; }
+    // and a green–magenta one, for cream that looks greenish under some lights
+    for (let i = 0; i < N; i++) { g[i] = (d[4*i] + 2*d[4*i+1] + d[4*i+2]) / 4; c[i] = d[4*i] - d[4*i+2]; m[i] = d[4*i+1] - (d[4*i] + d[4*i+2]) / 2; }
     const blur = a => {
       for (let y = 0; y < PH; y++) { const o = y*PW; for (let x = 1; x < PW - 1; x++) t[o+x] = (a[o+x-1] + a[o+x] + a[o+x+1]) / 3; }
       for (let y = 1; y < PH - 1; y++) { const o = y*PW; for (let x = 0; x < PW; x++) a[o+x] = (t[o+x-PW] + t[o+x] + t[o+x+PW]) / 3; }
     };
-    blur(g); blur(c);
-    let s = 0, sc = 0;
-    for (let i = 0; i < N; i++) if (mask[i]) { s += g[i]; sc += c[i]; }
-    g.mean = s / maskN; g.c = c; g.cmean = sc / maskN;
+    blur(g); blur(c); blur(m);
+    let s = 0, sc = 0, sm = 0;
+    for (let i = 0; i < N; i++) if (mask[i]) { s += g[i]; sc += c[i]; sm += m[i]; }
+    g.mean = s / maskN; g.c = c; g.cmean = sc / maskN; g.m = m; g.mmean = sm / maskN;
     // edge strength: a real camera shimmers by a fraction of a pixel, which changes
     // the brightness on wires and segment edges a lot and on flat areas hardly at all
-    const e = new Float32Array(N), ce = new Float32Array(N);
+    const e = new Float32Array(N), ce = new Float32Array(N), me = new Float32Array(N);
     for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
       const i = y*PW + x;
       e[i] = Math.max(Math.abs(g[i+1] - g[i-1]), Math.abs(g[i+PW] - g[i-PW]));
       ce[i] = Math.max(Math.abs(c[i+1] - c[i-1]), Math.abs(c[i+PW] - c[i-PW]));
+      me[i] = Math.max(Math.abs(m[i+1] - m[i-1]), Math.abs(m[i+PW] - m[i-PW]));
     }
-    g.edge = e; g.cedge = ce;
+    g.edge = e; g.cedge = ce; g.medge = me;
     return g;
   }
   const tmp = new Uint8Array(1);
@@ -621,8 +623,8 @@ function makeDetector(opt) {
         for (const s of [-2, -1, 0, 1, 2]) {
           const ls = lat + s, x = Math.round(tip[0] + ux2 * k - uy2 * ls), y = Math.round(tip[1] + uy2 * k + ux2 * ls);
           if (x < 1 || y < 1 || x >= PW - 1 || y >= PH - 1) continue;
-          const i = y * PW + x, d = g[i] - r[i] - off, dc = g.c[i] - r.c[i] - (g.cmean - r.cmean);
-          if (d > T2 + 0.4 * r.edge[i] || d < -T2 - 0.4 * r.edge[i] || Math.abs(dc) > T2 * 0.8 + 0.4 * r.cedge[i]) { hs += ls; hn++; }
+          const i = y * PW + x, d = g[i] - r[i] - off, dc = g.c[i] - r.c[i] - (g.cmean - r.cmean), dm = g.m[i] - r.m[i] - (g.mmean - r.mmean);
+          if (d > T2 + 0.4 * r.edge[i] || d < -T2 - 0.4 * r.edge[i] || Math.abs(dc) > T2 * 0.8 + 0.4 * r.cedge[i] || Math.abs(dm) > T2 * 0.7 + 0.4 * r.medge[i]) { hs += ls; hn++; }
         }
         // follow the point sideways a little, but never far from the line
         if (hn) { last = k; miss = 0; lastLat = hs / hn; lat = Math.max(-2, Math.min(2, lat * 0.5 + lastLat * 0.5)); } else miss++;
@@ -689,8 +691,8 @@ function makeDetector(opt) {
   }
   function drift(g) {
     const blend = a => {
-      for (let i = 0; i < N; i++) { a[i] = a[i]*0.75 + g[i]*0.25; a.c[i] = a.c[i]*0.75 + g.c[i]*0.25; }
-      a.mean = a.mean*0.75 + g.mean*0.25; a.cmean = a.cmean*0.75 + g.cmean*0.25;
+      for (let i = 0; i < N; i++) { a[i] = a[i]*0.75 + g[i]*0.25; a.c[i] = a.c[i]*0.75 + g.c[i]*0.25; a.m[i] = a.m[i]*0.75 + g.m[i]*0.25; }
+      a.mean = a.mean*0.75 + g.mean*0.25; a.cmean = a.cmean*0.75 + g.cmean*0.25; a.mmean = a.mmean*0.75 + g.mmean*0.25;
     };
     if (count(g, ref) < MINPX / 2) blend(ref);
     if (opt.boardEmpty() && count(g, empty) < MINPX / 2) blend(empty);

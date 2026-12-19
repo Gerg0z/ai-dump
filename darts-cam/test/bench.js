@@ -7,7 +7,7 @@ const SEED=+(process.argv[2]||1), NS=+(process.argv[3]||6);
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html')+'?test');await p.waitForTimeout(300);
-const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];window.__gdbg=1;window.__shots=[];
+const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
   let seed=SEED*7919+13;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const rr=(a,b)=>a+(b-a)*rnd();
   const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});
   // board texture with number ring and logo-ish marks, 2 px/mm
@@ -75,19 +75,21 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
         const r=Math.sqrt(rnd())*168,a=rnd()*360,[X,Y]=P(r,a),[n,m]=scoreAt(X,Y);
         const th=rr(-0.35,0.35),tilt=rr(0.08,0.4);const v=[Math.sin(th)*0.3,-tilt,1],vn=Math.hypot(...v);
         const dt={X,Y,dx:v[0]/vn,dy:v[1]/vn,dz:v[2]/vn,col:['#e23','#23e','#fd2','#2c4','#eee','#111'][Math.floor(rnd()*6)],fw:rr(0.6,1.1)};
-        const before=DC.state().turn.length;window.__sd=[];
+        const before=DC.state().turn.length;window.__sd=[];window.__ext=[];
         darts.push(dt);
         frame(darts,{wob:3});DC.step();frame(darts,{wob:-2});DC.step();
         const sts=[];for(let s=0;s<14;s++){frame(darts);DC.step();sts.push(document.querySelector('#s-game .status').textContent.slice(0,12));}
         const t=DC.state().turn;stot++;tot++;
         const got=t.length>before?t[t.length-1]:null;
         if(t.length>before+1){sfalse+=t.length-before-1;falseD+=t.length-before-1;}
+        if(got){const t0=tf(X,Y),t1=tf(X+dt.dx*100,Y+dt.dy*100,dt.dz*100),tl=[t1[0]-t0[0],t1[1]-t0[1]],tn=Math.hypot(...tl)||1,gv=[got.ix*720+280-t0[0],got.iy*720-t0[1]];const aa=(gv[0]*tl[0]+gv[1]*tl[1])/tn;if(Math.abs(aa)>15)res.push('EXT a'+aa.toFixed(0)+' darts '+darts.map(q=>tf(q.X,q.Y)).map(q=>[(q[0]-280)/1.5,q[1]/1.5].map(v=>v.toFixed(0)).join(',')).join(' ')+' prev '+(window.__pt||[]).map(q=>tf(q.X,q.Y)).map(q=>[(q[0]-280)/1.5,q[1]/1.5].map(v=>v.toFixed(0)).join(',')).join(' ')+' k'+k+' turn'+turn+' sts '+sts.join('/')+' '+window.__ext.slice(-30).join(' ')+' true '+[(t0[0]-280)/720*480,t0[1]/720*480].map(v=>v.toFixed(1))+' dir '+[tl[0]/tn,tl[1]/tn].map(v=>v.toFixed(2)));if(window.__gdbg&&Math.abs(aa)>(window.__athr||3.5)){const o=document.createElement('canvas');o.width=o.height=240;const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(cv,t0[0]-40,t0[1]-40,80,80,0,0,240,240);const dot=(px,py,c)=>{ox.fillStyle=c;ox.fillRect((px-t0[0]+40)*3-2,(py-t0[1]+40)*3-2,5,5);};dot(t0[0],t0[1],'#0f0');dot(got.ix*720+280,got.iy*720,'#f00');window.__shots.push(o.toDataURL());}(window.__aa=window.__aa||[]).push([(gv[0]*tl[0]+gv[1]*tl[1])/tn,(gv[0]*-tl[1]+gv[1]*tl[0])/tn,tn]);}
         if(!got){missed++;bad.push('{'+window.__sd.join(' ')+'}'+lab(n,m)+'->none['+[...new Set(sts)].join('/')+' r'+r.toFixed(0)+' t'+t.length+']');}
         else if(got.l===lab(n,m)){ok++;sok++;}
         else {const[gx,gy]=ap(homog(DC.cal(),CAL_B),got.ix,got.iy);const e=Math.hypot(gx-X,gy-Y);if(e<8)near++;const t0=tf(X,Y),t1=tf(X+dt.dx*100,Y+dt.dy*100,dt.dz*100),tl=[t1[0]-t0[0],t1[1]-t0[1]],tn=Math.hypot(...tl)||1,gv=[got.ix*720+280-t0[0],got.iy*720-t0[1]];
-          if(window.__gdbg&&e>=8){const o=document.createElement('canvas');o.width=o.height=240;const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(cv,t0[0]-40,t0[1]-40,80,80,0,0,240,240);const dot=(px,py,c)=>{ox.fillStyle=c;ox.fillRect((px-t0[0]+40)*3-2,(py-t0[1]+40)*3-2,5,5);};dot(t0[0],t0[1],'#0f0');dot(got.ix*720+280,got.iy*720,'#f00');window.__shots.push(o.toDataURL());}
+          if(false){const o=document.createElement('canvas');o.width=o.height=240;const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(cv,t0[0]-40,t0[1]-40,80,80,0,0,240,240);const dot=(px,py,c)=>{ox.fillStyle=c;ox.fillRect((px-t0[0]+40)*3-2,(py-t0[1]+40)*3-2,5,5);};dot(t0[0],t0[1],'#0f0');dot(got.ix*720+280,got.iy*720,'#f00');window.__shots.push(o.toDataURL());}
           bad.push((t.length>before+1?'{'+t.slice(before).map(d=>d.l+'@'+[d.ix*720+280-t0[0],d.iy*720-t0[1]].map(v=>v.toFixed(0))).join(' ')+'}':'')+lab(n,m)+'->'+got.l+'('+e.toFixed(0)+'mm a'+((gv[0]*tl[0]+gv[1]*tl[1])/tn).toFixed(0)+' p'+((gv[0]*-tl[1]+gv[1]*tl[0])/tn).toFixed(0)+' L'+tn.toFixed(0)+')');}
       }
+      window.__pt=darts.slice();
       // takeout: hand reaches in, darts removed, hand leaves
       const hp=[tf(0,0)[0]+rr(-60,60),tf(0,0)[1]+rr(-60,60),rr(90,150),rr(-1,1)];
       for(let s=0;s<6;s++){frame(darts,{hand:hp});DC.step();}
@@ -98,6 +100,6 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
     res.push(`sc${sc} yaw ${(C.yaw*57.3).toFixed(0)} pitch ${(C.pitch*57.3).toFixed(0)} noise ${C.noise.toFixed(0)} jit ${C.jit.toFixed(1)} | cal ${calErr.toFixed(1)}px${calErr>10?window.__dbg:''} "${g.slice(0,34)}" | ${sok}/${stot} false ${sfalse} | ${bad.join(' ')}`);
     DC.show('home');
   }
-  window.__S=window.__shots;return res.join('\n')+'\n'+log.join('\n')+`\nTOTAL ${ok}/${tot} exact (${(ok/tot*100).toFixed(0)}%), ${near} near-miss <8mm, ${missed} missed, ${falseD} false`;
+  window.__S=window.__shots;return res.join('\n')+'\n'+log.join('\n')+'\nAXIS '+(()=>{const A=window.__aa||[];const m=f=>A.reduce((s,v)=>s+f(v),0)/A.length;return 'vals '+A.map(v=>v[0].toFixed(0)).sort((a,b)=>a-b).join(',')+' a mean '+m(v=>v[0]).toFixed(2)+' sd '+Math.sqrt(m(v=>v[0]*v[0])-m(v=>v[0])**2).toFixed(2)+' p mean '+m(v=>v[1]).toFixed(2)+' sd '+Math.sqrt(m(v=>v[1]*v[1])-m(v=>v[1])**2).toFixed(2)+' n '+A.length})()+`\nTOTAL ${ok}/${tot} exact (${(ok/tot*100).toFixed(0)}%), ${near} near-miss <8mm, ${missed} missed, ${falseD} false`;
 },[SEED,NS]);
 console.log(out);const shots=await p.evaluate(()=>window.__S||[]);shots.forEach((u,i)=>require('fs').writeFileSync(require('path').join(require('os').tmpdir(),'dcam-shot'+i+'.jpg'),Buffer.from(u.split(',')[1],'base64')));console.log('errs',errs.slice(0,5));await b.close();})();
