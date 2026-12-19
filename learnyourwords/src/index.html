@@ -985,9 +985,12 @@ function renderWordsHome(keep){
     bub.innerHTML = `<b>${esc(topName(u.top).replace(/^\S+\s/,""))}</b><span>${x.lv[u.lvl][0]} · ${x.learnedN(a,n)}</span><div class="pbar"><i style="width:${Math.round(100*a/n)}%"></i></div><button class="btn acc" id="ugo">${done ? x.repeatU : a ? x.contU : x.startU}</button>${wordListHtml(L, u, ok)}`;
     bub.hidden = false;
     const place = () => {   // below the stop when it fits (or has more room than above), otherwise above it
-      const pr = path.getBoundingClientRect(), br = btn.getBoundingClientRect(), vr = $("v-words").getBoundingClientRect();
+      const ul = bub.querySelector(".wlist ul"); ul.style.maxHeight = "";
+      const pr = path.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      const top0 = document.querySelector("header").getBoundingClientRect().bottom, bot0 = document.querySelector("nav").getBoundingClientRect().top;   // the visible strip between the bars
       const w = bub.offsetWidth, h = bub.offsetHeight + 24, cx = br.left + br.width/2 - pr.left, left = Math.max(0, Math.min(pr.width - w, cx - w/2));
-      const roomB = vr.bottom - 64 - br.bottom, roomA = br.top - vr.top, below = roomB >= h || roomB >= roomA;
+      const roomB = bot0 - br.bottom, roomA = br.top - top0, below = roomB >= h || roomB >= roomA, room = below ? roomB : roomA;
+      if (h > room && bub.querySelector(".wlist").open) ul.style.maxHeight = Math.max(120, ul.offsetHeight - (h - room)) + "px";   // an open list scrolls inside the card instead of running off screen
       bub.className = "pbub " + (below ? "down" : "up");
       bub.style.left = left + "px"; bub.style.setProperty("--ax", (cx - left) + "px");
       if (below) { bub.style.top = (br.bottom - pr.top + 18) + "px"; bub.style.bottom = ""; }
