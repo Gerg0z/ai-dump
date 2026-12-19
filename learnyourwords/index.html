@@ -88,6 +88,7 @@ main{overflow:hidden;position:relative}
 .lvup{font-weight:800;color:var(--acc);font-size:18px;animation:bump .6s 2}
 .recap{width:100%;display:grid;gap:6px;margin-top:12px;text-align:left}
 .recap div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;font-size:14px;padding:9px 12px;background:var(--card);border-radius:12px}
+.rsay{all:unset;font-weight:800;cursor:pointer}.rsay:focus-visible{outline:2px solid var(--acc);border-radius:4px}
 .recap em{font-style:normal;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .y{color:var(--ok);font-weight:800}.n{color:var(--bad);font-weight:800}
 h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
@@ -1099,7 +1100,7 @@ function finishWords(){
 }
 function renderWordsDone(){
   const x = tx(), score = wr.gain.filter(g=>g>0).length;
-  const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.dir?it.ask:it.opts[it.a])} = <b>${esc(it.dir?it.opts[it.a]:it.ask)}</b></span><em></em></div>`).join("");
+  const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.dir?it.ask:it.opts[it.a])} = <button class="rsay" data-say="${esc(it.dir?it.opts[it.a]:it.ask)}" data-l="${it.lang}" dir="auto">${esc(it.dir?it.opts[it.a]:it.ask)}</button></span><em></em></div>`).join("");
   $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
     ${xpBox(wr)}
     ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:`<p>${x.perfectRound}</p>`}
