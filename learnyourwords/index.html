@@ -1114,6 +1114,7 @@ function renderWordsDone(){
     ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:""}</div>`;   // buttons first: a long list must not push them under the tab bar
   if (wr.due && !dueKeys(CL()).length && $("wagain")) $("wagain").remove();
   if ($("wagain")) $("wagain").onclick = wr.due ? startDue : wr.review ? startMissWords : () => startWords(); $("whome").onclick = () => { pathSel = null; renderWordsHome(); };
+  ($("wagain") || $("whome")).focus({preventScroll:true});   // Enter = next round; screen readers land on the result
   if (wr.unitDone) setTimeout(() => { const h = $("v-words").querySelector(".unitdone"); if (h) boom(h); }, 300);
 }
 
@@ -1326,7 +1327,7 @@ async function connect(){
 
 
 // ---------- Google sign-in (website build): Firebase Auth + one Firestore doc per user ----------
-const FB = null;   // firebaseConfig from the Firebase console; null hides the sign-in
+const FB = null;   // public web config (not a secret); null hides the sign-in
 let fbUser = null, fbTimer = null;
 const fbLoad = () => window.firebase ? Promise.resolve() : ["app","auth","firestore"].reduce((p, m) => p.then(() => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`; s.onload = ok; s.onerror = no; document.head.appendChild(s); })), Promise.resolve());

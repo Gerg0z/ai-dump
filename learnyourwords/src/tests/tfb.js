@@ -1,7 +1,7 @@
 // Google sign-in sync, with a fake Firebase: remote progress with more XP is pulled in, local progress is pushed.
 const {chromium} = require('playwright'), fs = require('fs'), http = require('http'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const page0 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('const WEB = false;', 'const WEB = true;').replace('const FB = null;', 'const FB = {apiKey:"x"};');
+const page0 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('const WEB = false;', 'const WEB = true;').replace(/const FB = (null|\{[^;]*\});/, 'const FB = {apiKey:"x"};');
 const srv = http.createServer((q, r) => { if (q.url.startsWith('/index.html')) { r.setHeader('content-type','text/html'); return r.end(page0); }
   fs.readFile(path.join(ROOT, q.url.split('?')[0]), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); }); }).listen(8799);
 const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__writes = [];
