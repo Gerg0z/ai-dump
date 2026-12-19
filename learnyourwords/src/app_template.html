@@ -51,7 +51,7 @@ main{overflow:hidden;position:relative}
 .timer i{display:block;height:100%;background:var(--acc);border-radius:3px;transform-origin:left}
 .opts{display:grid;gap:8px;margin-top:12px}
 .opt{font-weight:600;font-size:16px;line-height:1.3;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;min-height:50px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:transform .12s,border-color .15s,background-color .15s}
-.opt:hover:not(:disabled){border-color:var(--acc)}
+@media (hover:hover){.opt:hover:not(:disabled){border-color:var(--acc)}}   /* phones keep a "hover" where the last tap was, which made a fresh option look pre-picked */
 .opt:active:not(:disabled){transform:scale(.98)}
 .opt:disabled{cursor:default}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
