@@ -1053,8 +1053,9 @@ function renderWordsDone(){
   const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.dir?it.ask:it.opts[it.a])} = <button class="rsay" data-say="${esc(it.dir?it.opts[it.a]:it.ask)}" data-l="${it.lang}" dir="auto">${esc(it.dir?it.opts[it.a]:it.ask)}</button></span><em></em></div>`).join("");
   $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
     ${xpBox(wr)}
-    ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:`<p>${x.perfectRound}</p>`}
-    ${!wr.review || myWmiss().length ? `<button class="btn" id="wagain">${x.again}</button>` : ""}<button class="btn ghost" id="whome">${x.otherLevel}</button></div>`;
+    ${miss?"":`<p>${x.perfectRound}</p>`}
+    ${!wr.review || myWmiss().length ? `<button class="btn" id="wagain">${x.again}</button>` : ""}<button class="btn ghost" id="whome">${x.otherLevel}</button>
+    ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:""}</div>`;   // buttons first: a long list must not push them under the tab bar
   if (wr.due && !dueKeys(CL()).length && $("wagain")) $("wagain").remove();
   if ($("wagain")) $("wagain").onclick = wr.due ? startDue : wr.review ? startMissWords : () => startWords(); $("whome").onclick = () => { pathSel = null; renderWordsHome(); };
   if (wr.unitDone) setTimeout(() => { const h = $("v-words").querySelector(".unitdone"); if (h) boom(h); }, 300);
