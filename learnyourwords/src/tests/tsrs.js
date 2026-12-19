@@ -12,6 +12,7 @@ const huOf = {}; for (const lv of 'ABC') for (const [w,hu] of B.vocab.es[lv]) { 
     localStorage.tudtad2 = JSON.stringify({courses:[{from:"hu",to:"es"}], course:0, wok:keys.slice(0,20), wbox}); }, fam.map(p => `es|A|${p[0]}`));
   await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
   console.log('due hero:', await p.textContent('.hero.due h2').catch(()=>'NONE'));
+  const bdg = await p.$eval('#badge', e => e.hidden ? '' : e.textContent); console.log('tab badge:', bdg); if (!(+bdg > 0)) errs.push('due words not shown on the tab badge');
   await p.screenshot({path:'due.png'});
   // word list
   await p.click('.pbtn.cur', {force:true}); await p.click('.wlist summary'); console.log('word list items', await p.$$eval('.wlist li', a=>a.length), '| learned marked', await p.$$eval('.wlist li.ok', a=>a.length));

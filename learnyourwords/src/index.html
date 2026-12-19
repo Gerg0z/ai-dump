@@ -796,7 +796,8 @@ function wireParty(root){
   badge();
 }
 const badgeN = () => duelList().filter(d=>d.role==="res" && !(d.me && d.me.fin)).length;
-function badge(){ const n = badgeN(), b = $("badge"); b.hidden = !n; b.textContent = n; }
+// tab badge: duel invites first, else words due for review
+function badge(){ const n = badgeN() || (B && S.courses.length ? dueKeys(CL()).length : 0), b = $("badge"); b.hidden = !n; b.textContent = n; }
 
 // ---------- party: play together with a 5-letter code, no friends list needed ----------
 // claude.ai: the platform's live room (presence only, so view-only viewers can play too).
@@ -949,6 +950,7 @@ function unitProg(lang, u, ok){ const pool = wpool(lang, u.lvl, u.top); return [
 const ZIG = [0, 52, 84, 52, 0, -52, -84, -52];
 let pathSel = null;
 function renderWordsHome(keep){
+  badge();
   wSel.lang = CL();
   wr = null; const x = tx(), L = wSel.lang, ok = new Set(S.wok), us = units(L), prog = us.map(u => unitProg(L, u, ok));
   const cur = Math.max(0, prog.findIndex(([a,n]) => a < n));
