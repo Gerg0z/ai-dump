@@ -209,6 +209,7 @@ function findBoardWith(px, w, h, [kr, kg, kb]) {
   fit.quality = used / RAYS;
   fit.cut = cut / RAYS;              // share of the board's edge outside the picture
   fit.rot = findRotation(col, w, h, fit);
+  fit.gain = [kr, kg, kb];
   fit.persp = perspective(px, col, w, h, fit);
   return fit;
 }
@@ -298,6 +299,12 @@ const REF_S = (() => {
   }
   return S;
 })();
+// the same at a higher resolution, on the picture's own colours: sharper ring edges
+function refineAt(px, w, gain, pts) {
+  const col = new Uint8Array(w * w);
+  for (let i = 0, j = 0; i < w * w; i++, j += 4) col[i] = colourOf(px[j] * gain[0], px[j+1] * gain[1], px[j+2] * gain[2]);
+  return refine(pts.map(([x, y]) => [x * w, y * w]), col, w, w).map(([x, y]) => [x / w, y / w]);
+}
 function refine(pts, col, w, h) {
   const fit = q => {
     const H = homog(CAL_B, q);

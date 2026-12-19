@@ -285,6 +285,7 @@ function loop() { if (detecting()) D.step(Cam.src, Cam.crop()); setTimeout(loop,
    Runs all the time on the calibration screen, and every few seconds during a game
    while the board is empty, so a phone that gets bumped is followed. */
 const fc = document.createElement('canvas'), fctx = fc.getContext('2d', {willReadFrequently:true});
+const fc2 = document.createElement('canvas'), fctx2 = fc2.getContext('2d', {willReadFrequently:true});
 let manual = false, look = null, lastSeen = 0, maskAt = null, pend = null;
 function findOnce(force) {
   if (!Cam.src || manual || drag >= 0) return null;
@@ -294,7 +295,14 @@ function findOnce(force) {
   const f = findBoard(fctx.getImageData(0, 0, w, w).data, w, w);
   if (f) {
     // the perspective fit is exact when the camera looks from the side; the plain ellipse fit is the fallback
-    const pts = f.persp ? f.persp.pts : boardCal(f, w, w);
+    let pts = f.persp ? f.persp.pts : boardCal(f, w, w);
+    // polish the fit on a sharper picture
+    if (f.persp && f.gain) {
+      const W2 = 720;
+      fc2.width = fc2.height = W2;
+      fctx2.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, W2, W2);
+      pts = refineAt(fctx2.getImageData(0, 0, W2, W2).data, W2, f.gain, pts);
+    }
     const jump = cal ? Math.max(...pts.map((p, i) => Math.hypot(p[0] - cal[i][0], p[1] - cal[i][1]))) : 1;
     // a big jump (a different rotation, or the board moved) must show up in a few frames
     // in a row before we believe it; one noisy frame shouldn't throw the calibration away
