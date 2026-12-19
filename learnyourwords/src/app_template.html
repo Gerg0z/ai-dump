@@ -287,6 +287,7 @@ nav .badge{position:absolute;top:5px;left:calc(50% + 6px);min-width:16px;height:
   </header>
   <main id="main"><section class="crs" id="crs" hidden></section>
     <section class="view" id="v-quiz" aria-live="polite" hidden></section>
+    <p id="sr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
     <section class="view" id="v-words"><p class="meta">…</p></section>
     <section class="feedwrap" id="v-feed" hidden><div class="chips" id="feedChips"></div><div class="feed" id="feed"></div></section>
     <section class="view" id="v-me" hidden></section>
@@ -1021,7 +1022,7 @@ function renderWords(){
     wr.ans.push(k); wr.gain.push(p); wr.pts += p; wr.shown=true;
     S.wmiss = S.wmiss.filter(z => z !== it.key); if (!ok) S.wmiss = [it.key, ...S.wmiss].slice(0, 300);
     if (ok){ t.vocab++; S.stats.words++; fxPoints(b, p); if (!S.wok.includes(it.key)) S.wok.push(it.key); }
-    sfx(ok ? "ok" : "bad");
+    sfx(ok ? "ok" : "bad"); $("sr").textContent = ok ? x.right : `${x.wrong}: ${it.opts[it.a]}`;   // screen readers hear the result without re-reading the whole view
     if (wr.ans.length===wr.items.length) finishWords();
     save(); renderWords(); if (ok) $("wscore").classList.add("bump"); speechOk = true; say(it.dir ? it.opts[it.a] : it.ask, it.lang); };
   $("v-words").querySelectorAll(".opt:not(:disabled)").forEach(b => b.onclick = () => answer(+b.dataset.k, b));
