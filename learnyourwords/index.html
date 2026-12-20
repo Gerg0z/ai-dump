@@ -1257,7 +1257,7 @@ function renderMe(){
   $("v-me").innerHTML = `
     <div class="prof" ${meProfile&&meProfile.avatarUrl?"":'style="grid-template-columns:1fr"'}>${meProfile&&meProfile.avatarUrl?`<img src="${esc(meProfile.avatarUrl)}" alt="">`:""}<div><b>${esc((meProfile&&meProfile.name)||x.guest)}</b>
       <span style="font-size:13px;color:var(--mute)">${x.lvl(lv)} · ${x.toNext(b-S.xp)}</span><div class="bar"><i style="width:${(S.xp-a)/(b-a)*100}%"></i></div></div></div>
-    <div class="stats"><div><b>${S.xp}</b><span>${x.totalXp}</span></div><div><b>${S.streak}</b><span>${x.streakDays}</span></div><div><b>${S.stats.correct+S.stats.words}</b><span>${x.correctN}</span></div></div>
+    <div class="stats"><div><b>${S.xp}</b><span>${x.totalXp}</span></div><div><b>${S.streak}</b><span>${x.streakDays}</span></div><div><b>${S.stats.correct+S.stats.words}</b><span>${x.correctN}</span></div></div>${WEB && FB ? acctHtml(x) : ""}
     <h2 class="sec">${x.todayCh}</h2>${todaysCh.map(c=>task(x.ch[c.id], c.goal, c.v(t), c.xp, t.claimed.includes(c.id))).join("")}
     <h2 class="sec">${x.missions}</h2>${MS.map(m=>task(x.ms[m.id], m.goal, m.v(S), m.xp, !!S.done[m.id])).join("")}
     ${WEB ? "" : `<h2 class="sec">${x.board}</h2>
@@ -1265,7 +1265,7 @@ function renderMe(){
       ${rows || `<p class="note">${board==="friends"?x.noFriends:x.nobody}</p>`}
       <p class="note">${x.invite}</p>${readOnly?`<p class="note">${x.readOnly}</p>`:""}`
     : `<p class="note">${x.loginNote}</p>`}`}
-    ${WEB && FB ? acctHtml(x) : ""}<h2 class="sec">${x.settings}</h2>${sw("snd", x.sound)}${sw("vib", x.vibe)}<p class="note">${x.vibeNote}</p>${installHtml(x)}`;
+    <h2 class="sec">${x.settings}</h2>${sw("snd", x.sound)}${sw("vib", x.vibe)}<p class="note">${x.vibeNote}</p>${installHtml(x)}`;
   if ($("instb")) $("instb").onclick = async () => { installEv.prompt(); await installEv.userChoice.catch(()=>{}); installEv = null; renderMe(); };
   if ($("gin")) $("gin").onclick = fbSignIn;
   if ($("gout")) $("gout").onclick = () => firebase.auth().signOut();
