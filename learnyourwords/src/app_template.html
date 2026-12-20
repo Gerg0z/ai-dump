@@ -330,7 +330,7 @@ const TX = {
   won:"Nyertél",lost:"Vesztettél",draw:"Döntetlen",you:"Te",
   cats:"Nyelvek",mixed:"Vegyes",fun:"Érdekes tények",nq:n=>`${n.toLocaleString("hu-HU")} kérdés`,
   practice:"Gyakorló kör",right:"Helyes",wrong:"Tévedés",great:"Pontosan!",almost:"Majdnem.",next:"Következő",result:"Eredmény",
-  timeout:"Lejárt az idő",pts:"pont",quit:"Kilépés",
+  timeout:"Lejárt az idő",pts:"pont",quit:"Kilépés",quitQ:"Kilépsz? A megtanult szavak megmaradnak, de ennek a körnek az XP-je elvész.",
   grades:["Holnap jobb lesz!","Van még mit tanulni.","Nem rossz!","Szép munka!","Kiváló!","Hibátlan!"],
   streak:n=>`Sorozat: ${n} nap`,xpGot:"Szerzett XP",levelUp:n=>`Szintlépés! ${n}. szint`,toNext:n=>`még ${n} XP a következő szintig`,
   again:"Még egy kör",party:"Közös játék",partyDesc:"Hozz létre egy partit, és küldd el a kódot a többieknek. Fiók és barátlista nem kell.",nick:"Beceneved",partyNew:"Parti létrehozása",code:"KÓD",join:"Csatlakozás",player:"Játékos",badCode:"A kód 5 karakter.",connecting:"Kapcsolódás…",noHost:"Nincs ilyen parti. Ellenőrizd a kódot.",partyFail:"Most nem sikerült kapcsolódni. Próbáld újra.",partyCode:"Parti kód",partyShare:"Ezzel a kóddal csatlakozhatnak a többiek.",inParty:n=>`Résztvevők (${n})`,chooseCat:"Téma",partyStart:"Kör indítása",waitHost:"Várd meg, amíg a házigazda elindítja a kört.",hostGone:"A házigazda kilépett.",oldVersion:"A házigazdánál más verzió fut. Frissítsétek az oldalt.",leave:"Kilépés a partiból",missQ:"Hibáim gyakorlása",missQd:n=>`${n} kérdés, amit elrontottál. Ha eltalálod, lekerül a listáról.`,missW:n=>`Hibás szavak gyakorlása (${n})`,back:"Vissza",toFeed:"Érdekességek böngészése",
@@ -363,7 +363,7 @@ const TX = {
   won:"You won",lost:"You lost",draw:"Draw",you:"You",
   cats:"Languages",mixed:"Mixed",fun:"Fun facts",nq:n=>`${n.toLocaleString("en-GB")} questions`,
   practice:"Practice",right:"Correct",wrong:"Wrong",great:"Exactly!",almost:"Not quite.",next:"Next",result:"Results",
-  timeout:"Time's up",pts:"pts",quit:"Quit",
+  timeout:"Time's up",pts:"pts",quit:"Quit",quitQ:"Quit? Words you learned stay saved, but this round's XP is lost.",
   grades:["Better luck tomorrow!","Still things to learn.","Not bad!","Nice work!","Excellent!","Perfect!"],
   streak:n=>`Streak: ${n} day${n===1?"":"s"}`,xpGot:"XP earned",levelUp:n=>`Level up! Level ${n}`,toNext:n=>`${n} XP to the next level`,
   again:"Another round",party:"Play together",partyDesc:"Create a party and send the code to others. No account or friends list needed.",nick:"Your nickname",partyNew:"Create party",code:"CODE",join:"Join",player:"Player",badCode:"The code has 5 characters.",connecting:"Connecting…",noHost:"No party with that code. Check it and try again.",partyFail:"Couldn't connect right now. Try again.",partyCode:"Party code",partyShare:"Others join with this code.",inParty:n=>`Players (${n})`,chooseCat:"Topic",partyStart:"Start round",waitHost:"Wait for the host to start the round.",hostGone:"The host has left.",oldVersion:"The host runs a different version. Reload the page.",leave:"Leave party",missQ:"Practise my mistakes",missQd:n=>`${n} questions you got wrong. Answer one right and it leaves the list.`,missW:n=>`Practise missed words (${n})`,back:"Back",toFeed:"Browse facts",
@@ -396,7 +396,7 @@ const TX = {
   won:"Gewonnen",lost:"Verloren",draw:"Unentschieden",you:"Du",
   cats:"Sprachen",mixed:"Gemischt",fun:"Fun Facts",nq:n=>`${n.toLocaleString("de-DE")} Fragen`,
   practice:"Übungsrunde",right:"Richtig",wrong:"Falsch",great:"Genau!",almost:"Knapp daneben.",next:"Weiter",result:"Ergebnis",
-  timeout:"Zeit abgelaufen",pts:"Pkt.",quit:"Beenden",
+  timeout:"Zeit abgelaufen",pts:"Pkt.",quit:"Beenden",quitQ:"Beenden? Gelernte Wörter bleiben gespeichert, aber die XP dieser Runde gehen verloren.",
   grades:["Morgen klappt's besser!","Da geht noch was.","Nicht schlecht!","Gut gemacht!","Ausgezeichnet!","Fehlerfrei!"],
   streak:n=>`Serie: ${n} Tag${n===1?"":"e"}`,xpGot:"Erhaltene XP",levelUp:n=>`Level-Up! Level ${n}`,toNext:n=>`noch ${n} XP bis zum nächsten Level`,
   again:"Noch eine Runde",party:"Gemeinsam spielen",partyDesc:"Erstelle eine Party und schick den Code an die anderen. Kein Konto und keine Freundesliste nötig.",nick:"Dein Spitzname",partyNew:"Party erstellen",code:"CODE",join:"Beitreten",player:"Spieler",badCode:"Der Code hat 5 Zeichen.",connecting:"Verbinde…",noHost:"Keine Party mit diesem Code. Prüfe ihn bitte.",partyFail:"Verbindung gerade nicht möglich. Versuch es nochmal.",partyCode:"Party-Code",partyShare:"Mit diesem Code treten die anderen bei.",inParty:n=>`Mitspieler (${n})`,chooseCat:"Thema",partyStart:"Runde starten",waitHost:"Warte, bis der Gastgeber die Runde startet.",hostGone:"Der Gastgeber ist gegangen.",oldVersion:"Beim Gastgeber läuft eine andere Version. Ladet die Seite neu.",leave:"Party verlassen",missQ:"Meine Fehler üben",missQd:n=>`${n} Fragen, die du falsch hattest. Richtig beantwortet, verschwinden sie aus der Liste.`,missW:n=>`Falsche Wörter üben (${n})`,back:"Zurück",toFeed:"Wissen durchstöbern",
@@ -1044,7 +1044,7 @@ function renderWords(){
     $("tno").onclick = () => { it.typed = ""; answer(-1, $("tform")); };
   }
   if ($("wnext")) { $("wnext").onclick=()=>{wr.shown=false;wr.t0=performance.now();renderWords();}; $("wnext").focus({preventScroll:true}); }
-  $("wquit").onclick = renderWordsHome;
+  $("wquit").onclick = () => { if (wr.ans.length && wr.ans.length < wr.items.length && !confirm(x.quitQ)) return; renderWordsHome(); };   // learned words are already saved; only the round's XP is lost
 }
 function finishWords(){
   const t = T(), score = wr.gain.filter(g=>g>0).length, n = wr.items.length, key = wSel.lang+wSel.lvl;
