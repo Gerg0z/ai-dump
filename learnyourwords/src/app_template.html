@@ -864,8 +864,9 @@ function openCourses(step, from){   // step: "list" | "from" | "to"
   const x = tx(), el = $("crs"); el.hidden = false;
   const close = S.courses.length ? `<button class="btn ghost" id="crsX">${x.close}</button>` : "";
   if (step==="start") {   // first open on the website: sign in first, so a returning user gets their courses back
+    const y = TX[(navigator.language || "").slice(0, 2)] || TX.en;   // no language chosen yet: use the phone's
     el.innerHTML = `<div class="logo" style="text-align:center;font-size:28px;margin:8px 0 4px">learnyour<span>words</span></div>
-      <p class="note" style="text-align:center">${x.gNote}</p><button class="btn acc" id="gin0">${x.gIn}</button><button class="btn ghost" id="guest0">${x.goGuest}</button>`;
+      <p class="note" style="text-align:center">${y.gNote}</p><button class="btn acc" id="gin0">${y.gIn}</button><button class="btn ghost" id="guest0">${y.goGuest}</button>`;
     $("gin0").onclick = fbSignIn; $("guest0").onclick = () => openCourses("from");
   } else if (step==="list") {
     el.innerHTML = `<h2 class="sec">${x.myCourses}</h2><div style="display:grid;gap:8px">${S.courses.map((c,i)=>`<button class="choice" data-ci="${i}" aria-pressed="${i===S.course}"><b>${esc(WL[c.to])}</b><span>${esc(FROM[c.from])} → ${esc(WL[c.to])}</span></button>`).join("")}</div>
