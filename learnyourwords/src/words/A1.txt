@@ -47,7 +47,7 @@ szív|heart|das Herz|el corazón|le cœur|il cuore|o coração|сердце|心�
 vér|blood|das Blut|la sangre|le sang|il sangue|o sangue|кровь|血 (xuè)|血 (chi)|دم
 csont|bone|der Knochen|el hueso|l'os|l'osso|o osso|кость|骨头 (gǔtou)|骨 (hone)|عظم
 bőr|skin|die Haut|la piel|la peau|la pelle|a pele|кожа|皮肤 (pífū)|肌 (hada)|جلد
-test|body|der Körper|el cuerpo|le corps|il corpo|o corpo|тело|身体 (shēntǐ)|体 (karada)|جسم
+emberi test|body|der Körper|el cuerpo|le corps|il corpo|o corpo|тело|身体 (shēntǐ)|体 (karada)|جسم
 ház|house|das Haus|la casa|la maison|la casa|a casa|дом|房子 (fángzi)|家 (ie)|بيت
 lakás|flat|die Wohnung|el piso|l'appartement|l'appartamento|o apartamento|квартира|公寓 (gōngyù)|アパート (apāto)|شقة
 szoba|room|das Zimmer|la habitación|la chambre|la camera|o quarto|комната|房间 (fángjiān)|部屋 (heya)|غرفة
