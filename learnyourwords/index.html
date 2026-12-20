@@ -212,7 +212,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .opt::before{counter-increment:o;content:counter(o,upper-alpha);flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:#ff3d8b}
 .opt:nth-child(2)::before{background:#ff9f1c}.opt:nth-child(3)::before{background:#14b8a6}.opt:nth-child(4)::before{background:#8b5cf6}
 .opt .mark{margin-left:auto}
-.opt.ok{animation:pop .35s}.opt.ok::before{background:var(--ok)}.opt.bad::before{background:var(--bad)}
+.opt.ok{animation:pop .35s}.opt.ok::before{background:var(--ok)}.opts.one .opt::before{content:"✓"}.opt.bad::before{background:var(--bad)}
 @keyframes pop{50%{transform:scale(1.04)}}
 .fact{border-left:0;background:var(--accbg);border-radius:16px}
 .fact b{font-size:17px;color:var(--pop)}
@@ -1070,7 +1070,7 @@ function renderWords(){
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
     <div class="qcard"><span class="cat">${it.dir?x.howSay(it.lang):x.meaning} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
-    `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=x.right;}else if(k===picked){c="bad";m=x.wrong;}}
+    `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
     ${picked!==null?`<button class="btn" id="wnext">${i<wr.items.length-1?x.next:x.result}</button>`:""}
     <button class="btn ghost" id="wquit">${x.quit}</button>`;
