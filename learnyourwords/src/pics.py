@@ -1,7 +1,7 @@
 # Picture (emoji) for concrete words, keyed by the Hungarian meaning in words/*.txt. Used by the feed's word reels.
 PICS = {
  "anya": "👩", "apa": "👨", "család": "👨‍👩‍👧", "gyerek": "🧒", "baba (csecsemő)": "👶", "nagymama": "👵", "nagyapa": "👴",
- "haj": "💇", "szem": "👁️", "fül": "👂", "orr": "👃", "száj": "👄", "fog": "🦷", "nyelv (testrész)": "👅",
+ "haj": "💇", "szem": "👁️", "fül": "👂", "orr": "👃", "száj": "👄", "fog (testrész)": "🦷", "nyelv (testrész)": "👅",
  "kar": "💪", "kéz": "✋", "láb": "🦵", "lábfej": "🦶", "szív": "❤️", "vér": "🩸", "csont": "🦴",
  "ház": "🏠", "ajtó": "🚪", "ablak": "🪟", "ágy": "🛏️", "kanapé": "🛋️", "szék": "🪑", "lámpa": "💡", "tükör": "🪞", "kulcs": "🔑",
  "szappan": "🧼", "fogkefe": "🪥", "kés": "🔪", "villa (evőeszköz)": "🍴", "kanál": "🥄", "tányér": "🍽️",

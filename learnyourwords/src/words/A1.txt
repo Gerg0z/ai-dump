@@ -31,7 +31,7 @@ szem|eye|das Auge|el ojo|l'œil|l'occhio|o olho|глаз|眼睛 (yǎnjing)|目 (
 fül|ear|das Ohr|la oreja|l'oreille|l'orecchio|a orelha|ухо|耳朵 (ěrduo)|耳 (mimi)|أذن
 orr|nose|die Nase|la nariz|le nez|il naso|o nariz|нос|鼻子 (bízi)|鼻 (hana)|أنف
 száj|mouth|der Mund|la boca|la bouche|la bocca|a boca|рот|嘴 (zuǐ)|口 (kuchi)|فم
-fog|tooth|der Zahn|el diente|la dent|il dente|o dente|зуб|牙齿 (yáchǐ)|歯 (ha)|سن
+fog (testrész)|tooth|der Zahn|el diente|la dent|il dente|o dente|зуб|牙齿 (yáchǐ)|歯 (ha)|سن
 nyelv (testrész)|tongue|die Zunge|la lengua|la langue (organe)|la lingua (organo)|a língua (órgão)|язык (орган)|舌头 (shétou)|舌 (shita)|لسان
 nyak|neck|der Hals|el cuello|le cou|il collo|o pescoço|шея|脖子 (bózi)|首 (kubi)|رقبة
 váll|shoulder|die Schulter|el hombro|l'épaule|la spalla|o ombro|плечо|肩膀 (jiānbǎng)|肩 (kata)|كتف
