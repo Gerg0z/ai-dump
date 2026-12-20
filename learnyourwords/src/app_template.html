@@ -137,6 +137,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .wlist li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;padding:6px 8px;border-radius:10px;background:var(--bg)}
 .wlist li button{border:0;background:none;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:0;text-align:left}.wlist li span{color:var(--mute);text-align:right}
 .wlist li.ok button::before{content:"✓ ";color:var(--ok)}
+.wlist li button::after,.rsay::after{content:" 🔈";font-size:11px;opacity:.55}
 .tform{display:grid;gap:8px;margin-top:12px}.tform label{font-weight:700;font-size:14px;color:var(--mute)}.tform .btn{margin-top:0}.tform .pin{font-size:20px;padding:14px}
 .typed{margin:12px 0 0;font-size:14px;color:var(--mute)}.typed s{color:var(--bad)}
 .pbtn.tap{animation:tapPop .45s cubic-bezier(.3,1.6,.5,1)}
@@ -202,7 +203,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .opt::before{counter-increment:o;content:counter(o,upper-alpha);flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:#ff3d8b}
 .opt:nth-child(2)::before{background:#ff9f1c}.opt:nth-child(3)::before{background:#14b8a6}.opt:nth-child(4)::before{background:#8b5cf6}
 .opt .mark{margin-left:auto}
-.opt.ok{animation:pop .35s}.opt.ok::before{background:var(--ok)}.opt.bad::before{background:var(--bad)}
+.opt.ok{animation:pop .35s}.opt.ok::before{background:var(--ok)}.opts.one .opt::before{content:"✓"}.opt.bad::before{background:var(--bad)}
 @keyframes pop{50%{transform:scale(1.04)}}
 .fact{border-left:0;background:var(--accbg);border-radius:16px}
 .fact b{font-size:17px;color:var(--pop)}
@@ -273,7 +274,7 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--
 nav button{background:none;border:0;color:var(--mute);padding:8px 4px 10px;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;position:relative}
 nav button svg{width:22px;height:22px}
 nav button[aria-selected=true]{color:var(--acc)}
-nav .badge{position:absolute;top:5px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font-size:10px;line-height:16px;padding:0 4px}
+nav .badge{font-style:normal;font-weight:800;position:absolute;top:5px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font-size:10px;line-height:16px;padding:0 4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 
@@ -944,9 +945,12 @@ function renderWordsHome(keep){
     bub.innerHTML = `<b>${esc(topName(u.top).replace(/^\S+\s/,""))}</b><span>${x.lv[u.lvl][0]} · ${x.learnedN(a,n)}</span><div class="pbar"><i style="width:${Math.round(100*a/n)}%"></i></div><button class="btn acc" id="ugo">${done ? x.repeatU : a ? x.contU : x.startU}</button>${wordListHtml(L, u, ok)}`;
     bub.hidden = false;
     const place = () => {   // below the stop when it fits (or has more room than above), otherwise above it
-      const pr = path.getBoundingClientRect(), br = btn.getBoundingClientRect(), vr = $("v-words").getBoundingClientRect();
+      const ul = bub.querySelector(".wlist ul"); ul.style.maxHeight = "";
+      const pr = path.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      const top0 = document.querySelector("header").getBoundingClientRect().bottom, bot0 = document.querySelector("nav").getBoundingClientRect().top;   // the visible strip between the bars
       const w = bub.offsetWidth, h = bub.offsetHeight + 24, cx = br.left + br.width/2 - pr.left, left = Math.max(0, Math.min(pr.width - w, cx - w/2));
-      const roomB = vr.bottom - 64 - br.bottom, roomA = br.top - vr.top, below = roomB >= h || roomB >= roomA;
+      const roomB = bot0 - br.bottom, roomA = br.top - top0, below = roomB >= h || roomB >= roomA, room = below ? roomB : roomA;
+      if (h > room && bub.querySelector(".wlist").open) ul.style.maxHeight = Math.max(120, ul.offsetHeight - (h - room)) + "px";   // an open list scrolls inside the card instead of running off screen
       bub.className = "pbub " + (below ? "down" : "up");
       bub.style.left = left + "px"; bub.style.setProperty("--ax", (cx - left) + "px");
       if (below) { bub.style.top = (br.bottom - pr.top + 18) + "px"; bub.style.bottom = ""; }
@@ -1014,7 +1018,7 @@ function renderWords(){
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
     <div class="qcard"><span class="cat">${it.dir?x.howSay(it.lang):x.meaning} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
-    `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=x.right;}else if(k===picked){c="bad";m=x.wrong;}}
+    `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
     ${picked!==null?`<button class="btn" id="wnext">${i<wr.items.length-1?x.next:x.result}</button>`:""}
     <button class="btn ghost" id="wquit">${x.quit}</button>`;
@@ -1053,10 +1057,12 @@ function renderWordsDone(){
   const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.dir?it.ask:it.opts[it.a])} = <button class="rsay" data-say="${esc(it.dir?it.opts[it.a]:it.ask)}" data-l="${it.lang}" dir="auto">${esc(it.dir?it.opts[it.a]:it.ask)}</button></span><em></em></div>`).join("");
   $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
     ${xpBox(wr)}
-    ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:`<p>${x.perfectRound}</p>`}
-    ${!wr.review || myWmiss().length ? `<button class="btn" id="wagain">${x.again}</button>` : ""}<button class="btn ghost" id="whome">${x.otherLevel}</button></div>`;
+    ${miss?"":`<p>${x.perfectRound}</p>`}
+    ${!wr.review || myWmiss().length ? `<button class="btn" id="wagain">${x.again}</button>` : ""}<button class="btn ghost" id="whome">${x.otherLevel}</button>
+    ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:""}</div>`;   // buttons first: a long list must not push them under the tab bar
   if (wr.due && !dueKeys(CL()).length && $("wagain")) $("wagain").remove();
   if ($("wagain")) $("wagain").onclick = wr.due ? startDue : wr.review ? startMissWords : () => startWords(); $("whome").onclick = () => { pathSel = null; renderWordsHome(); };
+  ($("wagain") || $("whome")).focus({preventScroll:true});   // Enter = next round; screen readers land on the result
   if (wr.unitDone) setTimeout(() => { const h = $("v-words").querySelector(".unitdone"); if (h) boom(h); }, 300);
 }
 
@@ -1198,7 +1204,7 @@ function renderMe(){
   $("v-me").innerHTML = `
     <div class="prof" ${meProfile&&meProfile.avatarUrl?"":'style="grid-template-columns:1fr"'}>${meProfile&&meProfile.avatarUrl?`<img src="${esc(meProfile.avatarUrl)}" alt="">`:""}<div><b>${esc((meProfile&&meProfile.name)||x.guest)}</b>
       <span style="font-size:13px;color:var(--mute)">${x.lvl(lv)} · ${x.toNext(b-S.xp)}</span><div class="bar"><i style="width:${(S.xp-a)/(b-a)*100}%"></i></div></div></div>
-    <div class="stats"><div><b>${S.xp}</b><span>${x.totalXp}</span></div><div><b>${S.streak}</b><span>${x.streakDays}</span></div><div><b>${S.stats.correct+S.stats.words}</b><span>${x.correctN}</span></div></div>
+    <div class="stats"><div><b>${S.xp}</b><span>${x.totalXp}</span></div><div><b>${S.streak}</b><span>${x.streakDays}</span></div><div><b>${S.stats.correct+S.stats.words}</b><span>${x.correctN}</span></div></div>${WEB && FB ? acctHtml(x) : ""}
     <h2 class="sec">${x.todayCh}</h2>${todaysCh.map(c=>task(x.ch[c.id], c.goal, c.v(t), c.xp, t.claimed.includes(c.id))).join("")}
     <h2 class="sec">${x.missions}</h2>${MS.map(m=>task(x.ms[m.id], m.goal, m.v(S), m.xp, !!S.done[m.id])).join("")}
     ${WEB ? "" : `<h2 class="sec">${x.board}</h2>
@@ -1206,7 +1212,7 @@ function renderMe(){
       ${rows || `<p class="note">${board==="friends"?x.noFriends:x.nobody}</p>`}
       <p class="note">${x.invite}</p>${readOnly?`<p class="note">${x.readOnly}</p>`:""}`
     : `<p class="note">${x.loginNote}</p>`}`}
-    ${WEB && FB ? acctHtml(x) : ""}<h2 class="sec">${x.settings}</h2>${sw("snd", x.sound)}${sw("vib", x.vibe)}<p class="note">${x.vibeNote}</p>${installHtml(x)}`;
+    <h2 class="sec">${x.settings}</h2>${sw("snd", x.sound)}${sw("vib", x.vibe)}<p class="note">${x.vibeNote}</p>${installHtml(x)}`;
   if ($("instb")) $("instb").onclick = async () => { installEv.prompt(); await installEv.userChoice.catch(()=>{}); installEv = null; renderMe(); };
   if ($("gin")) $("gin").onclick = fbSignIn;
   if ($("gout")) $("gout").onclick = () => firebase.auth().signOut();
@@ -1245,7 +1251,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t
 $("crsBtn").onclick = () => { if (B) openCourses("list"); };
 addEventListener("keydown", e=>{
   const v = ["quiz","words"].find(x=>!$("v-"+x).hidden);
-  if (v && /^[1-4]$/.test(e.key)) { const btn=$("v-"+v).querySelectorAll(".opt:not(:disabled)")[+e.key-1]; if(btn) btn.click(); }
+  if (v && /^[1-4a-d]$/i.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) { const btn=$("v-"+v).querySelectorAll(".opt:not(:disabled)")[("1234".indexOf(e.key)+1 || "abcd".indexOf(e.key.toLowerCase())+1)-1]; if(btn) btn.click(); }
   if (!$("v-feed").hidden && (e.key==="ArrowDown"||e.key==="ArrowUp")) { e.preventDefault(); const f=$("feed"); f.scrollBy({top:(e.key==="ArrowDown"?1:-1)*f.clientHeight,behavior:"smooth"}); }
 });
 
@@ -1269,7 +1275,7 @@ async function connect(){
 
 
 // ---------- Google sign-in (website build): Firebase Auth + one Firestore doc per user ----------
-const FB = null;   // firebaseConfig from the Firebase console; null hides the sign-in
+const FB = {apiKey:"AIzaSyCvnn_Lb-L7qiyh1X9a2diM78kIhlGOJ3Y", authDomain:"learnyourwords.firebaseapp.com", projectId:"learnyourwords", storageBucket:"learnyourwords.firebasestorage.app", messagingSenderId:"61422756236", appId:"1:61422756236:web:a83aa5102bf609bc4976a9"};   // public web config (not a secret); null hides the sign-in
 let fbUser = null, fbTimer = null;
 const fbLoad = () => window.firebase ? Promise.resolve() : ["app","auth","firestore"].reduce((p, m) => p.then(() => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`; s.onload = ok; s.onerror = no; document.head.appendChild(s); })), Promise.resolve());

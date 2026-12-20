@@ -11,7 +11,7 @@ const fam = B.vocab.es.A.filter(p => p[3]==='fam').map(p => `es|A|${p[0]}`);
     await p.addInitScript(keys => { if (!localStorage.tudtad2) localStorage.tudtad2 = JSON.stringify({courses:[{from:"hu",to:"es"}], course:0, wok:keys}); }, fam);
     await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
     await p.screenshot({path:`s-${scheme}-path.png`});
-    await p.click('.wlist summary'); await p.screenshot({path:`s-${scheme}-list.png`});
+    await p.click('.wlist summary'); await p.waitForTimeout(300); await p.screenshot({path:`s-${scheme}-list.png`});
     await p.click('#ugo'); await p.screenshot({path:`s-${scheme}-round.png`});
     let typedShot = false;
     for (let k=0;k<10;k++){
