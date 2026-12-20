@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const ctx = await b.newContext({viewport:{width:390,height:844}}); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8777/'); await p.waitForTimeout(1500);
-  await p.click('[data-from="hu"]'); await p.click('[data-to="it"]'); await p.waitForTimeout(300);
+  await p.click('#guest0'); await p.click('[data-from="hu"]'); await p.click('[data-to="it"]'); await p.waitForTimeout(300);
   console.log('path nodes', await p.$$eval('.pbtn', a=>a.length), '| head', await p.textContent('.phead'));
   await p.click('#ugo'); await p.click('#v-words .opt >> nth=0'); console.log('round ok', await p.isVisible('#wnext'));
   // second course, switch back and forth

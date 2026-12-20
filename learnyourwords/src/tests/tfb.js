@@ -2,13 +2,14 @@
 const {chromium} = require('playwright'), fs = require('fs'), http = require('http'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const page0 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('const WEB = false;', 'const WEB = true;').replace(/const FB = (null|\{[^;]*\});/, 'const FB = {apiKey:"x"};');
-const srv = http.createServer((q, r) => { if (q.url.startsWith('/index.html')) { r.setHeader('content-type','text/html'); return r.end(page0); }
+const srv = http.createServer((q, r) => { if (q.url.startsWith('/index.html') || q.url.split('?')[0] === '/') { r.setHeader('content-type','text/html'); return r.end(page0); }
   fs.readFile(path.join(ROOT, q.url.split('?')[0]), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.end(d); }); }).listen(8799);
 const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__writes = [];
   window.firebase = { apps: [], initializeApp(){ this.apps.push(1); },
     auth: Object.assign(() => ({ onAuthStateChanged(cb){ window.__cb = cb; if (window.__signed) setTimeout(()=>cb(window.__user), 0); },
+      signInWithCredential(c){ window.__cred = c; window.__signed = 1; setTimeout(()=>window.__cb(window.__user), 0); return Promise.resolve(); },
       signInWithPopup(){ window.__signed = 1; setTimeout(()=>window.__cb(window.__user), 0); return Promise.resolve(); }, signOut(){ window.__cb(null); return Promise.resolve(); } }),
-      { GoogleAuthProvider: function(){} }),
+      { GoogleAuthProvider: Object.assign(function(){}, { credential: (i, a) => ({accessToken: a}) }) }),
     firestore: () => ({ collection: () => ({ doc: id => ({
       get: async () => ({ exists: !!window.__store, data: () => window.__store }),
       set: async d => { window.__writes.push(d); window.__store = d; } }) }) }) };
@@ -36,6 +37,35 @@ const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__wri
   const st = await p.evaluate(() => JSON.parse(localStorage.getItem('tudtad2')));
   out.push('pulled xp: ' + st.xp + ' course: ' + st.courses[0].to + ' | hud: ' + await p.$eval('#crsBtn', e => e.textContent));
   if (st.xp !== 500 || st.courses[0].to !== 'de') errs.push('remote progress not pulled');
+  await p.close();
+  // 3) first open, no courses: welcome screen; signing in pulls the saved course and closes it
+  p = await run({j: JSON.stringify({...base, xp:300, courses:[{from:"hu",to:"fr"}]}), xp:300}, {courses:[], course:0}, false);
+  out.push('welcome: ' + await p.isVisible('#gin0') + ' guest: ' + await p.isVisible('#guest0'));
+  await p.click('#gin0'); await p.waitForTimeout(1500);
+  out.push('after sign-in welcome hidden: ' + await p.isHidden('#crs') + ' hud: ' + await p.$eval('#crsBtn', e => e.textContent));
+  if (!(await p.isHidden('#crs'))) errs.push('welcome screen stayed open');
+  await p.close();
+  // 4) guest: welcome -> language picker
+  p = await run(null, {courses:[], course:0}, false); await p.click('#guest0'); await p.waitForTimeout(200);
+  out.push('guest -> picker: ' + await p.isVisible('[data-from="hu"]')); if (!(await p.isVisible('[data-from="hu"]'))) errs.push('guest path broken'); await p.close();
+  // 5) home-screen app: tap goes to Google; coming back with #access_token signs in with it
+  p = await run(null, {...base, xp:5}, false);
+  await p.evaluate(() => { window.matchMedia = q => ({matches: /standalone/.test(q)}); });
+  await p.route('https://accounts.google.com/**', r => r.fulfill({body: 'google'}));
+  await p.click('nav button[data-t="me"]'); await Promise.all([p.waitForURL(/accounts\.google\.com/), p.click('#gin')]);
+  const u = new URL(p.url()); out.push('redirect: ' + u.searchParams.get('redirect_uri') + ' type ' + u.searchParams.get('response_type'));
+  if (u.searchParams.get('redirect_uri') !== 'http://localhost:8799/' || !u.searchParams.get('state')) errs.push('bad redirect');
+  const st5 = u.searchParams.get('state');
+  await p.goto('http://localhost:8799/#access_token=tok123&state=' + st5); await p.waitForTimeout(2500);
+  out.push('back: cred ' + await p.evaluate(() => window.__cred && window.__cred.accessToken) + ' hash cleared ' + await p.evaluate(() => !location.hash));
+  if ((await p.evaluate(() => window.__cred && window.__cred.accessToken)) !== 'tok123') errs.push('token not used');
+  // wrong state is refused
+  await p.evaluate(() => { window.__cred = null; window.alert = () => { window.__al = 1; }; });
+  await p.close();
+  p = await run(null, {...base}, false); await p.addInitScript(() => { window.alert = () => { window.__al = 1; }; });
+  await p.goto('http://localhost:8799/#access_token=evil&state=nope'); await p.waitForTimeout(2000);
+  if (await p.evaluate(() => window.__cred)) errs.push('accepted token with wrong state');
+  out.push('wrong state refused: ' + !(await p.evaluate(() => window.__cred)) + ' alerted: ' + await p.evaluate(() => !!window.__al));
   await p.close();
   console.log(out.join('\n')); console.log('errors', errs); await b.close(); srv.close();
 })();

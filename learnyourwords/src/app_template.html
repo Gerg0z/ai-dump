@@ -346,7 +346,7 @@ const TX = {
   noFriends:"Még nincs barátod a listán. A „Mindenki” fülön veheted fel azokat, akik már játszanak.",nobody:"Még senki nem gyűjtött pontot.",
   invite:"Barátot úgy hívhatsz meg, hogy megosztod velük az appot (Megosztás gomb fent) Szerkesztő joggal. Ha egyszer játszottak, a „Mindenki” fülön megjelennek, és párbajra is kihívhatod őket.",
   readOnly:"Ehhez az apphoz csak olvasási jogod van, ezért a pontjaid csak ezen az eszközön mentődnek. Kérj Szerkesztő jogot attól, aki megosztotta.",
-  acct:"Fiók",gIn:"Belépés Google-fiókkal",gOut:"Kijelentkezés",gNote:"Belépés után a haladásod, a kurzusaid és a beállításaid minden eszközödön megmaradnak.",gAs:e=>`Belépve: ${e}`,gFail:"A belépés nem sikerült. Próbáld újra.",loginNote:"A barátok, a párbaj és a ranglista claude.ai-bejelentkezéssel működik. A haladásod addig is ezen az eszközön mentődik.",
+  acct:"Fiók",goGuest:"Folytatás belépés nélkül",gIn:"Belépés Google-fiókkal",gOut:"Kijelentkezés",gNote:"Belépés után a haladásod, a kurzusaid és a beállításaid minden eszközödön megmaradnak.",gAs:e=>`Belépve: ${e}`,gFail:"A belépés nem sikerült. Próbáld újra.",loginNote:"A barátok, a párbaj és a ranglista claude.ai-bejelentkezéssel működik. A haladásod addig is ezen az eszközön mentődik.",
   settings:"Beállítások",sound:"Hangeffektek",vibe:"Rezgés",vibeNote:"A rezgés Androidon működik; iPhone-on a böngésző nem engedi.",
   chDone:n=>`Napi kihívás kész: +${n} XP`,msDone:n=>`Küldetés teljesítve: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"A kérdéseket nem sikerült betölteni. Töltsd újra az oldalt.",
   ch:{c5:"Válaszolj helyesen 5 kvízkérdésre",quiz:"Fejezd be a napi kvízt",perfect:"Legyen hibátlan a napi kvíz",voc10:"Találj el 10 szót",de:"Játssz egy német szókört",en:"Játssz egy angol szókört",hard:"Legalább 7 helyes egy C1 vagy C2 körben",feed:"Nézz meg 8 érdekességet",like:"Kedvelj 3 érdekességet",lang:"Kvízezz angolul vagy németül",duel:"Játssz le egy párbajt",cat:"Játssz 2 kategóriakört"},
@@ -379,7 +379,7 @@ const TX = {
   noFriends:"No friends on your list yet. Add people who already play from the “Everyone” tab.",nobody:"Nobody has scored yet.",
   invite:"Invite friends by sharing the app (Share button at the top) with Editor access. Once they've played, they appear under “Everyone” and you can challenge them to duels.",
   readOnly:"You only have view access to this app, so your points are saved on this device only. Ask whoever shared it for Editor access.",
-  acct:"Account",gIn:"Sign in with Google",gOut:"Sign out",gNote:"Once signed in, your progress, courses and settings are kept on all your devices.",gAs:e=>`Signed in: ${e}`,gFail:"Sign-in failed. Please try again.",loginNote:"Friends, duels and the leaderboard need a claude.ai sign-in. Your progress is saved on this device meanwhile.",
+  acct:"Account",goGuest:"Continue without signing in",gIn:"Sign in with Google",gOut:"Sign out",gNote:"Once signed in, your progress, courses and settings are kept on all your devices.",gAs:e=>`Signed in: ${e}`,gFail:"Sign-in failed. Please try again.",loginNote:"Friends, duels and the leaderboard need a claude.ai sign-in. Your progress is saved on this device meanwhile.",
   settings:"Settings",sound:"Sound effects",vibe:"Vibration",vibeNote:"Vibration works on Android; iPhone browsers don't allow it.",
   chDone:n=>`Daily challenge done: +${n} XP`,msDone:n=>`Mission complete: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Couldn't load the questions. Please reload the page.",
   ch:{c5:"Answer 5 quiz questions correctly",quiz:"Finish the daily quiz",perfect:"Get a perfect daily quiz",voc10:"Get 10 words right",de:"Play a German word round",en:"Play an English word round",hard:"Score 7+ in a C1 or C2 round",feed:"View 8 facts",like:"Like 3 facts",lang:"Quiz in English or German",duel:"Play a duel",cat:"Play 2 category rounds"},
@@ -412,7 +412,7 @@ const TX = {
   noFriends:"Noch keine Freunde auf deiner Liste. Füge Mitspieler im Tab „Alle“ hinzu.",nobody:"Noch hat niemand Punkte gesammelt.",
   invite:"Lade Freunde ein, indem du die App (Teilen-Knopf oben) mit Bearbeiterrechten teilst. Sobald sie gespielt haben, erscheinen sie unter „Alle“ und du kannst sie zum Duell fordern.",
   readOnly:"Du hast nur Leserechte für diese App, deine Punkte werden nur auf diesem Gerät gespeichert. Bitte um Bearbeiterrechte.",
-  acct:"Konto",gIn:"Mit Google anmelden",gOut:"Abmelden",gNote:"Nach der Anmeldung bleiben Fortschritt, Kurse und Einstellungen auf all deinen Geräten erhalten.",gAs:e=>`Angemeldet: ${e}`,gFail:"Anmeldung fehlgeschlagen. Bitte versuch es noch einmal.",loginNote:"Freunde, Duelle und die Rangliste brauchen eine claude.ai-Anmeldung. Bis dahin wird dein Fortschritt auf diesem Gerät gespeichert.",
+  acct:"Konto",goGuest:"Ohne Anmeldung weiter",gIn:"Mit Google anmelden",gOut:"Abmelden",gNote:"Nach der Anmeldung bleiben Fortschritt, Kurse und Einstellungen auf all deinen Geräten erhalten.",gAs:e=>`Angemeldet: ${e}`,gFail:"Anmeldung fehlgeschlagen. Bitte versuch es noch einmal.",loginNote:"Freunde, Duelle und die Rangliste brauchen eine claude.ai-Anmeldung. Bis dahin wird dein Fortschritt auf diesem Gerät gespeichert.",
   settings:"Einstellungen",sound:"Soundeffekte",vibe:"Vibration",vibeNote:"Vibration funktioniert auf Android; iPhone-Browser erlauben sie nicht.",
   chDone:n=>`Tages-Challenge geschafft: +${n} XP`,msDone:n=>`Mission erfüllt: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Die Fragen konnten nicht geladen werden. Bitte lade die Seite neu.",
   ch:{c5:"Beantworte 5 Quizfragen richtig",quiz:"Schließe das Tagesquiz ab",perfect:"Tagesquiz fehlerfrei",voc10:"10 Wörter richtig",de:"Spiele eine deutsche Wortrunde",en:"Spiele eine englische Wortrunde",hard:"Mind. 7 richtig in einer C1- oder C2-Runde",feed:"Sieh dir 8 Fakten an",like:"Like 3 Fakten",lang:"Quiz auf Englisch oder Deutsch",duel:"Spiele ein Duell",cat:"Spiele 2 Kategorierunden"},
@@ -863,7 +863,11 @@ function switchCourse(i){
 function openCourses(step, from){   // step: "list" | "from" | "to"
   const x = tx(), el = $("crs"); el.hidden = false;
   const close = S.courses.length ? `<button class="btn ghost" id="crsX">${x.close}</button>` : "";
-  if (step==="list") {
+  if (step==="start") {   // first open on the website: sign in first, so a returning user gets their courses back
+    el.innerHTML = `<div class="logo" style="text-align:center;font-size:28px;margin:8px 0 4px">learnyour<span>words</span></div>
+      <p class="note" style="text-align:center">${x.gNote}</p><button class="btn acc" id="gin0">${x.gIn}</button><button class="btn ghost" id="guest0">${x.goGuest}</button>`;
+    $("gin0").onclick = fbSignIn; $("guest0").onclick = () => openCourses("from");
+  } else if (step==="list") {
     el.innerHTML = `<h2 class="sec">${x.myCourses}</h2><div style="display:grid;gap:8px">${S.courses.map((c,i)=>`<button class="choice" data-ci="${i}" aria-pressed="${i===S.course}"><b>${esc(WL[c.to])}</b><span>${esc(FROM[c.from])} → ${esc(WL[c.to])}</span></button>`).join("")}</div>
       <button class="btn acc" id="crsNew">+ ${x.newCourse}</button>${close}`;
     el.querySelectorAll("[data-ci]").forEach(b => b.onclick = () => { el.hidden = true; switchCourse(+b.dataset.ci); });
@@ -1275,6 +1279,7 @@ async function connect(){
 
 
 // ---------- Google sign-in (website build): Firebase Auth + one Firestore doc per user ----------
+const GCID = "61422756236-606di3j5gv5hdrf1japnhco3qe7hg2hj.apps.googleusercontent.com";   // the Firebase project's Google web client (public)
 const FB = {apiKey:"AIzaSyCvnn_Lb-L7qiyh1X9a2diM78kIhlGOJ3Y", authDomain:"learnyourwords.firebaseapp.com", projectId:"learnyourwords", storageBucket:"learnyourwords.firebasestorage.app", messagingSenderId:"61422756236", appId:"1:61422756236:web:a83aa5102bf609bc4976a9"};   // public web config (not a secret); null hides the sign-in
 let fbUser = null, fbTimer = null;
 const fbLoad = () => window.firebase ? Promise.resolve() : ["app","auth","firestore"].reduce((p, m) => p.then(() => new Promise((ok, no) => {
@@ -1294,14 +1299,30 @@ async function fbInit(){
       const snap = await fbDoc().get().catch(() => null), r = snap && snap.exists ? snap.data() : null;
       if (r && (r.xp||0) > S.xp) { S = Object.assign(fresh(), JSON.parse(r.j)); norm(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch(_) {} loadSeen(); pruneMiss(); applyLang(); renderWordsHome(); renderFeed(); }
       else fbPush();
+      if ($("gin0")) S.courses.length ? ($("crs").hidden = true) : openCourses("from");
     }
     hud(); renderVisible();
   });
 }
 async function fbSignIn(){
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+    // home-screen app: iOS can't hand a popup's result back, so go to Google and come back here (fbReturn)
+    const st = Math.random().toString(36).slice(2); try { localStorage.setItem("lyw_st", st); } catch(_) {}
+    location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({client_id: GCID, redirect_uri: location.origin + location.pathname.replace(/index\.html$/, ""), response_type: "token", scope: "openid email profile", state: st, prompt: "select_account"});
+    return;
+  }
   try { localStorage.setItem("lyw_fb", "1"); await fbLoad(); await fbInit(); const p = new firebase.auth.GoogleAuthProvider();
     await firebase.auth().signInWithPopup(p).catch(e => e.code === "auth/popup-blocked" ? firebase.auth().signInWithRedirect(p) : Promise.reject(e)); }
   catch(e) { if (!fbUser) { try { localStorage.removeItem("lyw_fb"); } catch(_) {} } if (e && e.code !== "auth/popup-closed-by-user") alert(tx().gFail); }
+}
+async function fbReturn(){   // back from Google with #access_token=… (home-screen sign-in)
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!WEB || !FB || !(h.has("access_token") || h.has("error"))) return fbInit();
+  history.replaceState(null, "", location.pathname + location.search);
+  let st = null; try { st = localStorage.getItem("lyw_st"); localStorage.removeItem("lyw_st"); } catch(_) {}
+  if (h.has("error") || !st || h.get("state") !== st) { if (h.get("error") !== "access_denied") alert(tx().gFail); return fbInit(); }
+  try { localStorage.setItem("lyw_fb", "1"); await fbLoad(); await fbInit(); await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null, h.get("access_token"))); }
+  catch(e) { if (!fbUser) { try { localStorage.removeItem("lyw_fb"); } catch(_) {} } alert(tx().gFail); }
 }
 const acctHtml = x => `<h2 class="sec">${x.acct}</h2>${fbUser
   ? `<p class="note">${esc(x.gAs(fbUser.email || fbUser.displayName || ""))}</p><button class="btn ghost" id="gout">${x.gOut}</button>`
@@ -1316,8 +1337,8 @@ fetch("bank.json").then(r=>r.json()).then(b=>{
   loadSeen(); pruneMiss(); buildPools(); applyLang(); buildSlides();
   if (S.daily && S.daily.d !== TODAY) S.daily = null;
   renderHome(); renderWordsHome(); renderFeed(); save();
-  if (!S.courses.length) openCourses("from");
-  connect(); fbInit();
+  if (!S.courses.length) openCourses(WEB && FB ? "start" : "from");
+  connect(); fbReturn();
 }).catch(e=>{ console.error(e); $("v-quiz").innerHTML = `<p class="note">${tx().loadFail}</p>`; });
 }
 </script>
