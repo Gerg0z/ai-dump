@@ -1328,7 +1328,7 @@ async function connect(){
 
 
 // ---------- Google sign-in (website build): Firebase Auth + one Firestore doc per user ----------
-const FB = null;   // public web config (not a secret); null hides the sign-in
+const FB = {apiKey:"AIzaSyCvnn_Lb-L7qiyh1X9a2diM78kIhlGOJ3Y", authDomain:"learnyourwords.firebaseapp.com", projectId:"learnyourwords", storageBucket:"learnyourwords.firebasestorage.app", messagingSenderId:"61422756236", appId:"1:61422756236:web:a83aa5102bf609bc4976a9"};   // public web config (not a secret); null hides the sign-in
 let fbUser = null, fbTimer = null;
 const fbLoad = () => window.firebase ? Promise.resolve() : ["app","auth","firestore"].reduce((p, m) => p.then(() => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`; s.onload = ok; s.onerror = no; document.head.appendChild(s); })), Promise.resolve());
