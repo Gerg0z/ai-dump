@@ -450,7 +450,7 @@ function boardCal(f, w, h) {
    opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
 function makeDetector(opt) {
   const PW = 480, STABLE = 4, MINPX = 25;
-  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null;
+  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, onBoardDarts = [], warm = 0, warmNeed = 8, movedSince = false;
 
   function size(w, h) {
     PH = Math.round(PW * h / w); N = PW * PH;
@@ -476,7 +476,9 @@ function makeDetector(opt) {
     reset();
   }
   let blocked = false;
-  function reset() { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; }
+  // quick: the camera was steady already (a re-align, or the player asked for it), so a
+  // short wait is enough before taking the new reference
+  function reset(quick) { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; onBoardDarts = []; warm = 0; warmNeed = quick ? 2 : 8; }
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
@@ -638,16 +640,26 @@ function makeDetector(opt) {
       }
       tip = [tip[0] + ux2 * last - uy2 * lastLat, tip[1] + uy2 * last + ux2 * lastLat];
     }
-    lastBlob = {A, B, n:best.length};
+    // a point at the very edge of the picture is the camera settling, not a dart
+    if (tip[0] < PW * 0.03 || tip[1] < PH * 0.03 || tip[0] > PW * 0.97 || tip[1] > PH * 0.97) return null;
+    const ti = Math.round(tip[1]) * PW + Math.round(tip[0]);
+    lastBlob = {A, B, n:best.length, px:Int32Array.from(best), on:!!onBoard[ti]};
     return [(tip[0] + .5) / PW, (tip[1] + .5) / PH];
   }
   function step(src, crop) {
     if (!pc || !maskN) return;
     const g = grab(src, crop);
-    if (!ref) { ref = empty = prev = g; stable = 0; opt.status('Watching', 'ok'); return; }
+    // the first reference waits for a steady picture: right after the screen changes the
+    // camera may still be adjusting, or someone may still be in front of the board
+    if (!ref) {
+      if (prev && count(g, prev, null, true) <= Math.max(MINPX, maskN * 0.002)) warm++; else warm = 0;
+      prev = g;
+      if (warm >= warmNeed) { ref = empty = g; stable = 0; opt.status('Watching', 'ok'); }
+      return;
+    }
     const mv = count(g, prev, null, true);
     prev = g;
-    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; lastDart = null; opt.status('Movement…'); return; }
+    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; lastDart = null; movedSince = true; opt.status('Movement…'); return; }
     stable++;
     if (stable === STABLE) evaluate(g);
     // still blocked after ~1.5 s of no movement: that is the scene now (or the start
@@ -661,6 +673,24 @@ function makeDetector(opt) {
     else if (stable > STABLE && stable % 8 === 0 && !blocked) evaluate(g, true);
     else if (stable > STABLE && stable % 20 === 1) drift(g);
   }
+  function pulled(g) {
+    ref = g; empty = g; onBoardDarts = [];
+    opt.status('Darts pulled', 'ok'); opt.onTakeout();
+  }
+  // most of what changed now matches the empty board again
+  // (only where the last picture really differed from the empty board: a new thin dart
+  // is a small change too, but there the last picture was the empty board already)
+  function looksEmpty(g, part = 0.7) {
+    if (!empty || empty === ref) return false;
+    const T = opt.thr(), off = (g.mean || 0) - (empty.mean || 0), offR = (ref.mean || 0) - (empty.mean || 0);
+    let all = 0, n = 0, same = 0;
+    for (let i = 0; i < N; i++) if (bin[i]) {
+      all++;
+      if (Math.abs(ref[i] - empty[i] - offR) < T + 0.7 * empty.edge[i]) continue;
+      n++; if (Math.abs(g[i] - empty[i] - off) < T + 0.7 * empty.edge[i]) same++;
+    }
+    return n > MINPX && n > all * 0.5 && same > n * part;
+  }
   function evaluate(g, recheck) {
     blocked = false;
     const dRef = count(g, ref, bin), solid = count(g, ref, null, true);
@@ -668,9 +698,31 @@ function makeDetector(opt) {
     if (solid < (recheck ? MINPX * 1.5 : MINPX / 2)) { if (!recheck) opt.status('Watching', 'ok'); return; }
     // darts pulled: the board looks empty again, and most of what was there is gone
     // (a lone thin dart is a small change from the empty board too)
+    if (opt.boardEmpty()) onBoardDarts = [];
     const left = opt.boardEmpty() ? 0 : count(g, empty, null, true);
-    if (!opt.boardEmpty() && left < Math.max(MINPX * 2, maskN * 0.001) && left < 0.4 * count(ref, empty, null, true)) { ref = g; empty = g; opt.status(opt.boardEmpty() ? 'Watching' : 'Darts pulled', 'ok'); opt.onTakeout(); return; }
+    if (!opt.boardEmpty() && left < Math.max(MINPX * 2, maskN * 0.001) && left < 0.4 * count(ref, empty, null, true)) return pulled(g);
     blocked = dRef > maskN * 0.12;
+    // darts pulled, judged by the darts themselves: where each one was, the picture has changed
+    // back (this works even when the empty-board picture is out of date, e.g. the camera moved)
+    // (only darts in the board count, and a hand must have come by since the last one)
+    // (and the change is mostly where those darts were: a new dart changes a fresh place)
+    if (!blocked && movedSince && !opt.boardEmpty() && onBoardDarts.length && onBoardDarts.every(px => {
+      let c = 0; for (const j of px) if (bin[j]) c++;
+      return c > px.length * 0.35;
+    })) {
+      const foot = new Uint8Array(N);
+      for (const px of onBoardDarts) for (const j of px) {
+        const x = j % PW, y = (j / PW) | 0;
+        for (let yy = Math.max(0, y - 3); yy <= Math.min(PH - 1, y + 3); yy++) for (let xx = Math.max(0, x - 3); xx <= Math.min(PW - 1, x + 3); xx++) foot[yy * PW + xx] = 1;
+      }
+      let all = 0, inF = 0;
+      for (let i = 0; i < N; i++) if (bin[i]) { all++; if (foot[i]) inF++; }
+      let fp = 0; for (const px of onBoardDarts) fp += px.length;
+      if (inF > all * 0.6 || (all < fp * 3 && looksEmpty(g, 0.6))) return pulled(g);
+    }
+    // the turn was moved on by hand while darts were still in the board, and now they are
+    // pulled: the change brings back the empty board, so it is not a new dart
+    if (!blocked && opt.boardEmpty() && looksEmpty(g)) { ref = g; empty = g; opt.status('Darts pulled', 'ok'); return; }
     if (blocked) { opt.status('Something is in front of the board', 'warn'); return; }
     // change that sits mostly on the board's wires and edges is the camera shifting a
     // little (focus, a nudge), not a dart: a dart also covers flat areas
@@ -693,7 +745,7 @@ function makeDetector(opt) {
       const inside = p => along(p) > -0.35 && along(p) < 1.35;
       if (Math.max(off(lastBlob.A), off(lastBlob.B)) < 4 + n * 0.08 && inside(lastBlob.A) && inside(lastBlob.B) && lastBlob.n < pn * 0.6) { opt.status('Watching', 'ok'); return; }
     }
-    if (t) { opt.onDart(t[0], t[1]); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; }
+    if (t) { opt.onDart(t[0], t[1]); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; if (lastBlob && lastBlob.on) onBoardDarts.push(lastBlob.px); movedSince = false; }
     else opt.status('Watching', 'ok');
   }
   function drift(g) {

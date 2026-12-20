@@ -120,8 +120,10 @@ const SAY = {
   over: who => HU() ? `Vége, ${who} nyert` : `Game over. ${who} wins`,
   throws: who => HU() ? `${who} dob` : `${who} to throw`,
   // "Anna, you require 141. Treble 20, treble 19, double 12"
+  // only when the score can be finished this turn; otherwise just who throws next
   require(who, left, dout) {
     const co = left <= 170 ? checkout(left, 3) : null;
+    if (!co && !(dout === false && left <= 180)) return who ? SAY.throws(who) : '';
     const head = HU() ? `${who ? who + ', ' : ''}${left} kell` : `${who ? who + ', you' : 'You'} require ${left}`;
     return head + (co ? '. ' + co.map(dartWord).join(', ') : '');
   },
@@ -226,7 +228,7 @@ vid.addEventListener('resize', () => {
 function refind(n = 0) {
   if (screen === 'cal') return;              // the calibration screen keeps searching by itself
   if (manual) { status('Screen turned: check the calibration', 'warn'); return; }
-  if (findOnce(true)) { rebuild(); D.reset(); status('Board found again', 'ok'); }
+  if (findOnce(true)) { rebuild(true); status('Board found again', 'ok'); }
   else if (n < 12) turnT = setTimeout(() => refind(n + 1), 500);
   else status('Board not found: tap Calibrate', 'warn');
 }
@@ -337,31 +339,76 @@ function gameFind() {
   lastGameFind = Date.now();
   if (findOnce(true) && maskAt) {
     const [x, y] = centre();
-    if (Math.hypot(x - maskAt[0], y - maskAt[1]) > 0.01) { rebuild(); status('Camera moved: re-aligned', 'ok'); }
+    if (Math.hypot(x - maskAt[0], y - maskAt[1]) > 0.01) { rebuild(true); status('Camera moved: re-aligned', 'ok'); }
   }
 }
-function rebuild() { D.buildMask(); maskAt = centre(); saveCal(); }
+function rebuild(quick) { D.buildMask(); if (quick) D.reset(true); maskAt = centre(); saveCal(); }
 
-// what to tell the player, from where and how big the board is in the square
+// what to tell the player, from where and how big the board is in the square;
+// the fourth item is a short line to say out loud (English, Hungarian)
+const HOW_BIG = 0.39;   // the double ring's radius, as part of the square, that we aim for
+// rough phone distance from the board, from how big the board looks: a typical main camera
+// sees about 55° across the short side, and the square is that side divided by the zoom
+const camDist = (r, z) => 16.3 * z / Math.max(r, 0.05);   // cm, to the board's face
+const cm = v => Math.max(5, Math.round(v / 5) * 5);
 function guidance() {
   if (!Cam.src) return ['Start the camera so it can find your board.', ''];
   if (manual) return ['Adjusting by hand: drag the four dots onto the outer edge of the double ring.', 'ok'];
-  if (!look) return ['Board not found. Point the camera at the board and fill the square.', 'warn'];
+  if (!look) return ['Board not found. Point the camera at the board and fill the square.', 'warn', '',
+    ['Point the camera at the board', 'Fordítsd a kamerát a tábla felé']];
   const [cx, cy] = centre(), dx = cx - 0.5, dy = cy - 0.5, T = 0.07;
   if (Math.abs(dx) > T || Math.abs(dy) > T) {
-    const way = [Math.abs(dx) > T ? (dx < 0 ? 'left' : 'right') : '', Math.abs(dy) > T ? (dy < 0 ? 'up' : 'down') : ''].filter(Boolean).join(' and ');
-    return [`Turn the camera ${way} until the bullseye sits in the middle circle.`, 'warn', 'move'];
+    const h = Math.abs(dx) > T ? (dx < 0 ? 'left' : 'right') : '', v = Math.abs(dy) > T ? (dy < 0 ? 'up' : 'down') : '';
+    const HU_W = {left:'balra', right:'jobbra', up:'feljebb', down:'lejjebb'};
+    const way = [h, v].filter(Boolean).join(' and '), wayHu = [h, v].filter(Boolean).map(w => HU_W[w]).join(' és ');
+    return [`Turn the camera ${way} until the bullseye sits in the middle circle.`, 'warn', 'move',
+      [`Centre the board. Turn the camera a little ${way}`, `Tedd középre a táblát. Fordítsd a kamerát kicsit ${wayHu}`]];
   }
-  if (look.cut > 0.02) return ['Part of the board is outside the square. Move the phone back or zoom out so the whole double ring is in view.', 'warn'];
+  const z = CFG.zoom || 1, dist = camDist(look.r, z), want = camDist(HOW_BIG, z);
+  if (look.cut > 0.02) {
+    const zz = Math.max(1, z * Math.min(1, HOW_BIG / Math.max(look.r, 0.3)) - 0.2);
+    const zoomTip = z > 1.05 ? ` or zoom out to ${zz.toFixed(1)}×` : '';
+    return [`Part of the board is outside the square. Move the phone about ${cm(Math.max(10, want - dist))} cm back${zoomTip} so the whole double ring is in view.`, 'warn', '',
+      [`Part of the board is cut off. Move back about ${cm(Math.max(10, want - dist))} centimetres${z > 1.05 ? ', or zoom out' : ''}`,
+       `A tábla egy része kilóg. Menj hátrébb kb. ${cm(Math.max(10, want - dist))} centit${z > 1.05 ? ', vagy zoomolj ki' : ''}`]];
+  }
   // best spot: to the left of the board, 30–55° to the side, so the thrower (right-handed) never blocks it
   if (look.squash != null) {
-    if (look.ratio < 0.4 || look.squash < 0.45) return ['Too far to the side. Move the phone a little more in front of the board.', 'warn', 'right'];
-    if (look.side < 0.95) return ['The camera is on the right. Mount it on the left side of the board instead.', 'warn', 'left'];
-    if (look.side < 1.05 || look.squash > 0.95) return ['You are filming from the front. Move the phone to the left of the board, about 40° to the side, so you won\'t block it when you throw.', 'warn', 'left'];
-  } else if (look.ratio < 0.5) return ['The angle is too steep. Move the camera more in front of the board.', 'warn'];
-  if (look.r < 0.3) return ['Move closer or zoom in so the board fills the square.', 'warn'];
-  if (look.r > 0.48) return ['Too close: move back or zoom out so the whole board fits.', 'warn'];
-  return [look.squash != null ? 'Camera is on the left and the board is locked. Tap Play.' : 'Board found. Tap Play.', 'ok'];
+    if (look.ratio < 0.4 || look.squash < 0.45) return ['Too far to the side. Move the phone a little more in front of the board.', 'warn', 'right',
+      ['Too far to the side. Move the phone a bit to the right, more in front of the board', 'Túl oldalt vagy. Vidd a telefont kicsit jobbra, jobban a tábla elé']];
+    if (look.side < 0.95) return ['The camera is on the right. Mount it on the left side of the board instead.', 'warn', 'left',
+      ['The camera is on the right. Put it on the left side of the board', 'A kamera jobb oldalt van. Tedd a tábla bal oldalára']];
+    if (look.side < 1.05 || look.squash > 0.95) return ['You are filming from the front. Move the phone to the left of the board, about 40° to the side, so you won\'t block it when you throw.', 'warn', 'left',
+      ['You are in front of the board. Move the phone to the left, about 40 degrees to the side', 'Szemből veszed a táblát. Vidd a telefont balra, kb. 40 fokkal oldalra']];
+  } else if (look.ratio < 0.5) return ['The angle is too steep. Move the camera more in front of the board.', 'warn', '',
+    ['The angle is too steep. Move the camera more in front of the board', 'Túl meredek a szög. Vidd a kamerát jobban a tábla elé']];
+  if (look.r < 0.3) {
+    const move = cm(dist - want), zz = Math.min(3, z * HOW_BIG / look.r);
+    const zoomTip = zz > z + 0.15 && z < 2.95 ? `, or zoom in to ${zz.toFixed(1)}×` : '';
+    return [`The board is too small. Move the phone about ${move} cm closer${zoomTip}.`, 'warn', '',
+      [`Too far. Move about ${move} centimetres closer${zoomTip ? ', or zoom in' : ''}`, `Túl messze van. Menj közelebb kb. ${move} centit${zoomTip ? ', vagy zoomolj be' : ''}`]];
+  }
+  if (look.r > 0.48) {
+    const move = cm(want - dist), zz = Math.max(1, z * HOW_BIG / look.r);
+    const zoomTip = z > 1.05 ? `, or zoom out to ${zz.toFixed(1)}×` : '';
+    return [`Too close. Move the phone about ${move} cm back${zoomTip} so the whole board fits.`, 'warn', '',
+      [`Too close. Move back about ${move} centimetres${zoomTip ? ', or zoom out' : ''}`, `Túl közel van. Menj hátrébb kb. ${move} centit${zoomTip ? ', vagy zoomolj ki' : ''}`]];
+  }
+  return [look.squash != null ? 'Camera is on the left and the board is locked. Tap Play.' : 'Board found. Tap Play.', 'ok', '',
+    ['Perfect. The board is locked, tap Play', 'Tökéletes. A tábla rögzítve, mehet a játék']];
+}
+// say the calibration tip out loud once it has held for a moment, and not too often
+let tipSaid = '', tipSeen = '', tipSince = 0, tipAt = -1e9;
+function sayTip(g) {
+  const line = g[3] ? g[3][HU() ? 1 : 0] : '', now = performance.now();
+  if (!line) { tipSeen = ''; return; }
+  const key = line.replace(/\d+/g, '#');     // the same tip with a new number is the same tip
+  if (key !== tipSeen) { tipSeen = key; tipSince = now; return; }
+  if (now - tipSince < 1500) return;
+  const again = key === tipSaid.replace(/\d+/g, '#');
+  if (now - tipAt < (again ? 9000 : 3500)) return;
+  if (again && g[1] === 'ok') return;          // "perfect" once is enough
+  tipSaid = line; tipAt = now; speak(line);
 }
 const ICON = {
   warn:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg>',
@@ -371,7 +418,8 @@ const ICON = {
   move:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>',
 };
 function calBanner() {
-  const [t, k, ic] = guidance();
+  const gd = guidance(), [t, k, ic] = gd;
+  if (screen === 'cal') sayTip(gd);
   $('calmsg').textContent = t;
   $('calbanner').className = 'banner ' + k;
   $('calicon').innerHTML = ICON[ic || k] || ICON.warn;
@@ -738,7 +786,7 @@ $('next').addEventListener('click', () => { if (G.over != null || G.leg != null)
 $('nl').addEventListener('click', nextLeg);
 $('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, cam:G.cam}); render(); });
 $('ohome').addEventListener('click', () => show('home'));
-$('emptyb').addEventListener('click', () => { D.reset(); status('Empty board captured', 'ok'); });
+$('emptyb').addEventListener('click', () => { D.reset(true); status('Empty board captured', 'ok'); });
 
 // settings
 $('voice').addEventListener('change', () => { CFG.voice = $('voice').checked; saveCfg(); if (CFG.voice) speak(SAY.total(100)); });

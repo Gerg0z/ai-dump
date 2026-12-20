@@ -134,7 +134,7 @@ const MODES = {
       return {say:e.bust ? 'Bust' : t === 180 ? 'One hundred and eighty' : String(t)};
     },
     newLeg(G) { G.st.p.forEach(p => { p.score = G.st.start; p.last = null; }); },
-    next: G => `${G.names[G.cur]}, you require ${G.st.p[G.cur].score}`,
+    next: G => { const l = G.st.p[G.cur].score; return l <= 170 && checkout(l, 3) ? `${G.names[G.cur]}, you require ${l}` : `${G.names[G.cur]} to throw`; },
     board: (G, pv) => G.st.p.map((p, i) => card(G, i, i === G.cur && G.over == null ? pv.left : p.score,
       `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score), G.st.legsTo > 1 ? `Legs ${p.legs}` : '')).join(''),
     hint: (G, pv) => !pv.done ? coHint(pv.left, 3 - G.turn.length) : '',

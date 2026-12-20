@@ -68,7 +68,8 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
     if(DC.calOk()){const Hc=homog(CAL_B,DC.cal()),ps=cameraPose(Hc);const pr=ps.proj(0,0,ps.front*100),t=tf(0,0,100),t0=tf(0,0);const pr2=ps.proj(100,0,ps.front*100),t2=tf(100,0,100);
      res.push('POSE f '+ps.f.toFixed(2)+' true '+(C.f/720).toFixed(2)+' front '+ps.front+' proj '+pr.map(v=>(v*720).toFixed(0))+' true '+[(t[0]-280).toFixed(0),t[1].toFixed(0)]+' base '+[(t0[0]-280).toFixed(0),t0[1].toFixed(0)]+' | '+pr2.map(v=>(v*720).toFixed(0))+' vs '+[(t2[0]-280).toFixed(0),t2[1].toFixed(0)]);}
     document.getElementById('calplay').click();DC.newGame({mode:'x01',opts:{start:'701',out:'single',legs:'1'},names:['A','B'],cam:true});
-    for(let k=0;k<8;k++){frame([]);DC.step();}
+    // a second or so of quiet board before the first dart, as when a game starts
+    for(let k=0;k<14;k++){frame([]);DC.step();}
     let sok=0,stot=0,sfalse=0;const bad=[];
     for(let turn=0;turn<4;turn++){const darts=[];
       for(let k=0;k<3;k++){
