@@ -115,7 +115,7 @@ function rndFinish(range) {
 
 const MODES = {
   x01: {
-    name:'X01', group:'main', min:1, max:4,
+    name:'X01', group:'main', min:1, max:4, bot:true,
     desc:'301, 501 or 701. Count down to exactly zero.',
     opts:[
       {id:'start', label:'Start score', ch:[['301','301'],['501','501'],['701','701']], def:'501'},
@@ -241,6 +241,83 @@ const MODES = {
     result: G => `Reached ${G.st.top}`,
   },
 
+  bobs: {
+    name:'Bob’s 27', group:'training', min:1, max:4,
+    desc:'Three darts at each double, D1 to D20 and then the bull. You start on 27: every hit adds the double, three misses take it away. Drop to zero and you are out.',
+    opts:[],
+    title: () => 'Bob’s 27',
+    init: (o, names) => ({p:names.map(() => ({pts:27, out:0, hits:0}))}),
+    tgt: r => r > 20 ? 'Bull' : 'D' + r,
+    preview(G, d) {
+      const t = this.tgt(G.round), v = VAL(t), hits = d.filter(x => x.l === t).length;
+      return {hits, add:hits * v, miss:v, done:d.length >= 3};
+    },
+    commit(G, d) {
+      const p = G.st.p[G.cur], e = this.preview(G, d);
+      p.pts += e.hits ? e.add : -e.miss; p.hits += e.hits;
+      if (p.pts <= 0) { p.out = G.round; return {say:'Out'}; }
+      return {say:`${p.pts} points`};
+    },
+    out: (G, i) => G.st.p[i].out > 0,
+    roundEnd(G) {
+      if (G.round <= 21 && G.st.p.some(p => !p.out)) return null;
+      return best(G.st.p.map(p => p.out ? p.out - 1000 : p.pts));
+    },
+    board(G, pv) { return G.st.p.map((p, i) => card(G, i, p.out ? 'Out' : p.pts + (i === G.cur && G.over == null ? pv.add : 0),
+      p.out ? `Out on ${this.tgt(p.out)}` : `${p.hits} double${p.hits === 1 ? '' : 's'} hit`)).join(''); },
+    hint(G) { const t = this.tgt(G.round); return G.round > 21 ? '' : `Aim at ${t}. A hit is +${VAL(t)}, three misses −${VAL(t)}`; },
+    result(G) { return G.st.p.map((p, i) => `${G.names[i]}: ${p.out ? 'out on ' + this.tgt(p.out) : p.pts + ' points'}`).join(' · '); },
+  },
+
+  hiscore: {
+    name:'High score', group:'training', min:1, max:4,
+    desc:'Score as much as you can in a set number of turns. Good for grooving the treble 20.',
+    opts:[{id:'rounds', label:'Turns', ch:[['5','5'],['8','8'],['10','10']], def:'8'}],
+    title: () => 'High score',
+    init: (o, names) => ({rounds:+o.rounds, p:names.map(() => ({pts:0, n:0}))}),
+    preview: (G, d) => ({add:sumV(d), done:d.length >= 3}),
+    commit(G, d) { const p = G.st.p[G.cur], t = sumV(d); p.pts += t; p.n++; return {say:`${t} scored`}; },
+    roundEnd: G => G.round > G.st.rounds ? best(G.st.p.map(p => p.pts)) : null,
+    board: (G, pv) => G.st.p.map((p, i) => card(G, i, p.pts + (i === G.cur && G.over == null ? pv.add : 0),
+      `Turn ${Math.min(G.round, G.st.rounds)} of ${G.st.rounds}${p.n ? ` · ${(p.pts / p.n).toFixed(1)} a turn` : ''}`)).join(''),
+    hint: () => '',
+    result: G => G.st.p.map((p, i) => `${G.names[i]}: ${p.pts}`).join(' · '),
+  },
+
+  killer: {
+    name:'Killer', group:'party', min:2, max:4,
+    desc:'Everyone gets a number. Hit your own to become a killer, then hit the others’ numbers to take their lives. Last one standing wins.',
+    opts:[{id:'hit', label:'What counts', ch:[['double','Doubles only'],['any','Any part of the number']], def:'double'},
+      {id:'lives', label:'Lives', ch:[['3','3'],['5','5']], def:'3'}],
+    title: () => 'Killer',
+    init(o, names) {
+      const pool = Array.from({length:20}, (_, i) => i + 1);
+      return {any:o.hit === 'any', p:names.map(() => ({n:pool.splice(Math.floor(Math.random() * pool.length), 1)[0], lives:+o.lives, k:false}))};
+    },
+    preview(G, d) {
+      const ps = JSON.parse(JSON.stringify(G.st.p)), me = ps[G.cur], ev = [];
+      let win = false, at = -1;
+      d.forEach((x, i) => {
+        if (win || !x.m || !(G.st.any || x.m === 2)) return;
+        if (x.n === me.n) { if (!me.k) { me.k = true; ev.push(`${G.names[G.cur]} is a killer`); } return; }
+        const j = ps.findIndex((q, j) => j !== G.cur && q.lives > 0 && q.n === x.n);
+        if (!me.k || j < 0) return;
+        ps[j].lives--;
+        ev.push(ps[j].lives ? `${G.names[j]} loses a life` : `${G.names[j]} is out`);
+        if (ps.every((q, j) => j === G.cur || q.lives <= 0)) { win = true; at = i; }
+      });
+      return {ps, ev, win, at, done:win || d.length >= 3};
+    },
+    commit(G, d) { const e = this.preview(G, d); G.st.p = e.ps; return e.win ? {winner:G.cur} : {say:e.ev.join('. ')}; },
+    out: (G, i) => G.st.p[i].lives <= 0,
+    board: (G, pv) => pv.ps.map((p, i) => card(G, i, p.lives > 0 ? p.lives : 'Out', `${G.st.any ? 'Number ' : 'Double '}${p.n}${p.lives > 0 ? ' · lives left' : ''}`, p.k && p.lives > 0 ? 'Killer' : '')).join(''),
+    hint(G, pv) {
+      const me = pv.ps[G.cur], a = n => (G.st.any ? '' : 'D') + n;
+      return me.k ? 'Go for ' + pv.ps.filter((q, j) => j !== G.cur && q.lives > 0).map(q => a(q.n)).join(', ') : `Hit ${a(me.n)} to become a killer`;
+    },
+    result: G => G.st.p.map((p, i) => `${G.names[i]}: ${p.lives > 0 ? p.lives + (p.lives > 1 ? ' lives' : ' life') + ' left' : 'out'}`).join(' · '),
+  },
+
   shanghai: {
     name:'Shanghai', group:'party', min:1, max:4,
     desc:'Round 1 only 1s score, round 2 only 2s, and so on. A single, double and treble of the number in one turn wins on the spot.',
@@ -289,6 +366,6 @@ const MODES = {
 const GROUPS = {
   x01: {name:'X01', modes:['x01']},
   cricket: {name:'Cricket', modes:['cricket']},
-  training: {name:'Training', modes:['ckt', 'atw', 'c121']},
-  party: {name:'Party games', modes:['shanghai', 'halveit']},
+  training: {name:'Training', modes:['ckt', 'bobs', 'atw', 'c121', 'hiscore']},
+  party: {name:'Party games', modes:['killer', 'shanghai', 'halveit']},
 };

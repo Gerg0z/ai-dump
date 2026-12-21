@@ -1,0 +1,123 @@
+/* Darts cam — statistics and the computer opponent.
+   Every finished turn is one record in G.log:
+   {p: player index, d: [[n, m, x, y]…]} (x, y in mm from the bullseye, only for camera darts)
+   and for X01 also {s: score before, r: points taken, c: darts counted, w: leg won, b: bust}. */
+
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const oneDart = left => left === 50 || (left <= 40 && left > 1 && left % 2 === 0);
+
+// everything about one player over a list of games ({mode, names, bot, start, dout, over, log, t})
+function playerStats(name, list) {
+  const S = {games:0, wins:0, versus:0, x01:0, pts:0, darts:0, f9p:0, f9d:0, att:0, hit:0, hi:0, legs:0, t180:0, t140:0, t100:0,
+    top:0, dbl:{}, seg:{}, xy:[], thrown:0, trend:[]};
+  for (const g of list) {
+    const me = g.names.findIndex((n, i) => i !== g.bot && sameName(n, name));
+    if (me < 0 || !(g.log || []).some(v => v.p === me)) continue;
+    S.games++;
+    if (g.names.length > 1 && g.over != null) { S.versus++; if (g.over === me) S.wins++; }
+    let vis = 0, gp = 0, gd = 0;
+    for (const v of g.log) {
+      if (v.p === me) {
+        for (const [n, m, x, y] of v.d) {
+          const k = lab(n, m);
+          S.seg[k] = (S.seg[k] || 0) + 1; S.thrown++;
+          if (x != null) S.xy.push([x, y]);
+        }
+        if (v.s != null) {
+          vis++; gp += v.r; gd += v.c;
+          if (vis <= 3) { S.f9p += v.r; S.f9d += v.c; }
+          if (v.r > S.top) S.top = v.r;
+          if (v.r === 180) S.t180++; else if (v.r >= 140) S.t140++; else if (v.r >= 100) S.t100++;
+          if (v.w) { S.legs++; S.hi = Math.max(S.hi, v.r); }
+          if (g.dout) {
+            let left = v.s;
+            for (const [n, m] of v.d) {
+              if (oneDart(left)) {
+                const k = left === 50 ? 'Bull' : 'D' + left / 2, q = S.dbl[k] = S.dbl[k] || {att:0, hit:0};
+                S.att++; q.att++;
+                if (m === 2 && n * m === left) { S.hit++; q.hit++; }
+              }
+              left -= n * m;
+              if (left < 2) break;
+            }
+          }
+        }
+      }
+      if (v.w) vis = 0;      // a leg was won, by anyone: the next leg starts
+    }
+    if (gd) { S.x01++; S.pts += gp; S.darts += gd; S.trend.push({t:g.t, avg:gp / gd * 3}); }
+  }
+  S.trend.sort((a, b) => a.t - b.t);
+  return S;
+}
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+
+/* ---------- drawings ---------- */
+function boardHeat(S) {
+  const max = Math.max(1, ...Object.entries(S.seg).filter(([k]) => k !== 'Miss').map(([, v]) => v));
+  const P = (r, a) => { a = a * Math.PI / 180; return (r * Math.sin(a)).toFixed(1) + ' ' + (-r * Math.cos(a)).toFixed(1); };
+  const heat = k => { const v = S.seg[k] || 0; return v ? (0.12 + 0.88 * Math.sqrt(v / max)).toFixed(2) : 0; };
+  const cell = (k, d) => `<g data-k="${k}"><path d="${d}" fill="#1b1f26"/><path d="${d}" fill="#3d9bff" fill-opacity="${heat(k)}"/></g>`;
+  let s = '';
+  ORD.forEach((n, i) => {
+    const a = i * 18 - 9, b = a + 18;
+    const wedge = (r1, r2) => `M${P(r1, a)}L${P(r2, a)}A${r2} ${r2} 0 0 1 ${P(r2, b)}L${P(r1, b)}A${r1} ${r1} 0 0 0 ${P(r1, a)}Z`;
+    s += cell(String(n), wedge(16, 98) + wedge(108, 160)) + cell('T' + n, wedge(98, 108)) + cell('D' + n, wedge(160, 170));
+    const [x, y] = P(184, i * 18).split(' ');
+    s += `<text x="${x}" y="${y}" class="bn">${n}</text>`;
+  });
+  const disc = (k, r) => `<g data-k="${k}"><circle r="${r}" fill="#1b1f26"/><circle r="${r}" fill="#3d9bff" fill-opacity="${heat(k)}"/></g>`;
+  s += disc('25', 16) + disc('Bull', 6.4);
+  s += S.xy.slice(-300).filter(([x, y]) => Math.hypot(x, y) < 196).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" class="hitdot"/>`).join('');
+  return `<svg viewBox="-198 -198 396 396" id="heat" role="img" aria-label="Where your darts land, darker to brighter blue for more hits">${s}</svg>`;
+}
+function trendLine(tr) {
+  const T = tr.slice(-20), W = 340, H = 130, L = 30, R = 34, top = 14, bot = 112;
+  let lo = Math.min(...T.map(p => p.avg)), hi = Math.max(...T.map(p => p.avg));
+  lo = Math.max(0, Math.floor((lo - 4) / 10) * 10); hi = Math.ceil((hi + 4) / 10) * 10;
+  const X = i => L + (W - L - R) * i / (T.length - 1), Y = v => bot - (bot - top) * (v - lo) / (hi - lo);
+  const grid = [lo, (lo + hi) / 2, hi].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${L - 6}" y="${Y(v) + 3.5}" text-anchor="end">${v}</text>`).join('');
+  const last = T[T.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" id="trend" role="img" aria-label="Three-dart average per game, latest ${last.avg.toFixed(1)}">${grid}` +
+    `<path d="M${T.map((p, i) => X(i).toFixed(1) + ' ' + Y(p.avg).toFixed(1)).join('L')}" fill="none" stroke="#3d9bff" stroke-width="2" stroke-linejoin="round"/>` +
+    T.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.avg)}" r="4" fill="#3d9bff" stroke="#14171c" stroke-width="2"/><rect data-i="${i}" x="${X(i) - (W - L - R) / (T.length - 1) / 2}" y="0" width="${(W - L - R) / (T.length - 1)}" height="${H}" fill="transparent"/>`).join('') +
+    `<text x="${W - R + 7}" y="${Y(last.avg) + 4}" class="lastv">${last.avg.toFixed(1)}</text></svg>`;
+}
+function statsHTML(S) {
+  if (!S.games) return '<p class="empty">Nothing here for this period yet. Finish a game and your numbers show up.</p>';
+  const tile = (l, v, sub) => `<div class="tile"><span>${l}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  let h = '<div class="tiles">';
+  if (S.x01) h += tile('3-dart average', avg3(S.pts, S.darts), `${S.x01} X01 game${S.x01 > 1 ? 's' : ''}`) + tile('First 9 average', avg3(S.f9p, S.f9d)) +
+    tile('Checkout', pct(S.hit, S.att), `${S.hit} of ${S.att} darts at a double`) + tile('Best finish', S.hi || '–', `${S.legs} leg${S.legs === 1 ? '' : 's'} won`);
+  h += tile('Games won', S.versus ? pct(S.wins, S.versus) : '–', `${S.wins} of ${S.versus}`) + tile('Darts thrown', S.thrown);
+  if (S.x01) h += tile('Best turn', S.top) + tile('180 · 140+ · 100+', `${S.t180} · ${S.t140} · ${S.t100}`);
+  h += '</div>';
+  if (S.trend.length > 1) h += `<div class="panel"><h3>Average per game</h3>${trendLine(S.trend)}<p class="read" id="trendread">Tap a point to see the game. Oldest on the left.</p></div>`;
+  h += `<div class="panel"><h3>Where your darts land</h3>${boardHeat(S)}<p class="read" id="heatread">Brighter means more hits${S.xy.length ? '; the dots are darts seen by the camera' : ''}. Tap a bed for its count.</p></div>`;
+  const D = Object.entries(S.dbl).sort((a, b) => b[1].att - a[1].att);
+  if (D.length) h += `<div class="panel"><h3>Your doubles</h3><table class="dtab"><thead><tr><th>Double</th><th>Hit</th><th>Darts</th><th>Rate</th><th></th></tr></thead><tbody>` +
+    D.map(([k, q]) => `<tr><th>${k}</th><td>${q.hit}</td><td>${q.att}</td><td>${pct(q.hit, q.att)}</td><td class="bar1"><i style="width:${q.hit / q.att * 100}%"></i></td></tr>`).join('') + '</tbody></table></div>';
+  return h;
+}
+// the table shown when a game ends
+function gameSummary(g) {
+  const ss = g.names.map((n, i) => playerStats(n, [Object.assign({}, g, {bot:-1, names:g.names.map((x, j) => j === i ? n : '\u0000' + j)})]));
+  const row = (l, f) => `<tr><th>${l}</th>${ss.map(s => `<td>${f(s)}</td>`).join('')}</tr>`;
+  return `<table class="sumtab"><thead><tr><th></th>${g.names.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>` +
+    row('Average', s => avg3(s.pts, s.darts)) + row('First 9', s => avg3(s.f9p, s.f9d)) + row('Checkout', s => s.att ? `${s.hit}/${s.att}` : '–') +
+    row('Best finish', s => s.hi || '–') + row('Best turn', s => s.top) + row('100+', s => s.t100 + s.t140 + s.t180) + '</tbody></table>';
+}
+
+/* ---------- the computer opponent ---------- */
+// how far its darts stray (mm, standard deviation) from where it aims
+const BOTS = {easy:26, medium:18.5, hard:13, pro:9.5};
+function botDart(left, k, dout, level, rnd = Math.random) {
+  const a = aimPlan(left, k, dout)[0], l = a ? a.l : left > 60 ? 'T20' : '1';
+  let x = 0, y = 0;
+  if (l !== 'Bull' && l !== '25') {
+    const n = +l.replace(/\D/g, ''), r = l[0] === 'T' ? 103 : l[0] === 'D' ? 166 : 134, t = ORD.indexOf(n) * Math.PI / 10;
+    x = r * Math.sin(t); y = -r * Math.cos(t);
+  } else if (l === '25') x = 11;
+  const g = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()) * BOTS[level];
+  return scoreAt(x + g(), y + g());
+}

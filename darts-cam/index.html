@@ -48,7 +48,7 @@ button.ghost{background:none;border-color:transparent;color:var(--mute)}
 #top .sp{flex:1}
 #top .ib{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border-color:var(--line)}
 #top .ib svg{width:20px;height:20px}
-#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
   background:rgba(20,23,28,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line2);border-radius:22px;padding:6px;z-index:3;box-shadow:var(--sh)}
 #tabs button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--mute);min-height:52px;padding:4px;border-radius:16px}
 #tabs button svg{width:22px;height:22px}
@@ -204,8 +204,8 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 .guide .setup-tip svg{width:140px;height:110px}
 
 /* segmented control */
-.seg{display:flex;gap:4px;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none}
-.seg button{flex:1;min-height:38px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:14px;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1 0 auto;min-height:38px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:14px;white-space:nowrap}
 .seg button.on{background:var(--card3);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .seg+select,select.segd{display:none}
 
@@ -271,6 +271,32 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   .card{max-height:96dvh}
 }
 
+/* statistics */
+.stbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;margin-bottom:14px;align-items:end}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;align-content:start}
+.tile span{color:var(--mute);font-size:13px}
+.tile b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.tile small{color:var(--mute);font-size:12px}
+.read{margin:4px 0 12px;color:var(--mute);font-size:14px;text-align:center;min-height:1.5em}
+#heat{width:100%;max-width:420px;justify-self:center;display:block;cursor:pointer}
+#heat path,#heat g>circle{stroke:#0a0c0f;stroke-width:1.2}
+#heat .bn{fill:var(--mute);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+#heat .hitdot{fill:#fff;fill-opacity:.8;pointer-events:none}
+#heat .pick path,#heat .pick circle{stroke:#fff;stroke-width:2}
+#trend{width:100%;display:block}
+#trend text{fill:var(--mute);font-size:10px}
+#trend .lastv{fill:var(--ink);font-size:12px;font-weight:700}
+.dtab,.sumtab{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 12px}
+.dtab th,.dtab td,.sumtab th,.sumtab td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.dtab tr>:first-child,.sumtab tr>:first-child{text-align:left}
+.dtab thead th,.sumtab th{color:var(--mute);font-weight:500;font-size:13px}
+.dtab tbody th{font-weight:700}
+.dtab thead th:last-child{text-align:left}
+.dtab .bar1{width:34%}.bar1 i{display:block;height:8px;background:var(--blue);border-radius:0 4px 4px 0}
+#osum{width:100%}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}#stbody{display:block}}
+
 /* toast */
 #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;font-weight:900;font-size:clamp(54px,16vw,110px);letter-spacing:-.05em;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.6)}
 #toast.go{animation:toast 1.4s cubic-bezier(.2,1.4,.4,1) both}
@@ -300,7 +326,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <button type="button" class="mc x01" data-group="x01"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><b>X01</b><span>301 · 501 · 701 — count down to exactly zero</span></button>
     <button type="button" class="mc cri" data-group="cricket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><b>Cricket</b><span>Close 15–20 and the bull first</span></button>
     <button type="button" class="mc trn" data-group="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><b>Training</b><span>Checkouts · Around the World · 121</span></button>
-    <button type="button" class="mc par" data-group="party"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.8 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.9 3.3 1.5-6.4-4.9-4.3 6.5-.6z"/></svg><b>Party</b><span>Shanghai · Halve-It</span></button>
+    <button type="button" class="mc par" data-group="party"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.8 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.9 3.3 1.5-6.4-4.9-4.3 6.5-.6z"/></svg><b>Party</b><span>Killer · Shanghai · Halve-It</span></button>
   </div>
   <p class="eyebrow">Set up</p>
   <div class="list">
@@ -383,6 +409,17 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   <p style="text-align:center"><button type="button" class="ghost" id="histclear">Clear finished games</button></p>
 </section>
 
+<!-- STATS -->
+<section id="s-stats" class="screen wrap" hidden>
+  <h2 class="pagehead">Statistics</h2>
+  <div class="stbar" id="stbar">
+    <label for="stwho">Player<select id="stwho"></select></label>
+    <label for="stper">Games<select id="stper"><option value="all">All</option><option value="30">30 days</option><option value="10">Last 10</option></select></label>
+  </div>
+  <div id="stbody"></div>
+  <p style="text-align:center"><button type="button" class="ghost" id="streset">Reset statistics</button></p>
+</section>
+
 <!-- SETTINGS -->
 <section id="s-set" class="screen wrap" hidden>
   <h2 class="pagehead">Settings</h2>
@@ -391,11 +428,11 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <label class="chk" for="voice"><input id="voice" type="checkbox">Caller: announce the score and the checkout</label>
     <label for="lang">Caller language<select id="lang"><option value="en">English</option><option value="hu">Magyar</option></select></label>
     <h3 style="margin-top:14px">Your own lines</h3>
-    <p class="hint">Said instead of the usual call. Leave empty for the default. Use {name} for the player and {score} for the points; put several lines between | and one is picked at random.</p>
+    <p class="note" style="text-align:left;margin:4px 0">Said instead of the usual call. Leave empty for the default. Use {name} for the player and {score} for the points; put several lines between | and one is picked at random.</p>
     <label for="line-checkout">Checkout<input id="line-checkout" class="line" data-k="checkout" type="text" placeholder="Game shot! {name} wins" maxlength="200"></label>
     <label for="line-bust">Bust<input id="line-bust" class="line" data-k="bust" type="text" placeholder="Bust. No score" maxlength="200"></label>
     <label for="line-t180">180<input id="line-t180" class="line" data-k="t180" type="text" placeholder="One hundred and eighty!" maxlength="200"></label>
-    <button class="btn ghost" id="linetest" type="button">Hear my lines</button>
+    <button id="linetest" type="button">Hear my lines</button>
   </div>
   <div class="panel">
     <h3>Camera</h3>
@@ -446,6 +483,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   <ul>
     <li>Start with an empty board (or tap “Board is empty now”). After each throw the score appears when the dart stops moving.</li>
     <li>Pull your darts: the turn passes to the next player by itself.</li>
+    <li>Playing the computer: pull your darts and it throws by itself, then it is your turn again.</li>
     <li>Tap a dart’s score to fix it, or use “+ Dart” for one the camera missed. Everything also works without the camera.</li>
     <li>If darts are often misread, open Settings: change the sensitivity, say which end of the dart is the tip in your view, and turn on the red view to see what the camera picks up.</li>
   </ul>
@@ -455,6 +493,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 <nav id="tabs" aria-label="Main">
   <button type="button" data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Play</button>
   <button type="button" data-go="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>My games</button>
+  <button type="button" data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Stats</button>
   <button type="button" data-go="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
 </nav>
 
@@ -465,6 +504,8 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <label for="sumode" id="sumodew">Game<select id="sumode"></select></label>
     <p id="sudesc"></p>
     <div class="g2" id="suopts"></div>
+    <label for="subot" id="subotw">Computer opponent<select id="subot"><option value="">Off</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="pro">Pro</option></select></label>
+    <p id="subotn" hidden></p>
     <label for="np" id="npw">Players<select id="np"></select></label>
     <div class="names">
       <label for="p1">Player 1<input id="p1" type="text" maxlength="20" autocomplete="off"></label>
@@ -505,7 +546,8 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   <div class="card win"><div class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div>
     <h2 id="ot"></h2>
     <p id="os"></p>
-    <div class="btns"><button id="rematch" type="button" class="pri">Play again</button><button id="ohome" type="button">Home</button></div>
+    <div id="osum"></div>
+    <div class="btns"><button id="rematch" type="button" class="pri">Play again</button><button id="ostats" type="button">Stats</button><button id="ohome" type="button">Home</button></div>
   </div>
 </div>
 
@@ -513,6 +555,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 <video id="vid" playsinline muted autoplay style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1"></video>
 <script src="js/vision.js"></script>
 <script src="js/modes.js"></script>
+<script src="js/stats.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

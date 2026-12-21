@@ -33,11 +33,24 @@ function saveG() {
   if (i >= 0) games[i] = G; else games.unshift(G);
   games = games.slice(0, 40);
   SV('games', games);
+  keepStats();
+}
+// finished games are kept apart in a small form for the statistics, so clearing the list
+// of games does not lose them
+let arch = LS('stats') || [];
+const slim = g => ({id:g.id, t:g.updated || g.created, mode:g.mode, dout:!!g.st.dout, names:g.names, bot:g.bot, over:g.over, log:g.log || []});
+function keepStats() {
+  const i = arch.findIndex(a => a.id === G.id);
+  if (G.over == null) { if (i < 0) return; arch.splice(i, 1); }   // the last dart was undone
+  else if (!(G.log || []).length) return;
+  else if (i < 0) arch.push(slim(G)); else arch[i] = slim(G);
+  arch = arch.slice(-400);
+  SV('stats', arch);
 }
 const push = () => { U.push(JSON.stringify(G)); if (U.length > 200) U.shift(); };
 
 function newGame(p) {
-  G = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode:p.mode, opts:p.opts, names:p.names, cam:p.cam,
+  G = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode:p.mode, opts:p.opts, names:p.names, cam:p.cam, bot:p.bot == null ? -1 : p.bot, lvl:p.lvl || '', log:[],
     st:MODES[p.mode].init(p.opts, p.names), cur:0, starter:0, round:1, turn:[], over:null, leg:null, msg:'', created:Date.now()};
   U = [];
   D.reset();
@@ -67,7 +80,19 @@ function addDart(n, m, extra) {
   if (e.win || (e.done && !G.cam)) endTurn(); else { saveG(); render(); }
 }
 
+function logTurn() {
+  const e = pv(), ds = e.win ? G.turn.slice(0, e.at + 1) : G.turn;
+  const v = {p:G.cur, d:ds.map(d => d.x == null ? [d.n, d.m] : [d.n, d.m, d.x, d.y])};
+  if (G.mode === 'x01') {
+    v.s = G.st.p[G.cur].score; v.r = e.bust ? 0 : v.s - e.left; v.c = e.win ? e.at + 1 : Math.max(3, ds.length);
+    if (e.win) v.w = 1; if (e.bust) v.b = 1;
+  }
+  (G.log = G.log || []).push(v);
+}
+const isBot = () => !!G && G.bot === G.cur && G.over == null && G.leg == null;
+
 function endTurn() {
+  logTurn();
   const md = M(), who = G.names[G.cur], fs = sumV(G.turn), r = md.commit(G, G.turn) || {};
   G.turn = [];
   const called = G.called; G.called = false;
@@ -75,8 +100,9 @@ function endTurn() {
   if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(fin || SAY.win(who)); }
   else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(fin || SAY.leg(who)); }
   else {
-    G.cur = (G.cur + 1) % G.names.length;
-    if (G.cur === G.starter) G.round++;
+    // on to the next player who is still in the game
+    let left = G.names.length;
+    do { G.cur = (G.cur + 1) % G.names.length; if (G.cur === G.starter) G.round++; } while (--left && md.out && md.out(G, G.cur));
     const w = md.roundEnd ? md.roundEnd(G) : null;
     if (w != null) { G.over = w; speak(w < 0 ? SAY.draw() : SAY.over(G.names[w])); }
     else {
@@ -102,6 +128,8 @@ function nextLeg() {
 function undo() {
   if (!U.length) return;
   G = JSON.parse(U.pop());
+  // the computer's darts are taken back together with your last one
+  while (isBot() && U.length) G = JSON.parse(U.pop());
   saveG(); render();
 }
 
@@ -133,7 +161,8 @@ const SAY = {
     if (!HU() || !t) return t;
     return t.replace(/^Bust$/, 'Besokallt').replace(/^(\d+) points$/, '$1 pont').replace(/^Next (bull|\d+)$/, 'Következő: $1')
       .replace('Checked out. ', 'Kiszállt! ').replace('Missed. ', 'Nem sikerült. ').replace(/Next,? (target )?/, 'Következő cél: ')
-      .replace('Out of darts. ', 'Elfogyott a 9 nyíl. ').replace(/^(\d+) left$/, 'Még $1').replace(/^(\d+) scored$/, '$1 pont').replace(/^Halved$/, 'Felezve');
+      .replace('Out of darts. ', 'Elfogyott a 9 nyíl. ').replace(/^(\d+) left$/, 'Még $1').replace(/^(\d+) scored$/, '$1 pont').replace(/^Halved$/, 'Felezve')
+      .replace(/^Out$/, 'Kiesett').replace(/ is a killer/g, ' gyilkos lett').replace(/ loses a life/g, ' veszít egy életet').replace(/ is out/g, ' kiesett');
   },
 };
 // the player's own lines for a few moments; empty means the usual call
@@ -279,12 +308,13 @@ const D = makeDetector({
     };
   },
   onDart(x, y) {
+    if (isBot()) return;
     const [bx, by] = ap(Hi2b, x, y), [n, m] = scoreAt(bx, by);
     status('Dart: ' + lab(n, m), 'ok');
-    addDart(n, m, {ix:x, iy:y});
+    addDart(n, m, {ix:x, iy:y, x:Math.round(bx), y:Math.round(by)});
   },
-  onTakeout() { if (G && G.turn.length && G.over == null && G.leg == null) endTurn(); },
-  boardEmpty: () => !G || !G.turn.length,
+  onTakeout() { if (G && !isBot() && G.turn.length && G.over == null && G.leg == null) endTurn(); },
+  boardEmpty: () => !G || !G.turn.length || isBot(),
   status,
 });
 const detecting = () => Cam.src && screen === 'game' && G && G.cam && calOk && $('pick').hidden;
@@ -571,11 +601,11 @@ view.addEventListener('pointercancel', endDrag);
 
 /* ---------- screens ---------- */
 let screen = 'home';
-const SCREENS = ['home', 'cal', 'game', 'hist', 'set', 'guide'];
+const SCREENS = ['home', 'cal', 'game', 'hist', 'stats', 'set', 'guide'];
 function show(s) {
   screen = s;
   SCREENS.forEach(x => { $('s-' + x).hidden = x !== s; });
-  const tabbed = ['home', 'hist', 'set', 'guide'].includes(s);
+  const tabbed = ['home', 'hist', 'stats', 'set', 'guide'].includes(s);
   $('tabs').hidden = !tabbed;
   $('top').hidden = !tabbed;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === s));
@@ -583,6 +613,7 @@ function show(s) {
   if (s === 'game') { $('gameview').appendChild(view); rebuild(); if (G && G.cam) Cam.start(); }
   if (s === 'home') renderHome();
   if (s === 'hist') renderHist();
+  if (s === 'stats') renderStats();
   if (s === 'set') renderSet();
   if (s === 'game') render();
   window.scrollTo(0, 0);
@@ -613,6 +644,45 @@ function renderHist() {
   $('histclear').hidden = !games.length;
 }
 
+// statistics: finished games from the archive, and the ones still being played
+let trendNow = [];
+function renderStats() {
+  const all = arch.filter(a => !games.some(g => g.id === a.id)).concat(games.filter(g => (g.log || []).length).map(slim)).sort((a, b) => a.t - b.t);
+  const count = {}, shownAs = {};
+  all.forEach(g => g.names.forEach((n, i) => { if (i === g.bot) return; const k = n.trim().toLowerCase(), c = g.log.filter(v => v.p === i).length; if (c) { count[k] = (count[k] || 0) + c; shownAs[k] = n; } }));
+  const ps = Object.keys(count).sort((a, b) => count[b] - count[a]);
+  $('stbar').hidden = $('streset').hidden = !ps.length;
+  if (!ps.length) { $('stbody').innerHTML = '<p class="empty">Play a game and your average, checkout rate and a map of your darts show up here.</p>'; return; }
+  const cur = ps.includes(CFG.stWho) ? CFG.stWho : ps[0];
+  $('stwho').innerHTML = ps.map(k => `<option value="${esc(k)}">${esc(shownAs[k])}</option>`).join('');
+  $('stwho').value = cur;
+  $('stper').value = CFG.stPer || 'all'; segify($('stper'));
+  const mine = all.filter(g => g.names.some((n, i) => i !== g.bot && sameName(n, cur))), per = $('stper').value;
+  const S = playerStats(cur, per === 'all' ? mine : per === '10' ? mine.slice(-10) : mine.filter(g => Date.now() - g.t < 30 * 864e5));
+  trendNow = S.trend.slice(-20);
+  $('stbody').innerHTML = statsHTML(S);
+  const heat = $('heat');
+  if (heat) heat.addEventListener('click', e => {
+    const c = e.target.closest('[data-k]'); if (!c) return;
+    const k = c.dataset.k, n = S.seg[k] || 0;
+    heat.querySelectorAll('.pick').forEach(x => x.classList.remove('pick')); c.classList.add('pick');
+    $('heatread').textContent = `${words(k).replace(/^./, x => x.toUpperCase())}: ${n} of ${S.thrown} darts (${pct(n, S.thrown)})`;
+  });
+  const tr = $('trend');
+  if (tr) ['pointermove', 'click'].forEach(ev => tr.addEventListener(ev, e => {
+    const q = trendNow[e.target.dataset && e.target.dataset.i]; if (!q) return;
+    $('trendread').textContent = `${new Date(q.t).toLocaleDateString()}: average ${q.avg.toFixed(1)}`;
+  }));
+}
+$('stwho').addEventListener('change', () => { CFG.stWho = $('stwho').value; saveCfg(); renderStats(); });
+$('stper').addEventListener('change', () => { CFG.stPer = $('stper').value; saveCfg(); renderStats(); });
+$('streset').addEventListener('click', () => {
+  const b = $('streset');
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again: deletes everyone’s statistics'; return; }
+  delete b.dataset.sure; b.textContent = 'Reset statistics';
+  arch = []; SV('stats', arch); games.forEach(g => { g.log = []; }); SV('games', games); renderStats();
+});
+
 function renderSet() {
   $('voice').checked = CFG.voice;
   $('lang').value = CFG.lang; segify($('lang'));
@@ -641,18 +711,18 @@ function render() {
       return `<button type="button" class="chip empty" data-i="${i}" disabled aria-label="Dart ${i + 1}: not thrown">·</button>`;
     }
     const bust = e.bust && i >= e.at;
-    return `<button type="button" class="chip${bust ? ' bust' : ''}" data-i="${i}" aria-label="Dart ${i + 1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
+    return `<button type="button" class="chip${bust ? ' bust' : ''}" data-i="${i}" aria-label="Dart ${i + 1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${isBot() ? 'computer' : d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
   }).join('');
   $('tt').textContent = sumV(G.turn);
-  const live = G.over == null && G.leg == null;
-  const hint = live ? (e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
+  const live = G.over == null && G.leg == null, bot = isBot();
+  const hint = bot ? 'The computer is throwing. Leave the board empty.' : live ? (e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
   const co = hint && hint.startsWith('Checkout: ') ? hint.slice(10).split(' · ') : null;
   $('hint').innerHTML = co ? '<span class="lb">Checkout</span>' + co.map(c => `<span class="co">${esc(c)}</span>`).join('') : esc(hint);
   $('hint').hidden = !hint;
   $('msg').textContent = G.msg || '';
   $('undo').disabled = !U.length; $('wu').disabled = !U.length;
-  $('add').disabled = e.done || !live;
-  $('next').disabled = !live;
+  $('add').disabled = e.done || !live || bot;
+  $('next').disabled = !live || bot;
   $('gamecam').hidden = !G.cam;
   $('calwarn').hidden = !G.cam || calOk;
   paintCam();
@@ -663,9 +733,23 @@ function render() {
   }
   $('overov').hidden = G.over == null;
   if (G.over != null) {
-    $('ot').textContent = G.over < 0 ? 'It’s a draw!' : G.names.length > 1 ? `${G.names[G.over]} wins!` : 'Well done!';
+    $('ot').textContent = G.over < 0 ? 'It’s a draw!' : G.names.length > 1 ? `${G.names[G.over]} wins!` : G.mode === 'bobs' && G.st.p[0].out ? 'Out!' : 'Well done!';
     $('os').textContent = md.result(G);
+    $('osum').innerHTML = G.mode === 'x01' ? gameSummary(slim(G)) : '';
   }
+  botTick();
+}
+// the computer throws by itself, one dart at a time
+let botT = 0;
+function botTick() {
+  clearTimeout(botT);
+  if (!isBot()) return;
+  botT = setTimeout(() => {
+    if (!isBot() || screen !== 'game') return;
+    if (pv().done) { endTurn(); return; }
+    const [n, m] = botDart(pv().left, 3 - G.turn.length, G.st.dout, G.lvl);
+    addDart(n, m);
+  }, G.turn.length ? 1000 : 1700);
 }
 
 /* ---------- dart picker ---------- */
@@ -690,7 +774,9 @@ $('pick').addEventListener('click', e => {
   $('pick').hidden = true;
   if (pickIdx < G.turn.length) {
     push();
-    Object.assign(G.turn[pickIdx], {n, m, v:n * m, l:lab(n, m)});
+    const old = G.turn[pickIdx];
+    if (old.n !== n || old.m !== m) old.x = old.y = null;    // the place was wrong too
+    Object.assign(old, {n, m, v:n * m, l:lab(n, m)});
     const e2 = pv();
     G.msg = e2.bust ? 'Bust!' : '';
     if (e2.win) { G.turn = G.turn.slice(0, e2.at + 1); endTurn(); } else { saveG(); render(); }
@@ -716,9 +802,18 @@ function paintSetup() {
   $('sudesc').textContent = md.desc;
   $('suopts').innerHTML = md.opts.map(o => `<label for="o-${o.id}">${esc(o.label)}<select id="o-${o.id}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('');
   md.opts.forEach(o => { $('o-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; segify($('o-' + o.id)); });
-  const opts = []; for (let n = md.min; n <= md.max; n++) opts.push(`<option>${n}</option>`);
+  $('subotw').hidden = !md.bot;
+  $('subot').value = CFG.last.bot || ''; segify($('subot'));
+  paintPlayers();
+}
+function paintPlayers() {
+  const lv = {easy:30, medium:43, hard:60, pro:78}[$('subot').value];
+  $('subotn').hidden = $('subotw').hidden || !lv;
+  $('subotn').textContent = `Averages about ${lv} a turn.`;
+  const md = MODES[$('sumode').value], max = md.bot && $('subot').value ? md.max - 1 : md.max;
+  const opts = []; for (let n = md.min; n <= max; n++) opts.push(`<option>${n}</option>`);
   $('np').innerHTML = opts.join('');
-  $('np').value = String(Math.min(md.max, Math.max(md.min, CFG.players)));
+  $('np').value = String(Math.min(max, Math.max(md.min, CFG.players)));
   $('npw').hidden = md.max === 1;
   segify($('np'));
   [1, 2, 3, 4].forEach(i => { $('p' + i).value = CFG.names[i - 1]; });
@@ -726,7 +821,8 @@ function paintSetup() {
 }
 function showNames() { const n = +$('np').value; [1, 2, 3, 4].forEach(i => { $('p' + i).parentNode.hidden = i > n; }); }
 $('sumode').addEventListener('change', paintSetup);
-$('np').addEventListener('change', showNames);
+$('np').addEventListener('change', () => { if (MODES[$('sumode').value].max > 1) CFG.players = +$('np').value; showNames(); });
+$('subot').addEventListener('change', () => { if ($('subot').value) CFG.players = 1; paintPlayers(); });
 $('sux').addEventListener('click', () => { $('setup').hidden = true; });
 $('suform').addEventListener('submit', e => {
   e.preventDefault();
@@ -736,9 +832,12 @@ $('suform').addEventListener('submit', e => {
   names.forEach((nm, i) => { CFG.names[i] = nm; });
   CFG.last[suGroup] = mode; CFG.last.cam = $('sucam').checked; CFG.players = Math.max(CFG.players, 1);
   if (md.max > 1) CFG.players = n;
+  const lvl = md.bot ? $('subot').value : '';
+  if (md.bot) CFG.last.bot = lvl;
+  if (lvl) names.push('Computer');
   saveCfg();
   $('setup').hidden = true;
-  pending = {mode, opts, names, cam:$('sucam').checked};
+  pending = {mode, opts, names, cam:$('sucam').checked, bot:lvl ? names.length - 1 : -1, lvl};
   if (pending.cam) { calReturn = 'new'; show('cal'); }
   else { newGame(pending); pending = null; show('game'); }
 });
@@ -786,13 +885,14 @@ $('calhelp').addEventListener('click', () => show('guide'));
 // game screen
 $('gback').addEventListener('click', () => show('home'));
 $('grecal').addEventListener('click', () => { calReturn = 'game'; show('cal'); });
-$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) openPick(+b.dataset.i); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && !isBot()) openPick(+b.dataset.i); });
 $('add').addEventListener('click', () => openPick(G.turn.length));
 $('undo').addEventListener('click', undo);
 $('wu').addEventListener('click', undo);
 $('next').addEventListener('click', () => { if (G.over != null || G.leg != null) return; push(); endTurn(); });
 $('nl').addEventListener('click', nextLeg);
-$('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, cam:G.cam}); render(); });
+$('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, cam:G.cam, bot:G.bot, lvl:G.lvl}); render(); });
+$('ostats').addEventListener('click', () => show('stats'));
 $('ohome').addEventListener('click', () => show('home'));
 $('emptyb').addEventListener('click', () => { D.reset(true); status('Empty board captured', 'ok'); });
 
@@ -822,7 +922,7 @@ if (!TEST) { loop(); finder(); }
 if (TEST) window.__dc = {
   use, show, findOnce, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
-  guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
+  addDart, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   state: () => G, cal: () => cal, calOk: () => calOk,
 };

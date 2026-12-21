@@ -57,3 +57,10 @@ One camera can't always see the point of the dart, so darts on or near a wire ar
 sometimes given the neighbouring segment: check the score and tap to fix it. Steady,
 even light helps most. In **Settings** you can change the sensitivity, tell it which
 end of the dart is the tip in your view, and show what the camera picks up in red.
+
+## Statistics, computer opponent and practice games
+
+- `js/stats.js` works out averages, first 9, checkout rate, hits per double, the dart map and the trend from the
+  turn log each game keeps (`G.log`). Finished games are also stored apart (`dcam-stats`, up to 400).
+- X01 can be played against the computer (four levels, about 30, 43, 60 and 78 a turn).
+- More games: Bob's 27, High score and Killer.
