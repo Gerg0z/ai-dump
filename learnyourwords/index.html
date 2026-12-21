@@ -1327,6 +1327,7 @@ $("crsBtn").onclick = () => { if (B) openCourses("list"); };
 addEventListener("keydown", e=>{
   const v = ["quiz","words"].find(x=>!$("v-"+x).hidden);
   if (v && /^[1-4a-d]$/i.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) { const btn=$("v-"+v).querySelectorAll(".opt:not(:disabled)")[("1234".indexOf(e.key)+1 || "abcd".indexOf(e.key.toLowerCase())+1)-1]; if(btn) btn.click(); }
+  if (e.key==="Escape" && $("pbub") && !$("pbub").hidden && !$("v-words").hidden) $("v-words").click();   // Esc closes the topic card
   if (!$("v-feed").hidden && (e.key==="ArrowDown"||e.key==="ArrowUp")) { e.preventDefault(); const f=$("feed"); f.scrollBy({top:(e.key==="ArrowDown"?1:-1)*f.clientHeight,behavior:"smooth"}); }
 });
 

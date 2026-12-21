@@ -29,6 +29,9 @@ const { chromium } = require('playwright');
   out.push('after reload: ' + await nav()); if (!/Szavak/.test(await nav())) errs.push('setting not saved');
   await p.click('nav button[data-t="me"]'); await p.selectOption('#uisel', 'de'); await p.waitForTimeout(300);
   out.push('after DE: ' + await nav());
+  await p.click('nav button[data-t="words"]'); await p.waitForTimeout(300); if (await p.$eval('#pbub', e => e.hidden)) { await p.click('.pbtn.cur', {force:true}); await p.waitForTimeout(200); }
+  const op = await p.$eval('#pbub', e => !e.hidden); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  if (!op || await p.$eval('#pbub', e => !e.hidden)) errs.push('Esc did not close the topic card (open=' + op + ')');
   const s = await p.evaluate(() => JSON.parse(localStorage.getItem('tudtad2')));
   if (s.ui !== 'de' || s.lang !== 'hu') errs.push('ui/lang mixed up: ' + s.ui + '/' + s.lang);
   console.log(out.join('\n')); console.log('errors', errs); await b.close();
