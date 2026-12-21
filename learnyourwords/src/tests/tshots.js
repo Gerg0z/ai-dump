@@ -12,6 +12,7 @@ const fam = B.vocab.es.A.filter(p => p[3]==='fam').map(p => `es|A|${p[0]}`);
     await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
     await p.screenshot({path:`s-${scheme}-path.png`});
     await p.click('.wlist summary'); await p.waitForTimeout(300); await p.screenshot({path:`s-${scheme}-list.png`});
+    if (await p.evaluate(() => document.querySelector('#pbub').getBoundingClientRect().top < document.querySelector('header').getBoundingClientRect().bottom)) errs.push('open word list pushes the card under the header');
     await p.click('#ugo'); await p.screenshot({path:`s-${scheme}-round.png`});
     let typedShot = false;
     for (let k=0;k<10;k++){

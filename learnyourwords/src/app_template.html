@@ -138,6 +138,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .mt[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}.mt:disabled{border-color:var(--ok);background:var(--okbg);opacity:.45;cursor:default}.mt.bad{animation:shake .3s}
 .frz{margin-top:8px}.frz small{display:block;font-weight:500;font-size:13px;color:var(--mute)}.frz span{min-width:0;flex:1}.frz b{white-space:nowrap;margin-left:12px;flex:none}
 @media (prefers-reduced-motion:reduce){.mt.bad{animation:none;border-color:var(--bad)}}
+.pbub:has(.wlist[open]) #umatch{display:none}   /* leaves room for the open list, so the card's title stays below the header */
 .wlist{margin-top:6px;text-align:left}.wlist summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);text-align:center;padding:6px}
 .wlist ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow-y:auto}
 .wlist li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;padding:6px 8px;border-radius:10px;background:var(--bg)}
@@ -982,7 +983,7 @@ function renderWordsHome(keep){
       const top0 = document.querySelector("header").getBoundingClientRect().bottom, bot0 = document.querySelector("nav").getBoundingClientRect().top;   // the visible strip between the bars
       const w = bub.offsetWidth, h = bub.offsetHeight + 24, cx = br.left + br.width/2 - pr.left, left = Math.max(0, Math.min(pr.width - w, cx - w/2));
       const roomB = bot0 - br.bottom, roomA = br.top - top0, below = roomB >= h || roomB >= roomA, room = below ? roomB : roomA;
-      if (h > room && bub.querySelector(".wlist").open) ul.style.maxHeight = Math.max(120, ul.offsetHeight - (h - room)) + "px";   // an open list scrolls inside the card instead of running off screen
+      if (h > room && bub.querySelector(".wlist").open) ul.style.maxHeight = Math.max(96, ul.offsetHeight - (h - room)) + "px";   // an open list scrolls inside the card instead of running off screen
       bub.className = "pbub " + (below ? "down" : "up");
       bub.style.left = left + "px"; bub.style.setProperty("--ax", (cx - left) + "px");
       if (below) { bub.style.top = (br.bottom - pr.top + 18) + "px"; bub.style.bottom = ""; }
