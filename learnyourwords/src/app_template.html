@@ -248,6 +248,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .prof b{font-size:19px;display:block}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.uisel{font:inherit;font-weight:700;color:var(--ink,inherit);background:var(--bg);border:1px solid var(--line,#ccc);border-radius:10px;padding:6px 10px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
 .stats div{background:var(--card);border-radius:14px;padding:10px 12px}
 .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
@@ -339,7 +340,7 @@ const TX = {
   whichLang:"Melyik nyelv?",level:"Szint",lv:{A:["B1","alapfok · hétköznapi szavak"],B:["B2","középfok · igék, jellem, társadalom"],C:["C1","felsőfok · választékos szavak"],D:["C2","anyanyelvi szint · ritka, árnyalt szavak"]},topic:"Témakör",allT:"Összes",
   langN:{en:"Angol",de:"Német",es:"Spanyol",fr:"Francia",it:"Olasz",pt:"Portugál",ru:"Orosz",zh:"Kínai",ja:"Japán",ar:"Arab"},nWords:n=>`${n} szó`,best:n=>`legjobb: ${n}/10`,go:"Indulhat a kör (10 szó)",
   wordsNote:"A pontokat a kör végén váltjuk XP-re. A gyors válasz több pontot ér.",noVoice:"Ezen az eszközön nincs természetes hangú felolvasó ehhez a nyelvhez, ezért a felolvasás ki van kapcsolva. iPhone-on: Beállítások › Kisegítő lehetőségek › Felolvasott tartalom › Hangok, ott tölts le egy „Továbbfejlesztett” vagy „Prémium” hangot.",
-  howSay:l=>`Hogy mondod ${({en:"angolul",de:"németül",es:"spanyolul",fr:"franciául",it:"olaszul",pt:"portugálul",ru:"oroszul",zh:"kínaiul",ja:"japánul",ar:"arabul"})[l]}?`,meaning:"Mit jelent magyarul?",review:"Ezeket érdemes átismételni:",perfectRound:"Hibátlan kör!",newWords:n=>`🌱 ${n} új szót tanultál meg`,due:n=>`🔁 Ismétlés: ${n} szó esedékes`,dueD:"A megtanult szavak 1, 3, 7, 16 és 35 nap múlva visszajönnek, így nem felejted el őket.",typeIt:"Írd be idegen nyelven",check:"Ellenőrzés",dunno:"Nem tudom",youTyped:"Te ezt írtad:",wordList:n=>`📖 Szólista (${n})`,otherLevel:"Vissza az ösvényre",unitsDone:(a,n)=>`${a}/${n} témakör kész`,learnedN:(a,n)=>`${a}/${n} szó megtanulva`,startU:"Kezdés",contU:"Folytatás",repeatU:"Ismétlés",startTag:"START",unitDoneT:n=>`🏆 Témakör teljesítve: ${n}`,
+  howSay:l=>`Hogy mondod ${({en:"angolul",de:"németül",es:"spanyolul",fr:"franciául",it:"olaszul",pt:"portugálul",ru:"oroszul",zh:"kínaiul",ja:"japánul",ar:"arabul"})[l]}?`,meaning:l=>`Mit jelent ${({hu:"magyarul",en:"angolul",de:"németül"})[l]}?`,review:"Ezeket érdemes átismételni:",perfectRound:"Hibátlan kör!",newWords:n=>`🌱 ${n} új szót tanultál meg`,due:n=>`🔁 Ismétlés: ${n} szó esedékes`,dueD:"A megtanult szavak 1, 3, 7, 16 és 35 nap múlva visszajönnek, így nem felejted el őket.",typeIt:"Írd be idegen nyelven",check:"Ellenőrzés",dunno:"Nem tudom",youTyped:"Te ezt írtad:",wordList:n=>`📖 Szólista (${n})`,otherLevel:"Vissza az ösvényre",unitsDone:(a,n)=>`${a}/${n} témakör kész`,learnedN:(a,n)=>`${a}/${n} szó megtanulva`,startU:"Kezdés",contU:"Folytatás",repeatU:"Ismétlés",startTag:"START",unitDoneT:n=>`🏆 Témakör teljesítve: ${n}`,
   feedAll:"Mind",fun:{ok:["Zseni! 🧠","Ez az! 🎉","Na tessék, okostojás! 🥚","Tűz! 🔥","Ki adott neked ilyen agyat? 🤓","Bingó! 🎯"],bad:["Upsz! 🙈","Ajjaj, majdnem! 😅","Hát ez nem jött be 🫠","Semmi gond, legközelebb! 💪","Ezt most a szomszéd mondta? 🙃"],late:["Elaludtál? 😴","Csiga üzemmód 🐌"]},streakN:n=>`🔥 ${n} egymás után!`,guess:"Tippelj!",goalT:"Mai cél",goalDone:"Mai cél teljesítve! 🎉",goalN:(n,g)=>`${n}/${g} helyes válasz ma`,install:"Telepítés appként",installIos:"Appként: Safariban Megosztás gomb → „Főképernyőhöz adás”.",installOther:"Appként: a böngésző menüjében „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz”.",myCourses:"Tanfolyamaim",newCourse:"Új tanfolyam",learnQ:"Milyen nyelvet szeretnél tanulni?",close:"Bezárás",newWord:"Új szó",listen:"Meghallgatás",oneWord:"Egy szó, 10 nyelv",hooks:["🤯 Na ne!","Ezt biztos nem tudtad 👀","Mentsd el, jól jön még 💾","Ezzel nyersz a kocsmakvízen 🍻","Mondd el valakinek ma 🗣️","Megdöbbentő, de igaz 😮"],tag:"#tudtad",like:"Kedvelés",copy:"Másolás",copied:"Kimásolva",copyFail:"Nem sikerült másolni",swipe:"görgess felfelé",dyk:"Tudtad?",
   capital:"Főváros",continent:"Földrész",area:"Terület",currency:"Pénznem",
   guest:"Vendég",totalXp:"összes XP",streakDays:"napos sorozat",correctN:"helyes válasz",learnedW:"megtanult szó",todayCh:"Mai kihívások",missions:"Küldetések",doneT:"Kész",
@@ -348,7 +349,7 @@ const TX = {
   invite:"Barátot úgy hívhatsz meg, hogy megosztod velük az appot (Megosztás gomb fent) Szerkesztő joggal. Ha egyszer játszottak, a „Mindenki” fülön megjelennek, és párbajra is kihívhatod őket.",
   readOnly:"Ehhez az apphoz csak olvasási jogod van, ezért a pontjaid csak ezen az eszközön mentődnek. Kérj Szerkesztő jogot attól, aki megosztotta.",
   acct:"Fiók",goGuest:"Folytatás belépés nélkül",gIn:"Belépés Google-fiókkal",gOut:"Kijelentkezés",gNote:"Belépés után a haladásod, a kurzusaid és a beállításaid minden eszközödön megmaradnak.",gAs:e=>`Belépve: ${e}`,gFail:"A belépés nem sikerült. Próbáld újra.",loginNote:"A barátok, a párbaj és a ranglista claude.ai-bejelentkezéssel működik. A haladásod addig is ezen az eszközön mentődik.",
-  settings:"Beállítások",sound:"Hangeffektek",vibe:"Rezgés",vibeNote:"A rezgés Androidon működik; iPhone-on a böngésző nem engedi.",
+  settings:"Beállítások",appLang:"Az app nyelve",sound:"Hangeffektek",vibe:"Rezgés",vibeNote:"A rezgés Androidon működik; iPhone-on a böngésző nem engedi.",
   chDone:n=>`Napi kihívás kész: +${n} XP`,msDone:n=>`Küldetés teljesítve: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"A kérdéseket nem sikerült betölteni. Töltsd újra az oldalt.",
   ch:{c5:"Válaszolj helyesen 5 kvízkérdésre",quiz:"Fejezd be a napi kvízt",perfect:"Legyen hibátlan a napi kvíz",voc10:"Találj el 10 szót",de:"Játssz egy német szókört",en:"Játssz egy angol szókört",hard:"Legalább 7 helyes egy C1 vagy C2 körben",feed:"Nézz meg 8 érdekességet",like:"Kedvelj 3 érdekességet",lang:"Kvízezz angolul vagy németül",duel:"Játssz le egy párbajt",cat:"Játssz 2 kategóriakört"},
   ms:{s3:"3 napos sorozat",s7:"7 napos sorozat",q50:"50 helyes kvízválasz",q200:"200 helyes kvízválasz",q1000:"1000 helyes kvízválasz",w100:"100 helyesen eltalált szó",lv6:"Játssz legalább három szinten (B1–C2)",tri:"Kvízezz mindhárom nyelven",fr:"Vegyél fel egy barátot",lk:"Kedvelj 10 érdekességet",d1:"Nyerj meg egy párbajt",d10:"Nyerj meg 10 párbajt",allc:"Gyakorolj 8 különböző nyelven"}},
@@ -372,7 +373,7 @@ const TX = {
   whichLang:"Which language?",level:"Level",lv:{A:["B1","everyday words"],B:["B2","verbs, character, society"],C:["C1","refined words"],D:["C2","native-like · rare, nuanced words"]},topic:"Topic",allT:"All",
   langN:{en:"English",de:"German",es:"Spanish",fr:"French",it:"Italian",pt:"Portuguese",ru:"Russian",zh:"Chinese",ja:"Japanese",ar:"Arabic"},nWords:n=>`${n} words`,best:n=>`best: ${n}/10`,go:"Start round (10 words)",
   wordsNote:"Points turn into XP at the end of the round. Quick answers score more.",noVoice:"This device has no natural-sounding voice for this language, so read-aloud is off. On iPhone: Settings › Accessibility › Spoken Content › Voices, download an “Enhanced” or “Premium” voice.",
-  howSay:l=>`How do you say it in ${tx().langN[l]}?`,meaning:"What does it mean in English?",review:"Worth reviewing:",perfectRound:"Perfect round!",newWords:n=>`🌱 ${n} new word${n>1?"s":""} learned`,due:n=>`🔁 Review: ${n} words due`,dueD:"Learned words come back after 1, 3, 7, 16 and 35 days so you don't forget them.",typeIt:"Type it in the language",check:"Check",dunno:"I don't know",youTyped:"You typed:",wordList:n=>`📖 Word list (${n})`,otherLevel:"Back to the path",unitsDone:(a,n)=>`${a}/${n} topics done`,learnedN:(a,n)=>`${a}/${n} words learned`,startU:"Start",contU:"Continue",repeatU:"Review",startTag:"START",unitDoneT:n=>`🏆 Topic complete: ${n}`,
+  howSay:l=>`How do you say it in ${tx().langN[l]}?`,meaning:l=>`What does it mean in ${({hu:"Hungarian",en:"English",de:"German"})[l]}?`,review:"Worth reviewing:",perfectRound:"Perfect round!",newWords:n=>`🌱 ${n} new word${n>1?"s":""} learned`,due:n=>`🔁 Review: ${n} word${n>1?"s":""} due`,dueD:"Learned words come back after 1, 3, 7, 16 and 35 days so you don't forget them.",typeIt:"Type it in the language",check:"Check",dunno:"I don't know",youTyped:"You typed:",wordList:n=>`📖 Word list (${n})`,otherLevel:"Back to the path",unitsDone:(a,n)=>`${a}/${n} topics done`,learnedN:(a,n)=>`${a}/${n} words learned`,startU:"Start",contU:"Continue",repeatU:"Review",startTag:"START",unitDoneT:n=>`🏆 Topic complete: ${n}`,
   feedAll:"All",fun:{ok:["Genius! 🧠","Nailed it! 🎉","Look at you, smarty pants! 👖","On fire! 🔥","Big brain energy 🤓","Bingo! 🎯"],bad:["Oops! 🙈","So close! 😅","Well, that didn't work 🫠","No worries, next one! 💪","Did your cat answer that? 🐱"],late:["Fell asleep? 😴","Snail mode 🐌"]},streakN:n=>`🔥 ${n} in a row!`,guess:"Take a guess!",goalT:"Today's goal",goalDone:"Goal reached! 🎉",goalN:(n,g)=>`${n}/${g} right answers today`,install:"Install as an app",installIos:"As an app: in Safari tap Share → “Add to Home Screen”.",installOther:"As an app: in the browser menu choose “Install app” or “Add to Home screen”.",myCourses:"My courses",newCourse:"New course",learnQ:"Which language do you want to learn?",close:"Close",newWord:"New word",listen:"Listen",oneWord:"One word, 10 languages",hooks:["🤯 No way!","Bet you didn't know this 👀","Save this for later 💾","Win pub quiz with this one 🍻","Tell someone today 🗣️","Weird but true 😮"],tag:"#didyouknow",like:"Like",copy:"Copy",copied:"Copied",copyFail:"Couldn't copy",swipe:"swipe up",dyk:"Did you know?",
   capital:"Capital",continent:"Continent",area:"Area",currency:"Currency",
   guest:"Guest",totalXp:"total XP",streakDays:"day streak",correctN:"correct answers",learnedW:"words learned",todayCh:"Today's challenges",missions:"Missions",doneT:"Done",
@@ -381,7 +382,7 @@ const TX = {
   invite:"Invite friends by sharing the app (Share button at the top) with Editor access. Once they've played, they appear under “Everyone” and you can challenge them to duels.",
   readOnly:"You only have view access to this app, so your points are saved on this device only. Ask whoever shared it for Editor access.",
   acct:"Account",goGuest:"Continue without signing in",gIn:"Sign in with Google",gOut:"Sign out",gNote:"Once signed in, your progress, courses and settings are kept on all your devices.",gAs:e=>`Signed in: ${e}`,gFail:"Sign-in failed. Please try again.",loginNote:"Friends, duels and the leaderboard need a claude.ai sign-in. Your progress is saved on this device meanwhile.",
-  settings:"Settings",sound:"Sound effects",vibe:"Vibration",vibeNote:"Vibration works on Android; iPhone browsers don't allow it.",
+  settings:"Settings",appLang:"App language",sound:"Sound effects",vibe:"Vibration",vibeNote:"Vibration works on Android; iPhone browsers don't allow it.",
   chDone:n=>`Daily challenge done: +${n} XP`,msDone:n=>`Mission complete: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Couldn't load the questions. Please reload the page.",
   ch:{c5:"Answer 5 quiz questions correctly",quiz:"Finish the daily quiz",perfect:"Get a perfect daily quiz",voc10:"Get 10 words right",de:"Play a German word round",en:"Play an English word round",hard:"Score 7+ in a C1 or C2 round",feed:"View 8 facts",like:"Like 3 facts",lang:"Quiz in English or German",duel:"Play a duel",cat:"Play 2 category rounds"},
   ms:{s3:"3-day streak",s7:"7-day streak",q50:"50 correct quiz answers",q200:"200 correct quiz answers",q1000:"1,000 correct quiz answers",w100:"100 words right",lv6:"Play at least three levels (B1–C2)",tri:"Quiz in all three languages",fr:"Add a friend",lk:"Like 10 facts",d1:"Win a duel",d10:"Win 10 duels",allc:"Practise 8 different languages"}},
@@ -405,7 +406,7 @@ const TX = {
   whichLang:"Welche Sprache?",level:"Stufe",lv:{A:["B1","Alltagswörter"],B:["B2","Verben, Charakter, Gesellschaft"],C:["C1","gehobene Wörter"],D:["C2","muttersprachlich · seltene, feine Wörter"]},topic:"Thema",allT:"Alle",
   langN:{en:"Englisch",de:"Deutsch",es:"Spanisch",fr:"Französisch",it:"Italienisch",pt:"Portugiesisch",ru:"Russisch",zh:"Chinesisch",ja:"Japanisch",ar:"Arabisch"},nWords:n=>`${n} Wörter`,best:n=>`Bestwert: ${n}/10`,go:"Runde starten (10 Wörter)",
   wordsNote:"Die Punkte werden am Ende der Runde in XP umgewandelt. Schnelle Antworten bringen mehr.",noVoice:"Auf diesem Gerät gibt es für diese Sprache keine natürlich klingende Stimme, daher ist das Vorlesen aus. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen, dort eine „Erweitert“- oder „Premium“-Stimme laden.",
-  howSay:l=>`Wie sagt man das auf ${tx().langN[l]}?`,meaning:"Was heißt das auf Deutsch?",review:"Zum Wiederholen:",perfectRound:"Fehlerfreie Runde!",newWords:n=>`🌱 ${n} ${n>1?"neue Wörter":"neues Wort"} gelernt`,due:n=>`🔁 Wiederholen: ${n} Wörter fällig`,dueD:"Gelernte Wörter kommen nach 1, 3, 7, 16 und 35 Tagen wieder, damit du sie nicht vergisst.",typeIt:"Schreib es in der Sprache",check:"Prüfen",dunno:"Weiß nicht",youTyped:"Du hast geschrieben:",wordList:n=>`📖 Wortliste (${n})`,otherLevel:"Zurück zum Pfad",unitsDone:(a,n)=>`${a}/${n} Themen fertig`,learnedN:(a,n)=>`${a}/${n} Wörter gelernt`,startU:"Starten",contU:"Weiter",repeatU:"Wiederholen",startTag:"START",unitDoneT:n=>`🏆 Thema geschafft: ${n}`,
+  howSay:l=>`Wie sagt man das auf ${tx().langN[l]}?`,meaning:l=>`Was heißt das auf ${({hu:"Ungarisch",en:"Englisch",de:"Deutsch"})[l]}?`,review:"Zum Wiederholen:",perfectRound:"Fehlerfreie Runde!",newWords:n=>`🌱 ${n} ${n>1?"neue Wörter":"neues Wort"} gelernt`,due:n=>`🔁 Wiederholen: ${n} ${n>1?"Wörter":"Wort"} fällig`,dueD:"Gelernte Wörter kommen nach 1, 3, 7, 16 und 35 Tagen wieder, damit du sie nicht vergisst.",typeIt:"Schreib es in der Sprache",check:"Prüfen",dunno:"Weiß nicht",youTyped:"Du hast geschrieben:",wordList:n=>`📖 Wortliste (${n})`,otherLevel:"Zurück zum Pfad",unitsDone:(a,n)=>`${a}/${n} Themen fertig`,learnedN:(a,n)=>`${a}/${n} Wörter gelernt`,startU:"Starten",contU:"Weiter",repeatU:"Wiederholen",startTag:"START",unitDoneT:n=>`🏆 Thema geschafft: ${n}`,
   feedAll:"Alle",fun:{ok:["Genie! 🧠","Volltreffer! 🎉","Schlaumeier am Werk! 🤓","Läuft bei dir! 🔥","Bingo! 🎯"],bad:["Hoppla! 🙈","Knapp vorbei! 😅","Das war wohl nix 🫠","Kein Ding, nächste Runde! 💪","Hat das deine Katze getippt? 🐱"],late:["Eingeschlafen? 😴","Schneckenmodus 🐌"]},streakN:n=>`🔥 ${n} in Folge!`,guess:"Rate mal!",goalT:"Tagesziel",goalDone:"Ziel erreicht! 🎉",goalN:(n,g)=>`${n}/${g} richtige Antworten heute`,install:"Als App installieren",installIos:"Als App: in Safari Teilen → „Zum Home-Bildschirm“.",installOther:"Als App: im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“.",myCourses:"Meine Kurse",newCourse:"Neuer Kurs",learnQ:"Welche Sprache möchtest du lernen?",close:"Schließen",newWord:"Neues Wort",listen:"Anhören",oneWord:"Ein Wort, 10 Sprachen",hooks:["🤯 Echt jetzt?","Wetten, das wusstest du nicht 👀","Speicher dir das 💾","Damit gewinnst du jedes Kneipenquiz 🍻","Erzähl das heute jemandem 🗣️","Verrückt, aber wahr 😮"],tag:"#schongewusst",like:"Gefällt mir",copy:"Kopieren",copied:"Kopiert",copyFail:"Kopieren fehlgeschlagen",swipe:"nach oben wischen",dyk:"Schon gewusst?",
   capital:"Hauptstadt",continent:"Kontinent",area:"Fläche",currency:"Währung",
   guest:"Gast",totalXp:"XP gesamt",streakDays:"Tage Serie",correctN:"richtige Antworten",learnedW:"gelernte Wörter",todayCh:"Heutige Challenges",missions:"Missionen",doneT:"Fertig",
@@ -414,7 +415,7 @@ const TX = {
   invite:"Lade Freunde ein, indem du die App (Teilen-Knopf oben) mit Bearbeiterrechten teilst. Sobald sie gespielt haben, erscheinen sie unter „Alle“ und du kannst sie zum Duell fordern.",
   readOnly:"Du hast nur Leserechte für diese App, deine Punkte werden nur auf diesem Gerät gespeichert. Bitte um Bearbeiterrechte.",
   acct:"Konto",goGuest:"Ohne Anmeldung weiter",gIn:"Mit Google anmelden",gOut:"Abmelden",gNote:"Nach der Anmeldung bleiben Fortschritt, Kurse und Einstellungen auf all deinen Geräten erhalten.",gAs:e=>`Angemeldet: ${e}`,gFail:"Anmeldung fehlgeschlagen. Bitte versuch es noch einmal.",loginNote:"Freunde, Duelle und die Rangliste brauchen eine claude.ai-Anmeldung. Bis dahin wird dein Fortschritt auf diesem Gerät gespeichert.",
-  settings:"Einstellungen",sound:"Soundeffekte",vibe:"Vibration",vibeNote:"Vibration funktioniert auf Android; iPhone-Browser erlauben sie nicht.",
+  settings:"Einstellungen",appLang:"App-Sprache",sound:"Soundeffekte",vibe:"Vibration",vibeNote:"Vibration funktioniert auf Android; iPhone-Browser erlauben sie nicht.",
   chDone:n=>`Tages-Challenge geschafft: +${n} XP`,msDone:n=>`Mission erfüllt: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Die Fragen konnten nicht geladen werden. Bitte lade die Seite neu.",
   ch:{c5:"Beantworte 5 Quizfragen richtig",quiz:"Schließe das Tagesquiz ab",perfect:"Tagesquiz fehlerfrei",voc10:"10 Wörter richtig",de:"Spiele eine deutsche Wortrunde",en:"Spiele eine englische Wortrunde",hard:"Mind. 7 richtig in einer C1- oder C2-Runde",feed:"Sieh dir 8 Fakten an",like:"Like 3 Fakten",lang:"Quiz auf Englisch oder Deutsch",duel:"Spiele ein Duell",cat:"Spiele 2 Kategorierunden"},
   ms:{s3:"3 Tage Serie",s7:"7 Tage Serie",q50:"50 richtige Quizantworten",q200:"200 richtige Quizantworten",q1000:"1.000 richtige Quizantworten",w100:"100 Wörter richtig",lv6:"Spiele mindestens drei Stufen (B1–C2)",tri:"Quiz in allen drei Sprachen",fr:"Füge einen Freund hinzu",lk:"Like 10 Fakten",d1:"Gewinne ein Duell",d10:"Gewinne 10 Duelle",allc:"Übe 8 verschiedene Sprachen"}},
@@ -425,7 +426,7 @@ const LOCALE = {hu:"hu-HU", en:"en-GB", de:"de-DE"};
 let C = null, S, uid = null, db = null, user = null;
 const LS = "tudtad2";
 const PC0 = ["wok", "wbox", "wmiss", "wseen"];   // per-course fields (also PC below)
-const fresh = () => ({wok:[], wbox:{}, xp:0, streak:0, last:null, lang:"hu", daily:null, likes:[], friends:[], done:{}, seen:"", seenV:0, miss:[], missV:0, wmiss:[], wseen:[], courses:[], course:0, nick:"", wlang:"en", snd:true, vib:true,
+const fresh = () => ({wok:[], wbox:{}, xp:0, streak:0, last:null, lang:"hu", ui:"en", daily:null, likes:[], friends:[], done:{}, seen:"", seenV:0, miss:[], missV:0, wmiss:[], wseen:[], courses:[], course:0, nick:"", wlang:"en", snd:true, vib:true,
   out:{}, res:{}, paid:{}, stats:{correct:0, words:0, levels:{}, langs:{}, cats:{}, duelWins:0}, t:{}});
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(LS) || "{}")); } catch(_) { S = fresh(); }
 const norm = () => {                         // fill fields added after older saves
@@ -444,8 +445,8 @@ function applyGloss(){   // the word's meaning (field 1) follows the course's ba
 }
 function pruneMiss(){ if (S.missV !== B.v) { S.miss = []; S.missV = B.v; }
   S.wmiss = S.wmiss.filter(k => { const [l,v,w] = k.split("|"); return B.vocab[l] && B.vocab[l][v] && B.vocab[l][v].some(p=>p[0]===w); }); }
-const tx = () => TX[S.lang] || TX.hu;
-const LI = () => ({hu:0,en:1,de:2})[S.lang] || 0;
+const tx = () => TX[S.ui] || TX.en;   // app language (setting); S.lang is the course's base language
+const LI = () => ({hu:0,en:1,de:2})[S.ui] || 0;
 const loc = v => v == null ? "" : Array.isArray(v) ? v[LI()] : v;
 const T = () => { const b = {d:TODAY, correct:0, quizDone:0, perfect:0, vocab:0, deRounds:0, enRounds:0, hardWin:0, seen:[], likes:0, foreign:0, duels:0, catRounds:0, claimed:[]};
   if (S.t.d !== TODAY) S.t = b; else for (const k in b) if (S.t[k] === undefined) S.t[k] = b[k];   // older saves lack newer counters
@@ -585,7 +586,7 @@ function renderRound(){
   const qi = r.shown ? n-1 : n, i = r.ids[qi], q = B.q[i], order = optOrder(i), picked = r.shown ? r.ans[qi] : null;
   const subj = qloc(i, q[2]), flagQ = isFlagQ(i);
   const dots = r.ids.map((_,k)=>`<i class="${k<n?(r.gain[k]>0?"ok":"bad"):(k===qi?"now":"")}"></i>`).join("");
-  const label = r.kind==="daily" ? now.toLocaleDateString(LOCALE[S.lang],{month:"long",day:"numeric",weekday:"long"}) : r.kind==="duel" ? `${x.duel} · ${esc(r.oppName||"")}` : r.kind==="party" ? `${x.party} · ${esc(party ? party.code.toUpperCase() : "")}` : `${x.practice} · ${esc(catName(r.cat))}`;
+  const label = r.kind==="daily" ? now.toLocaleDateString(LOCALE[S.ui],{month:"long",day:"numeric",weekday:"long"}) : r.kind==="duel" ? `${x.duel} · ${esc(r.oppName||"")}` : r.kind==="party" ? `${x.party} · ${esc(party ? party.code.toUpperCase() : "")}` : `${x.practice} · ${esc(catName(r.cat))}`;
   const ob = order.map((src,k)=>{ let c="",m=""; if(picked!==null){ if(src===0){c="ok";m=x.right;} else if(k===picked){c="bad";m=x.wrong;} }
     return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(qloc(i, q[4][src]))}</span><span class="mark">${m}</span></button>`; }).join("");
   const ok = picked!==null && r.gain[qi]>0;
@@ -878,7 +879,7 @@ function openCourses(step, from){   // step: "list" | "from" | "to"
   const x = tx(), el = $("crs"); el.hidden = false;
   const close = S.courses.length ? `<button class="btn ghost" id="crsX">${x.close}</button>` : "";
   if (step==="start") {   // first open on the website: sign in first, so a returning user gets their courses back
-    const y = TX[(navigator.language || "").slice(0, 2)] || TX.en;   // no language chosen yet: use the phone's
+    const y = x;
     el.innerHTML = `<div class="logo" style="text-align:center;font-size:28px;margin:8px 0 4px">learnyour<span>words</span></div>
       <p class="note" style="text-align:center">${y.gNote}</p><button class="btn acc" id="gin0">${y.gIn}</button><button class="btn ghost" id="guest0">${y.goGuest}</button>`;
     $("gin0").onclick = fbSignIn; $("guest0").onclick = () => openCourses("from");
@@ -922,7 +923,7 @@ document.addEventListener("click", e => { const sy = e.target.closest("#v-quiz [
 const WL = {en:"English", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano", pt:"Português", ru:"Русский", zh:"中文", ja:"日本語", ar:"العربية"};
 let wSel = {lang:"en", lvl:"A", top:""}, wr = null;
 const wpool = (lang, lvl, top) => B.vocab[lang][lvl].filter(p => !top || p[3]===top);
-const topName = k => { const t = B.topics && B.topics[k]; return t ? `${t.g} ${t[S.lang] || t.hu}` : k; };
+const topName = k => { const t = B.topics && B.topics[k]; return t ? `${t.g} ${t[S.ui] || t.hu}` : k; };
 // ---------- learning path: every (level, topic) is a stop, done once each of its words was answered right ----------
 const units = lang => "ABCD".split("").flatMap(lvl => [...new Set(B.vocab[lang][lvl].map(p => p[3]))].map(top => ({lvl, top})));
 function unitProg(lang, u, ok){ const pool = wpool(lang, u.lvl, u.top); return [pool.filter(p => ok.has(`${lang}|${u.lvl}|${p[0]}`)).length, pool.length]; }
@@ -1035,7 +1036,7 @@ function renderWords(){
   const i = wr.shown ? n-1 : n, it = wr.items[i], picked = wr.shown ? wr.ans[i] : null;
   const dots = wr.items.map((_,k)=>`<i class="${k<n?(wr.gain[k]>0?"ok":"bad"):(k===i?"now":"")}"></i>`).join("");
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
-    <div class="qcard"><span class="cat">${it.dir?x.howSay(it.lang):x.meaning} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
+    <div class="qcard"><span class="cat">${it.dir?x.howSay(it.lang):x.meaning(course().from)} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
     `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
@@ -1232,12 +1233,13 @@ function renderMe(){
       ${rows || `<p class="note">${board==="friends"?x.noFriends:x.nobody}</p>`}
       <p class="note">${x.invite}</p>${readOnly?`<p class="note">${x.readOnly}</p>`:""}`
     : `<p class="note">${x.loginNote}</p>`}`}
-    <h2 class="sec">${x.settings}</h2>${sw("snd", x.sound)}${sw("vib", x.vibe)}<p class="note">${x.vibeNote}</p>${installHtml(x)}`;
+    <h2 class="sec">${x.settings}</h2><div class="set"><label for="uisel">${x.appLang}</label><select id="uisel" class="uisel">${Object.entries(FROM).map(([k,n]) => `<option value="${k}" ${k===S.ui?"selected":""}>${n}</option>`).join("")}</select></div>${sw("snd", x.sound)}${sw("vib", x.vibe)}<p class="note">${x.vibeNote}</p>${installHtml(x)}`;
   if ($("instb")) $("instb").onclick = async () => { installEv.prompt(); await installEv.userChoice.catch(()=>{}); installEv = null; renderMe(); };
   if ($("gin")) $("gin").onclick = fbSignIn;
   if ($("gout")) $("gout").onclick = () => firebase.auth().signOut();
   $("v-me").querySelectorAll("[data-b]").forEach(z=>z.onclick=()=>{board=z.dataset.b;renderMe();});
   $("v-me").querySelectorAll("[data-fr]").forEach(z=>z.onclick=()=>{ const id=z.dataset.fr; S.friends = S.friends.includes(id) ? S.friends.filter(f=>f!==id) : [...S.friends,id]; save(); renderMe(); });
+  $("uisel").onchange = e => { S.ui = e.target.value; save(); applyLang(); renderHome(); renderWordsHome(); buildSlides(); renderFeed(); renderMe(); };
   $("v-me").querySelectorAll("[data-sw]").forEach(z=>z.onclick=()=>{ const k=z.dataset.sw; S[k]=!S[k]; save(); renderMe(); if (S[k]) sfx("ok"); });
 }
 function watchBoard(){
@@ -1261,7 +1263,7 @@ function tab(w){
   if (w==="words" && !wr) renderWordsHome();
 }
 function applyLang(){
-  const x = tx(); document.documentElement.lang = S.lang;
+  const x = tx(); document.documentElement.lang = S.ui;
   document.querySelectorAll("[data-tx]").forEach(e => e.textContent = x[e.dataset.tx]);
   $("crsBtn").hidden = !S.courses.length; if (B) { const c = course(); $("crsBtn").textContent = `${c.from.toUpperCase()} → ${c.to.toUpperCase()} ▾`; $("crsBtn").setAttribute("aria-label", x.myCourses); }
   $("feed").setAttribute("aria-label", x.tabFeed);
@@ -1272,6 +1274,7 @@ $("crsBtn").onclick = () => { if (B) openCourses("list"); };
 addEventListener("keydown", e=>{
   const v = ["quiz","words"].find(x=>!$("v-"+x).hidden);
   if (v && /^[1-4a-d]$/i.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) { const btn=$("v-"+v).querySelectorAll(".opt:not(:disabled)")[("1234".indexOf(e.key)+1 || "abcd".indexOf(e.key.toLowerCase())+1)-1]; if(btn) btn.click(); }
+  if (e.key==="Escape" && $("pbub") && !$("pbub").hidden && !$("v-words").hidden) $("v-words").click();   // Esc closes the topic card
   if (!$("v-feed").hidden && (e.key==="ArrowDown"||e.key==="ArrowUp")) { e.preventDefault(); const f=$("feed"); f.scrollBy({top:(e.key==="ArrowDown"?1:-1)*f.clientHeight,behavior:"smooth"}); }
 });
 

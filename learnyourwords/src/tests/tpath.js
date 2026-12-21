@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({viewport:{width:390,height:844}, deviceScaleFactor:2});
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
-  await p.addInitScript(() => { if (!localStorage.tudtad2) localStorage.tudtad2 = JSON.stringify({courses:[{from:"hu",to:"es"}], course:0}); });
+  await p.addInitScript(() => { if (!localStorage.tudtad2) localStorage.tudtad2 = JSON.stringify({courses:[{from:"hu",to:"es"}], course:0, ui:"hu"}); });
   await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
   console.log('tabs', await p.$$eval('nav button', a=>a.map(x=>x.dataset.t)), '| words visible', await p.isVisible('#v-words'));
   console.log('nodes', await p.$$eval('.pbtn', a=>a.length), '| headers', await p.$$eval('.lvh b', a=>a.map(x=>x.textContent)));
