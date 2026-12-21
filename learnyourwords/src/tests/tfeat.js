@@ -1,0 +1,63 @@
+// listening questions, match pairs, streak freeze, daily goal setting
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const open = async (state, scheme='light') => {
+    const c = await b.newContext({viewport:{width:390,height:844}, colorScheme:scheme}), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(({state}) => {
+      const key = n => { const d = new Date(); d.setDate(d.getDate()-n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+      if (!localStorage.tudtad2) { const s = {courses:[{from:"hu",to:"es"}], course:0, ...state}; if (s.ago) s.last = key(s.ago); localStorage.tudtad2 = JSON.stringify(s); }
+      window.__spoken = []; const v = [{name:"Elvira Online (Natural)", lang:"es-ES", voiceURI:"x"}];
+      speechSynthesis.getVoices = () => v; window.SpeechSynthesisUtterance = class { constructor(t){ this.text = t; } }; speechSynthesis.speak = u => window.__spoken.push(u.text);
+    }, {state});
+    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1300); return p;
+  };
+  const st = p => p.evaluate(() => JSON.parse(localStorage.tudtad2));
+  // streak freeze: [streak, days ago, freezes] -> [streak, freezes]
+  for (const [s, ago, f, es, ef] of [[9,1,1,9,1],[9,2,1,9,0],[9,3,1,0,1],[9,3,2,9,0],[9,0,1,9,1]]) {
+    const p = await open({streak:s, ago:ago||undefined, last:null, frz:f}); const r = await st(p);
+    if (r.streak !== es || r.frz !== ef) errs.push(`freeze ${[s,ago,f]} -> ${r.streak},${r.frz}`);
+    await p.context().close();
+  }
+  for (const scheme of ['light','dark']) {
+    const p = await open({streak:6, ago:1, frz:1}, scheme);
+    // listening: word hidden, spoken, can be switched off
+    let heard = 0;
+    for (let round=0; round<6 && heard<2; round++) {
+      await p.click('#ugo');
+      for (let k=0;k<10;k++) {
+        if (await p.$('#whear')) { heard++;
+          const said = await p.evaluate(() => window.__spoken.filter(Boolean).pop()), word = await p.getAttribute('#whear','data-say');
+          if (!word.startsWith(said)) errs.push('spoke ' + said + ' for ' + word);
+          if ((await p.textContent('.qcard')).includes(word)) errs.push('listening question shows the word');
+          if (heard===1) await p.screenshot({path:`f-${scheme}-hear.png`});
+          else { await p.click('#wnohear'); if (await p.$('#whear') || !(await p.textContent('.word')).includes(word)) errs.push('cannot-listen did not show the word'); }
+        }
+        if (await p.$('#tform')) await p.click('#tno'); else await p.click('#v-words .opt >> nth=0');
+        await p.click('#wnext');
+      }
+      await p.click('#whome'); await p.waitForTimeout(200); if (!(await p.$('#pbub:not([hidden])'))) await p.click('.pbtn.cur', {force:true});
+    }
+    if (!heard) errs.push('no listening question');
+    const s1 = await st(p); if (s1.streak !== 7 || s1.frz !== 2) errs.push(`7-day freeze not earned ${s1.streak}/${s1.frz}`);
+    // match pairs, with one deliberate mistake
+    await p.screenshot({path:`f-${scheme}-card.png`}); const wok = s1.wok.length; await p.click('#umatch');
+    const pairs = await p.evaluate(async () => Object.fromEntries((await (await fetch('bank.json')).json()).vocab.es.A.map(x => [x[0], x[1]])));
+    for (let board=0; board<2; board++) {
+      const L = await p.$$eval('.mt[data-f="0"]', a => a.map(e => [e.dataset.m, e.textContent])), R = await p.$$eval('.mt[data-f="1"]', a => Object.fromEntries(a.map(e => [e.dataset.m, e.textContent])));
+      for (const [m, w] of L) if (pairs[w] !== R[m]) errs.push('bad pair ' + w);
+      if (!board) { await p.click(`.mt[data-f="0"][data-m="0"]`); await p.click(`.mt[data-f="1"][data-m="1"]`); if (await p.$('.mt:disabled')) errs.push('wrong pair accepted'); }
+      for (const [m] of L) { await p.click(`.mt[data-f="0"][data-m="${m}"]`); if (board===0 && m==='2') await p.screenshot({path:`f-${scheme}-match.png`}); await p.click(`.mt[data-f="1"][data-m="${m}"]`); }
+      await p.waitForTimeout(600);
+    }
+    if (!(await p.$('#magain'))) errs.push('match did not finish'); await p.waitForTimeout(1500); await p.screenshot({path:`f-${scheme}-mdone.png`});
+    const s2 = await st(p); if (Object.keys(s2.mbest).length !== 1 || s2.wok.length !== wok) errs.push('match state wrong'); if (s2.xp <= s1.xp) errs.push('match gave no XP');
+    await p.click('#mhome');
+    // daily goal
+    await p.click('nav button[data-t="me"]'); await p.screenshot({path:`f-${scheme}-me.png`, fullPage:true}); await p.selectOption('#goalsel', '50'); await p.click('nav button[data-t="words"]');
+    if (!/\/50/.test(await p.textContent('.goal'))) errs.push('goal not applied');
+    await p.reload(); await p.waitForTimeout(1200); if (!/\/50/.test(await p.textContent('.goal'))) errs.push('goal not saved');
+    await p.context().close();
+  }
+  console.log('errors', errs); await b.close();
+})();

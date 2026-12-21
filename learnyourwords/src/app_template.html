@@ -132,6 +132,12 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .pend{font-size:34px;margin-top:14px}
 .hero.due{background:linear-gradient(135deg,#e6f6ee,#d8f3ff);margin-top:12px}.hero.due h2{color:#0a6b3d}
 @media (prefers-color-scheme:dark){.hero.due{background:linear-gradient(135deg,#12301f,#10283a)}.hero.due h2{color:#3ce08f}}
+.hear{font:inherit;font-size:.8em;line-height:1.375;position:relative;color:#fff;background:rgba(255,255,255,.25);border:0;border-radius:14px;padding:0 26px;cursor:pointer}.hear::after{content:"";position:absolute;inset:-8px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}.mgrid>div{display:grid;gap:10px;align-content:start;grid-auto-rows:1fr}
+.mt{font:inherit;font-weight:700;font-size:15px;line-height:1.25;color:inherit;background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:8px;min-height:62px;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.mt[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}.mt:disabled{border-color:var(--ok);background:var(--okbg);opacity:.45;cursor:default}.mt.bad{animation:shake .3s}
+.frz{margin-top:8px}.frz small{display:block;font-weight:500;font-size:13px;color:var(--mute)}.frz span{min-width:0;flex:1}.frz b{white-space:nowrap;margin-left:12px;flex:none}
+@media (prefers-reduced-motion:reduce){.mt.bad{animation:none;border-color:var(--bad)}}
 .wlist{margin-top:6px;text-align:left}.wlist summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);text-align:center;padding:6px}
 .wlist ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow-y:auto}
 .wlist li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;padding:6px 8px;border-radius:10px;background:var(--bg)}
@@ -349,7 +355,7 @@ const TX = {
   invite:"Barátot úgy hívhatsz meg, hogy megosztod velük az appot (Megosztás gomb fent) Szerkesztő joggal. Ha egyszer játszottak, a „Mindenki” fülön megjelennek, és párbajra is kihívhatod őket.",
   readOnly:"Ehhez az apphoz csak olvasási jogod van, ezért a pontjaid csak ezen az eszközön mentődnek. Kérj Szerkesztő jogot attól, aki megosztotta.",
   acct:"Fiók",goGuest:"Folytatás belépés nélkül",gIn:"Belépés Google-fiókkal",gOut:"Kijelentkezés",gNote:"Belépés után a haladásod, a kurzusaid és a beállításaid minden eszközödön megmaradnak.",gAs:e=>`Belépve: ${e}`,gFail:"A belépés nem sikerült. Próbáld újra.",loginNote:"A barátok, a párbaj és a ranglista claude.ai-bejelentkezéssel működik. A haladásod addig is ezen az eszközön mentődik.",
-  settings:"Beállítások",appLang:"Az app nyelve",sound:"Hangeffektek",vibe:"Rezgés",vibeNote:"A rezgés Androidon működik; iPhone-on a böngésző nem engedi.",
+  settings:"Beállítások",hearQ:"Mit hallasz?",noHear:"Most nem tudok hallgatni",match:"Párosító",matchD:"Koppints egy szóra, majd a jelentésére.",sec:"mp",bestT:s=>`Legjobb időd: ${s} mp`,newBest:"⏱ Új legjobb idő!",goalSet:"Napi cél",goalOpt:n=>`${n} helyes válasz`,frz:"Sorozatvédő",frzD:"Ha kihagysz egy napot, megmenti a sorozatodat. 7 naponta kapsz egyet.",frzGot:"❄️ Kaptál egy sorozatvédőt!",frzUsed:"❄️ A sorozatvédő megmentette a sorozatodat!",appLang:"Az app nyelve",sound:"Hangeffektek",vibe:"Rezgés",vibeNote:"A rezgés Androidon működik; iPhone-on a böngésző nem engedi.",
   chDone:n=>`Napi kihívás kész: +${n} XP`,msDone:n=>`Küldetés teljesítve: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"A kérdéseket nem sikerült betölteni. Töltsd újra az oldalt.",
   ch:{c5:"Válaszolj helyesen 5 kvízkérdésre",quiz:"Fejezd be a napi kvízt",perfect:"Legyen hibátlan a napi kvíz",voc10:"Találj el 10 szót",de:"Játssz egy német szókört",en:"Játssz egy angol szókört",hard:"Legalább 7 helyes egy C1 vagy C2 körben",feed:"Nézz meg 8 érdekességet",like:"Kedvelj 3 érdekességet",lang:"Kvízezz angolul vagy németül",duel:"Játssz le egy párbajt",cat:"Játssz 2 kategóriakört"},
   ms:{s3:"3 napos sorozat",s7:"7 napos sorozat",q50:"50 helyes kvízválasz",q200:"200 helyes kvízválasz",q1000:"1000 helyes kvízválasz",w100:"100 helyesen eltalált szó",lv6:"Játssz legalább három szinten (B1–C2)",tri:"Kvízezz mindhárom nyelven",fr:"Vegyél fel egy barátot",lk:"Kedvelj 10 érdekességet",d1:"Nyerj meg egy párbajt",d10:"Nyerj meg 10 párbajt",allc:"Gyakorolj 8 különböző nyelven"}},
@@ -382,7 +388,7 @@ const TX = {
   invite:"Invite friends by sharing the app (Share button at the top) with Editor access. Once they've played, they appear under “Everyone” and you can challenge them to duels.",
   readOnly:"You only have view access to this app, so your points are saved on this device only. Ask whoever shared it for Editor access.",
   acct:"Account",goGuest:"Continue without signing in",gIn:"Sign in with Google",gOut:"Sign out",gNote:"Once signed in, your progress, courses and settings are kept on all your devices.",gAs:e=>`Signed in: ${e}`,gFail:"Sign-in failed. Please try again.",loginNote:"Friends, duels and the leaderboard need a claude.ai sign-in. Your progress is saved on this device meanwhile.",
-  settings:"Settings",appLang:"App language",sound:"Sound effects",vibe:"Vibration",vibeNote:"Vibration works on Android; iPhone browsers don't allow it.",
+  settings:"Settings",hearQ:"What do you hear?",noHear:"Can't listen now",match:"Match pairs",matchD:"Tap a word, then its meaning.",sec:"s",bestT:s=>`Your best: ${s} s`,newBest:"⏱ New best time!",goalSet:"Daily goal",goalOpt:n=>`${n} right answers`,frz:"Streak freeze",frzD:"Saves your streak if you miss a day. You earn one every 7 days.",frzGot:"❄️ You earned a streak freeze!",frzUsed:"❄️ A streak freeze saved your streak!",appLang:"App language",sound:"Sound effects",vibe:"Vibration",vibeNote:"Vibration works on Android; iPhone browsers don't allow it.",
   chDone:n=>`Daily challenge done: +${n} XP`,msDone:n=>`Mission complete: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Couldn't load the questions. Please reload the page.",
   ch:{c5:"Answer 5 quiz questions correctly",quiz:"Finish the daily quiz",perfect:"Get a perfect daily quiz",voc10:"Get 10 words right",de:"Play a German word round",en:"Play an English word round",hard:"Score 7+ in a C1 or C2 round",feed:"View 8 facts",like:"Like 3 facts",lang:"Quiz in English or German",duel:"Play a duel",cat:"Play 2 category rounds"},
   ms:{s3:"3-day streak",s7:"7-day streak",q50:"50 correct quiz answers",q200:"200 correct quiz answers",q1000:"1,000 correct quiz answers",w100:"100 words right",lv6:"Play at least three levels (B1–C2)",tri:"Quiz in all three languages",fr:"Add a friend",lk:"Like 10 facts",d1:"Win a duel",d10:"Win 10 duels",allc:"Practise 8 different languages"}},
@@ -415,7 +421,7 @@ const TX = {
   invite:"Lade Freunde ein, indem du die App (Teilen-Knopf oben) mit Bearbeiterrechten teilst. Sobald sie gespielt haben, erscheinen sie unter „Alle“ und du kannst sie zum Duell fordern.",
   readOnly:"Du hast nur Leserechte für diese App, deine Punkte werden nur auf diesem Gerät gespeichert. Bitte um Bearbeiterrechte.",
   acct:"Konto",goGuest:"Ohne Anmeldung weiter",gIn:"Mit Google anmelden",gOut:"Abmelden",gNote:"Nach der Anmeldung bleiben Fortschritt, Kurse und Einstellungen auf all deinen Geräten erhalten.",gAs:e=>`Angemeldet: ${e}`,gFail:"Anmeldung fehlgeschlagen. Bitte versuch es noch einmal.",loginNote:"Freunde, Duelle und die Rangliste brauchen eine claude.ai-Anmeldung. Bis dahin wird dein Fortschritt auf diesem Gerät gespeichert.",
-  settings:"Einstellungen",appLang:"App-Sprache",sound:"Soundeffekte",vibe:"Vibration",vibeNote:"Vibration funktioniert auf Android; iPhone-Browser erlauben sie nicht.",
+  settings:"Einstellungen",hearQ:"Was hörst du?",noHear:"Kann gerade nicht zuhören",match:"Paare finden",matchD:"Tippe auf ein Wort und dann auf seine Bedeutung.",sec:"s",bestT:s=>`Deine Bestzeit: ${s} s`,newBest:"⏱ Neue Bestzeit!",goalSet:"Tagesziel",goalOpt:n=>`${n} richtige Antworten`,frz:"Serienschutz",frzD:"Rettet deine Serie, wenn du einen Tag auslässt. Alle 7 Tage bekommst du einen.",frzGot:"❄️ Du hast einen Serienschutz bekommen!",frzUsed:"❄️ Ein Serienschutz hat deine Serie gerettet!",appLang:"App-Sprache",sound:"Soundeffekte",vibe:"Vibration",vibeNote:"Vibration funktioniert auf Android; iPhone-Browser erlauben sie nicht.",
   chDone:n=>`Tages-Challenge geschafft: +${n} XP`,msDone:n=>`Mission erfüllt: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Die Fragen konnten nicht geladen werden. Bitte lade die Seite neu.",
   ch:{c5:"Beantworte 5 Quizfragen richtig",quiz:"Schließe das Tagesquiz ab",perfect:"Tagesquiz fehlerfrei",voc10:"10 Wörter richtig",de:"Spiele eine deutsche Wortrunde",en:"Spiele eine englische Wortrunde",hard:"Mind. 7 richtig in einer C1- oder C2-Runde",feed:"Sieh dir 8 Fakten an",like:"Like 3 Fakten",lang:"Quiz auf Englisch oder Deutsch",duel:"Spiele ein Duell",cat:"Spiele 2 Kategorierunden"},
   ms:{s3:"3 Tage Serie",s7:"7 Tage Serie",q50:"50 richtige Quizantworten",q200:"200 richtige Quizantworten",q1000:"1.000 richtige Quizantworten",w100:"100 Wörter richtig",lv6:"Spiele mindestens drei Stufen (B1–C2)",tri:"Quiz in allen drei Sprachen",fr:"Füge einen Freund hinzu",lk:"Like 10 Fakten",d1:"Gewinne ein Duell",d10:"Gewinne 10 Duelle",allc:"Übe 8 verschiedene Sprachen"}},
@@ -426,12 +432,18 @@ const LOCALE = {hu:"hu-HU", en:"en-GB", de:"de-DE"};
 let C = null, S, uid = null, db = null, user = null;
 const LS = "tudtad2";
 const PC0 = ["wok", "wbox", "wmiss", "wseen"];   // per-course fields (also PC below)
-const fresh = () => ({wok:[], wbox:{}, xp:0, streak:0, last:null, lang:"hu", ui:"en", daily:null, likes:[], friends:[], done:{}, seen:"", seenV:0, miss:[], missV:0, wmiss:[], wseen:[], courses:[], course:0, nick:"", wlang:"en", snd:true, vib:true,
+const fresh = () => ({wok:[], wbox:{}, xp:0, streak:0, last:null, lang:"hu", ui:"en", daily:null, likes:[], friends:[], done:{}, seen:"", seenV:0, miss:[], missV:0, wmiss:[], wseen:[], courses:[], course:0, nick:"", goal:20, frz:1, mbest:{}, wlang:"en", snd:true, vib:true,
   out:{}, res:{}, paid:{}, stats:{correct:0, words:0, levels:{}, langs:{}, cats:{}, duelWins:0}, t:{}});
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(LS) || "{}")); } catch(_) { S = fresh(); }
+let frzUsed = 0;
+function keepStreak(){   // missed days use up streak freezes (max 2 held); without enough of them the streak ends
+  if (!S.last || S.last === TODAY || S.last === YEST) return;
+  const gap = Math.round((new Date(TODAY) - new Date(S.last)) / 864e5) - 1;
+  if (S.streak && gap > 0 && gap <= S.frz) { S.frz -= gap; S.last = YEST; frzUsed = gap; } else S.streak = 0;
+}
 const norm = () => {                         // fill fields added after older saves
   const f = fresh(); for (const k in f) if (S[k] === undefined || S[k] === null && k !== "daily" && k !== "last") S[k] = f[k];
-  S.stats = Object.assign(f.stats, S.stats); S.likes = S.likes.filter(x => typeof x === "string"); delete S.days;
+  S.stats = Object.assign(f.stats, S.stats); S.likes = S.likes.filter(x => typeof x === "string"); delete S.days; keepStreak();
 };
 function migratePC(){ if (!S.pcv && S.courses.length) {   // older saves shared word progress between courses: give it to the Hungarian-based course of each language, the others start fresh
   const own = c => S.courses.find(d => d.to === c.to && d.from === "hu") || S.courses.find(d => d.to === c.to);
@@ -451,7 +463,6 @@ const loc = v => v == null ? "" : Array.isArray(v) ? v[LI()] : v;
 const T = () => { const b = {d:TODAY, correct:0, quizDone:0, perfect:0, vocab:0, deRounds:0, enRounds:0, hardWin:0, seen:[], likes:0, foreign:0, duels:0, catRounds:0, claimed:[]};
   if (S.t.d !== TODAY) S.t = b; else for (const k in b) if (S.t[k] === undefined) S.t[k] = b[k];   // older saves lack newer counters
   return S.t; };
-if (S.last && S.last !== TODAY && S.last !== YEST) S.streak = 0;
 
 // ---------- illustrations ----------
 const W="#ffffff", K="#1b1d2a";
@@ -632,7 +643,8 @@ function answer(k, btn){
   save(r.kind==="duel"); hud(); renderRound(); speechOk = true; say(foreignOf(i), B.q[i][0]);
   const sc = $("score"); if (sc && ok) sc.classList.add("bump");
 }
-function bumpStreak(){ if (S.last !== TODAY){ S.streak = (S.last===YEST ? S.streak : 0) + 1; S.last = TODAY; } }
+function bumpStreak(){ if (S.last !== TODAY){ S.streak = (S.last===YEST ? S.streak : 0) + 1; S.last = TODAY;
+  if (S.streak % 7 === 0 && S.frz < 2) { S.frz++; setTimeout(() => toast(tx().frzGot), 700); } } }
 function finishRound(){
   const r = round, t = T(), correct = r.gain.filter(g=>g>0).length, total = r.ids.length;
   r.oldXp = S.xp; r.oldLv = level(S.xp);
@@ -912,8 +924,8 @@ function installHtml(x){
   if (installEv) return `<button class="btn acc" id="instb">📲 ${x.install}</button>`;
   return `<p class="note">📲 ${isIos() ? x.installIos : x.installOther}</p>`;
 }
-function goalHtml(){   // daily goal: 20 right answers, quiz and words together
-  const x = tx(), t = T(), n = t.correct + t.vocab, g = 20;
+function goalHtml(){   // daily goal (Profile → Settings): right answers, quiz and words together
+  const x = tx(), t = T(), n = t.correct + t.vocab, g = S.goal;
   return `<div class="goal"><div><b>${n >= g ? x.goalDone : x.goalT}</b><span>${x.goalN(Math.min(n,g), g)}</span><div class="bar"><i style="width:${Math.min(100, n/g*100)}%"></i></div></div><span class="flame">🔥 ${S.streak}</span></div>`;
 }
 const foreignOf = i => { const q = B.q[i]; return q[1]==="mean" ? q[2] : q[4][0]; };
@@ -962,7 +974,7 @@ function renderWordsHome(keep){
     pathSel = i; const u = us[i], [a, n] = prog[i], done = a===n, btn = path.querySelector(`[data-u="${i}"]`);
     btn.classList.add("on"); btn.setAttribute("aria-expanded", "true");
     if (fx) { btn.classList.remove("tap"); void btn.offsetWidth; btn.classList.add("tap"); }
-    bub.innerHTML = `<b>${esc(topName(u.top).replace(/^\S+\s/,""))}</b><span>${x.lv[u.lvl][0]} · ${x.learnedN(a,n)}</span><div class="pbar"><i style="width:${Math.round(100*a/n)}%"></i></div><button class="btn acc" id="ugo">${done ? x.repeatU : a ? x.contU : x.startU}</button>${wordListHtml(L, u, ok)}`;
+    bub.innerHTML = `<b>${esc(topName(u.top).replace(/^\S+\s/,""))}</b><span>${x.lv[u.lvl][0]} · ${x.learnedN(a,n)}</span><div class="pbar"><i style="width:${Math.round(100*a/n)}%"></i></div><button class="btn acc" id="ugo">${done ? x.repeatU : a ? x.contU : x.startU}</button><button class="btn ghost" id="umatch">🧩 ${x.match}</button>${wordListHtml(L, u, ok)}`;
     bub.hidden = false;
     const place = () => {   // below the stop when it fits (or has more room than above), otherwise above it
       const ul = bub.querySelector(".wlist ul"); ul.style.maxHeight = "";
@@ -978,6 +990,7 @@ function renderWordsHome(keep){
     };
     place(); bub.querySelector(".wlist").addEventListener("toggle", place);
     $("ugo").onclick = () => { wSel.lvl = u.lvl; wSel.top = u.top; startWords(); };
+    $("umatch").onclick = () => { wSel.lvl = u.lvl; wSel.top = u.top; startMatch(); };
   };
   $("path").querySelectorAll("[data-u]").forEach(b => b.onclick = e => { e.stopPropagation(); const i = +b.dataset.u; openBub(pathSel === i && !$("pbub").hidden ? -1 : i, true); });
   $("pbub").onclick = e => e.stopPropagation();
@@ -1022,7 +1035,8 @@ function startWords(list, review=false){
     const others = sameT.length >= 3 ? sameT : same.length >= 3 ? same : pool.filter(x=>x!==p);
     const opts = shuffle([p,...shuffle(others).slice(0,3)]);
     const key = `${lang}|${lvl}|${p[0]}`, type = dir===1 && LATIN.has(lang) && S.wok.includes(key) && Math.random() < .5;   // produce known words, don't just recognise them
-    return {lang, lvl, key, ask:p[dir], opts:opts.map(o=>o[1-dir]), a:opts.indexOf(p), dir, type}; });
+    const hear = dir===0 && S.snd && !!voiceFor(lang) && Math.random() < .4;   // listening question: the word is only spoken until it's answered
+    return {lang, lvl, key, ask:p[dir], opts:opts.map(o=>o[1-dir]), a:opts.indexOf(p), dir, type, hear}; });
   const u = !review && wSel.top ? {lvl:wSel.lvl, top:wSel.top} : null, wasDone = u && (([a,n]) => a===n)(unitProg(wSel.lang, u, new Set(S.wok)));
   wr = {items, review, ans:[], gain:[], pts:0, shown:false, t0:performance.now(), u, wasDone}; renderWords();
 }
@@ -1034,13 +1048,14 @@ function renderWords(){
   const x = tx(), n = wr.ans.length;
   if (n>=wr.items.length && !wr.shown) return renderWordsDone();
   const i = wr.shown ? n-1 : n, it = wr.items[i], picked = wr.shown ? wr.ans[i] : null;
+  const hear = it.hear && picked===null;
   const dots = wr.items.map((_,k)=>`<i class="${k<n?(wr.gain[k]>0?"ok":"bad"):(k===i?"now":"")}"></i>`).join("");
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
-    <div class="qcard"><span class="cat">${it.dir?x.howSay(it.lang):x.meaning(course().from)} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
+    <div class="qcard"><span class="cat">${hear?x.hearQ:it.dir?x.howSay(it.lang):x.meaning(course().from)} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${hear?`<button class="hear" id="whear" data-say="${esc(it.ask)}" data-l="${it.lang}" aria-label="${x.listen}">🔊</button>`:esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${hear ? "" : esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
     `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
-    ${picked!==null?`<button class="btn" id="wnext">${i<wr.items.length-1?x.next:x.result}</button>`:""}
+    ${picked!==null?`<button class="btn" id="wnext">${i<wr.items.length-1?x.next:x.result}</button>`:""}${hear?`<button class="btn ghost" id="wnohear">${x.noHear}</button>`:""}
     <button class="btn ghost" id="wquit">${x.quit}</button>`;
   const answer = (k, b) => {
     const t=T(), ok = k===it.a, p = ok ? 100 + Math.max(0, Math.round(50*(1-(performance.now()-wr.t0)/10000))) + (it.type ? 50 : 0) : 0;
@@ -1051,6 +1066,7 @@ function renderWords(){
     sfx(ok ? "ok" : "bad"); $("sr").textContent = ok ? x.right : `${x.wrong}: ${it.opts[it.a]}`;   // screen readers hear the result without re-reading the whole view
     if (wr.ans.length===wr.items.length) finishWords();
     save(); renderWords(); if (ok) $("wscore").classList.add("bump"); speechOk = true; say(it.dir ? it.opts[it.a] : it.ask, it.lang); };
+  if (hear) { say(it.ask, it.lang); $("wnohear").onclick = () => { wr.items.forEach(z => z.hear = false); renderWords(); }; }
   $("v-words").querySelectorAll(".opt:not(:disabled)").forEach(b => b.onclick = () => answer(+b.dataset.k, b));
   if ($("tform")) {
     const inp = $("tin"); inp.focus({preventScroll:true});
@@ -1085,6 +1101,40 @@ function renderWordsDone(){
   if ($("wfix")) $("wfix").onclick = startMissWords;
   ($("wagain") || $("whome")).focus({preventScroll:true});   // Enter = next round; screen readers land on the result
   if (wr.unitDone) setTimeout(() => { const h = $("v-words").querySelector(".unitdone"); if (h) boom(h); }, 300);
+}
+
+// ---------- match pairs: a quick practice game on one topic; it doesn't mark words as learned ----------
+function startMatch(){
+  const seen = new Set(), ps = [];
+  for (const p of shuffle(wpool(wSel.lang, wSel.lvl, wSel.top))) if (ps.length < 10 && !seen.has(p[0]) && !seen.has("=" + p[1])) { seen.add(p[0]).add("=" + p[1]); ps.push(p); }   // no two tiles may look the same
+  wr = {match:true, ps, at:0, bad:0, t0:performance.now()}; renderMatch();
+}
+function renderMatch(){
+  const x = tx(), L = wSel.lang, ps = wr.ps.slice(wr.at, wr.at + 5), n = wr.ps.length;
+  const col = f => shuffle(ps.map((_, k) => k)).map(k => `<button class="mt" data-m="${k}" data-f="${f}" aria-pressed="false" dir="auto">${esc(ps[k][f])}</button>`).join("");
+  $("v-words").innerHTML = `<div class="meta"><span>${esc(topName(wSel.top))} · ${x.lv[wSel.lvl][0]}</span><span id="mcnt">${wr.at}/${n}</span></div><p class="note">${x.matchD}</p>
+    <div class="mgrid"><div>${col(0)}</div><div>${col(1)}</div></div><button class="btn ghost" id="mquit">${x.quit}</button>`;
+  let sel = null, left = ps.length;
+  $("mquit").onclick = () => renderWordsHome();
+  $("v-words").querySelectorAll(".mt").forEach(b => b.onclick = () => {
+    if (b.dataset.f === "0") { speechOk = true; say(ps[b.dataset.m][0], L); }
+    const old = sel; if (old) old.setAttribute("aria-pressed", "false");
+    if (!old || old.dataset.f === b.dataset.f) { sel = old === b ? null : b; if (sel) b.setAttribute("aria-pressed", "true"); return; }
+    sel = null;
+    if (old.dataset.m !== b.dataset.m) { wr.bad++; sfx("bad"); [old, b].forEach(e => { e.classList.remove("bad"); void e.offsetWidth; e.classList.add("bad"); }); $("sr").textContent = x.wrong; return; }
+    [old, b].forEach(e => { e.disabled = true; }); sfx("ok"); $("sr").textContent = x.right; T().vocab++; S.stats.words++; save();
+    $("mcnt").textContent = `${wr.at + ps.length - --left}/${n}`;
+    if (!left) { wr.at += ps.length; const w = wr, next = wr.at < n ? renderMatch : finishMatch; if (next === finishMatch) w.secs = Math.max(1, Math.round((performance.now() - w.t0) / 1000)); setTimeout(() => { if (wr === w) next(); }, 450); }
+  });
+}
+function finishMatch(){
+  const x = tx(), k = `${wSel.lang}|${wSel.lvl}|${wSel.top}`, best = S.mbest[k], xp = 10 + (wr.bad ? 0 : 5);
+  wr.oldXp = S.xp; wr.oldLv = level(S.xp); bumpStreak(); S.xp += xp; wr.xp = xp + check(); wr.newLv = level(S.xp);
+  if (!best || wr.secs < best) S.mbest[k] = wr.secs;
+  save(true); hud(); sfx(wr.newLv > wr.oldLv ? "level" : "done");
+  $("v-words").innerHTML = `<div class="done"><div class="big">${wr.secs}<small> ${x.sec}</small></div><p>${best && wr.secs >= best ? x.bestT(best) : x.newBest}</p>${xpBox(wr)}${wr.bad ? "" : `<p>${x.perfectRound}</p>`}
+    <button class="btn" id="magain">${x.again}</button><button class="btn ghost" id="mhome">${x.otherLevel}</button></div>`;
+  $("magain").onclick = startMatch; $("mhome").onclick = () => renderWordsHome(); $("magain").focus({preventScroll:true});
 }
 
 // ---------- feed ----------
@@ -1225,7 +1275,8 @@ function renderMe(){
   $("v-me").innerHTML = `
     <div class="prof" ${meProfile&&meProfile.avatarUrl?"":'style="grid-template-columns:1fr"'}>${meProfile&&meProfile.avatarUrl?`<img src="${esc(meProfile.avatarUrl)}" alt="">`:""}<div><b>${esc((meProfile&&meProfile.name)||x.guest)}</b>
       <span style="font-size:13px;color:var(--mute)">${x.lvl(lv)} · ${x.toNext(b-S.xp)}</span><div class="bar"><i style="width:${(S.xp-a)/(b-a)*100}%"></i></div></div></div>
-    <div class="stats"><div><b>${S.xp}</b><span>${x.totalXp}</span></div><div><b>${S.streak}</b><span>${x.streakDays}</span></div><div><b>${S.stats.correct+S.stats.words}</b><span>${x.correctN}</span></div><div><b>${S.courses.length ? S.wok.filter(k => k.startsWith(CL() + "|")).length : 0}</b><span>${x.learnedW}</span></div></div>${WEB && FB ? acctHtml(x) : ""}
+    <div class="stats"><div><b>${S.xp}</b><span>${x.totalXp}</span></div><div><b>${S.streak}</b><span>${x.streakDays}</span></div><div><b>${S.stats.correct+S.stats.words}</b><span>${x.correctN}</span></div><div><b>${S.courses.length ? S.wok.filter(k => k.startsWith(CL() + "|")).length : 0}</b><span>${x.learnedW}</span></div></div>
+    <div class="set frz"><span>❄️ ${x.frz}<small>${x.frzD}</small></span><b>${S.frz}/2</b></div>${WEB && FB ? acctHtml(x) : ""}
     <h2 class="sec">${x.todayCh}</h2>${todaysCh.map(c=>task(x.ch[c.id], c.goal, c.v(t), c.xp, t.claimed.includes(c.id))).join("")}
     <h2 class="sec">${x.missions}</h2>${MS.map(m=>task(x.ms[m.id], m.goal, m.v(S), m.xp, !!S.done[m.id])).join("")}
     ${WEB ? "" : `<h2 class="sec">${x.board}</h2>
@@ -1233,12 +1284,13 @@ function renderMe(){
       ${rows || `<p class="note">${board==="friends"?x.noFriends:x.nobody}</p>`}
       <p class="note">${x.invite}</p>${readOnly?`<p class="note">${x.readOnly}</p>`:""}`
     : `<p class="note">${x.loginNote}</p>`}`}
-    <h2 class="sec">${x.settings}</h2><div class="set"><label for="uisel">${x.appLang}</label><select id="uisel" class="uisel">${Object.entries(FROM).map(([k,n]) => `<option value="${k}" ${k===S.ui?"selected":""}>${n}</option>`).join("")}</select></div>${sw("snd", x.sound)}${sw("vib", x.vibe)}<p class="note">${x.vibeNote}</p>${installHtml(x)}`;
+    <h2 class="sec">${x.settings}</h2><div class="set"><label for="uisel">${x.appLang}</label><select id="uisel" class="uisel">${Object.entries(FROM).map(([k,n]) => `<option value="${k}" ${k===S.ui?"selected":""}>${n}</option>`).join("")}</select></div><div class="set"><label for="goalsel">${x.goalSet}</label><select id="goalsel" class="uisel">${[10,20,30,50].map(n => `<option value="${n}" ${n===S.goal?"selected":""}>${x.goalOpt(n)}</option>`).join("")}</select></div>${sw("snd", x.sound)}${sw("vib", x.vibe)}<p class="note">${x.vibeNote}</p>${installHtml(x)}`;
   if ($("instb")) $("instb").onclick = async () => { installEv.prompt(); await installEv.userChoice.catch(()=>{}); installEv = null; renderMe(); };
   if ($("gin")) $("gin").onclick = fbSignIn;
   if ($("gout")) $("gout").onclick = () => firebase.auth().signOut();
   $("v-me").querySelectorAll("[data-b]").forEach(z=>z.onclick=()=>{board=z.dataset.b;renderMe();});
   $("v-me").querySelectorAll("[data-fr]").forEach(z=>z.onclick=()=>{ const id=z.dataset.fr; S.friends = S.friends.includes(id) ? S.friends.filter(f=>f!==id) : [...S.friends,id]; save(); renderMe(); });
+  $("goalsel").onchange = e => { S.goal = +e.target.value; save(); if (!wr) renderWordsHome(true); };
   $("uisel").onchange = e => { S.ui = e.target.value; save(); applyLang(); renderHome(); renderWordsHome(); buildSlides(); renderFeed(); renderMe(); };
   $("v-me").querySelectorAll("[data-sw]").forEach(z=>z.onclick=()=>{ const k=z.dataset.sw; S[k]=!S[k]; save(); renderMe(); if (S[k]) sfx("ok"); });
 }
@@ -1358,6 +1410,7 @@ fetch("bank.json").then(r=>r.json()).then(b=>{
   renderHome(); renderWordsHome(); renderFeed(); save();
   if (!S.courses.length) openCourses(WEB && FB ? "start" : "from");
   connect(); fbReturn();
+  if (frzUsed) toast(tx().frzUsed);
 }).catch(e=>{ console.error(e); $("v-quiz").innerHTML = `<p class="note">${tx().loadFail}</p>`; });
 }
 </script>
