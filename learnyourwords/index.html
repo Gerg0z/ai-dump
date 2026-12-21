@@ -326,11 +326,12 @@ const rng = seed => { seed = (Math.abs(Math.floor(seed)) % 2147483646) + 1; retu
 const shuffle = (a, r=Math.random) => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const level = xp => Math.floor((1+Math.sqrt(1+0.08*xp))/2);          // 2. szint 100 XP, 3. 300, 4. 600 ...
 const lvlStart = n => 50*n*(n-1);
+const rankOf = n => [1,3,5,8,11,15].filter(m => n >= m).length - 1;   // index into x.ranks: 1-2, 3-4, 5-7, 8-10, 11-14, 15+
 console.assert(level(0)===1 && level(100)===2 && level(299)===2 && level(300)===3 && level(600)===4, "szintképlet");
 
 // ---------- interface text ----------
 const TX = {
- hu:{tabQuiz:"Kvíz",tabWords:"Szavak",tabFeed:"Érdekességek",tabMe:"Profil",lvl:n=>`${n}. szint`,lang:"Nyelv",
+ hu:{tabQuiz:"Kvíz",tabWords:"Szavak",tabFeed:"Érdekességek",tabMe:"Profil",lvl:n=>`${n}. szint · ${["Kezdő","Ismerkedő","Haladó","Magabiztos","Profi","Mester"][rankOf(n)]}`,lang:"Nyelv",
   daily:"Napi kvíz",dailyDesc:"5 kérdés 5 különböző nyelvből, minden nap újak.",start:"Indítás",resume:"Folytatás",
   dailyDone:(s,h,m)=>`Mai eredmény: ${s}/5 · új kérdések ${h} óra ${m} perc múlva`,
   duel:"Párbaj",duelDesc:"Ugyanaz a 7 kérdés, kérdésenként 15 mp. A gyorsabb jó válasz több pontot ér, a több pont nyer.",
@@ -363,7 +364,7 @@ const TX = {
   chDone:n=>`Napi kihívás kész: +${n} XP`,msDone:n=>`Küldetés teljesítve: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"A kérdéseket nem sikerült betölteni. Töltsd újra az oldalt.",
   ch:{c5:"Válaszolj helyesen 5 kvízkérdésre",quiz:"Fejezd be a napi kvízt",perfect:"Legyen hibátlan a napi kvíz",voc10:"Találj el 10 szót",de:"Játssz egy német szókört",en:"Játssz egy angol szókört",hard:"Legalább 7 helyes egy C1 vagy C2 körben",feed:"Nézz meg 8 érdekességet",like:"Kedvelj 3 érdekességet",lang:"Kvízezz angolul vagy németül",duel:"Játssz le egy párbajt",cat:"Játssz 2 kategóriakört"},
   ms:{s3:"3 napos sorozat",s7:"7 napos sorozat",q50:"50 helyes kvízválasz",q200:"200 helyes kvízválasz",q1000:"1000 helyes kvízválasz",w100:"100 helyesen eltalált szó",lv6:"Játssz legalább három szinten (B1–C2)",tri:"Kvízezz mindhárom nyelven",fr:"Vegyél fel egy barátot",lk:"Kedvelj 10 érdekességet",d1:"Nyerj meg egy párbajt",d10:"Nyerj meg 10 párbajt",allc:"Gyakorolj 8 különböző nyelven"}},
- en:{tabQuiz:"Quiz",tabWords:"Words",tabFeed:"Facts",tabMe:"Profile",lvl:n=>`Level ${n}`,lang:"Language",
+ en:{tabQuiz:"Quiz",tabWords:"Words",tabFeed:"Facts",tabMe:"Profile",lvl:n=>`Level ${n} · ${["Beginner","Explorer","Intermediate","Confident","Pro","Master"][rankOf(n)]}`,lang:"Language",
   daily:"Daily quiz",dailyDesc:"5 questions from 5 different languages, new every day.",start:"Start",resume:"Continue",
   dailyDone:(s,h,m)=>`Today: ${s}/5 · new questions in ${h} h ${m} min`,
   duel:"Duel",duelDesc:"Same 7 questions, 15 seconds each. Faster right answers score more, most points wins.",
@@ -396,7 +397,7 @@ const TX = {
   chDone:n=>`Daily challenge done: +${n} XP`,msDone:n=>`Mission complete: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Couldn't load the questions. Please reload the page.",
   ch:{c5:"Answer 5 quiz questions correctly",quiz:"Finish the daily quiz",perfect:"Get a perfect daily quiz",voc10:"Get 10 words right",de:"Play a German word round",en:"Play an English word round",hard:"Score 7+ in a C1 or C2 round",feed:"View 8 facts",like:"Like 3 facts",lang:"Quiz in English or German",duel:"Play a duel",cat:"Play 2 category rounds"},
   ms:{s3:"3-day streak",s7:"7-day streak",q50:"50 correct quiz answers",q200:"200 correct quiz answers",q1000:"1,000 correct quiz answers",w100:"100 words right",lv6:"Play at least three levels (B1–C2)",tri:"Quiz in all three languages",fr:"Add a friend",lk:"Like 10 facts",d1:"Win a duel",d10:"Win 10 duels",allc:"Practise 8 different languages"}},
- de:{tabQuiz:"Quiz",tabWords:"Wörter",tabFeed:"Wissen",tabMe:"Profil",lvl:n=>`Level ${n}`,lang:"Sprache",
+ de:{tabQuiz:"Quiz",tabWords:"Wörter",tabFeed:"Wissen",tabMe:"Profil",lvl:n=>`Level ${n} · ${["Anfänger","Entdecker","Fortgeschritten","Sicher","Profi","Meister"][rankOf(n)]}`,lang:"Sprache",
   daily:"Tagesquiz",dailyDesc:"5 Fragen aus 5 verschiedenen Sprachen, jeden Tag neu.",start:"Los geht's",resume:"Weiter",
   dailyDone:(s,h,m)=>`Heute: ${s}/5 · neue Fragen in ${h} Std. ${m} Min.`,
   duel:"Duell",duelDesc:"Dieselben 7 Fragen, je 15 Sekunden. Schnelle richtige Antworten bringen mehr, die meisten Punkte gewinnen.",
@@ -596,7 +597,7 @@ async function flush(){                 // one write at a time per document
   saving = false;
   if (again) { again = false; flush(); }
 }
-function hud(){ $("lvl").textContent = `${tx().lvl(level(S.xp))} · ${S.xp} XP`; }
+function hud(){ const n = level(S.xp); $("lvl").textContent = `${tx().lvl(n).split(" · ")[0]} · ${S.xp} XP`; $("lvl").title = tx().lvl(n); }   // the top bar has no room for the rank name
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,1600); }
 
 // ---------- question bank ----------
