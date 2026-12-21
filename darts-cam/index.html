@@ -390,6 +390,12 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <h3>Sound</h3>
     <label class="chk" for="voice"><input id="voice" type="checkbox">Caller: announce the score and the checkout</label>
     <label for="lang">Caller language<select id="lang"><option value="en">English</option><option value="hu">Magyar</option></select></label>
+    <h3 style="margin-top:14px">Your own lines</h3>
+    <p class="hint">Said instead of the usual call. Leave empty for the default. Use {name} for the player and {score} for the points; put several lines between | and one is picked at random.</p>
+    <label for="line-checkout">Checkout<input id="line-checkout" class="line" data-k="checkout" type="text" placeholder="Game shot! {name} wins" maxlength="200"></label>
+    <label for="line-bust">Bust<input id="line-bust" class="line" data-k="bust" type="text" placeholder="Bust. No score" maxlength="200"></label>
+    <label for="line-t180">180<input id="line-t180" class="line" data-k="t180" type="text" placeholder="One hundred and eighty!" maxlength="200"></label>
+    <button class="btn ghost" id="linetest" type="button">Hear my lines</button>
   </div>
   <div class="panel">
     <h3>Camera</h3>

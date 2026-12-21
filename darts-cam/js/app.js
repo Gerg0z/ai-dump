@@ -54,9 +54,9 @@ function addDart(n, m, extra) {
   G.msg = e.bust ? 'Bust!' : '';
   // X01 is called like on TV: the total after the third dart, not every dart
   if (G.mode === 'x01') {
-    if (e.bust) { speak(SAY.bust()); G.called = true; }
-    else if (e.done && !e.win) { speak(SAY.total(sumV(G.turn))); G.called = true; }
-  } else speak(SAY.dart(lab(n, m)) + (e.bust ? '. ' + SAY.bust() : ''));
+    if (e.bust) { speak(own('bust', {name:G.names[G.cur], score:sumV(G.turn)}) || SAY.bust()); G.called = true; }
+    else if (e.done && !e.win) { const tt = sumV(G.turn); speak((tt === 180 && own('t180', {name:G.names[G.cur], score:180})) || SAY.total(tt)); G.called = true; }
+  } else speak(SAY.dart(lab(n, m)) + (e.bust ? '. ' + (own('bust', {name:G.names[G.cur], score:sumV(G.turn)}) || SAY.bust()) : ''));
   if (extra && extra.ix != null) try { navigator.vibrate?.(35); } catch (er) {}
   const tot = sumV(G.turn);
   if (e.win) toast('Game shot!', 'acc');
@@ -68,11 +68,12 @@ function addDart(n, m, extra) {
 }
 
 function endTurn() {
-  const md = M(), who = G.names[G.cur], r = md.commit(G, G.turn) || {};
+  const md = M(), who = G.names[G.cur], fs = sumV(G.turn), r = md.commit(G, G.turn) || {};
   G.turn = [];
   const called = G.called; G.called = false;
-  if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(SAY.win(who)); }
-  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(SAY.leg(who)); }
+  const fin = own('checkout', {name:who, score:fs});
+  if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(fin || SAY.win(who)); }
+  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(fin || SAY.leg(who)); }
   else {
     G.cur = (G.cur + 1) % G.names.length;
     if (G.cur === G.starter) G.round++;
@@ -135,6 +136,12 @@ const SAY = {
       .replace('Out of darts. ', 'Elfogyott a 9 nyíl. ').replace(/^(\d+) left$/, 'Még $1').replace(/^(\d+) scored$/, '$1 pont').replace(/^Halved$/, 'Felezve');
   },
 };
+// the player's own lines for a few moments; empty means the usual call
+function own(k, vars) {
+  const t = ((CFG.lines || {})[k] || '').split('|').map(x => x.trim()).filter(Boolean);
+  if (!t.length) return '';
+  return t[Math.floor(Math.random() * t.length)].replace(/\{(name|score)\}/g, (m, v) => vars[v] != null ? vars[v] : '');
+}
 let voices = [];
 const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} };
 if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener?.('voiceschanged', loadVoices); }
@@ -609,6 +616,7 @@ function renderHist() {
 function renderSet() {
   $('voice').checked = CFG.voice;
   $('lang').value = CFG.lang; segify($('lang'));
+  document.querySelectorAll('input.line').forEach(i => { i.value = (CFG.lines || {})[i.dataset.k] || ''; });
   $('sens').value = CFG.sens; $('sensv').textContent = CFG.sens;
   $('tip').value = CFG.tip;
   $('dbg').checked = CFG.dbg;
@@ -789,6 +797,11 @@ $('ohome').addEventListener('click', () => show('home'));
 $('emptyb').addEventListener('click', () => { D.reset(true); status('Empty board captured', 'ok'); });
 
 // settings
+document.querySelectorAll('input.line').forEach(i => i.addEventListener('input', () => { CFG.lines = Object.assign({}, CFG.lines, {[i.dataset.k]:i.value}); saveCfg(); }));
+$('linetest').addEventListener('click', () => {
+  const v = {name:'Greg', score:180};
+  speak([own('checkout', v) || SAY.win('Greg'), own('bust', v) || SAY.bust(), own('t180', v) || SAY.total(180)].join('. '));
+});
 $('voice').addEventListener('change', () => { CFG.voice = $('voice').checked; saveCfg(); if (CFG.voice) speak(SAY.total(100)); });
 $('lang').addEventListener('change', () => { CFG.lang = $('lang').value; saveCfg(); speak(SAY.require('', 121, true)); });
 $('sens').addEventListener('input', () => { CFG.sens = +$('sens').value; $('sensv').textContent = CFG.sens; saveCfg(); });
