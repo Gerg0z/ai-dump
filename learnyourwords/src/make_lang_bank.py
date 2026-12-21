@@ -58,7 +58,7 @@ print("word classes:", Counter(r[3] for r in rows))
 vocab = {l: {"A": [], "B": [], "C": [], "D": []} for l in wc.LANGS}
 for lvl, hu, ws, pos, top in rows:
     for l, w in ws.items():
-        vocab[l][lvl].append([w, hu, pos, top])
+        vocab[l][lvl].append([w, hu, pos, top, ws.get("en") or hu, ws.get("de") or hu])   # +en/de meaning for EN/DE-based courses
 print("topics per level:", {lvl: dict(Counter(r[4] for r in rows if r[0] == lvl)) for lvl in "ABCD"})
 for lang in vocab:
     for lvl, rs in vocab[lang].items():
