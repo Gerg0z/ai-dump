@@ -923,7 +923,7 @@ function openCourses(step, from){   // step: "list" | "from" | "to"
       <p class="note" style="text-align:center">${y.gNote}</p><button class="btn acc" id="gin0">${y.gIn}</button><button class="btn ghost" id="guest0">${y.goGuest}</button>`;
     $("gin0").onclick = fbSignIn; $("guest0").onclick = () => openCourses("from");
   } else if (step==="list") {
-    el.innerHTML = `<h2 class="sec">${x.myCourses}</h2><div style="display:grid;gap:8px">${S.courses.map((c,i)=>`<button class="choice" data-ci="${i}" aria-pressed="${i===S.course}"><b>${esc(WL[c.to])}</b><span>${esc(FROM[c.from])} → ${esc(WL[c.to])}</span></button>`).join("")}</div>
+    el.innerHTML = `<h2 class="sec">${x.myCourses}</h2><div style="display:grid;gap:8px">${S.courses.map((c,i)=>`<button class="choice" data-ci="${i}" aria-pressed="${i===S.course}"><b>${esc(WL[c.to])}</b><span>${esc(FROM[c.from])} → ${esc(WL[c.to])} · ${x.learnedW}: ${(i === S.course ? S.wok : (c.p && c.p.wok) || []).filter(k => k.startsWith(c.to + "|")).length}</span></button>`).join("")}</div>
       <button class="btn acc" id="crsNew">+ ${x.newCourse}</button>${close}`;
     el.querySelectorAll("[data-ci]").forEach(b => b.onclick = () => { el.hidden = true; switchCourse(+b.dataset.ci); });
     $("crsNew").onclick = () => openCourses("from");
