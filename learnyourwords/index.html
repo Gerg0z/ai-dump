@@ -1116,10 +1116,11 @@ function renderWordsDone(){
   $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
     ${xpBox(wr)}
     ${wr.newW ? `<p>${x.newWords(wr.newW)}</p>` : ""}${miss?"":`<p>${x.perfectRound}</p>`}
-    ${!wr.review || myWmiss().length ? `<button class="btn" id="wagain">${x.again}</button>` : ""}<button class="btn ghost" id="whome">${x.otherLevel}</button>
+    ${!wr.review || myWmiss().length ? `<button class="btn" id="wagain">${x.again}</button>` : ""}${miss && !wr.review && !wr.due && myWmiss().length ? `<button class="btn ghost" id="wfix">${x.missW(myWmiss().length)}</button>` : ""}<button class="btn ghost" id="whome">${x.otherLevel}</button>
     ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:""}</div>`;   // buttons first: a long list must not push them under the tab bar
   if (wr.due && !dueKeys(CL()).length && $("wagain")) $("wagain").remove();
   if ($("wagain")) $("wagain").onclick = wr.due ? startDue : wr.review ? startMissWords : () => startWords(); $("whome").onclick = () => { pathSel = null; renderWordsHome(); };
+  if ($("wfix")) $("wfix").onclick = startMissWords;
   ($("wagain") || $("whome")).focus({preventScroll:true});   // Enter = next round; screen readers land on the result
   if (wr.unitDone) setTimeout(() => { const h = $("v-words").querySelector(".unitdone"); if (h) boom(h); }, 300);
 }
