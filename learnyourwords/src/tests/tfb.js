@@ -23,7 +23,7 @@ const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__wri
     await p.goto('http://localhost:8799/index.html'); await p.waitForTimeout(1500);
     return p;
   };
-  const base = {courses:[{from:"hu",to:"es"}], course:0, nick:"T"};
+  const base = {courses:[{from:"hu",to:"es"}], course:0, nick:"T", ui:"hu"};
   // 1) not signed in: button shows, tap signs in, local progress (40 XP) is pushed because remote is empty
   let p = await run(null, {...base, xp:40}, false);
   await p.click('nav button[data-t="me"]'); out.push('button: ' + await p.$eval('#gin', e => e.textContent));
@@ -31,6 +31,7 @@ const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__wri
   const w = await p.evaluate(() => window.__writes.map(d => d.xp));
   out.push('pushed xp: ' + w.join(',') + ' | shows: ' + await p.$eval('#v-me', e => (e.innerText.match(/Belépve: \S+/)||[''])[0]));
   if (!w.includes(40)) errs.push('local progress not pushed');
+  if (!/Belépve: teszt@example.com/.test(await p.$eval('#v-me', e => e.innerText))) errs.push('signed-in line missing');
   await p.click('#gout'); await p.waitForTimeout(300); out.push('after sign-out button back: ' + !!(await p.$('#gin'))); await p.close();
   // 2) signed in before, remote has more XP and a German course: it replaces the local copy
   p = await run({j: JSON.stringify({...base, xp:500, courses:[{from:"hu",to:"de"}]}), xp:500}, {...base, xp:10}, true);
