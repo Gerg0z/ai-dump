@@ -1110,7 +1110,7 @@ function renderWords(){
     if (ok){ t.vocab++; S.stats.words++; fxPoints(b, p); if (!S.wok.includes(it.key)) { S.wok.push(it.key); wr.newW = (wr.newW||0) + 1; } }
     sfx(ok ? "ok" : "bad"); $("sr").textContent = ok ? x.right : `${x.wrong}: ${it.opts[it.a]}`;   // screen readers hear the result without re-reading the whole view
     if (wr.ans.length===wr.items.length) finishWords();
-    save(); renderWords(); if (ok) $("wscore").classList.add("bump"); speechOk = true; say(it.dir ? it.opts[it.a] : it.ask, it.lang); };
+    save(); badge(); renderWords(); if (ok) $("wscore").classList.add("bump"); speechOk = true; say(it.dir ? it.opts[it.a] : it.ask, it.lang); };
   if (hear) { say(it.ask, it.lang); $("wnohear").onclick = () => { wr.items.forEach(z => z.hear = false); renderWords(); }; }
   $("v-words").querySelectorAll(".opt:not(:disabled)").forEach(b => b.onclick = () => answer(+b.dataset.k, b));
   if ($("tform")) {

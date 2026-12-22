@@ -13,6 +13,7 @@ const { chromium } = require('playwright');
     await p.click('[data-due="B"]'); let n = 0;
     while (!(await p.$('.done'))) { if (!/B2/.test(await p.textContent('.meta'))) errs.push('not a B2 word'); n++;
       if (await p.$('#tform')) await p.click('#tno'); else await p.click('#v-words .opt >> nth=0'); await p.click('#wnext'); }
+    const left = 17 - (3 - await p.$$eval('.recap .n', a => a.length)); if (+(await p.textContent('#badge')) !== left) errs.push('tab badge is stale after the round');
     if (n !== 3) errs.push('B2 round had ' + n); if (!!(await p.$('#wagain')) !== !!(await p.$('.recap'))) errs.push('again must show only while B2 words are still wrong');
     await p.click('#whome'); await p.click('#wdue'); await p.click('[data-due="ABCD"]'); if (await p.$$eval('.dots i', a => a.length) !== 10) errs.push('all levels round is not 10');
     await p.context().close();
