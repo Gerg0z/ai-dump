@@ -59,5 +59,16 @@ const { chromium } = require('playwright');
     await p.reload(); await p.waitForTimeout(1200); if (!/\/50/.test(await p.textContent('.goal'))) errs.push('goal not saved');
     await p.context().close();
   }
+  // small phone with a lot of XP: logo, level and course button must not overlap; "I don't know" must not be labelled as right
+  { const keys = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab.es.A.map(x => 'es|A|' + x[0]);
+    const p = await open({ui:'hu', xp:23500, wmiss:keys.slice(0,60), wok:keys});
+    for (const w of [320, 375, 390]) { await p.setViewportSize({width:w, height:740});
+      const bad = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(document.querySelector('.logo')); return t.getBoundingClientRect().right > r('#lvl').left || r('#lvl').right > r('#crsBtn').left || document.querySelector('#lvl').scrollWidth > Math.ceil(r('#lvl').width) || r('#crsBtn').right > innerWidth; });
+      if (bad) errs.push('header overlaps at ' + w); }
+    let typed = 0;
+    for (let n=0; n<5 && !typed; n++) { await p.evaluate(() => document.querySelector('#wmiss').click());
+      for (let k=0;k<10;k++) { if (await p.$('#tform')) { typed = 1; await p.click('#tno'); if (/Helyes/.test(await p.textContent('.opt.ok'))) errs.push('"I do not know" shown as right'); break; } await p.click('#v-words .opt >> nth=0'); await p.click('#wnext'); }
+      if (!typed) await p.click('#whome'); }
+    if (!typed) errs.push('no typed question'); }
   console.log('errors', errs); await b.close();
 })();

@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
 .logo{font-weight:800;font-size:21px;letter-spacing:-.02em;min-width:0}
 @media (max-width:400px){.logo{font-size:17px}.pill{font-size:12px;padding:4px 8px}}
+@media (max-width:380px){.pill .lx{display:none}}   /* small phones: only the level fits next to the logo; XP is on the profile */
 .logo span{color:var(--acc)}
 .hr{display:flex;gap:8px;align-items:center}
 .pill{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--accbg);color:var(--acc);white-space:nowrap}
@@ -610,7 +611,7 @@ async function flush(){                 // one write at a time per document
   saving = false;
   if (again) { again = false; flush(); }
 }
-function hud(){ const n = level(S.xp); $("lvl").textContent = `${tx().lvl(n).split(" · ")[0]} · ${S.xp} XP`; $("lvl").title = tx().lvl(n); }   // the top bar has no room for the rank name
+function hud(){ const n = level(S.xp); $("lvl").innerHTML = `${esc(tx().lvl(n).split(" · ")[0])}<span class="lx"> · ${+S.xp} XP</span>`; $("lvl").title = tx().lvl(n); }   // the top bar has no room for the rank name
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,1600); }
 
 // ---------- question bank ----------
@@ -1107,7 +1108,7 @@ function renderWords(){
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
     <div class="qcard"><span class="cat">${hear?x.hearQ:it.dir?x.howSay(it.lang):x.meaning(course().from)} · ${i+1}/${wr.items.length} · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${hear?`<button class="hear" id="whear" data-say="${esc(it.ask)}" data-l="${it.lang}" aria-label="${x.listen}">🔊</button>`:esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${hear ? "" : esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
-    `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=x.right;}else if(k===picked){c="bad";m=x.wrong;}}
+    `${it.typed && wr.gain[i]===0 ? `<p class="typed">${x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=it.typed!==undefined&&!wr.gain[i]?"":x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
     ${picked!==null?`<button class="btn" id="wnext">${i<wr.items.length-1?x.next:x.result}</button>`:""}${hear?`<button class="btn ghost" id="wnohear">${x.noHear}</button>`:""}
     <button class="btn ghost" id="wquit">${x.quit}</button>`;
