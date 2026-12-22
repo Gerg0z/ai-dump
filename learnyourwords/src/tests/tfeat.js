@@ -65,6 +65,12 @@ const { chromium } = require('playwright');
     for (const w of [320, 375, 390]) { await p.setViewportSize({width:w, height:740});
       const bad = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(document.querySelector('.logo')); return t.getBoundingClientRect().right > r('#lvl').left || r('#lvl').right > r('#crsBtn').left || document.querySelector('#lvl').scrollWidth > Math.ceil(r('#lvl').width) || r('#crsBtn').right > innerWidth; });
       if (bad) errs.push('header overlaps at ' + w); }
+    for (const h of [660, 740, 844]) { await p.setViewportSize({width:375, height:h}); await p.reload(); await p.waitForTimeout(1200);   // the open word list must fit between the bars
+      if (!(await p.$('#pbub:not([hidden])'))) await p.click('.pbtn.cur', {force:true});
+      await p.$eval('.pbtn.cur', e => e.scrollIntoView({block:'center'})); await p.click('.wlist summary'); await p.waitForTimeout(400);
+      const o = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), c = r('#pbub'); return [Math.round(c.top - r('header').bottom), Math.round(r('nav').top - c.bottom)]; });
+      await p.screenshot({path:`f-list-${h}.png`}); if (o[0] < 0 || o[1] < 0) errs.push(`open list does not fit at ${h}: ${o}`);
+      await p.click('.wlist summary'); await p.waitForTimeout(200); if (!(await p.isVisible('#ugo'))) errs.push('Start did not come back'); }
     let typed = 0;
     for (let n=0; n<5 && !typed; n++) { await p.evaluate(() => document.querySelector('#wmiss').click());
       for (let k=0;k<10;k++) { if (await p.$('#tform')) { typed = 1; await p.click('#tno'); if (/Helyes/.test(await p.textContent('.opt.ok'))) errs.push('"I do not know" shown as right'); break; } await p.click('#v-words .opt >> nth=0'); await p.click('#wnext'); }
