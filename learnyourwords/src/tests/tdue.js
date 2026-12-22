@@ -5,15 +5,15 @@ const { chromium } = require('playwright');
   const keys = [['A',12],['B',3],['C',2]].flatMap(([l,n]) => V[l].slice(0,n).map(x => `fr|${l}|${x[0]}`));
   for (const [scheme, ui] of [['light','en'],['dark','hu'],['light','de']]) {
     const p = await (await b.newContext({viewport:{width:360,height:740}, colorScheme:scheme})).newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(({keys, ui}) => { localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from:'hu',to:'fr'}], course:0, wok:keys, wbox:Object.fromEntries(keys.map(k => [k,[1,1]]))}); }, {keys, ui});
-    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200); await p.click('#wdue'); await p.waitForTimeout(250);
+    await p.addInitScript(({keys, ui}) => { localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from:'hu',to:'fr'}], course:0, wok:keys.slice(0,15), wmiss:[keys[0], ...keys.slice(15)], wbox:Object.fromEntries(keys.slice(0,15).map(k => [k,[1,1]]))}); }, {keys, ui});
+    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200); if (await p.$('#wmiss')) errs.push('separate missed-words button'); await p.screenshot({path:`home-${ui}.png`}); await p.click('#wdue'); await p.waitForTimeout(250);
     const t = await p.$$eval('[data-due]', a => a.map(e => [e.textContent, e.disabled])); console.log(JSON.stringify(t));
     if (t.map(z => z[0].match(/\((\d+)\)/)[1]).join() !== '17,12,3,2,0' || !t[4][1]) errs.push('wrong level choices');
     await p.screenshot({path:`due-${ui}.png`});
     await p.click('[data-due="B"]'); let n = 0;
     while (!(await p.$('.done'))) { if (!/B2/.test(await p.textContent('.meta'))) errs.push('not a B2 word'); n++;
       if (await p.$('#tform')) await p.click('#tno'); else await p.click('#v-words .opt >> nth=0'); await p.click('#wnext'); }
-    if (n !== 3) errs.push('B2 round had ' + n); if (await p.$('#wagain')) errs.push('again offered with no B2 left');
+    if (n !== 3) errs.push('B2 round had ' + n); if (!!(await p.$('#wagain')) !== !!(await p.$('.recap'))) errs.push('again must show only while B2 words are still wrong');
     await p.click('#whome'); await p.click('#wdue'); await p.click('[data-due="ABCD"]'); if (await p.$$eval('.dots i', a => a.length) !== 10) errs.push('all levels round is not 10');
     await p.context().close();
   }
