@@ -18,7 +18,7 @@ const huOf = {}; for (const lv of 'ABC') for (const [w,hu] of B.vocab.es[lv]) { 
   await p.click('.pbtn.cur', {force:true}); await p.click('.wlist summary'); console.log('word list items', await p.$$eval('.wlist li', a=>a.length), '| learned marked', await p.$$eval('.wlist li.ok', a=>a.length));
   await p.screenshot({path:'wlist.png'});
   // due round: answer everything right, typing included
-  await p.evaluate(() => document.querySelector('#v-words').click()); await p.click('#wdue'); let typed = 0, okTyped = 0, wrongRej = false;
+  await p.evaluate(() => document.querySelector('#v-words').click()); await p.click('#wdue'); await p.click('[data-due="ABCD"]'); let typed = 0, okTyped = 0, wrongRej = false;
   for (let k=0;k<10;k++){
     if (await p.$('#v-words .done')) break;
     const ask = await p.textContent('#v-words .qcard .word');

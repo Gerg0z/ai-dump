@@ -151,6 +151,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){.mt.bad{animation:none;border-color:var(--bad)}}
 .pbub:has(.wlist[open]) #umatch{display:none}   /* leaves room for the open list, so the card's title stays below the header */
 @media (max-height:800px){.pbub:has(.wlist[open]) :is(#ugo,.pbar){display:none}}   /* short phones: Start comes back when the list is closed */
+.dlv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.dlv b,.dlv .acc{grid-column:1/-1}.dlv .btn{margin:0}.dlv .btn:disabled{opacity:.45;cursor:default}
 .wlist{margin-top:6px;text-align:left}.wlist summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);text-align:center;padding:6px}
 .wlist ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow-y:auto}
 .wlist li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;padding:6px 8px;border-radius:10px;background:var(--bg)}
@@ -370,7 +371,7 @@ const TX = {
   invite:"Barátot úgy hívhatsz meg, hogy megosztod velük az appot (Megosztás gomb fent) Szerkesztő joggal. Ha egyszer játszottak, a „Mindenki” fülön megjelennek, és párbajra is kihívhatod őket.",
   readOnly:"Ehhez az apphoz csak olvasási jogod van, ezért a pontjaid csak ezen az eszközön mentődnek. Kérj Szerkesztő jogot attól, aki megosztotta.",
   acct:"Fiók",goGuest:"Folytatás belépés nélkül",gIn:"Belépés Google-fiókkal",gOut:"Kijelentkezés",gNote:"Belépés után a haladásod, a kurzusaid és a beállításaid minden eszközödön megmaradnak.",gAs:e=>`Belépve: ${e}`,gFail:"A belépés nem sikerült. Próbáld újra.",loginNote:"A barátok, a párbaj és a ranglista claude.ai-bejelentkezéssel működik. A haladásod addig is ezen az eszközön mentődik.",
-  settings:"Beállítások",hearQ:"Mit hallasz?",noHear:"Most nem tudok hallgatni",match:"Párosító",matchD:"Koppints egy szóra, majd a jelentésére.",sec:"mp",bestT:s=>`Legjobb időd: ${s} mp`,newBest:"⏱ Új legjobb idő!",goalSet:"Napi cél",goalOpt:n=>`${n} helyes válasz`,frz:"Sorozatvédő",frzD:"Ha kihagysz egy napot, megmenti a sorozatodat. 7 naponta kapsz egyet.",frzGot:"❄️ Kaptál egy sorozatvédőt!",frzUsed:"❄️ A sorozatvédő megmentette a sorozatodat!",appLang:"Az app nyelve",sound:"Hangeffektek",vibe:"Rezgés",vibeNote:"A rezgés Androidon működik; iPhone-on a böngésző nem engedi.",
+  settings:"Beállítások",hearQ:"Mit hallasz?",noHear:"Most nem tudok hallgatni",match:"Párosító",matchD:"Koppints egy szóra, majd a jelentésére.",sec:"mp",bestT:s=>`Legjobb időd: ${s} mp`,newBest:"⏱ Új legjobb idő!",goalSet:"Napi cél",goalOpt:n=>`${n} helyes válasz`,frz:"Sorozatvédő",frzD:"Ha kihagysz egy napot, megmenti a sorozatodat. 7 naponta kapsz egyet.",frzGot:"❄️ Kaptál egy sorozatvédőt!",frzUsed:"❄️ A sorozatvédő megmentette a sorozatodat!",pickLv:"Melyik szintet ismételnéd?",allLv:"Minden szint",appLang:"Az app nyelve",sound:"Hangeffektek",vibe:"Rezgés",vibeNote:"A rezgés Androidon működik; iPhone-on a böngésző nem engedi.",
   chDone:n=>`Napi kihívás kész: +${n} XP`,msDone:n=>`Küldetés teljesítve: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"A kérdéseket nem sikerült betölteni. Töltsd újra az oldalt.",
   ch:{c5:"Válaszolj helyesen 5 kvízkérdésre",quiz:"Fejezd be a napi kvízt",perfect:"Legyen hibátlan a napi kvíz",voc10:"Találj el 10 szót",de:"Játssz egy német szókört",en:"Játssz egy angol szókört",hard:"Legalább 7 helyes egy C1 vagy C2 körben",feed:"Nézz meg 8 érdekességet",like:"Kedvelj 3 érdekességet",lang:"Kvízezz angolul vagy németül",duel:"Játssz le egy párbajt",cat:"Játssz 2 kategóriakört"},
   ms:{s3:"3 napos sorozat",s7:"7 napos sorozat",q50:"50 helyes kvízválasz",q200:"200 helyes kvízválasz",q1000:"1000 helyes kvízválasz",w100:"100 helyesen eltalált szó",lv6:"Játssz legalább három szinten (B1–C2)",tri:"Kvízezz mindhárom nyelven",fr:"Vegyél fel egy barátot",lk:"Kedvelj 10 érdekességet",d1:"Nyerj meg egy párbajt",d10:"Nyerj meg 10 párbajt",allc:"Gyakorolj 8 különböző nyelven"}},
@@ -403,7 +404,7 @@ const TX = {
   invite:"Invite friends by sharing the app (Share button at the top) with Editor access. Once they've played, they appear under “Everyone” and you can challenge them to duels.",
   readOnly:"You only have view access to this app, so your points are saved on this device only. Ask whoever shared it for Editor access.",
   acct:"Account",goGuest:"Continue without signing in",gIn:"Sign in with Google",gOut:"Sign out",gNote:"Once signed in, your progress, courses and settings are kept on all your devices.",gAs:e=>`Signed in: ${e}`,gFail:"Sign-in failed. Please try again.",loginNote:"Friends, duels and the leaderboard need a claude.ai sign-in. Your progress is saved on this device meanwhile.",
-  settings:"Settings",hearQ:"What do you hear?",noHear:"Can't listen now",match:"Match pairs",matchD:"Tap a word, then its meaning.",sec:"s",bestT:s=>`Your best: ${s} s`,newBest:"⏱ New best time!",goalSet:"Daily goal",goalOpt:n=>`${n} right answers`,frz:"Streak freeze",frzD:"Saves your streak if you miss a day. You earn one every 7 days.",frzGot:"❄️ You earned a streak freeze!",frzUsed:"❄️ A streak freeze saved your streak!",appLang:"App language",sound:"Sound effects",vibe:"Vibration",vibeNote:"Vibration works on Android; iPhone browsers don't allow it.",
+  settings:"Settings",hearQ:"What do you hear?",noHear:"Can't listen now",match:"Match pairs",matchD:"Tap a word, then its meaning.",sec:"s",bestT:s=>`Your best: ${s} s`,newBest:"⏱ New best time!",goalSet:"Daily goal",goalOpt:n=>`${n} right answers`,frz:"Streak freeze",frzD:"Saves your streak if you miss a day. You earn one every 7 days.",frzGot:"❄️ You earned a streak freeze!",frzUsed:"❄️ A streak freeze saved your streak!",pickLv:"Which level do you want to review?",allLv:"All levels",appLang:"App language",sound:"Sound effects",vibe:"Vibration",vibeNote:"Vibration works on Android; iPhone browsers don't allow it.",
   chDone:n=>`Daily challenge done: +${n} XP`,msDone:n=>`Mission complete: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Couldn't load the questions. Please reload the page.",
   ch:{c5:"Answer 5 quiz questions correctly",quiz:"Finish the daily quiz",perfect:"Get a perfect daily quiz",voc10:"Get 10 words right",de:"Play a German word round",en:"Play an English word round",hard:"Score 7+ in a C1 or C2 round",feed:"View 8 facts",like:"Like 3 facts",lang:"Quiz in English or German",duel:"Play a duel",cat:"Play 2 category rounds"},
   ms:{s3:"3-day streak",s7:"7-day streak",q50:"50 correct quiz answers",q200:"200 correct quiz answers",q1000:"1,000 correct quiz answers",w100:"100 words right",lv6:"Play at least three levels (B1–C2)",tri:"Quiz in all three languages",fr:"Add a friend",lk:"Like 10 facts",d1:"Win a duel",d10:"Win 10 duels",allc:"Practise 8 different languages"}},
@@ -436,7 +437,7 @@ const TX = {
   invite:"Lade Freunde ein, indem du die App (Teilen-Knopf oben) mit Bearbeiterrechten teilst. Sobald sie gespielt haben, erscheinen sie unter „Alle“ und du kannst sie zum Duell fordern.",
   readOnly:"Du hast nur Leserechte für diese App, deine Punkte werden nur auf diesem Gerät gespeichert. Bitte um Bearbeiterrechte.",
   acct:"Konto",goGuest:"Ohne Anmeldung weiter",gIn:"Mit Google anmelden",gOut:"Abmelden",gNote:"Nach der Anmeldung bleiben Fortschritt, Kurse und Einstellungen auf all deinen Geräten erhalten.",gAs:e=>`Angemeldet: ${e}`,gFail:"Anmeldung fehlgeschlagen. Bitte versuch es noch einmal.",loginNote:"Freunde, Duelle und die Rangliste brauchen eine claude.ai-Anmeldung. Bis dahin wird dein Fortschritt auf diesem Gerät gespeichert.",
-  settings:"Einstellungen",hearQ:"Was hörst du?",noHear:"Kann gerade nicht zuhören",match:"Paare finden",matchD:"Tippe auf ein Wort und dann auf seine Bedeutung.",sec:"s",bestT:s=>`Deine Bestzeit: ${s} s`,newBest:"⏱ Neue Bestzeit!",goalSet:"Tagesziel",goalOpt:n=>`${n} richtige Antworten`,frz:"Serienschutz",frzD:"Rettet deine Serie, wenn du einen Tag auslässt. Alle 7 Tage bekommst du einen.",frzGot:"❄️ Du hast einen Serienschutz bekommen!",frzUsed:"❄️ Ein Serienschutz hat deine Serie gerettet!",appLang:"App-Sprache",sound:"Soundeffekte",vibe:"Vibration",vibeNote:"Vibration funktioniert auf Android; iPhone-Browser erlauben sie nicht.",
+  settings:"Einstellungen",hearQ:"Was hörst du?",noHear:"Kann gerade nicht zuhören",match:"Paare finden",matchD:"Tippe auf ein Wort und dann auf seine Bedeutung.",sec:"s",bestT:s=>`Deine Bestzeit: ${s} s`,newBest:"⏱ Neue Bestzeit!",goalSet:"Tagesziel",goalOpt:n=>`${n} richtige Antworten`,frz:"Serienschutz",frzD:"Rettet deine Serie, wenn du einen Tag auslässt. Alle 7 Tage bekommst du einen.",frzGot:"❄️ Du hast einen Serienschutz bekommen!",frzUsed:"❄️ Ein Serienschutz hat deine Serie gerettet!",pickLv:"Welches Niveau möchtest du wiederholen?",allLv:"Alle Niveaus",appLang:"App-Sprache",sound:"Soundeffekte",vibe:"Vibration",vibeNote:"Vibration funktioniert auf Android; iPhone-Browser erlauben sie nicht.",
   chDone:n=>`Tages-Challenge geschafft: +${n} XP`,msDone:n=>`Mission erfüllt: +${n} XP`,duelXp:(r,n)=>`${r}! +${n} XP`,loadFail:"Die Fragen konnten nicht geladen werden. Bitte lade die Seite neu.",
   ch:{c5:"Beantworte 5 Quizfragen richtig",quiz:"Schließe das Tagesquiz ab",perfect:"Tagesquiz fehlerfrei",voc10:"10 Wörter richtig",de:"Spiele eine deutsche Wortrunde",en:"Spiele eine englische Wortrunde",hard:"Mind. 7 richtig in einer C1- oder C2-Runde",feed:"Sieh dir 8 Fakten an",like:"Like 3 Fakten",lang:"Quiz auf Englisch oder Deutsch",duel:"Spiele ein Duell",cat:"Spiele 2 Kategorierunden"},
   ms:{s3:"3 Tage Serie",s7:"7 Tage Serie",q50:"50 richtige Quizantworten",q200:"200 richtige Quizantworten",q1000:"1.000 richtige Quizantworten",w100:"100 Wörter richtig",lv6:"Spiele mindestens drei Stufen (B1–C2)",tri:"Quiz in allen drei Sprachen",fr:"Füge einen Freund hinzu",lk:"Like 10 Fakten",d1:"Gewinne ein Duell",d10:"Gewinne 10 Duelle",allc:"Übe 8 verschiedene Sprachen"}},
@@ -1052,23 +1053,29 @@ function renderWordsHome(keep){
   $("pbub").onclick = e => e.stopPropagation();
   $("v-words").onclick = e => { if (e.target.isConnected && $("pbub") && !$("pbub").hidden) openBub(-1); };   // tap anywhere else closes it (not the tap that just redrew the page)
   if ($("wmiss")) $("wmiss").onclick = startMissWords;
-  if ($("wdue")) $("wdue").onclick = startDue;
+  if ($("wdue")) $("wdue").onclick = pickDue;
   if ($("v-words").hidden) return;
   const sel = $("path").querySelector(`[data-u="${pathSel}"]`);
   if (sel && !nDue) { if (!keep) sel.scrollIntoView({block:"center"}); openBub(pathSel, false); }   // with reviews due, the card waits for a tap so it never covers them
 }
 // spaced review: a right answer on a due (or new) word moves it up a box; a wrong one sends it back to box 1
 const BOX_DAYS = [1, 3, 7, 16, 35];
-const dueKeys = L => Object.keys(S.wbox).filter(k => S.wbox[k][1] <= dayNo && k.startsWith(L + "|") && B.vocab[L][k.split("|")[1]]);
+const dueKeys = (L, lvls="ABCD") => Object.keys(S.wbox).filter(k => S.wbox[k][1] <= dayNo && k.startsWith(L + "|") && lvls.includes(k.split("|")[1]) && B.vocab[L][k.split("|")[1]]);
 function boxAnswer(key, ok){
   const bx = S.wbox[key];
   if (ok && (!bx || bx[1] <= dayNo)) { const b = Math.min((bx ? bx[0] : 0) + 1, BOX_DAYS.length); S.wbox[key] = [b, dayNo + BOX_DAYS[b-1]]; }
   else if (!ok && bx) S.wbox[key] = [1, dayNo + 1];
 }
-function startDue(){
-  const list = shuffle(dueKeys(CL())).slice(0,10).map(k => { const [lang,lvl,w] = k.split("|"); return {lang, lvl, p:B.vocab[lang][lvl].find(p=>p[0]===w)}; }).filter(z => z.p);
+function pickDue(){   // review: choose one level or all of them
+  const x = tx(), b = (lvls, name) => { const n = dueKeys(CL(), lvls).length; return `<button class="btn ${lvls.length>1?"acc":"ghost"}" data-due="${lvls}" ${n?"":"disabled"}>${name} (${n})</button>`; };
+  $("wdue").outerHTML = `<div class="dlv" role="group" aria-label="${x.pickLv}"><b>${x.pickLv}</b>${b("ABCD", x.allLv)}${[..."ABCD"].map(l => b(l, x.lv[l][0])).join("")}</div>`;
+  $("v-words").querySelectorAll("[data-due]").forEach(z => z.onclick = () => startDue(z.dataset.due));
+  $("v-words").querySelector("[data-due]").focus({preventScroll:true});
+}
+function startDue(lvls){
+  const list = shuffle(dueKeys(CL(), lvls)).slice(0,10).map(k => { const [lang,lvl,w] = k.split("|"); return {lang, lvl, p:B.vocab[lang][lvl].find(p=>p[0]===w)}; }).filter(z => z.p);
   if (!list.length) return renderWordsHome();
-  startWords(list, true); wr.due = true;
+  startWords(list, true); wr.due = lvls;
 }
 function wordListHtml(L, u, ok){
   const pool = wpool(L, u.lvl, u.top), x = tx();
@@ -1152,8 +1159,8 @@ function renderWordsDone(){
     ${wr.newW ? `<p>${x.newWords(wr.newW)}</p>` : ""}${miss?"":`<p>${x.perfectRound}</p>`}
     ${!wr.review || myWmiss().length ? `<button class="btn" id="wagain">${x.again}</button>` : ""}${miss && !wr.review && !wr.due && myWmiss().length ? `<button class="btn ghost" id="wfix">${x.missW(myWmiss().length)}</button>` : ""}<button class="btn ghost" id="whome">${x.otherLevel}</button>
     ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:""}</div>`;   // buttons first: a long list must not push them under the tab bar
-  if (wr.due && !dueKeys(CL()).length && $("wagain")) $("wagain").remove();
-  if ($("wagain")) $("wagain").onclick = wr.due ? startDue : wr.review ? startMissWords : () => startWords(); $("whome").onclick = () => { pathSel = null; renderWordsHome(); };
+  if (wr.due && !dueKeys(CL(), wr.due).length && $("wagain")) $("wagain").remove();
+  if ($("wagain")) $("wagain").onclick = wr.due ? () => startDue(wr.due) : wr.review ? startMissWords : () => startWords(); $("whome").onclick = () => { pathSel = null; renderWordsHome(); };
   if ($("wfix")) $("wfix").onclick = startMissWords;
   ($("wagain") || $("whome")).focus({preventScroll:true});   // Enter = next round; screen readers land on the result
   if (wr.unitDone) setTimeout(() => { const h = $("v-words").querySelector(".unitdone"); if (h) boom(h); }, 300);
