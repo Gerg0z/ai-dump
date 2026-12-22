@@ -1,12 +1,12 @@
 {
- "name": "learnyourwords – nyelvtanulás",
+ "name": "learnyourwords – learn languages",
  "short_name": "learnyourwords",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#ffffff",
- "theme_color": "#2541ff",
- "lang": "hu",
+ "theme_color": "#7c3aed",
+ "lang": "en",
  "icons": [
   {
    "src": "icon-192.png",

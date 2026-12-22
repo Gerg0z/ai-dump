@@ -12,12 +12,12 @@ page = (HERE / "index.html").read_text()
 assert page.count("const WEB = false;") == 1 and page.startswith('<meta charset="utf-8">')
 page = page.replace("const WEB = false;", "const WEB = true;")
 head = """<!doctype html>
-<html lang="hu">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Napi kvíz, több mint 4500 kérdés és szótanulás angolul és németül – magyarul, angolul és németül.">
-<meta name="theme-color" content="#2541ff">
+<meta name="description" content="Learn words in 10 languages, from B1 to C2: a learning path, spaced review, listening and matching. In English, Hungarian and German.">
+<meta name="theme-color" content="#7c3aed">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -34,8 +34,8 @@ page += """
 shutil.copy(HERE / "bank.json", OUT / "bank.json")
 
 (OUT / "manifest.webmanifest").write_text(json.dumps({
-    "name": "learnyourwords – nyelvtanulás", "short_name": "learnyourwords", "start_url": "./", "scope": "./",
-    "display": "standalone", "background_color": "#ffffff", "theme_color": "#2541ff", "lang": "hu",
+    "name": "learnyourwords – learn languages", "short_name": "learnyourwords", "start_url": "./", "scope": "./",
+    "display": "standalone", "background_color": "#ffffff", "theme_color": "#7c3aed", "lang": "en",
     "icons": [{"src": f"icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)],
 }, ensure_ascii=False, indent=1))
 
@@ -53,9 +53,9 @@ self.addEventListener("fetch", e => {{
 
 font = next((p for p in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"] if Path(p).exists()), None)
 for n in (192, 512):
-    im = Image.new("RGB", (n, n), "#2541ff"); d = ImageDraw.Draw(im)
+    im = Image.new("RGB", (n, n), "#7c3aed"); d = ImageDraw.Draw(im)
     f = ImageFont.truetype(font, int(n * .62)) if font else ImageFont.load_default()
-    d.text((n / 2, n / 2), "U", font=f, fill="white", anchor="mm")    # glyph stays inside the maskable safe zone
+    d.text((n / 2, n / 2), "L", font=f, fill="white", anchor="mm")    # glyph stays inside the maskable safe zone
     im.save(OUT / f"icon-{n}.png")
 
 z = HERE / "urgeneralquiz-web.zip"
