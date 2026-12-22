@@ -1462,6 +1462,11 @@ const acctHtml = x => `<h2 class="sec">${x.acct}</h2>${fbUser
   ? `<p class="note">${esc(x.gAs(fbUser.email || fbUser.displayName || ""))}</p><button class="btn ghost" id="gout">${x.gOut}</button>`
   : `<button class="btn acc" id="gin">${x.gIn}</button><p class="note">${x.gNote}</p>`}`;
 
+// a home-screen app can stay open for days: coming back on a new day starts it again, so the streak, daily goal and due words are today's (never in the middle of a round)
+document.addEventListener("visibilitychange", () => {
+  if (WEB && !document.hidden && dkey(new Date()) !== TODAY && !party && !round && (!wr || $("v-words").querySelector(".done"))) location.reload();
+});
+
 // ---------- boot ----------
 applyLang();
 fetch("bank.json").then(r=>r.json()).then(b=>{
