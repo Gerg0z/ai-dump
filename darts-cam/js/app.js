@@ -15,11 +15,11 @@ const saveCfg = () => SV('cfg', CFG);
 /* ---------- calibration state ---------- */
 const DEFAULT_CAL = CAL_B.map(([x, y]) => [0.5 + x / 170 * 0.22, 0.5 + y / 170 * 0.38]);
 const savedCal = LS('cal');
-let cal = savedCal && savedCal.zoom === CFG.zoom ? savedCal.pts : null;
+let cal = savedCal && savedCal.zoom === CFG.zoom && savedCal.v === 2 ? savedCal.pts : null;
 let calOk = !!cal, Hb2i, Hi2b;
 function setH() { const c = cal || DEFAULT_CAL; Hb2i = homog(CAL_B, c); Hi2b = homog(c, CAL_B); }
 setH();
-const saveCal = () => { if (calOk) SV('cal', {pts:cal, zoom:CFG.zoom}); };
+const saveCal = () => { if (calOk) SV('cal', {pts:cal, zoom:CFG.zoom, v:2}); };
 
 /* ---------- games ---------- */
 let games = LS('games') || [];
@@ -318,36 +318,47 @@ function status(t, kind) {
 
 /* ---------- camera ----------
    The view is a square cut from the middle of the camera picture, like a viewfinder.
-   Zoom uses the camera's own zoom when the browser offers it, otherwise a digital crop. */
+   A 4:3 picture is asked for, because that is the whole sensor: 16:9 cuts off a quarter of the
+   short side. Zoom uses the camera's own zoom when the browser offers it, otherwise a digital
+   crop. Below 1x is the wide lens: the camera's own zoom reaches it, or it is a camera of its own. */
 const vid = $('vid'), view = $('view'), vctx = view.getContext('2d');
 const Cam = {
   src:null, w:0, h:0, track:null, hw:null, facing:'environment',
+  ultra:'', wide:false,
+  min() { return this.wide ? 0.5 : this.hw && this.hw.min < 0.95 ? Math.max(0.5, Math.ceil(this.hw.min * 10) / 10) : this.ultra && !CFG.cam && this.facing === 'environment' ? 0.5 : 1; },
+  // the separate wide lens is needed for this zoom
+  needWide() { return CFG.zoom < 0.95 && !!this.ultra && !CFG.cam && this.facing === 'environment' && (this.wide || !(this.hw && this.hw.min < 0.95)); },
   async start() {
     if (this.src) return true;
     document.querySelectorAll('.camerr').forEach(e => { e.textContent = ''; });
     try {
-      const size = {width:{ideal:1920}, height:{ideal:1080}};
-      const video = CFG.cam ? {deviceId:{exact:CFG.cam}, ...size} : {facingMode:{ideal:this.facing}, ...size};
+      const size = {width:{ideal:1920}, height:{ideal:1440}, aspectRatio:{ideal:4 / 3}, resizeMode:{ideal:'none'}};
+      this.wide = this.needWide();
+      const video = this.wide ? {deviceId:{exact:this.ultra}, ...size} : CFG.cam ? {deviceId:{exact:CFG.cam}, ...size} : {facingMode:{ideal:this.facing}, ...size};
       const st = await navigator.mediaDevices.getUserMedia({video, audio:false});
       vid.srcObject = st;
       await vid.play();
       this.track = st.getVideoTracks()[0];
       let caps = {};
       try { caps = this.track.getCapabilities ? this.track.getCapabilities() : {}; } catch (e) {}
-      this.hw = caps.zoom && caps.zoom.max > caps.zoom.min ? {min:caps.zoom.min, max:caps.zoom.max} : null;
+      this.hw = !this.wide && caps.zoom && caps.zoom.max > caps.zoom.min ? {min:caps.zoom.min, max:caps.zoom.max} : null;
       use(vid, vid.videoWidth, vid.videoHeight);
       applyZoom();
       try { await navigator.wakeLock?.request('screen'); } catch (e) {}
-      listCams();
+      await listCams();
+      if (this.needWide() !== this.wide) { this.stop(); return this.start(); }
+      paintZoom();
       return true;
     } catch (e) {
+      // the wide lens can't be opened: carry on with the normal one
+      if (this.wide) { this.stop(); this.ultra = ''; this.noWide = true; this.wide = false; CFG.zoom = 1; saveCfg(); return this.start(); }
       document.querySelectorAll('.camerr').forEach(el => { el.textContent = 'Could not open the camera (' + (e.message || e.name) + '). Allow camera access for this site, and open it over https.'; });
       return false;
     }
   },
   stop() { if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; this.src = null; this.track = null; },
   crop() {
-    const z = this.hw ? 1 : CFG.zoom, side = Math.min(this.w, this.h) / z;
+    const z = this.hw ? 1 : this.wide ? Math.max(1, CFG.zoom * 2) : Math.max(1, CFG.zoom), side = Math.min(this.w, this.h) / z;
     return [(this.w - side) / 2, (this.h - side) / 2, side, side];
   },
 };
@@ -369,6 +380,21 @@ function refind(n = 0) {
   else if (n < 12) turnT = setTimeout(() => refind(n + 1), 500);
   else status('Board not found: tap Calibrate', 'warn');
 }
+function paintZoom() {
+  const m = Cam.min();
+  if (Cam.src && CFG.zoom < m - 0.01) { CFG.zoom = m; saveCfg(); applyZoom(); }
+  $('zoom').min = m; $('zoom').value = CFG.zoom; $('zoomv').textContent = CFG.zoom.toFixed(1) + '×';
+  $('zwide').hidden = m > 0.95;
+  $('zwide').textContent = CFG.zoom < 0.95 ? '1×' : m.toFixed(1) + '×';
+  $('zwide').setAttribute('aria-label', CFG.zoom < 0.95 ? 'Normal lens' : 'Wide lens');
+}
+let lensT = 0;
+function setZoom(z) {
+  CFG.zoom = Math.round(z * 10) / 10; saveCfg(); paintZoom(); applyZoom();
+  // the other lens is another camera: change over once the slider rests
+  clearTimeout(lensT);
+  lensT = setTimeout(() => { if (Cam.src === vid && Cam.needWide() !== Cam.wide) { Cam.stop(); Cam.start().then(calBanner); } }, 250);
+}
 function applyZoom() {
   if (!Cam.hw || !Cam.track) return;
   const z = Math.min(Cam.hw.max, Math.max(Cam.hw.min, CFG.zoom));
@@ -385,6 +411,8 @@ async function listCams() {
     const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
     $('cam').innerHTML = '<option value="">Back camera</option>' + ds.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Camera ' + (i + 1))}</option>`).join('');
     $('cam').value = CFG.cam;
+    const u = ds.find(d => /ultra/i.test(d.label) && !/front|user/i.test(d.label));
+    Cam.ultra = u && !Cam.noWide ? u.deviceId : '';
   } catch (e) {}
 }
 function paintCam() {
@@ -505,7 +533,8 @@ function rebuild(quick) { D.buildMask(); if (quick) D.reset(true); maskAt = cent
 const HOW_BIG = 0.39;   // the double ring's radius, as part of the square, that we aim for
 // rough phone distance from the board, from how big the board looks: a typical main camera
 // sees about 55° across the short side, and the square is that side divided by the zoom
-const camDist = (r, z) => 16.3 * z / Math.max(r, 0.05);   // cm, to the board's face
+// (a 16:9 picture shows only three quarters of that)
+const camDist = (r, z) => 16.3 * z * (Math.max(Cam.w, Cam.h) > 1.6 * Math.min(Cam.w, Cam.h) ? 1.33 : 1) / Math.max(r, 0.05);   // cm, to the board's face
 const cm = v => Math.max(5, Math.round(v / 5) * 5);
 function guidance() {
   if (!Cam.src) return ['Start the camera so it can find your board.', ''];
@@ -522,11 +551,11 @@ function guidance() {
   }
   const z = CFG.zoom || 1, dist = camDist(look.r, z), want = camDist(HOW_BIG, z);
   if (look.cut > 0.02) {
-    const zz = Math.max(1, z * Math.min(1, HOW_BIG / Math.max(look.r, 0.3)) - 0.2);
-    const zoomTip = z > 1.05 ? ` or zoom out to ${zz.toFixed(1)}×` : '';
+    const lo = Cam.min(), out = z > lo + 0.05, zz = Math.max(lo, z * Math.min(1, HOW_BIG / Math.max(look.r, 0.3)) - 0.2);
+    const zoomTip = out ? ` or zoom out to ${zz.toFixed(1)}×` : '';
     return [`Part of the board is outside the square. Move the phone about ${cm(Math.max(10, want - dist))} cm back${zoomTip} so the whole double ring is in view.`, 'warn', '',
-      [`Part of the board is cut off. Move back about ${cm(Math.max(10, want - dist))} centimetres${z > 1.05 ? ', or zoom out' : ''}`,
-       `A tábla egy része kilóg. Menj hátrébb kb. ${cm(Math.max(10, want - dist))} centit${z > 1.05 ? ', vagy zoomolj ki' : ''}`]];
+      [`Part of the board is cut off. Move back about ${cm(Math.max(10, want - dist))} centimetres${out ? ', or zoom out' : ''}`,
+       `A tábla egy része kilóg. Menj hátrébb kb. ${cm(Math.max(10, want - dist))} centit${out ? ', vagy zoomolj ki' : ''}`]];
   }
   // best spot: to the left of the board, 30–55° to the side, so the thrower (right-handed) never blocks it
   if (look.squash != null) {
@@ -545,8 +574,8 @@ function guidance() {
       [`Too far. Move about ${move} centimetres closer${zoomTip ? ', or zoom in' : ''}`, `Túl messze van. Menj közelebb kb. ${move} centit${zoomTip ? ', vagy zoomolj be' : ''}`]];
   }
   if (look.r > 0.48) {
-    const move = cm(want - dist), zz = Math.max(1, z * HOW_BIG / look.r);
-    const zoomTip = z > 1.05 ? `, or zoom out to ${zz.toFixed(1)}×` : '';
+    const move = cm(want - dist), zz = Math.max(Cam.min(), z * HOW_BIG / look.r);
+    const zoomTip = z > Cam.min() + 0.05 ? `, or zoom out to ${zz.toFixed(1)}×` : '';
     return [`Too close. Move the phone about ${move} cm back${zoomTip} so the whole board fits.`, 'warn', '',
       [`Too close. Move back about ${move} centimetres${zoomTip ? ', or zoom out' : ''}`, `Túl közel van. Menj hátrébb kb. ${move} centit${zoomTip ? ', vagy zoomolj ki' : ''}`]];
   }
@@ -730,7 +759,7 @@ function show(s) {
   $('tabs').hidden = !tabbed;
   $('top').hidden = !tabbed;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === s));
-  if (s === 'cal') { $('calview').appendChild(view); $('zoom').value = CFG.zoom; $('zoomv').textContent = CFG.zoom.toFixed(1) + '×'; Cam.start().then(calBanner); calBanner(); }
+  if (s === 'cal') { $('calview').appendChild(view); paintZoom(); Cam.start().then(calBanner); calBanner(); }
   if (s === 'game') { $('gameview').appendChild(view); rebuild(); if (G && G.cam) Cam.start(); }
   if (s === 'home') renderHome();
   if (s === 'hist') renderHist();
@@ -1161,11 +1190,10 @@ $('histclear').addEventListener('click', () => {
 
 // calibration screen
 $('zoom').addEventListener('input', () => {
-  CFG.zoom = +$('zoom').value; saveCfg();
-  $('zoomv').textContent = CFG.zoom.toFixed(1) + '×';
-  applyZoom();
+  setZoom(+$('zoom').value);
   if (!manual) { lastSeen = 0; look = null; }
 });
+$('zwide').addEventListener('click', () => { setZoom(CFG.zoom < 0.95 ? 1 : Cam.min()); if (!manual) { lastSeen = 0; look = null; } });
 $('calmode').addEventListener('click', () => { manual = !manual; if (!manual) { lastSeen = 0; findOnce(); } else if (!cal) { cal = DEFAULT_CAL.map(p => p.slice()); calOk = true; setH(); } calBanner(); });
 document.querySelectorAll('.flip').forEach(b => b.addEventListener('click', () => { Cam.facing = Cam.facing === 'environment' ? 'user' : 'environment'; CFG.cam = ''; saveCfg(); Cam.stop(); cal = null; calOk = false; setH(); Cam.start().then(() => { calBanner(); render(); }); }));
 $('calplay').addEventListener('click', () => {
@@ -1217,7 +1245,7 @@ draw();
 if (!TEST) { loop(); finder(); }
 
 if (TEST) window.__dc = {grid:(x, y) => ap(Hb2i, x, y), 
-  use, show, findOnce, newGame: p => { newGame(p); show('game'); },
+  use, show, findOnce, Cam, setZoom, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
   addDart, Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },

@@ -127,6 +127,7 @@ button.ghost{background:none;border-color:transparent;color:var(--mute)}
 .banner #calicon{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05)}
 .banner svg{width:24px;height:24px;display:block}
 .zoom{display:flex;align-items:center;gap:12px;margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:6px 14px}
+.zoom button{min-height:36px;padding:0 12px;border-radius:99px;flex:none}
 .zoom svg{flex:none;color:var(--mute)}
 .zoom b{font-size:15px;width:3.2em;text-align:right;font-weight:700}
 input[type=range]{-webkit-appearance:none;appearance:none;flex:1;width:100%;height:36px;background:none;accent-color:var(--acc)}
@@ -399,7 +400,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
       <canvas id="view" width="1080" height="1080" hidden></canvas>
       <button type="button" class="flip" aria-label="Switch camera" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     </div>
-    <div class="zoom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
+    <div class="zoom"><button type="button" id="zwide" hidden>0.5×</button><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
       <input id="zoom" type="range" min="1" max="3" step="0.1" value="1" aria-label="Zoom">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg><b id="zoomv">1.0×</b></div>
     <div class="setup-tip"><svg viewBox="0 0 140 110" aria-hidden="true"><rect x="0" y="0" width="140" height="10" fill="#232833"/><rect x="52" y="10" width="36" height="7" rx="2" fill="#ff3b45"/><text x="70" y="30" text-anchor="middle" font-size="9" fill="#8b93a1" font-family="Inter,sans-serif">board</text>
@@ -519,7 +520,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <li>Fix the phone on a stand or clamp to the <b>left</b> of the board, about 40° to the side (30–55° works), 60–100 cm away and roughly at board height. It must not move during a game.</li>
     <li>Not straight in front: you would block it when you throw, and darts are seen end-on, so the tip hides behind the flight.</li>
     <li>The calibration screen tells you how to move the phone: towards the left, more to the front, closer or further. When it turns green, tap Play.</li>
-    <li>The whole board, double ring included, should fill most of the square. Use the zoom slider if needed.</li>
+    <li>The whole board, double ring included, should fill most of the square. Use the zoom slider if needed. If your phone has a wide lens, the 0.5× button fits the whole board from closer up.</li>
   </ul>
   <h3>Light</h3>
   <ul>
