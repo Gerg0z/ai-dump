@@ -21,3 +21,7 @@ No build step. Serve the folder with any web server (`python3 -m http.server`); 
 
 The Bagel Fat One font file has ő, ű, Ő and Ű added, since the original lacks them.
 - The one-try-a-week limit on Beat the Ball is kept in the visitor's browser, so clearing it or using another device gives a new try. The same server could enforce it.
+
+## Golf difficulty
+
+Everything that makes a hole hard is data in `holes.js`: `movers` (`every` is seconds there and back, higher is easier), `sand`, gate widths in `blocks`, and the largest speed that still drops in the cup (in `step`).

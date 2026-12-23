@@ -1,10 +1,10 @@
 // Nine playable holes around Sopron. Layouts and physics are in holes.js, this file draws them.
 import { T, GREEN, CREAM, RED, TURF, clamp, mix, ease, calm, fonts, mat, gloss, mesh, paint, setup, makeBall } from './models.js';
-import { HOLES, R, CUP, KERB, VMAX, step, height, swing } from './holes.js';
+import { HOLES, R, CUP, KERB, VMAX, step, height, swing, moverAt, nudged } from './holes.js';
 
 const $ = id => document.getElementById(id), P = window.PLONK, canvas = $('cc'), H2 = Math.PI / 2;
 const STONE = '#e2d5b8', ROOF = '#a8452c', COPPER = '#6fa68c', WOOD = '#8a5a38', DARK = '#17382a', WATER = '#4f95a3';
-const load = () => { try { return JSON.parse(localStorage.getItem('plonk-course')) || []; } catch { return []; } };
+const load = () => { try { return JSON.parse(localStorage.getItem('plonk-course-2')) || []; } catch { return []; } };
 const best = load(), scored = [];
 
 // ---- small building kit
@@ -48,10 +48,10 @@ const BUILD = [
     fireTower(sub(g, 0, .5, 0), .82);
   },
   // Tűztorony
-  g => { const s = facade(1.98, 1.5, STONE, 2, 1, { shut: '#4c7a5c' }); arch(g, 1.6, 1.7, 1.8, .7, STONE, 0, 0, -.6); for (const k of [-1, 1]) { box(g, 1.92, 1.5, 1.8, [m(STONE), m(STONE), m(STONE), m(STONE), s, s], k * 1.75, 0, -.6); hip(g, 1.92, .75, 1.8, ROOF, k * 1.75, 1.5, -.6); } box(g, 1.75, .12, 1.95, CREAM, 0, 1.7, -.6); fireTower(sub(g, 0, 1.8, -.6)); },
+  g => { const s = facade(1.98, 1.5, STONE, 2, 1, { shut: '#4c7a5c' }); arch(g, 1.6, 1.7, 1.8, .48, STONE, 0, 0, -.6); for (const k of [-1, 1]) { box(g, 1.92, 1.5, 1.8, [m(STONE), m(STONE), m(STONE), m(STONE), s, s], k * 1.75, 0, -.6); hip(g, 1.92, .75, 1.8, ROOF, k * 1.75, 1.5, -.6); } box(g, 1.75, .12, 1.95, CREAM, 0, 1.7, -.6); fireTower(sub(g, 0, 1.8, -.6)); },
   // Hűségkapu: carved stone gate with a coat of arms
   g => {
-    const k = sub(g, -2.1, 0, 1.3); arch(k, 3, 2.1, 1.2, .64, STONE); for (const x of [-1.25, -.86, .86, 1.25]) { tube(k, .1, .09, 1.7, CREAM, x, .12, .68, 16); box(k, .28, .14, .26, CREAM, x, 0, .68); box(k, .28, .12, .26, CREAM, x, 1.8, .68); }
+    const k = sub(g, -2.1, 0, 1.3); arch(k, 3, 2.1, 1.2, .48, STONE); for (const x of [-1.25, -.72, .72, 1.25]) { tube(k, .1, .09, 1.7, CREAM, x, .12, .68, 16); box(k, .28, .14, .26, CREAM, x, 0, .68); box(k, .28, .12, .26, CREAM, x, 1.8, .68); }
     box(k, 3.2, .16, 1.4, CREAM, 0, 2.1); const s = new T.Shape(); s.moveTo(-.95, 0); s.lineTo(-.95, .5); s.quadraticCurveTo(-.5, .6, -.4, 1); s.quadraticCurveTo(0, 1.5, .4, 1); s.quadraticCurveTo(.5, .6, .95, .5); s.lineTo(.95, 0); const geo = new T.ExtrudeGeometry(s, { depth: .5, bevelEnabled: false }); geo.translate(0, 0, -.25); mesh(geo, m(STONE), 0, 2.26, 0, k);
     const arms = new T.Shape(); arms.moveTo(-.27, .3); arms.lineTo(.27, .3); arms.lineTo(.27, -.05); arms.quadraticCurveTo(.24, -.28, 0, -.4); arms.quadraticCurveTo(-.24, -.28, -.27, -.05); mesh(new T.ExtrudeGeometry(arms, { depth: .06, bevelEnabled: false }), m(RED, .5), 0, 2.85, .25, k); for (const y of [2.7, 2.92]) box(k, .4, .07, .03, CREAM, 0, y, .32);
     for (const x of [-1.25, 1.25]) { box(k, .3, .3, .3, CREAM, x, 2.26, .2); mesh(new T.SphereGeometry(.2, 20, 16), m(CREAM), x, 2.74, .2, k); }
@@ -59,23 +59,24 @@ const BUILD = [
   },
   // Lővérek and the Károly lookout
   g => {
-    const k = sub(g, 0, .72, .3); box(k, 1.02, 2.5, 1.02, facade(1.02, 2.5, '#d8c8a4', 1, 3)); box(k, 1.3, .12, 1.3, CREAM, 0, 2.5); for (let i = 0; i < 4; i++) { const a = i * H2; const p = sub(k, 0, 2.62, 0); p.rotation.y = a; for (let j = -2; j <= 2; j++) box(p, .16, .24, .1, '#d8c8a4', j * .28, 0, .6); } box(k, .6, .55, .6, '#d8c8a4', 0, 2.62); mesh(new T.ConeGeometry(.56, .6, 4), m(ROOF), 0, 3.46, 0, k).rotation.y = H2 / 2; tube(k, .72, .72, .3, STONE);
-    HOLES[3].posts.slice(1).forEach(([x, z], i) => { tube(g, .3, .28, .12, WOOD, x, 0, z, 20); tree(g, x, 0, z, 1.15 + i % 3 * .16, i % 3 !== 2); });
+    const k = sub(g, 0, .78, 1.1); box(k, 1.02, 2.5, 1.02, facade(1.02, 2.5, '#d8c8a4', 1, 3)); box(k, 1.3, .12, 1.3, CREAM, 0, 2.5); for (let i = 0; i < 4; i++) { const a = i * H2; const p = sub(k, 0, 2.62, 0); p.rotation.y = a; for (let j = -2; j <= 2; j++) box(p, .16, .24, .1, '#d8c8a4', j * .28, 0, .6); } box(k, .6, .55, .6, '#d8c8a4', 0, 2.62); mesh(new T.ConeGeometry(.56, .6, 4), m(ROOF), 0, 3.46, 0, k).rotation.y = H2 / 2; tube(k, .72, .72, .3, STONE);
+    HOLES[3].posts.slice(1).forEach(([x, z], i) => { const y = height(HOLES[3], x, z); tube(g, .3, .28, .3, WOOD, x, y - .18, z, 20); tree(g, x, y, z, 1.15 + i % 3 * .16, i % 3 !== 2); });
     [[-4.7, 4.6], [-5.2, 1.6], [-5, -2.6], [-4.4, -5.6], [4.8, 4.5], [5.2, .8], [5, -3.4], [3.9, -6.8], [-2.9, -7.4]].forEach(([x, z], i) => tree(g, x, -.4, z, 1.4 + i % 3 * .25, i % 4 !== 1));
   },
   // Fertő tó
   g => {
-    const [a, b, c, d] = HOLES[4].jetties[0]; for (let z = b + .1; z < d; z += .25) box(g, c - a, .12, .21, m(WOOD, .8), (a + c) / 2, -.1, z); for (const x of [a + .12, c - .12]) for (let z = b + .3; z < d; z += 1.4) tube(g, .07, .07, .75, '#6d452a', x, -.72, z, 10);
-    for (const [x, z, s] of [[2.2, .9, 1], [1.2, -1.75, .82]]) { const k = sub(g, x, .15, z); k.scale.setScalar(s); for (const p of [-.6, .6]) for (const q of [-.5, .5]) tube(k, .06, .06, 1, '#6d452a', p, -.75, q, 10); box(k, 1.9, .1, 1.6, WOOD, 0, .2); block(k, 1.4, .8, 1.1, s < 1 ? '#c9694b' : CREAM, 2, 1, 0, .3, -.1); const r = gable(k, 1.45, 1, 1.35, '#b59a62', 0, 1.1, -.1); r.material = m('#b59a62', 1); }
+    for (const [a, b, c, d] of HOLES[4].jetties) { for (let z = b + .1; z < d; z += .25) box(g, c - a, .12, .21, m(WOOD, .8), (a + c) / 2, -.1, z); for (const x of [a + .12, c - .12]) for (let z = b + .3; z < d; z += 1.4) tube(g, .07, .07, .75, '#6d452a', x, -.72, z, 10); }
+    for (const [x, z, s] of [[2.3, 1.1, 1], [2.1, -1.7, .82]]) { const k = sub(g, x, .15, z); k.scale.setScalar(s); for (const p of [-.6, .6]) for (const q of [-.5, .5]) tube(k, .06, .06, 1, '#6d452a', p, -.75, q, 10); box(k, 1.9, .1, 1.6, WOOD, 0, .2); block(k, 1.4, .8, 1.1, s < 1 ? '#c9694b' : CREAM, 2, 1, 0, .3, -.1); const r = gable(k, 1.45, 1, 1.35, '#b59a62', 0, 1.1, -.1); r.material = m('#b59a62', 1); }
     const reed = m('#a59a54', .9), tip = m('#6d452a', .9); let q = 7; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
-    for (const [x, z, n] of [[-3.5, 1.9, 12], [-3.5, -1.6, 14], [3.5, -2.3, 12], [.1, 2.3, 9], [3.4, 2.6, 8], [-.3, -2.6, 9]]) for (let i = 0; i < n; i++) { const X = x + (rnd() - .5) * .6, Z = z + (rnd() - .5) * 1.1, h = .7 + rnd() * .6; tube(g, .02, .015, h, reed, X, -.2, Z, 5); tube(g, .045, .045, .2, tip, X, h - .25, Z, 8); }
-    const boat = sub(g, .55, -.1, .4); const hull = mesh(new T.SphereGeometry(.5, 24, 12, 0, 6.2832, H2, H2), m(RED, .5, { side: 2 }), 0, .16, 0, boat); hull.scale.set(.42, .45, 1); tube(boat, .025, .025, 1.5, CREAM, 0, 0, 0, 8); const s = new T.Shape([[0, 0], [.62, 0], [0, 1.2]].map(p => new T.Vector2(...p))); const sail = mesh(new T.ShapeGeometry(s), m(CREAM, .8, { side: 2 }), .02, .25, 0, boat); sail.rotation.y = .6;
+    for (const [x, z, n] of [[-3.5, 1.9, 12], [-3.5, -1.6, 14], [3.5, -2.3, 12], [-.6, 2.3, 9], [3.4, 2.6, 8], [-1.7, -2.6, 9]]) for (let i = 0; i < n; i++) { const X = x + (rnd() - .5) * .6, Z = z + (rnd() - .5) * 1.1, h = .7 + rnd() * .6; tube(g, .02, .015, h, reed, X, -.2, Z, 5); tube(g, .045, .045, .2, tip, X, h - .25, Z, 8); }
+    const boat = sub(g, .2, -.1, 1.5); const hull = mesh(new T.SphereGeometry(.5, 24, 12, 0, 6.2832, H2, H2), m(RED, .5, { side: 2 }), 0, .16, 0, boat); hull.scale.set(.42, .45, 1); tube(boat, .025, .025, 1.5, CREAM, 0, 0, 0, 8); const s = new T.Shape([[0, 0], [.62, 0], [0, 1.2]].map(p => new T.Vector2(...p))); const sail = mesh(new T.ShapeGeometry(s), m(CREAM, .8, { side: 2 }), .02, .25, 0, boat); sail.rotation.y = .6;
   },
   // Kékfrankos: vine rows and barrels
   g => {
     const leaf = m('#4e8f55', .9), grape = m('#3c2a5e', .35); let q = 5; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
-    const row = (x, z0, z1, y = 0) => { for (let z = z0; z <= z1; z += (z1 - z0) / 4) tube(g, .06, .06, 1.25, WOOD, x, y, z, 8); for (let z = z0; z <= z1; z += .3) { const o = mesh(new T.IcosahedronGeometry(.3, 1), leaf, x + (rnd() - .5) * .08, y + .72 + rnd() * .22, z, g); o.scale.set(.8, 1.05, 1); if (rnd() < .6) for (let i = 0; i < 6; i++) mesh(new T.SphereGeometry(.065, 10, 8), grape, x + (rnd() < .5 ? -.24 : .24) + (rnd() - .5) * .07, y + .62 - i * .045, z + (rnd() - .5) * .12, g); } };
-    for (const [x, , , z] of HOLES[5].blocks) { box(g, .4, .14, 5.6, '#7a5236', x + .2, 0, 1.4); row(x + .2, -1.25, z - .15); } for (const x of [-4.6, -5.8, 4.6, 5.8]) row(x, -4.4, 4.6, -.4);
+    const row = (x, z0, z1, y = 0, to = g) => { for (let z = z0; z <= z1; z += (z1 - z0) / 4) tube(to, .06, .06, 1.25, WOOD, x, y, z, 8); for (let z = z0; z <= z1; z += .3) { const o = mesh(new T.IcosahedronGeometry(.3, 1), leaf, x + (rnd() - .5) * .08, y + .72 + rnd() * .22, z, to); o.scale.set(.8, 1.05, 1); if (rnd() < .6) for (let i = 0; i < 6; i++) mesh(new T.SphereGeometry(.065, 10, 8), grape, x + (rnd() < .5 ? -.24 : .24) + (rnd() - .5) * .07, y + .62 - i * .045, z + (rnd() - .5) * .12, to); } };
+    for (const [a, b, c, d] of HOLES[5].blocks) { box(g, c - a, .14, d - b, '#7a5236', (a + c) / 2, 0, (b + d) / 2); const o = sub(g, 0, 0, (b + d) / 2); o.rotation.y = H2; row(0, a + .15, c - .15, 0, o); }
+    for (const x of [-4.6, -5.8, 4.6, 5.8]) row(x, -4.4, 4.6, -.4);
     HOLES[5].posts.forEach(([x, z, r]) => { const h = r * 2.5; turned(g, [[0, 0], [r * .82, 0], [r * .96, h * .25], [r, h * .5], [r * .96, h * .75], [r * .82, h], [r * .78, h - .06], [0, h - .06]], '#a06a40', x, 0, z); for (const [k, w] of [[.12, .9], [.32, .99], [.68, .99], [.88, .9]]) mesh(new T.TorusGeometry(r * w, .035, 8, 40), m(DARK, .4), x, h * k, z, g).rotation.x = H2; });
   },
   // Storno-ház with the corner turret, Trinity column on the square
@@ -91,7 +92,7 @@ const BUILD = [
     const wood = m('#9b7350', .85), grey = m('#8f9688', .6);
     for (const s of [-1, 1]) { tube(g, .14, .14, 1.9, wood, s * 1.42, 0, 0, 14); for (let x = 1.9; x < 5.2; x += .8) tube(g, .07, .07, 1.7, grey, s * x, -.2, 0, 8); for (let y = .35; y < 1.5; y += .27) { const w = tube(g, .015, .015, 3.8, grey, s * 3.3, y - 1.9, 0, 5); w.rotation.z = H2; for (let x = 1.7; x < 5; x += .35) { const b = mesh(new T.TetrahedronGeometry(.05), grey, s * x, y, 0, g); b.castShadow = false; } } box(g, 1.4, .3, .24, wood, s * 2, 0, 0); }
     const doors = HOLES[7].doors.map(([x, z, l, s]) => { const d = sub(g, x, 0, z), f = sub(d, s * l / 2, 0, 0); for (const y of [.2, .75, 1.3]) box(f, l, .15, .09, wood, 0, y); for (const k of [-1, 1]) box(f, .13, 1.3, .1, wood, k * (l / 2 - .07), .18); const b = box(f, Math.hypot(l, 1), .1, .07, wood, 0, .75); b.rotation.z = s * .72; return [d, s]; });
-    const [x, z] = HOLES[7].posts[0], k = sub(g, x, 0, z); for (const p of [-1, 1]) for (const q of [-1, 1]) { const o = tube(k, .06, .06, 2.3, wood, p * .36, 0, q * .36, 8); o.rotation.set(-q * .06, 0, p * .06); } tube(k, .5, .5, .1, STONE); box(k, 1.1, .1, 1.1, wood, 0, 2.2); block(k, .85, .7, .85, '#7f9a7a', 1, 1, 0, 2.3, 0); hip(k, 1, .4, 1, DARK, 0, 3, 0);
+    const [x, z] = HOLES[7].posts[0], k = sub(g, x, 0, z); k.scale.setScalar(.62); for (const p of [-1, 1]) for (const q of [-1, 1]) { const o = tube(k, .06, .06, 2.3, wood, p * .36, 0, q * .36, 8); o.rotation.set(-q * .06, 0, p * .06); } tube(k, .5, .5, .1, STONE); box(k, 1.1, .1, 1.1, wood, 0, 2.2); block(k, .85, .7, .85, '#7f9a7a', 1, 1, 0, 2.3, 0); hip(k, 1, .4, 1, DARK, 0, 3, 0);
     const t = paint(512, 128, c => { c.fillStyle = CREAM; c.fillRect(0, 0, 512, 128); c.strokeStyle = GREEN; c.lineWidth = 10; c.strokeRect(9, 9, 494, 110); c.fillStyle = GREEN; c.font = '62px Bagel, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('1989.08.19.', 256, 68); }); box(g, 1.7, .42, .06, [m(CREAM), m(CREAM), m(CREAM), m(CREAM), mat('#fff', .7, { map: t }), m(CREAM)], -3.6, 1.45, .12);
     [[-4.4, -4, 1.3], [4.3, -3, 1.5], [4.4, 3.6, 1.2], [-4.6, 3.8, 1.4]].forEach(([a, b, s]) => tree(g, a, -.4, b, s, false));
     return now => doors.forEach(([d, s]) => d.rotation.y = s * swing(now) * 1.75);
@@ -107,6 +108,26 @@ const BUILD = [
   },
 ];
 
+// ---- things that move. Each fits its collision circle and faces +z.
+const wheels = (g, r, x, zs, c = DARK) => { for (const z of zs) for (const s of [-1, 1]) { const w = tube(g, r, r, .08, c, s * x, r - .04, z, 24); w.rotation.z = H2; const hub = tube(g, r * .35, r * .35, .1, CREAM, s * x, r - .05, z, 12); hub.rotation.z = H2; } };
+const MOVER = {
+  bus(g, r) { const f = facade(r * 2.5, .5, CREAM, 4, 1); box(g, r * 1.45, .4, r * 2.5, RED, 0, .14); box(g, r * 1.4, .4, r * 2.45, [f, f, m(CREAM), m(CREAM), m(DARK, .3), m(DARK, .3)], 0, .54); box(g, r * 1.5, .1, r * 2.55, CREAM, 0, .92); wheels(g, .15, r * .7, [-.36, .36]); for (const s of [-1, 1]) mesh(new T.SphereGeometry(.06, 12, 8), m('#ffe7a8', .3), s * .22, .32, r * 1.25, g); },
+  guard(g, r) { turned(g, [[0, 0], [r, 0], [r, .08], [r * .5, .14], [r * .72, .5], [r * .55, .92], [r * .3, 1], [0, 1]], '#2d4f7c'); tube(g, r * .74, r * .74, .07, CREAM, 0, .5); mesh(new T.SphereGeometry(r * .56, 24, 18), m('#eec9a2', .6), 0, 1.15, 0, g); tube(g, r * .6, r * .66, .17, '#2d4f7c', 0, 1.28); tube(g, r * .8, r * .8, .03, DARK, 0, 1.28, .05); for (const s of [-1, 1]) mesh(new T.SphereGeometry(.03, 10, 8), m(DARK), s * .07, 1.18, r * .53, g); tube(g, .025, .025, 1.5, WOOD, r * .85, .05, .1, 8); mesh(new T.ConeGeometry(.06, .2, 8), m(CREAM, .3), r * .85, 1.64, .1, g); },
+  deer(g, r) { const f = '#a8703f'; const b = mesh(new T.SphereGeometry(.27, 24, 16), m(f), 0, .62, 0, g); b.scale.set(.72, .8, 1.35); for (const x of [-.1, .1]) for (const z of [-.24, .24]) tube(g, .03, .045, .5, f, x, 0, z, 10); const n = tube(g, .09, .07, .4, f, 0, .7, .3, 14); n.rotation.x = .35; const h = mesh(new T.SphereGeometry(.13, 20, 14), m(f), 0, 1.13, .42, g); h.scale.set(.8, .85, 1.3); mesh(new T.SphereGeometry(.035, 10, 8), m(DARK), 0, 1.13, .6, g); mesh(new T.SphereGeometry(.08, 12, 8), m(CREAM), 0, .72, -.36, g); for (const s of [-1, 1]) { mesh(new T.SphereGeometry(.022, 8, 6), m(DARK), s * .09, 1.18, .5, g); for (const [y, a, l] of [[1.2, .45, .4], [1.34, 1, .2]]) { const t = tube(g, .018, .012, l, '#e2d5b8', s * (.05 + (y - 1.2) * .5), y, .36, 6); t.rotation.z = -s * a; } } },
+  barrel(g, r) { const o = sub(g, 0, r, 0), l = r * 1.9; o.rotation.x = H2; const b = turned(o, [[0, -l / 2], [r * .82, -l / 2], [r * .97, -l / 4], [r, 0], [r * .97, l / 4], [r * .82, l / 2], [0, l / 2]], '#a06a40'); for (const [k, w] of [[-.4, .9], [-.18, 1], [.18, 1], [.4, .9]]) mesh(new T.TorusGeometry(r * w, .035, 8, 40), m(DARK, .4), 0, l * k, 0, o).rotation.x = H2; box(o, r * .9, .03, .1, DARK, 0, l / 2, 0); },
+  carriage(g, r) { box(g, r * 1.25, .4, r * 1.7, RED, 0, .28); box(g, r * 1.1, .34, r * .9, DARK, 0, .66, -r * .35); box(g, r * 1.3, .07, r * 1.1, RED, 0, 1, -r * .35); box(g, r * 1.1, .1, .16, CREAM, 0, .68, r * .6); wheels(g, .24, r * .72, [-r * .6, r * .6], WOOD); for (const s of [-1, 1]) mesh(new T.SphereGeometry(.07, 12, 8), m('#d8a93c', .3), s * r * .6, .85, r * .5, g); },
+};
+// ---- the smaller fixed obstacles
+const round = (g, x, z, r, h, c) => { tube(g, r, r * .92, h, c, x, 0, z); tube(g, r * 1.02, r * 1.02, .1, CREAM, x, h, z); };
+const planter = (g, [x, z, r]) => { tube(g, r * .85, r, .4, '#b8653f', x, 0, z); mesh(new T.SphereGeometry(r * .95, 24, 16), m('#3f8250', .9), x, .72, z, g); };
+const EXTRA = {
+  0: (g, p) => p.forEach(([x, z, r]) => { round(g, x, z, r, .95, STONE); for (let i = 0; i < 7; i++) box(g, .15, .16, .12, STONE, x + r * .84 * Math.cos(i * .8976), 1.05, z + r * .84 * Math.sin(i * .8976)).rotation.y = -i * .8976 + H2; }),
+  1: (g, p) => p.forEach(q => planter(g, q)), 2: (g, p) => p.forEach(q => planter(g, q)),
+  6: (g, p) => p.slice(2).forEach(q => planter(g, q)),
+  7: (g, [[x, z, r]]) => { round(g, x, z, r, .2, STONE); const [a, b, c, d] = HOLES[7].blocks[2]; for (let q = a + .1; q < c; q += .5) tube(g, .08, .08, .95, WOOD, q, 0, (b + d) / 2, 8); for (const y of [.12, .42, .72]) box(g, c - a, .13, .1, '#9b7350', (a + c) / 2, y, (b + d) / 2); },
+  8: (g, p) => p.slice(1).forEach(([x, z, r]) => { tube(g, r, r, .22, STONE, x, 0, z); mesh(new T.ConeGeometry(r, 1.3, 20), m('#2f7048', .9), x, .87, z, g); }),
+};
+
 // ---- one hole: turf, kerbs, cup, flag, landmark
 function buildHole(i) {
   const h = HOLES[i], g = new T.Group();
@@ -116,13 +137,15 @@ function buildHole(i) {
   for (const [x, z, r, k] of h.hills || []) { const geo = new T.CircleGeometry(r, 64, 0, 6.2832), ringed = new T.RingGeometry(.001, r, 72, 20); geo.dispose(); ringed.rotateX(-H2); const p = ringed.attributes.position; for (let n = 0; n < p.count; n++) { const d = Math.hypot(p.getX(n), p.getZ(n)); p.setY(n, k * Math.cos(Math.min(1, d / r) * H2) ** 2 + .004); } const uv = ringed.attributes.uv; for (let n = 0; n < p.count; n++) uv.setXY(n, p.getX(n), p.getZ(n)); ringed.computeVertexNormals(); mesh(ringed, turf, x, 0, z, g).castShadow = false; for (const f of [.45, .7, .98]) { const o = mesh(new T.TorusGeometry(r * f, .022, 6, 80), m('#8fc79c', .9), x, k * Math.cos(f * H2) ** 2 + .015, z, g); o.rotation.x = H2; o.castShadow = false; } }
   const kerb = gloss(i % 2 ? CREAM : RED, { roughness: .5 }), top = new T.CylinderGeometry(KERB, KERB, .42, 16);
   h.out.forEach(([x, z], n) => { const [a, b] = h.out[(n + 1) % h.out.length], l = Math.hypot(a - x, b - z), w = mesh(new T.BoxGeometry(l, .42, KERB * 2), kerb, (x + a) / 2, .01, (z + b) / 2, g); w.rotation.y = -Math.atan2(b - z, a - x); mesh(top, kerb, x, .01, z, g); });
-  const [cx, cz] = h.cup, black = new T.MeshBasicMaterial({ color: '#08150e' }), disc = (r, mm, y) => { const d = mesh(new T.CircleGeometry(r, 48), mm, cx, y, cz, g); d.rotation.x = -H2; d.castShadow = false; }; disc(CUP + .07, m(CREAM), .006); disc(CUP, black, .012);
-  const pole = sub(g, cx, 0, cz); tube(pole, .03, .03, 2.1, CREAM, 0, 0, 0, 10); const s = new T.Shape([[0, 0], [.85, -.27], [0, -.54]].map(p => new T.Vector2(...p))); const f = mesh(new T.ShapeGeometry(s), mat(RED, .6, { side: 2 }), .03, 2.08, 0, pole); f.rotation.y = -.4;
+  const [cx, cz] = h.cup, black = new T.MeshBasicMaterial({ color: '#08150e' }), disc = (r, mm, y) => { const d = mesh(new T.CircleGeometry(r, 48), mm, cx, y, cz, g); d.rotation.x = -H2; d.castShadow = false; }; const cy = height(h, cx, cz); if (cy) tube(g, CUP + .16, CUP + .07, .14, TURF, cx, cy - .135, cz); disc(CUP + .07, m(CREAM), cy + .006); disc(CUP, black, cy + .012);
+  const pole = sub(sub(g, 0, cy, 0), cx, 0, cz); tube(pole, .03, .03, 2.1, CREAM, 0, 0, 0, 10); const s = new T.Shape([[0, 0], [.85, -.27], [0, -.54]].map(p => new T.Vector2(...p))); const f = mesh(new T.ShapeGeometry(s), mat(RED, .6, { side: 2 }), .03, 2.08, 0, pole); f.rotation.y = -.4;
   const tee = mesh(new T.CircleGeometry(.5, 40), m('#2c6b43', .95), h.tee[0], .006, h.tee[1], g); tee.rotation.x = -H2; tee.castShadow = false;
-  const live = BUILD[i](g); return { g, h, pole, live };
+  for (const [x, z, a, b] of h.sand || []) { const o = mesh(new T.SphereGeometry(1, 40, 8, 0, 6.2832, 0, H2), m('#e3cf9c', 1), x, 0, z, g); o.scale.set(a, .035, b); o.castShadow = false; }
+  EXTRA[i]?.(g, h.posts); const movers = (h.movers || []).map(k => { const o = sub(g, 0, 0, 0); MOVER[k.kind](o, k.r); return [k, o]; });
+  const own = BUILD[i](g), live = now => { own?.(now); for (const [k, o] of movers) { const [x, z, vx, vz] = moverAt(k, now); o.position.set(x, 0, z); if (k.kind === 'barrel') o.rotation.z = -x / k.r; else if (Math.hypot(vx, vz) > .15) { const to = Math.atan2(vx, vz), d = Math.atan2(Math.sin(to - o.rotation.y), Math.cos(to - o.rotation.y)); o.rotation.y += d * .15; } } }; return { g, h, pole, live };
 }
 
-const TOP = [[0, 4.6, 0], [0, 7, -.6], [-2, 3.6, 1.3], [0, 4.7, .3], [1.5, 2, 0], [0, 1.6, -2.7], [.9, 5, 3.4], [-.9, 3.4, -3.7], [0, 4.4, -3.2]];  // highest point of each landmark
+const TOP = [[0, 4.6, 0], [0, 7, -.6], [-2, 3.6, 1.3], [0, 4.7, 1.1], [1.5, 2, 0], [0, 1.6, -2.7], [.9, 5, 3.4], [-2.2, 2.4, -5], [0, 4.4, -3.2]];  // highest point of each landmark
 let made = false;
 const near = new IntersectionObserver(async e => { if (made || !e.some(x => x.isIntersecting)) return; made = true; near.disconnect(); await fonts; try { play(); } catch (err) { console.warn('Course is off:', err.message); $('green').innerHTML = '<p class="say" style="padding:40px">This browser can’t show the course. Come and play it for real.</p>'; } }, { rootMargin: '500px' });
 near.observe($('green'));
@@ -131,7 +154,7 @@ function play() {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 1, 90), { gl, sun } = setup(canvas, scene, 11);
   sun.shadow.radius = 3; const floor = mesh(new T.PlaneGeometry(120, 120), new T.ShadowMaterial({ color: '#06170d', opacity: .42 }), 0, -.4, 0, scene); floor.rotation.x = -H2; floor.castShadow = false;
   const ball = makeBall(), roll = new T.Group(); scene.add(roll); roll.add(ball.g); ball.g.scale.setScalar(R);
-  const dots = Array.from({ length: 16 }, (_, i) => { const d = new T.Mesh(new T.SphereGeometry(.085 - i * .003, 12, 8), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 1 - i * .045 })); d.visible = false; scene.add(d); return d; });
+  const dots = Array.from({ length: 10 }, (_, i) => { const d = new T.Mesh(new T.SphereGeometry(.085 - i * .005, 12, 8), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 1 - i * .08 })); d.visible = false; scene.add(d); return d; });
   let W, H, cur, idx = 0, b, state = 'idle', strokes = 0, last, aim = null, held = false, clockT = 0, sinkT = 0, mood = 0, prev = performance.now(), seen = true, keyA = -H2, keyP = .5, yaw = 0;
   const par = () => P.holes[idx][1], ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), 0), v3 = new T.Vector3();
   const say = s => $('cmsg').textContent = s;
@@ -158,13 +181,14 @@ function play() {
     if (state !== 'idle' || p < .04) return; last = [b.x, b.z]; b.vx = Math.cos(a) * p * VMAX; b.vz = Math.sin(a) * p * VMAX; state = 'roll'; strokes++; aim = null; mood = 0; say(''); status(); $('cagain').hidden = false;
   }
   function done() {
-    state = 'in'; const d = strokes - par(); mood = 1; scored[idx] = strokes; if (!best[idx] || strokes < best[idx]) { best[idx] = strokes; try { localStorage.setItem('plonk-course', JSON.stringify(best)); } catch {} }
+    state = 'in'; const d = strokes - par(); mood = 1; scored[idx] = strokes; if (!best[idx] || strokes < best[idx]) { best[idx] = strokes; try { localStorage.setItem('plonk-course-2', JSON.stringify(best)); } catch {} }
     const all = HOLES.every((_, i) => scored[i]), sum = scored.reduce((a, c) => a + (c || 0), 0), pars = P.holes.reduce((a, h) => a + h[1], 0);
     say(all ? `Plonk! All nine in ${sum}, par ${pars}.` : strokes === 1 ? 'Hole in one!' : d < 0 ? 'Plonk! Under par.' : d === 0 ? 'Plonk! Par.' : `Plonk! ${d} over.`); $('cnext').hidden = false; $('cnext').textContent = idx === 8 ? 'Back to hole 01' : 'Next hole'; cards(); status();
   }
   $('tour').innerHTML = P.holes.map(([n, p], i) => `<li><button type="button" aria-pressed="false"><i>${String(i + 1).padStart(2, '0')}</i><span></span><b>–</b></button></li>`).join('');
   [...$('tour').children].forEach((li, i) => { li.querySelector('span').textContent = P.holes[i][0]; li.firstElementChild.onclick = () => open(i); });
-  $('cnext').onclick = () => { open((idx + 1) % 9); canvas.focus({ preventScroll: true }); }; $('cagain').onclick = () => open(idx);
+  const back = i => { open(i); canvas.focus({ preventScroll: true }); if ($('green').getBoundingClientRect().top < 60) $('green').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); };
+  $('cnext').onclick = () => back((idx + 1) % 9); $('cagain').onclick = () => back(idx);
 
   // ---- aiming: pull back from the ball. A touch that starts elsewhere scrolls the page as usual.
   const ground = e => { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2), cam); return ray.ray.intersectPlane(plane, v3) && [v3.x, v3.z]; };
@@ -190,11 +214,11 @@ function play() {
       const dx = b.x - x, dz = b.z - z, d = Math.hypot(dx, dz); if (d > 1e-4) { axis.set(dz / d, 0, -dx / d); q.setFromAxisAngle(axis, d / R); ball.g.quaternion.premultiply(q); }
       if (knock > 5) mood = 2; else if (mood === 2 && !knock && Math.random() < .05) mood = 0;
       if (r === 'cup') { state = 'sink'; sinkT = now; } else if (r === 'wet') { state = 'splash'; sinkT = now; strokes++; mood = 2; say('Splash! One extra stroke.'); } else if (r === 'stop') { state = 'idle'; mood = Math.hypot(b.x - cur.h.cup[0], b.z - cur.h.cup[1]) < 2.5 ? 1 : 0; say(strokes >= 8 ? 'Nobody’s counting. Well, we are.' : ''); status(); }
-    } else clockT += dt;
-    let y = height(cur.h, b.x, b.z) + R, s = 1; const [cx, cz] = cur.h.cup;
-    if (state === 'sink') { const t = (now - sinkT) / 420; b.x = mix(b.x, cx, .25); b.z = mix(b.z, cz, .25); y = R - t * t * 1.1; s = clamp(1.25 - t * .6, .2, 1); if (t >= 1) done(); }
+    } else { clockT += dt; if (state === 'idle' && nudged(cur.h, b, clockT)) { state = 'roll'; held = false; aim = null; say('Oi! Bumped. No extra stroke.'); } }
+    let y = height(cur.h, b.x, b.z) + R, s = 1; const [cx, cz] = cur.h.cup, base = height(cur.h, cx, cz);
+    if (state === 'sink') { const t = (now - sinkT) / 420; b.x = mix(b.x, cx, .25); b.z = mix(b.z, cz, .25); y = base + R - t * t * 1.1; s = clamp(1.25 - t * .6, .2, 1); if (t >= 1) done(); }
     if (state === 'splash') { const t = (now - sinkT) / 700; y = R + .5 * Math.sin(Math.min(1, t * 1.4) * Math.PI) - t * 1.1; if (t >= 1) { [b.x, b.z] = last; b.vx = b.vz = 0; state = 'idle'; ball.g.quaternion.identity(); status(); } }
-    if (state === 'in') { const t = calm ? 0 : Math.abs(Math.sin(now / 260)); y = R + .5 + t * .5; b.x = cx; b.z = cz; }
+    if (state === 'in') { const t = calm ? 0 : Math.abs(Math.sin(now / 260)); y = base + R + .5 + t * .5; b.x = cx; b.z = cz; }
     const still = state === 'idle' || state === 'in'; if (still) { face.setFromEuler(new T.Euler(-.45, yaw, 0)); ball.g.quaternion.slerp(face, 1 - Math.exp(-dt * 7)); }
     roll.position.set(b.x, y, b.z); roll.scale.setScalar(s); cur.pole.position.y = mix(cur.pole.position.y, state === 'sink' || state === 'in' || Math.hypot(b.x - cx, b.z - cz) < 1.1 ? 1.1 : 0, .12);
     ball.pose({ look: aim ? [Math.cos(aim[0] + yaw), -Math.sin(aim[0] + yaw)] : [0, .1], tuck: still ? .35 : 1, mood: aim && aim[1] > .85 ? -1 : mood, now });
