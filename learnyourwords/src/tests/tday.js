@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(), errs = [], p = await (await b.newContext({viewport:{width:390,height:844}, serviceWorkers:'block'})).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.clock.install({time:new Date('2027-01-10T20:00:00')});
-  await p.addInitScript(() => { if (!localStorage.tudtad2) localStorage.tudtad2 = JSON.stringify({pcv:1, courses:[{from:'hu',to:'es'}], course:0, streak:4, last:'2027-01-10', frz:0, t:{d:'2027-01-10', vocab:7}}); });
+  await p.addInitScript(() => { localStorage.lyw_guest = '1'; if (!localStorage.tudtad2) localStorage.tudtad2 = JSON.stringify({pcv:1, courses:[{from:'hu',to:'es'}], course:0, streak:4, last:'2027-01-10', frz:0, t:{d:'2027-01-10', vocab:7}}); });
   await p.goto('http://localhost:8777/'); await p.waitForSelector('.goal');
   const back = async () => { await p.evaluate(() => { window.__old = 1; document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(1200); return p.evaluate(() => !window.__old); };
   if (await back()) errs.push('reloaded on the same day');

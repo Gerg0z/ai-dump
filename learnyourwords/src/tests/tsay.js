@@ -16,17 +16,23 @@ const { chromium } = require('playwright');
   for (const [to, ui, cs] of [['es','en','light'],['ja','hu','dark'],['ar','de','light']]) {
     const p = await open(to, ui, cs); const dirs = new Set();
     for (let k = 0; k < 10; k++) {
-      const q = await info(p, to); dirs.add(q.dir); await p.click('#wsay');
+      const q = await info(p, to); dirs.add(q.dir); if (k === 0) await p.click('#wsay'); else if (await p.getAttribute('#wsay', 'aria-pressed') !== 'true') errs.push(`${to}: mic not on in question ${k+1}`);
       const lang = await p.evaluate(() => log.at(-1)); if (!lang.startsWith(q.dir ? to : 'hu')) errs.push(`${to}: listens in ${lang}, dir ${q.dir}`);
       if (k === 0) { await p.screenshot({path:`say-on-${ui}.png`}); await hear(p, 'zzz qqq'); await end(p); if (!/zzz qqq/.test(await p.textContent('#wheard')) || await p.$('#wnext')) errs.push('unknown word must only ask again'); await p.screenshot({path:`say-again-${ui}.png`});
-        await p.click('#wsay'); await end(p); if (!(await p.isVisible('#wheard')) || await p.$('#wnext')) errs.push('silence must not count');
-        await p.click('#wsay'); await end(p, 'not-allowed'); if (!/Safari/.test(await p.textContent('#wheard'))) errs.push('no hint when the microphone is blocked'); await p.click('#wsay'); }
+        const on = () => p.getAttribute('#wsay', 'aria-pressed'); await p.waitForTimeout(350); if (await on() !== 'true') errs.push('mic went off after a misheard word');
+        for (let z = 0; z < 3; z++) { await end(p); await p.waitForTimeout(350); } if (await on() !== 'false' || await p.$('#wnext')) errs.push('silence: must stop after a while and not count');
+        await p.click('#wsay'); await end(p, 'not-allowed'); if (!/Safari/.test(await p.textContent('#wheard'))) errs.push('no hint when the microphone is blocked');
+        await p.click('#wsay'); await p.click('#wsay'); await p.waitForTimeout(350); if (await on() !== 'false') errs.push('second tap does not turn the mic off'); await p.click('#wsay'); }
       const wrong = k % 3 === 1, w = wrong ? q.opts.find(o => bare(o) !== bare(q.right)) : q.right;
       if (wrong) { await hear(p, bare(w)); await end(p); } else await hear(p, 'xx', bare(w).toUpperCase());   // right answers count at once, also as a second guess
       const cls = await p.$eval('.dots i:nth-child(' + (k+1) + ')', e => e.className); if (cls !== (wrong ? 'bad' : 'ok')) errs.push(`${to} "${w}" -> ${cls}`);
       if (await p.$('#wsay')) errs.push('button still there after the answer'); await p.click('#wnext'); }
     if (dirs.size < 2) console.log(to, 'one direction only'); await p.context().close(); }
   { const p = await open('es', 'en', 'light'); await p.click('#wsay'); await p.click('#wquit'); await p.evaluate(() => R.onend()); if (await p.evaluate(() => log.at(-1)) !== 'abort') errs.push('still listening after quitting'); await p.context().close(); }
+  { const p = await open('es', 'en', 'light'); await p.click('#wsay'); await p.click('nav button[data-t="me"]'); await p.waitForTimeout(350); await p.click('nav button[data-t="words"]');   // leaving the tab turns it off
+    if (await p.getAttribute('#wsay', 'aria-pressed') !== 'false') errs.push('mic still on after leaving the tab');
+    await p.click('#wsay'); await p.click('.opt >> nth=0'); await p.click('#wnext'); if (await p.getAttribute('#wsay', 'aria-pressed') !== 'true') errs.push('mic not on after a tapped answer');
+    await p.click('#wsay'); await p.click('.opt >> nth=0'); await p.click('#wnext'); if (await p.getAttribute('#wsay', 'aria-pressed') !== 'false') errs.push('mic back on although it was turned off'); await p.context().close(); }
   { const p = await open('es', 'en', 'light', true, 1); let t = 0;   // typed questions can be answered out loud too
     for (let k = 0; k < 40 && !t; k++) { if (await p.$('#tform')) { t = 1; const q = await info(p, 'es'); await p.click('#wsay'); await hear(p, q.right); if (!(await p.$('.opt.ok')) || !/Correct/.test(await p.textContent('.opt.ok'))) errs.push('typed question not accepted out loud'); break; }
       await p.click('.opt >> nth=0'); await p.click('#wnext'); if (await p.$('#wagain')) await p.click('#wagain'); }

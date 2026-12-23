@@ -11,14 +11,14 @@ const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__wri
       signInWithPopup(){ window.__signed = 1; setTimeout(()=>window.__cb(window.__user), 0); return Promise.resolve(); }, signOut(){ window.__cb(null); return Promise.resolve(); } }),
       { GoogleAuthProvider: Object.assign(function(){}, { credential: (i, a) => ({accessToken: a}) }) }),
     firestore: () => ({ collection: () => ({ doc: id => ({
-      get: async () => ({ exists: !!window.__store, data: () => window.__store }),
+      get: async () => window.__broken ? Promise.reject(new Error('offline')) : ({ exists: !!window.__store, data: () => window.__store }),
       set: async d => { window.__writes.push(d); window.__store = d; } }) }) }) };
   window.__user = {uid:"u1", email:"teszt@example.com", displayName:"Teszt", photoURL:""};`;
 (async () => {
   const b = await chromium.launch(), errs = [], out = [];
-  const run = async (remote, local, signedBefore) => {
+  const run = async (remote, local, signedBefore, guest = true, broken = false) => {
     const p = await b.newPage({viewport:{width:390,height:844}}); p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(FAKE(remote));
+    await p.addInitScript(FAKE(remote)); if (guest) await p.addInitScript(() => localStorage.setItem('lyw_guest', '1')); if (broken) await p.addInitScript(() => { window.__broken = 1; });
     await p.addInitScript(([l, s]) => { localStorage.setItem('tudtad2', JSON.stringify(l)); if (s) { localStorage.setItem('lyw_fb','1'); window.__signed = 1; } }, [local, signedBefore]);
     await p.goto('http://localhost:8799/index.html'); await p.waitForTimeout(1500);
     return p;
@@ -68,5 +68,16 @@ const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__wri
   if (await p.evaluate(() => window.__cred)) errs.push('accepted token with wrong state');
   out.push('wrong state refused: ' + !(await p.evaluate(() => window.__cred)) + ' alerted: ' + await p.evaluate(() => !!window.__al));
   await p.close();
+  // 6) not signed in: sign-in is the first screen even with a course on the phone; declining is remembered and keeps the course
+  p = await run(null, {...base, xp:5}, false, false);
+  if (!(await p.isVisible('#gin0')) || await p.$('[data-from]')) errs.push('sign-in is not the first screen'); await p.screenshot({path:'first.png'});
+  await p.click('#guest0'); if (!(await p.isHidden('#crs')) || !(await p.isVisible('.pbtn'))) errs.push('declining does not lead to the course');
+  await p.reload(); await p.waitForTimeout(1200); if (await p.isVisible('#crs')) errs.push('asks again after declining'); await p.close();
+  // 7) the saved copy can't be read: no language question, nothing overwritten, and a second try works
+  p = await run({j: JSON.stringify({...base, xp:0, courses:[{from:"hu",to:"fr"}]}), xp:0}, {courses:[], course:0}, false, false, true);
+  let said = 0; p.on('dialog', d => { said++; d.accept(); }); await p.click('#gin0'); await p.waitForTimeout(2500);
+  if (!said || !(await p.isVisible('#gin0')) || await p.evaluate(() => window.__writes.length)) errs.push('unreadable save: asked for a language or overwrote it');
+  await p.evaluate(() => { window.__broken = 0; }); await p.click('#gin0'); await p.waitForTimeout(1500);   // also: a saved course with 0 XP comes back
+  if (!(await p.isHidden('#crs')) || !/FR/.test(await p.textContent('#crsBtn'))) errs.push('saved course with 0 XP not restored'); await p.close();
   console.log(out.join('\n')); console.log('errors', errs); await b.close(); srv.close();
 })();
