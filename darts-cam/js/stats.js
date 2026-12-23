@@ -103,7 +103,7 @@ function statsHTML(S) {
 function gameSummary(g) {
   const ss = g.names.map((n, i) => playerStats(n, [Object.assign({}, g, {bot:-1, names:g.names.map((x, j) => j === i ? n : '\u0000' + j)})]));
   const row = (l, f) => `<tr><th>${l}</th>${ss.map(s => `<td>${f(s)}</td>`).join('')}</tr>`;
-  return `<table class="sumtab"><thead><tr><th></th>${g.names.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>` +
+  return `<table class="sumtab"><thead><tr><th></th>${g.names.map((n, i) => `<th>${esc(i === g.bot ? BOT_NAME[botLevel(g.lvl) || 4] : n)}</th>`).join('')}</tr></thead><tbody>` +
     row('Average', s => avg3(s.pts, s.darts)) + row('First 9', s => avg3(s.f9p, s.f9d)) + row('Checkout', s => s.att ? `${s.hit}/${s.att}` : '–') +
     row('Best finish', s => s.hi || '–') + row('Best turn', s => s.top) + row('100+', s => s.t100 + s.t140 + s.t180) + '</tbody></table>';
 }
@@ -112,16 +112,28 @@ function gameSummary(g) {
 // how far its darts stray (mm, standard deviation) from where it aims
 // ten levels; the average is what each one scores a turn over many games of 501
 const BOTS = {1:37.5, 2:28.8, 3:22.9, 4:18.3, 5:15.6, 6:13.2, 7:11.4, 8:9.6, 9:7.9, 10:6.6};
+// every level has its own character
+const BOT_NAME = {1:'Eggbert', 2:'Whirly', 3:'Rookie', 4:'The Prof', 5:'Dash', 6:'Old Ned', 7:'Smooth', 8:'Spike', 9:'Hoot-9000', 10:'King Hoot'};
 const BOT_AVG = {1:20, 2:27, 3:35, 4:43, 5:51, 6:60, 7:69, 8:78, 9:88, 10:98};
 // the four levels there used to be, for saved games and settings
 const botLevel = l => ({easy:'2', medium:'4', hard:'6', pro:'8'})[l] || (BOTS[l] ? String(l) : '');
-function botDart(left, k, dout, level, rnd = Math.random) {
+// form: {scored, darts} so far in the leg and turn: points so far this turn. A real player of
+// a level has better and worse turns, but doesn't score like a pro all night: when it runs
+// ahead of its average its aim loosens, when it falls behind it tightens.
+function botDart(left, k, dout, level, rnd = Math.random, form = null) {
+  const lv = botLevel(level) || '4', goal = BOT_AVG[lv];
+  let sd = BOTS[lv];
+  if (form && form.darts >= 3) sd *= Math.min(1.9, Math.max(0.72, Math.pow(form.scored / form.darts * 3 / goal, 0.9)));
+  const cap = Math.max(45, goal * 1.9 + 15);
   const a = aimPlan(left, k, dout)[0], l = a ? a.l : left > 60 ? 'T20' : '1';
   let x = 0, y = 0;
   if (l !== 'Bull' && l !== '25') {
     const n = +l.replace(/\D/g, ''), r = l[0] === 'T' ? 103 : l[0] === 'D' ? 166 : 134, t = ORD.indexOf(n) * Math.PI / 10;
     x = r * Math.sin(t); y = -r * Math.cos(t);
   } else if (l === '25') x = 11;
-  const g = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()) * BOTS[botLevel(level) || 4];
-  return scoreAt(x + g(), y + g());
+  const g = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()) * sd;
+  let d = scoreAt(x + g(), y + g());
+  // a big turn far above its level is luck: now and then, not every other turn
+  if (form && form.turn + d[0] * d[1] > cap && left > 60 && rnd() < 0.85) for (let i = 0; i < 6 && form.turn + d[0] * d[1] > cap; i++) d = scoreAt(x + g(), y + g());
+  return d;
 }

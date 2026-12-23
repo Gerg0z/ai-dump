@@ -76,6 +76,83 @@ function fitEllipse(pts) {
   return {cx:mx + x0*s, cy:my + y0*s, a:Math.sqrt(-k / la) * s, b:Math.sqrt(-k / lb) * s, th};
 }
 
+/* ---- lock the grid onto the board's own colours ----
+   A good start is nudged until black and cream, red and green fall exactly where the grid says
+   they are. Returns the four calibration points and how well they fit (2 = perfect). */
+const LOCK = (() => {
+  const S = [];
+  for (let k = 0; k < 20; k++) for (let f = -3; f <= 3; f++) {
+    const a = k * 18 + f * 2.52;
+    for (const r of [22, 33, 43, 54, 64, 75, 85, 95, 111, 120, 130, 139, 149, 158]) S.push([...P(r, a), k % 2 ? 1 : -1, 0]);
+    for (const r of [101, 103, 105, 164, 166, 168]) S.push([...P(r, a), 0, k % 2 ? 1 : -1]);
+  }
+  return S;
+})();
+function lockGrid(px, W, pts) {
+  const n = W * W, L = new Float32Array(n), M = new Float32Array(n);
+  for (let y = 1; y < W - 1; y++) for (let x = 1; x < W - 1; x++) {
+    let l = 0, m = 0;
+    for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const j = ((y + v) * W + x + u) * 4; l += px[j] + px[j+1] + px[j+2]; m += px[j+1] - px[j]; }
+    L[y*W + x] = l / 27; M[y*W + x] = m / 9;
+  }
+  const nl = LOCK.filter(q => q[2]).length, nm = LOCK.length - nl, lv = new Float32Array(LOCK.length);
+  const fit = p => {
+    const H = homog(CAL_B, [[p[0], p[1]], [p[2], p[3]], [p[4], p[5]], [p[6], p[7]]]);
+    let s = 0, s2 = 0, am = 0, mm = 0;
+    for (let i = 0; i < LOCK.length; i++) {
+      const q = LOCK[i], [u, v] = ap(H, q[0], q[1]), x = Math.max(0, Math.min(W - 2, u * W - .5)), y = Math.max(0, Math.min(W - 2, v * W - .5));
+      if (!(x >= 0 && y >= 0)) return -9;
+      const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, j = y0 * W + x0, A = q[2] ? L : M;
+      const z = (A[j] * (1 - fx) + A[j+1] * fx) * (1 - fy) + (A[j+W] * (1 - fx) + A[j+W+1] * fx) * fy;
+      lv[i] = z; if (q[2]) { s += z; s2 += z * z; } else { am += Math.abs(z); mm += z; }
+    }
+    const mean = s / nl, sd = Math.sqrt(Math.max(1, s2 / nl - mean * mean)), k = 1 / Math.max(6, am / nm * 0.8), m0 = mm / nm;
+    let a = 0, b = 0;
+    for (let i = 0; i < LOCK.length; i++) {
+      const q = LOCK[i];
+      if (q[2]) a += Math.max(-1, Math.min(1, (lv[i] - mean) / sd)) * q[2]; else b += Math.max(-1, Math.min(1, (lv[i] - m0) * k)) * q[3];
+    }
+    return a / nl + b / nm;
+  };
+  let best = pts.flat(), fb = fit(best);
+  const first = fb;
+  // a poor start: keep the outer ring where it is, and try other places for the bull and
+  // other rotations (these are all the views in which that ring looks the same)
+  if (fb < 1.4) {
+    const H = homog(CAL_B, pts), up = [];
+    for (let bx = -4; bx <= 4; bx++) for (let by = -4; by <= 4; by++) {
+      const b = Math.hypot(bx, by) * 0.08; if (b > 0.36) continue;
+      const g = 1 / Math.sqrt(1 - b * b), c = b ? bx * 0.08 / b : 1, d = b ? by * 0.08 / b : 0;
+      for (let t = -18; t < 18; t += 4.5) {
+        const q = CAL_ANG.map(a => {
+          const [x, y] = P(1, a + t), l = x * c + y * d, m = -x * d + y * c, z = g * (1 + b * l), l2 = g * (l + b) / z, m2 = m / z;
+          return ap(H, (l2 * c - m2 * d) * RAD.dout, (l2 * d + m2 * c) * RAD.dout);
+        }).flat();
+        up.push({p:q, f:fit(q)});
+      }
+    }
+    up.sort((a, b) => b.f - a.f);
+    if (up[0].f > fb + 0.1) { best = up[0].p; fb = up[0].f; }
+  }
+  for (const st of [0.02, 0.006, 0.002]) {
+    // simplex search over the eight numbers
+    let X = [best, ...best.map((_, i) => best.map((v, j) => i === j ? v + st : v))].map(p => ({p, f:fit(p)}));
+    for (let it = 0; it < 260; it++) {
+      X.sort((a, b) => b.f - a.f);
+      if (X[0].f - X[8].f < 1e-5) break;
+      const c = best.map((_, j) => { let t = 0; for (let i = 0; i < 8; i++) t += X[i].p[j]; return t / 8; }), w = X[8].p;
+      const at = k => { const p = c.map((v, j) => v + (v - w[j]) * k); return {p, f:fit(p)}; };
+      const r = at(1);
+      if (r.f > X[0].f) { const e = at(2); X[8] = e.f > r.f ? e : r; }
+      else if (r.f > X[7].f) X[8] = r;
+      else { const k = at(r.f > X[8].f ? 0.5 : -0.5); if (k.f > Math.max(r.f, X[8].f)) X[8] = k; else X = X.map((q, i) => { if (!i) return q; const p = q.p.map((v, j) => (v + X[0].p[j]) / 2); return {p, f:fit(p)}; }); }
+    }
+    X.sort((a, b) => b.f - a.f);
+    if (X[0].f > fb) { fb = X[0].f; best = X[0].p; }
+  }
+  return {pts:[0, 2, 4, 6].map(i => [best[i], best[i+1]]), fit:fb, first};
+}
+
 // grey-world white balance: channel gains so a warm (or cold) light doesn't hide the red and green rings
 function balance(px) {
   let r = 0, g = 0, b = 0;
@@ -475,10 +552,10 @@ function makeDetector(opt) {
     }
     reset();
   }
-  let blocked = false;
+  let blocked = false, before = null;
   // quick: the camera was steady already (a re-align, or the player asked for it), so a
   // short wait is enough before taking the new reference
-  function reset(quick) { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; onBoardDarts = []; warm = 0; warmNeed = quick ? 2 : 8; }
+  function reset(quick) { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; before = null; hiRef = null; onBoardDarts = []; warm = 0; warmNeed = quick ? 2 : 8; }
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
@@ -506,6 +583,133 @@ function makeDetector(opt) {
     }
     g.edge = e; g.cedge = ce; g.medge = me;
     return g;
+  }
+  /* ---- the full-size picture, for a close look at a dart's point ---- */
+  let hiCur = null, hiRef = null, hiRefA = null, src0 = null, crop0 = null;
+  const ID = [1, 0, 0, 0, 1, 0];
+  function hiGrab() {
+    if (!src0) return null;
+    const w = Math.round(Math.min(960, crop0 ? crop0[2] : src0.videoWidth || src0.width)), h = Math.round(w * PH / PW);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', {willReadFrequently:true});
+    if (crop0) x.drawImage(src0, crop0[0], crop0[1], crop0[2], crop0[3], 0, 0, w, h); else x.drawImage(src0, 0, 0, w, h);
+    return c;
+  }
+  function setRef(g, hi) { ref = g; hiRef = hi || hiGrab(); hiRefA = ID; }
+
+  /* ---- shake: line two pictures up before comparing them ----
+     Finds the small shift, turn and stretch (6 numbers) that puts the old picture on the new
+     one: new(x, y) = old(x + a0 x + a1 y + a2, y + a3 x + a4 y + a5), x and y from the middle.
+     Places that really changed (a dart, a hand) are given little say. */
+  function align(g, r) {
+    const off = (g.mean || 0) - (r.mean || 0), cx = PW / 2, cy = PH / 2;
+    let a = [0, 0, 0, 0, 0, 0];
+    // a rough first guess by trying shifts, so a big nudge is found too
+    let bs = Infinity;
+    for (let dy = -20; dy <= 20; dy += 5) for (let dx = -20; dx <= 20; dx += 5) {
+      let t = (dx * dx + dy * dy) * 0.4, n = 0;
+      for (let y = 24; y < PH - 24; y += 6) for (let x = 24 + (y % 5); x < PW - 24; x += 7) { const i = y * PW + x; if (mask[i]) { t += Math.min(40, Math.abs(g[i] - off - r[i + dy * PW + dx])); n++; } }
+      if (n && t < bs) { bs = t; a[2] = dx; a[5] = dy; }
+    }
+    const at = (x, y) => { const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * PW + x0; return (r[i] * (1 - fx) + r[i+1] * fx) * (1 - fy) + (r[i+PW] * (1 - fx) + r[i+PW+1] * fx) * fy; };
+    for (const [st, sm, full, its] of [[7, 6, false, 5], [6, 3, false, 4], [4, 1, true, 6]]) {
+      for (let it = 0; it < its; it++) {
+        const n = full ? 6 : 2, A = Array.from({length:n}, () => new Float64Array(n)), b = new Float64Array(n);
+        const cut = full ? 14 : 40;
+        for (let y = 10; y < PH - 10; y += st) for (let x = 10 + (y % st); x < PW - 10; x += st) {
+          const i = y * PW + x;
+          if (!mask[i]) continue;
+          const X = x - cx, Y = y - cy, u = x + a[0]*X + a[1]*Y + a[2], v = y + a[3]*X + a[4]*Y + a[5];
+          if (u < sm + 1 || v < sm + 1 || u > PW - sm - 3 || v > PH - sm - 3) continue;
+          const gx = (at(u + sm, v) - at(u - sm, v)) / (2 * sm), gy = (at(u, v + sm) - at(u, v - sm)) / (2 * sm);
+          if (gx * gx + gy * gy < 1) continue;
+          const e = g[i] - off - at(u, v), w = 1 / (1 + (e / cut) ** 2) ** 2;
+          const J = full ? [gx * X, gx * Y, gx, gy * X, gy * Y, gy] : [gx, gy];
+          for (let p = 0; p < n; p++) { b[p] += w * J[p] * e; for (let q = 0; q < n; q++) A[p][q] += w * J[p] * J[q]; }
+        }
+        for (let p = 0; p < n; p++) A[p][p] = A[p][p] * 1.0001 + 1e-6;
+        const d = solve(A.map(z => [...z]), [...b]);
+        if (!d || !d.every(Number.isFinite)) return null;
+        if (full) a = a.map((z, k) => z + d[k]); else { a[2] += d[0]; a[5] += d[1]; }
+        if (Math.abs(a[2]) > PW * 0.06 || Math.abs(a[5]) > PW * 0.06) return null;
+        if (Math.max(...d.map((z, k) => Math.abs(z) * (full && k % 3 < 2 ? PW / 3 : 1))) < 0.02) break;
+      }
+    }
+    // the biggest shift anywhere on the board
+    const q = PW * 0.35, mv = Math.max(...[[-q, -q], [q, -q], [-q, q], [q, q]].map(([X, Y]) => Math.hypot(a[0]*X + a[1]*Y + a[2], a[3]*X + a[4]*Y + a[5])));
+    if (mv > PW * 0.09) return null;
+    // as a map of picture positions: new (x, y) -> old (x, y)
+    return {m:[1 + a[0], a[1], a[2] - a[0]*cx - a[1]*cy, a[3], 1 + a[4], a[5] - a[3]*cx - a[4]*cy], move:mv};
+  }
+  // how badly two pictures fit along the board's lines
+  function misfit(g, r) {
+    const off = (g.mean || 0) - (r.mean || 0); let t = 0, n = 0;
+    for (let i = 0; i < N; i += 2) if (mask[i] && g.edge[i] > 12) { t += Math.min(25, Math.abs(g[i] - off - r[i])); n++; }
+    return n ? t / n : 0;
+  }
+  function warp(f, m) {
+    const one = a => {
+      const o = new Float32Array(N);
+      for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+        const u = Math.min(PW - 1.001, Math.max(0, m[0]*x + m[1]*y + m[2])), v = Math.min(PH - 1.001, Math.max(0, m[3]*x + m[4]*y + m[5]));
+        const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0, i = y0 * PW + x0;
+        o[y*PW + x] = (a[i] * (1 - fx) + a[i+1] * fx) * (1 - fy) + (a[i+PW] * (1 - fx) + a[i+PW+1] * fx) * fy;
+      }
+      return o;
+    };
+    const o = one(f); o.c = one(f.c); o.m = one(f.m); o.edge = one(f.edge); o.cedge = one(f.cedge); o.medge = one(f.medge);
+    o.mean = f.mean; o.cmean = f.cmean; o.mmean = f.mmean;
+    return o;
+  }
+  const comp = (p, q) => [p[0]*q[0] + p[1]*q[3], p[0]*q[1] + p[1]*q[4], p[0]*q[2] + p[1]*q[5] + p[2], p[3]*q[0] + p[4]*q[3], p[3]*q[1] + p[4]*q[4], p[3]*q[2] + p[4]*q[5] + p[5]];
+  const inv = m => { const d = m[0]*m[4] - m[1]*m[3]; return [m[4]/d, -m[1]/d, (m[1]*m[5] - m[2]*m[4])/d, -m[3]/d, m[0]/d, (m[2]*m[3] - m[0]*m[5])/d]; };
+  // the camera was nudged: carry everything that is remembered over to the new view
+  function shift(m) {
+    ref = warp(ref, m); hiRefA = comp(hiRefA || ID, m);
+    empty = empty ? warp(empty, m) : null;
+    const back = inv(m), mv = px => px.map(j => { const x = j % PW, y = (j / PW) | 0, u = Math.round(back[0]*x + back[1]*y + back[2]), v = Math.round(back[3]*x + back[4]*y + back[5]); return u >= 0 && v >= 0 && u < PW && v < PH ? v * PW + u : j; });
+    onBoardDarts = onBoardDarts.map(mv);
+    if (opt.onMove) opt.onMove((x, y) => { const X = x * PW - .5, Y = y * PH - .5; return [(back[0]*X + back[1]*Y + back[2] + .5) / PW, (back[3]*X + back[4]*Y + back[5] + .5) / PH]; });
+  }
+
+  /* ---- the close look: a small network finds where the point goes into the board ----
+     It gets the place before and after the dart, flattened to the board (1 px = 1 mm) and
+     turned along the dart, and learned from simulated darts to use the steel point as well
+     as the shadows that meet it. */
+  function closeLook(tip, u) {
+    const net = opt.net && opt.net(), H = opt.H(), Hb = opt.Hinv && opt.Hinv();
+    if (!net || !H || !Hb || !hiRef || !hiCur) return null;
+    const P0 = (x, y) => ap(H, (x + .5) / PW, (y + .5) / PH);
+    let O = P0(tip[0], tip[1]);
+    const Q = P0(tip[0] - u[0] * 12, tip[1] - u[1] * 12), n = Math.hypot(O[0] - Q[0], O[1] - Q[1]);
+    if (!(n > 0.5)) return null;
+    const ax = [(O[0] - Q[0]) / n, (O[1] - Q[1]) / n], ay = [-ax[1], ax[0]], A = hiRefA || ID;
+    const look = O => {
+      const inp = new Float32Array(6 * 80 * 40);
+      [[hiCur, ID, 0], [hiRef, A, 3]].forEach(([cv, m, ch]) => {
+        const w = cv.width, h = cv.height, k = w / PW, pos = (gx, gy) => {
+          const [ix, iy] = ap(Hb, O[0] + ax[0]*gx + ay[0]*gy, O[1] + ax[1]*gx + ay[1]*gy), X = ix * PW - .5, Y = iy * PH - .5;
+          return [(m[0]*X + m[1]*Y + m[2] + .5) * k - .5, (m[3]*X + m[4]*Y + m[5] + .5) * k - .5];
+        };
+        const cs = [pos(-41, -21), pos(41, -21), pos(-41, 21), pos(41, 21)], lim = (v, hi) => Math.max(0, Math.min(hi, v));
+        const x0 = lim(Math.floor(Math.min(...cs.map(c => c[0]))) - 1, w - 2), y0 = lim(Math.floor(Math.min(...cs.map(c => c[1]))) - 1, h - 2);
+        const x1 = lim(Math.ceil(Math.max(...cs.map(c => c[0]))) + 2, w), y1 = lim(Math.ceil(Math.max(...cs.map(c => c[1]))) + 2, h), W = Math.max(2, x1 - x0), Hh = Math.max(2, y1 - y0);
+        const d = cv.getContext('2d').getImageData(x0, y0, W, Hh).data, SS = k > 1.3 ? [-.25, .25] : [0];
+        for (let gy = 0; gy < 40; gy++) for (let gx = 0; gx < 80; gx++) for (const sy of SS) for (const sx of SS) {
+          const p = pos(gx - 39.5 + sx, gy - 19.5 + sy), px = lim(p[0] - x0, W - 1.001), py = lim(p[1] - y0, Hh - 1.001), xi = px | 0, yi = py | 0, fx = px - xi, fy = py - yi, j = (yi * W + xi) * 4;
+          for (let c = 0; c < 3; c++) inp[(ch + c) * 3200 + gy * 80 + gx] += ((d[j+c] * (1 - fx) + d[j+4+c] * fx) * (1 - fy) + (d[j+W*4+c] * (1 - fx) + d[j+W*4+4+c] * fx) * fy) / (255 * SS.length * SS.length);
+        }
+      });
+      if (globalThis.__patch) globalThis.__patch.push(Array.from(inp, v => Math.round(v * 255)));
+      return net(inp);
+    };
+    let q = look(O);
+    if (!q) return null;
+    // a second look with the point in the middle
+    const go = q => [O[0] + ax[0]*q[0] + ay[0]*q[1], O[1] + ax[1]*q[0] + ay[1]*q[1]];
+    if (Math.hypot(q[0], q[1]) > 6) { O = go(q); const q2 = look(O); if (q2 && q2[2] > q[2] * 0.6) q = q2; else { q = [0, 0, q[2]]; } }
+    const B = go(q), I = ap(Hb, B[0], B[1]);
+    return {tip:[I[0] * PW - .5, I[1] * PH - .5], conf:q[2]};
   }
   const tmp = new Uint8Array(1);
   let cbin = tmp;
@@ -545,7 +749,9 @@ function makeDetector(opt) {
     // on cream with more than one lamp the shadow of one is tinted warm by the other
     return r[i] > 140 && r.c[i] > 34 && dc > -tc && dc < 70 && dm > -16 && dm < 24;
   }
+  let seen = null;
   function locate(b, g, r) {
+    seen = null;
     // leave the shadow out, unless hardly anything else is left
     let shN = 0;
     if (g && r) {
@@ -667,34 +873,56 @@ function makeDetector(opt) {
         // follow the point sideways a little, but never far from the line
         if (hn) { last = k; miss = 0; lastLat = hs / hn; lat = Math.max(-2, Math.min(2, lat * 0.5 + lastLat * 0.5)); } else miss++;
       }
+      const near = tip;
       tip = [tip[0] + ux2 * last - uy2 * lastLat, tip[1] + uy2 * last + ux2 * lastLat];
+      seen = closeLook(near, [ux2, uy2]);
+      if (seen) { const t = seen.tip, al = (t[0] - near[0]) * ux2 + (t[1] - near[1]) * uy2; if (al > -L * 0.35 && al < reach * 1.5 + 6) tip = t; }
     }
     // a point at the very edge of the picture is the camera settling, not a dart
     if (tip[0] < PW * 0.03 || tip[1] < PH * 0.03 || tip[0] > PW * 0.97 || tip[1] > PH * 0.97) return null;
     const ti = Math.round(tip[1]) * PW + Math.round(tip[0]);
+    // does it look like a dart? Long and thin, and leaning the way darts lean from here
+    let wide = 0; for (const j of best) wide += (((j % PW) - mx) * uy - (((j / PW) | 0) - my) * ux) ** 2;
+    wide = Math.sqrt(wide / best.length);
+    let dartish = len > wide * 4;
+    { const tf = opt.tail && opt.tail(), d = tf && tf((tip[0] + .5) / PW, (tip[1] + .5) / PH);
+      if (d && d[2] * PW * 110 > 25) {
+        const o = Math.hypot(A[0] - tip[0], A[1] - tip[1]) > Math.hypot(B[0] - tip[0], B[1] - tip[1]) ? A : B, vx = o[0] - tip[0], vy = o[1] - tip[1], n = Math.hypot(vx, vy) || 1;
+        dartish = (n > d[2] * PW * 20 && (vx * d[0] + vy * d[1]) / n > 0.3) || (!!seen && seen.conf > 0.88 && len > wide * 4);
+      } }
+    if (!dartish) { lastBlob = null; return null; }
     lastBlob = {A, B, n:best.length, px:Int32Array.from(best), on:!!onBoard[ti]};
     return [(tip[0] + .5) / PW, (tip[1] + .5) / PH];
   }
   function step(src, crop) {
     if (!pc || !maskN) return;
     const g = grab(src, crop);
+    src0 = src; crop0 = crop;
     // the first reference waits for a steady picture: right after the screen changes the
     // camera may still be adjusting, or someone may still be in front of the board
     if (!ref) {
       if (prev && count(g, prev, null, true) <= Math.max(MINPX, maskN * 0.002)) warm++; else warm = 0;
       prev = g;
-      if (warm >= warmNeed) { ref = empty = g; stable = 0; opt.status('Watching', 'ok'); }
+      if (warm >= warmNeed) { setRef(g); empty = g; stable = 0; opt.status('Watching', 'ok'); }
       return;
     }
     const mv = count(g, prev, null, true);
     prev = g;
-    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; lastDart = null; movedSince = true; opt.status('Movement…'); return; }
+    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; lastDart = null; before = null; movedSince = true; opt.status('Movement…'); return; }
     stable++;
     if (stable === STABLE) evaluate(g);
+    // like a referee: look again a moment later. If the place looks as it did before the
+    // "dart", there is none (a shadow, a shake, or it fell out)
+    else if (stable === STABLE + 6 && before) {
+      const {was, px} = before, off = (g.mean || 0) - (was.mean || 0), T = opt.thr() * 0.7; before = null;
+      let n = 0, c = 0;
+      for (const j of px) if (mask[j]) { n++; if (Math.abs(g[j] - was[j] - off) > T || Math.abs(g.c[j] - was.c[j] - g.cmean + was.cmean) > T * 0.8) c++; }
+      if (n && c < n * 0.2) { onBoardDarts.pop(); lastDart = null; setRef(g); if (opt.onGone) opt.onGone(); }
+    }
     // still blocked after ~1.5 s of no movement: that is the scene now (or the start
     // picture had a hand in it), so take it as the new reference
     else if (blocked && stable === STABLE + 16) {
-      blocked = false; ref = g;
+      blocked = false; setRef(g);
       if (opt.boardEmpty()) empty = g;
       opt.status('Watching', 'ok');
     }
@@ -703,7 +931,7 @@ function makeDetector(opt) {
     else if (stable > STABLE && stable % 20 === 1) drift(g);
   }
   function pulled(g) {
-    ref = g; empty = g; onBoardDarts = [];
+    setRef(g); empty = g; onBoardDarts = []; before = null;
     opt.status('Darts pulled', 'ok'); opt.onTakeout();
   }
   // most of what changed now matches the empty board again
@@ -722,7 +950,20 @@ function makeDetector(opt) {
   }
   function evaluate(g, recheck) {
     blocked = false;
-    const dRef = count(g, ref, bin), solid = count(g, ref, null, true);
+    let dRef = count(g, ref, bin), solid = count(g, ref, null, true);
+    // the camera shook or was nudged: line the pictures up, so only real changes are left
+    if (!recheck || solid >= MINPX) {
+      const a = align(g, ref);
+      if (a && a.move > 0.3) {
+        const w = warp(ref, a.m);
+        if (misfit(g, w) < misfit(g, ref) * (a.move > 3 ? 0.6 : 0.9)) {
+          const s0 = solid;
+          shift(a.m);
+          dRef = count(g, ref, bin); solid = count(g, ref, null, true);
+          if (s0 >= MINPX / 2 && solid < MINPX * 1.5 && solid < s0 * 0.6) { lastBin = bin.slice(); setRef(g); if (opt.boardEmpty()) empty = g; opt.status('Camera settled', 'ok'); return; }
+        }
+      }
+    }
     lastBin = bin.slice();
     if (solid < (recheck ? MINPX * 1.5 : MINPX / 2)) { if (!recheck) opt.status('Watching', 'ok'); return; }
     // darts pulled: the board looks empty again, and most of what was there is gone
@@ -751,20 +992,21 @@ function makeDetector(opt) {
     }
     // the turn was moved on by hand while darts were still in the board, and now they are
     // pulled: the change brings back the empty board, so it is not a new dart
-    if (!blocked && opt.boardEmpty() && looksEmpty(g)) { ref = g; empty = g; opt.status('Darts pulled', 'ok'); return; }
+    if (!blocked && opt.boardEmpty() && looksEmpty(g)) { setRef(g); empty = g; opt.status('Darts pulled', 'ok'); return; }
     if (blocked) { opt.status('Something is in front of the board', 'warn'); return; }
     // change that sits mostly on the board's wires and edges is the camera shifting a
     // little (focus, a nudge), not a dart: a dart also covers flat areas
     let en = 0, hi = 0;
     for (let i = 0; i < N; i++) if (bin[i]) { en++; if (ref.edge[i] > 25) hi++; }
     if (hi > en * 0.45) {
-      ref = g;
+      setRef(g);
       if (opt.boardEmpty()) empty = g;
       opt.status('Camera settled', 'ok');
       return;
     }
-    const t = locate(bin, g, ref);
-    ref = g;
+    hiCur = hiGrab();
+    const t = locate(bin, g, ref), was = ref;
+    setRef(g, hiCur);
     // more of the same dart showing up while nothing moved (its shaft or flight, a shadow):
     // a new dart flies in, and it isn't hidden along the last one's line
     if (t && lastDart && lastBlob) {
@@ -774,7 +1016,7 @@ function makeDetector(opt) {
       const inside = p => along(p) > -0.35 && along(p) < 1.35;
       if (Math.max(off(lastBlob.A), off(lastBlob.B)) < 4 + n * 0.08 && inside(lastBlob.A) && inside(lastBlob.B) && lastBlob.n < pn * 0.6) { opt.status('Watching', 'ok'); return; }
     }
-    if (t) { opt.onDart(t[0], t[1]); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; if (lastBlob && lastBlob.on) onBoardDarts.push(lastBlob.px); movedSince = false; }
+    if (t) { opt.onDart(t[0], t[1]); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; if (lastBlob && lastBlob.on) onBoardDarts.push(lastBlob.px); movedSince = false; before = lastBlob ? {was, px:lastBlob.px} : null; }
     else opt.status('Watching', 'ok');
   }
   function drift(g) {
@@ -782,7 +1024,7 @@ function makeDetector(opt) {
       for (let i = 0; i < N; i++) { a[i] = a[i]*0.75 + g[i]*0.25; a.c[i] = a.c[i]*0.75 + g.c[i]*0.25; a.m[i] = a.m[i]*0.75 + g.m[i]*0.25; }
       a.mean = a.mean*0.75 + g.mean*0.25; a.cmean = a.cmean*0.75 + g.cmean*0.25; a.mmean = a.mmean*0.75 + g.mmean*0.25;
     };
-    if (count(g, ref) < MINPX / 2) blend(ref);
+    if (count(g, ref) < MINPX / 2) { blend(ref); hiRef = hiGrab(); hiRefA = ID; }
     if (opt.boardEmpty() && count(g, empty) < MINPX / 2) blend(empty);
   }
   return {size, buildMask, step, reset, still:() => stable > STABLE, debug:() => ({bin:lastBin, PW, PH, blob:lastBlob})};

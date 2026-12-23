@@ -7,10 +7,33 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Darts cam</title>
+<link rel="icon" href="art/icon.png">
+<link rel="apple-touch-icon" href="art/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+/* Hoot and the sketches */
+.hello{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.hello img{width:clamp(136px,41vw,200px);height:auto;margin:-10px -8px -10px 0;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
+.mc img{position:absolute;right:8px;top:8px;height:96px;width:auto;opacity:.95}
+.mc.cri,.mc.trn{min-height:198px}
+.suhead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:74px}
+.suhead img{height:78px;width:auto;flex:none}
+#botcard{display:grid;grid-template-columns:124px minmax(0,1fr);gap:14px;align-items:center;background:radial-gradient(130px 110px at 56px 60%,rgba(255,197,61,.2),transparent),var(--bg2);border:1px solid var(--line);border-radius:18px;padding:8px 16px 8px 8px}
+#botcard img{width:124px;height:auto;animation:hop .35s cubic-bezier(.2,1.5,.4,1)}
+#botcard b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+#botcard span{color:var(--mute);font-size:14px;display:block}
+.lvbar{height:8px;border-radius:9px;background:var(--card3);margin-top:10px;overflow:hidden}
+.lvbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#2fd47a,#ffc53d 55%,#ff3b45);background-size:220px 100%;transition:width .3s}
+@keyframes hop{0%{transform:translateY(8px) scale(.92)}100%{transform:none}}
+.win .face{width:190px;height:auto;margin:-4px 0;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45));animation:hop .5s cubic-bezier(.2,1.6,.4,1)}
+.pc .av.bot{background:var(--card3);overflow:hidden}
+.pc .av.bot img{width:165%;max-width:none;height:auto;margin-top:8%}
+.emptyart{display:grid;justify-items:center;gap:4px;padding:22px 18px;text-align:center;color:var(--mute)}
+.emptyart img{width:min(230px,62vw);height:auto}
+.guideart{display:block;width:min(300px,76vw);height:auto;margin:4px auto 10px}
+.brand img{width:42px;height:42px;border-radius:13px;background:var(--card3)}
 :root{color-scheme:dark;--bg:#0a0c0f;--bg2:#0e1115;--card:#14171c;--card2:#1b1f26;--card3:#232833;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
   --ink:#f2f4f7;--mute:#8b93a1;--dim:#5d6470;--acc:#ff3b45;--acc2:#ff6a4d;--ok:#2fd47a;--warn:#ffc53d;--blue:#3d9bff;--vio:#a37bff;
   --r:20px;--r2:14px;--sh:0 10px 30px rgba(0,0,0,.35);--grad:linear-gradient(135deg,#ff3b45,#ff7a45)}
@@ -270,6 +293,16 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   #tabs button{min-height:42px}
   .wrap{padding-bottom:84px}
   .card{max-height:96dvh}
+  #overov,#legov{align-items:center;padding:8px}
+  .card.win{width:min(760px,100%);border-radius:22px;padding:12px 18px;grid-template-columns:auto minmax(0,1fr);column-gap:18px;row-gap:8px;justify-items:start;text-align:left}
+  .card.win::before{display:none}
+  .card.win .face{grid-row:1 / span 6;width:170px;align-self:center}
+  .card.win h2{font-size:22px}
+  .card.win .sumtab{margin:0;font-size:13px}
+  .card.win .sumtab th,.card.win .sumtab td{padding:3px 6px}
+  .card.win .btns button{min-height:42px}
+  .card.win>*:not(.face){grid-column:2;width:100%}
+  .hello img{width:110px}
 }
 
 /* online */
@@ -314,7 +347,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 @media(min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}#stbody{display:block}}
 
 /* toast */
-#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;font-weight:900;font-size:clamp(54px,16vw,110px);letter-spacing:-.05em;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;width:max-content;max-width:94vw;text-align:center;line-height:1;opacity:0;font-weight:900;font-size:clamp(44px,14vw,104px);letter-spacing:-.05em;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.6)}
 #toast.go{animation:toast 1.4s cubic-bezier(.2,1.4,.4,1) both}
 #toast.acc{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 30px rgba(255,59,69,.5))}
 #toast.bad{color:var(--acc)}
@@ -324,14 +357,14 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 <body>
 
 <header id="top">
-  <h1 class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b45"/><stop offset="1" stop-color="#ff7a45"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg)"/><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="20" r="5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="20" r="1.6" fill="#fff"/></svg><span>Darts<em>cam</em></span></h1>
+  <h1 class="brand"><img src="art/face.webp" alt="" width="160" height="160"><span>Darts<em>cam</em></span></h1>
   <span class="sp"></span>
   <button type="button" class="ib" data-go="guide" aria-label="How to set up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></button>
 </header>
 
 <!-- HOME -->
 <section id="s-home" class="screen wrap">
-  <div class="hello"><h2>Ready to throw?</h2><p>Pick a game. The camera keeps score.</p></div>
+  <div class="hello"><div><h2>Ready to throw?</h2><p>Hoot is watching the board. Pick a game.</p></div><img src="art/hero.webp" alt="Hoot, an owl with bullseye eyes, about to throw a dart" width="480" height="415"></div>
   <div class="resume" id="resume" hidden>
     <div class="row"><span class="live">In progress</span><span id="rwhen"></span></div>
     <h3 id="rtitle"></h3>
@@ -339,11 +372,11 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <div class="two"><button id="rgo" type="button" class="pri">Continue</button><button id="rdrop" type="button">Discard</button></div>
   </div>
   <div class="modes">
-    <button type="button" class="mc x01" data-group="x01"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><b>X01</b><span>301 · 501 · 701 — count down to exactly zero</span></button>
-    <button type="button" class="mc cri" data-group="cricket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><b>Cricket</b><span>Close 15–20 and the bull first</span></button>
-    <button type="button" class="mc trn" data-group="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><b>Training</b><span>Checkouts · Around the World · 121</span></button>
-    <button type="button" class="mc par" data-group="party"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.8 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.9 3.3 1.5-6.4-4.9-4.3 6.5-.6z"/></svg><b>Party</b><span>Killer · Shanghai · Halve-It</span></button>
-    <button type="button" class="mc onl" data-act="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/><path d="M8.2 14.8a5.4 5.4 0 0 1 7.6 0M5 11.4a10 10 0 0 1 14 0M2 8a14.4 14.4 0 0 1 20 0"/></svg><b>Play online</b><span>You and your mates, each at your own board</span></button>
+    <button type="button" class="mc x01" data-group="x01"><img src="art/x01.svg" alt="" loading="lazy"><b>X01</b><span>301 · 501 · 701 — count down to exactly zero</span></button>
+    <button type="button" class="mc cri" data-group="cricket"><img src="art/cricket.svg" alt="" loading="lazy"><b>Cricket</b><span>Close 15–20 and the bull first</span></button>
+    <button type="button" class="mc trn" data-group="training"><img src="art/training.svg" alt="" loading="lazy"><b>Training</b><span>Checkouts · Around the World · 121</span></button>
+    <button type="button" class="mc par" data-group="party"><img src="art/party.svg" alt="" loading="lazy"><b>Party</b><span>Killer · Shanghai · Halve-It</span></button>
+    <button type="button" class="mc onl" data-act="online"><img src="art/online.svg" alt="" loading="lazy"><b>Play online</b><span>You and your mates, each at your own board</span></button>
   </div>
   <p class="eyebrow">Set up</p>
   <div class="list">
@@ -476,6 +509,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 <!-- GUIDE -->
 <section id="s-guide" class="screen wrap guide" hidden>
   <h2 class="pagehead">How to set up</h2>
+  <img class="guideart" src="art/setup.svg" alt="A phone on a stand left of the board, looking at it">
   <h3>Where to put the phone</h3>
   <div class="setup-tip"><svg viewBox="0 0 140 110" aria-hidden="true"><rect x="0" y="0" width="140" height="10" fill="#232833"/><rect x="52" y="10" width="36" height="7" rx="2" fill="#ff3b45"/><text x="70" y="30" text-anchor="middle" font-size="9" fill="#8b93a1" font-family="Inter,sans-serif">board</text>
 <path d="M70 17 70 92" stroke="#5d6470" stroke-dasharray="3 3"/><circle cx="70" cy="98" r="8" fill="#3d9bff"/><text x="86" y="101" font-size="9" fill="#8b93a1" font-family="Inter,sans-serif">you</text>
@@ -519,12 +553,12 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 <!-- new game sheet -->
 <div id="setup" class="ov" hidden>
   <form class="card" id="suform">
-    <h2 id="sutitle">New game</h2>
+    <div class="suhead"><h2 id="sutitle">New game</h2><img id="suart" src="art/x01.svg" alt=""></div>
     <label for="sumode" id="sumodew">Game<select id="sumode"></select></label>
     <p id="sudesc"></p>
     <div class="g2" id="suopts"></div>
     <label for="subot" id="subotw">Computer opponent<select id="subot"><option value="">Off</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
-    <p id="subotn" hidden></p>
+    <div id="botcard" hidden><img id="botimg" alt="" width="480" height="415"><div><b id="botname"></b><span id="subotn"></span><div class="lvbar" aria-hidden="true"><i id="lvfill"></i></div></div></div>
     <label for="np" id="npw">Players<select id="np"></select></label>
     <div class="names">
       <label for="p1">Player 1<input id="p1" type="text" maxlength="20" autocomplete="off"></label>
@@ -579,7 +613,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 
 <!-- leg won -->
 <div id="legov" class="ov" hidden>
-  <div class="card win"><div class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
+  <div class="card win"><img class="face" id="lface" src="art/hero.webp" alt="" width="480" height="415">
     <h2 id="lt"></h2>
     <p id="ls"></p>
     <p>Pull your darts, then start the next leg.</p>
@@ -589,7 +623,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 
 <!-- game over -->
 <div id="overov" class="ov" hidden>
-  <div class="card win"><div class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div>
+  <div class="card win"><img class="face" id="oface" src="art/win.webp" alt="" width="480" height="415">
     <h2 id="ot"></h2>
     <p id="os"></p>
     <div id="osum"></div>
@@ -600,6 +634,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 <div id="toast" aria-hidden="true"></div>
 <video id="vid" playsinline muted autoplay style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1"></video>
 <script src="js/vision.js"></script>
+<script src="js/tipnet.js"></script>
 <script src="js/modes.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/online.js"></script>

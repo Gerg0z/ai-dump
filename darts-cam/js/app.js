@@ -39,7 +39,7 @@ function saveG() {
 // finished games are kept apart in a small form for the statistics, so clearing the list
 // of games does not lose them
 let arch = LS('stats') || [];
-const slim = g => ({id:g.id, t:g.updated || g.created, mode:g.mode, dout:!!g.st.dout, names:g.names, bot:g.bot, over:g.over, log:g.log || []});
+const slim = g => ({id:g.id, t:g.updated || g.created, mode:g.mode, dout:!!g.st.dout, names:g.names, bot:g.bot, lvl:g.lvl, over:g.over, log:g.log || []});
 function keepStats() {
   const i = arch.findIndex(a => a.id === G.id);
   if (G.over == null) { if (i < 0) return; arch.splice(i, 1); }   // the last dart was undone
@@ -74,8 +74,7 @@ function addDart(n, m, extra) {
   } else speak(SAY.dart(lab(n, m)) + (e.bust ? '. ' + (own('bust', {name:G.names[G.cur], score:sumV(G.turn)}) || SAY.bust()) : ''));
   if (extra && extra.ix != null) try { navigator.vibrate?.(35); } catch (er) {}
   const tot = sumV(G.turn);
-  if (e.win) toast('Game shot!', 'acc');
-  else if (e.bust) toast('Bust', 'bad');
+  if (e.bust) toast('Bust', 'bad');
   else if (G.turn.length === 3 && tot === 180) toast('180!', 'acc');
   else if (G.turn.length === 3 && tot >= 100 && G.mode === 'x01') toast(String(tot), '');
   // without the camera nobody pulls darts in view, so a finished turn moves on by itself
@@ -400,6 +399,18 @@ const D = makeDetector({
   thr: () => 46 - CFG.sens * 3.5,
   tip: () => CFG.tip,
   H: () => calOk ? Hi2b : null,
+  Hinv: () => calOk ? Hb2i : null,
+  net: () => typeof tipNet === 'function' ? tipNet : null,
+  // the camera moved a little: the calibration and the marks move along
+  onMove(f) {
+    if (!calOk) return;
+    cal = cal.map(p => f(p[0], p[1])); setH(); maskAt = centre(); saveCal();
+    if (G) for (const d of G.turn) if (d.ix != null) [d.ix, d.iy] = f(d.ix, d.iy);
+  },
+  onGone() {
+    if (!G || away() || !G.turn.length || G.turn[G.turn.length - 1].ix == null || G.over != null || G.leg != null) return;
+    undo(); status('No dart there: taken back', 'warn');
+  },
   // picture direction in which a dart's flight appears from its point
   tail: () => {
     if (!calOk) return null;
@@ -443,6 +454,12 @@ function findOnce(force) {
       fc2.width = fc2.height = W2;
       fctx2.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, W2, W2);
       pts = refineAt(fctx2.getImageData(0, 0, W2, W2).data, W2, f.gain, pts);
+    }
+    // and lock it onto the segments' colours
+    {
+      const lk = lockGrid(fctx.getImageData(0, 0, w, w).data, w, pts);
+      if (lk.fit > 1.3 && lk.fit > lk.first) pts = lk.pts;
+      if (window.__lk) window.__lk.push([lk.first, lk.fit]);
     }
     const jump = cal ? Math.max(...pts.map((p, i) => Math.hypot(p[0] - cal[i][0], p[1] - cal[i][1]))) : 1;
     // a big jump (a different rotation, or the board moved) must show up in a few frames
@@ -706,6 +723,8 @@ let screen = 'home';
 const SCREENS = ['home', 'cal', 'game', 'hist', 'stats', 'set', 'guide'];
 function show(s) {
   screen = s;
+  $('overov').hidden = true;             // the end-of-game card belongs to the game screen only
+  $('toast').className = '';
   SCREENS.forEach(x => { $('s-' + x).hidden = x !== s; });
   const tabbed = ['home', 'hist', 'stats', 'set', 'guide'].includes(s);
   $('tabs').hidden = !tabbed;
@@ -742,7 +761,7 @@ function renderHist() {
   $('histlist').innerHTML = games.length ? games.map(g => {
     const res = g.over == null ? 'In progress' : g.over < 0 ? 'Draw' : `${g.names[g.over]} won`;
     return `<button type="button" class="hrow" data-id="${esc(g.id)}"><span><b>${esc(gameTitle(g))}</b><br><span class="who">${esc(g.names.join(' vs '))}</span></span><span class="hres${g.over == null ? ' live' : ''}">${esc(res)}<br><small>${esc(ago(g.updated))}</small></span></button>`;
-  }).join('') : '<p class="empty">No games yet. Your games show up here, and unfinished ones can be continued.</p>';
+  }).join('') : '<div class="emptyart"><img src="art/empty_hist.svg" alt=""><p>No games yet. Your games show up here, and unfinished ones can be continued.</p></div>';
   $('histclear').hidden = !games.length;
 }
 
@@ -754,7 +773,7 @@ function renderStats() {
   all.forEach(g => g.names.forEach((n, i) => { if (i === g.bot) return; const k = n.trim().toLowerCase(), c = g.log.filter(v => v.p === i).length; if (c) { count[k] = (count[k] || 0) + c; shownAs[k] = n; } }));
   const ps = Object.keys(count).sort((a, b) => count[b] - count[a]);
   $('stbar').hidden = $('streset').hidden = !ps.length;
-  if (!ps.length) { $('stbody').innerHTML = '<p class="empty">Play a game and your average, checkout rate and a map of your darts show up here.</p>'; return; }
+  if (!ps.length) { $('stbody').innerHTML = '<div class="emptyart"><img src="art/empty_stats.svg" alt=""><p>Play a game and your average, checkout rate and a map of your darts show up here.</p></div>'; return; }
   const cur = ps.includes(CFG.stWho) ? CFG.stWho : ps[0];
   $('stwho').innerHTML = ps.map(k => `<option value="${esc(k)}">${esc(shownAs[k])}</option>`).join('');
   $('stwho').value = cur;
@@ -799,9 +818,10 @@ function renderSet() {
 function render() {
   if (!G || screen !== 'game') return;
   const md = M(), e = pv();
+  const won = i => i === G.bot ? botName() : G.names[i];
   $('gtitle').textContent = gameTitle(G);
   $('sb').innerHTML = md.board(G, e);
-  $('who').textContent = G.over != null ? 'Game over' : (G.names.length > 1 ? G.names[G.cur] + ' to throw' : G.names[0]);
+  $('who').textContent = G.over != null ? 'Game over' : (G.names.length > 1 ? (G.cur === G.bot ? botName() : G.names[G.cur]) + ' to throw' : G.names[0]);
   $('round').textContent = `Round ${G.round}`;
   const plan = md.plan && G.over == null && G.leg == null ? md.plan(G, e) : [];
   $('chips').innerHTML = [0, 1, 2].map(i => {
@@ -817,7 +837,7 @@ function render() {
   }).join('');
   $('tt').textContent = sumV(G.turn);
   const live = G.over == null && G.leg == null, bot = away();
-  const hint = remote() ? `Waiting for ${G.names[G.cur]} to throw.` : bot ? 'The computer is throwing. Leave the board empty.' : live ? (e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
+  const hint = remote() ? `Waiting for ${G.names[G.cur]} to throw.` : bot ? `${botName()} is throwing. Leave the board empty.` : live ? (e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
   const co = hint && hint.startsWith('Checkout: ') ? hint.slice(10).split(' · ') : null;
   $('hint').innerHTML = co ? '<span class="lb">Checkout</span>' + co.map(c => `<span class="co">${esc(c)}</span>`).join('') : esc(hint);
   $('hint').hidden = !hint;
@@ -830,26 +850,30 @@ function render() {
   paintCam();
   $('legov').hidden = G.leg == null;
   if (G.leg != null) {
-    $('lt').textContent = `${G.names[G.leg]} wins the leg!`;
+    $('lt').textContent = `${won(G.leg)} wins the leg!`;
+    $('lface').src = `art/${G.leg === G.bot ? 'l' + (botLevel(G.lvl) || 4) : 'hero'}.webp`;
     $('ls').textContent = 'Legs: ' + G.names.map((n, i) => `${n} ${G.st.p[i].legs}`).join(', ');
   }
   $('overov').hidden = G.over == null;
   if (G.over != null) {
-    $('ot').textContent = G.over < 0 ? 'It’s a draw!' : G.names.length > 1 ? `${G.names[G.over]} wins!` : G.mode === 'bobs' && G.st.p[0].out ? 'Out!' : 'Well done!';
+    $('ot').textContent = G.over < 0 ? 'It’s a draw!' : G.names.length > 1 ? `${won(G.over)} wins!` : G.mode === 'bobs' && G.st.p[0].out ? 'Out!' : 'Well done!';
     $('os').textContent = md.result(G);
+    $('oface').src = `art/${G.over >= 0 && G.over === G.bot ? 'l' + (botLevel(G.lvl) || 4) : G.over < 0 || G.mode === 'bobs' && G.names.length === 1 && G.st.p[0].out ? 'sad' : 'win'}.webp`;
     $('osum').innerHTML = G.mode === 'x01' ? gameSummary(slim(G)) : '';
   }
   botTick();
 }
 // the computer throws by itself, one dart at a time
 let botT = 0;
+const botName = () => BOT_NAME[botLevel(G.lvl) || 4];
 function botTick() {
   clearTimeout(botT);
   if (!isBot()) return;
   botT = setTimeout(() => {
     if (!isBot() || screen !== 'game') return;
     if (pv().done) { endTurn(); return; }
-    const [n, m] = botDart(pv().left, 3 - G.turn.length, G.st.dout, G.lvl);
+    const [n, m] = botDart(pv().left, 3 - G.turn.length, G.st.dout, G.lvl, Math.random,
+      {scored:G.st.start - G.st.p[G.cur].score, darts:(G.round - 1) * 3, turn:sumV(G.turn)});
     addDart(n, m);
   }, G.turn.length ? 1000 : 1700);
 }
@@ -903,6 +927,7 @@ function openSetup(group) {
 function paintSetup() {
   const id = $('sumode').value, md = MODES[id];
   $('sudesc').textContent = md.desc;
+  $('suart').src = `art/${id}.svg`;
   $('suopts').innerHTML = md.opts.map(o => `<label for="o-${o.id}">${esc(o.label)}<select id="o-${o.id}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('');
   md.opts.forEach(o => { $('o-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; segify($('o-' + o.id)); });
   $('subotw').hidden = !md.bot;
@@ -911,8 +936,14 @@ function paintSetup() {
 }
 function paintPlayers() {
   const lv = BOT_AVG[$('subot').value];
-  $('subotn').hidden = $('subotw').hidden || !lv;
-  $('subotn').textContent = `Level ${$('subot').value} averages about ${lv} a turn.`;
+  const L = $('subot').value;
+  $('botcard').hidden = $('subotw').hidden || !lv;
+  if (lv) {
+    if ($('botimg').dataset.l !== L) { const n = $('botimg').cloneNode(); n.dataset.l = L; n.src = `art/l${L}.webp`; $('botimg').replaceWith(n); }
+    $('botname').textContent = BOT_NAME[L];
+    $('subotn').textContent = `Level ${L}: averages about ${lv} a turn`;
+    $('lvfill').style.width = L * 10 + '%';
+  }
   const md = MODES[$('sumode').value], max = md.bot && $('subot').value ? md.max - 1 : md.max;
   const opts = []; for (let n = md.min; n <= max; n++) opts.push(`<option>${n}</option>`);
   $('np').innerHTML = opts.join('');
@@ -1185,7 +1216,7 @@ draw();
 { const j = roomCode(new URLSearchParams(location.search).get('join')); if (j) { history.replaceState(null, '', location.pathname); openOnline(j); } }
 if (!TEST) { loop(); finder(); }
 
-if (TEST) window.__dc = {
+if (TEST) window.__dc = {grid:(x, y) => ap(Hb2i, x, y), 
   use, show, findOnce, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
   addDart, Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,

@@ -51,6 +51,15 @@ Locally: `npx serve .` in the repository and open `http://localhost:3000/darts-c
 - `js/app.js`: screens, camera, calibration and game flow. Data stays in the
   browser (localStorage).
 
+- **Camera shake**: every time the picture settles it is lined up with the last one first
+  (shift, turn, stretch). A nudge moves the calibration along and is never counted as a dart.
+- **The point**: a small neural network (`js/tipnet.js`, 150 KB, runs on the phone) looks at a
+  flattened close-up of the board before and after the dart and finds where the point goes in,
+  using the steel tip and the shadows that meet it. It was trained on simulated darts only
+  (`tools/tipnet`). A moment later the app looks again and takes back a dart that isn't there.
+- **Grid lock**: after the board is found, the scoring grid is locked onto the colours of the
+  segments, to about a millimetre.
+
 ## Limits
 
 One camera can't always see the point of the dart, so darts on or near a wire are
@@ -63,6 +72,7 @@ end of the dart is the tip in your view, and show what the camera picks up in re
 - `js/stats.js` works out averages, first 9, checkout rate, hits per double, the dart map and the trend from the
   turn log each game keeps (`G.log`). Finished games are also stored apart (`dcam-stats`, up to 400).
 - X01 can be played against the computer (ten levels, from about 20 to about 98 a turn).
+  Every level is a character, and its aim is steered so that a single game stays near its average.
 - More games: Bob's 27, High score and Killer.
 
 ## Online play
@@ -76,3 +86,8 @@ existing ones. To try it locally, run the Firestore emulator and open `index.htm
 `voice/en.bin` holds short MP3 clips one after another and `voice/en.json` says where each one starts
 and how long it is. They were made with [ElevenLabs](https://elevenlabs.io) on its free plan, so they are
 for non-commercial use with credit. Lines without a clip are spoken by the phone's own voice.
+
+## Hoot and the sketches
+
+Hoot the owl is modelled in code with Blender (`python tools/owl.py 560 48`, needs `bpy`), and the
+chalk sketches are drawn by `tools/sketches.py`. The finished pictures are in `art/`.

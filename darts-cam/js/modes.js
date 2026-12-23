@@ -79,8 +79,8 @@ const route = left => { const c = left <= 170 && left > 1 ? checkout(left, 3) : 
 // one player card: colour avatar, name and details, big score on the right
 const PCOL = ['#ff3b45', '#3d9bff', '#2fd47a', '#ffc53d'];
 const card = (G, i, big, sub, tag) =>
-  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}" style="--pc:${PCOL[i % 4]}"><div class="av">${esc((G.names[i] || '?').trim().charAt(0).toUpperCase() || '?')}</div>` +
-  `<div><div class="nm">${esc(G.names[i])}${tag ? `<span>${tag}</span>` : ''}</div><div class="st">${sub}</div></div><div class="sc">${big}</div></div>`;
+  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}" style="--pc:${PCOL[i % 4]}">${i === G.bot ? `<div class="av bot"><img src="art/l${botLevel(G.lvl) || 4}.webp" alt=""></div>` : `<div class="av">${esc((G.names[i] || '?').trim().charAt(0).toUpperCase() || '?')}</div>`}` +
+  `<div><div class="nm">${esc(i === G.bot ? BOT_NAME[botLevel(G.lvl) || 4] : G.names[i])}${tag ? `<span>${tag}</span>` : ''}</div><div class="st">${sub}</div></div><div class="sc">${big}</div></div>`;
 
 // index of the highest score, or -1 for a tie
 function best(arr) {
@@ -139,7 +139,7 @@ const MODES = {
       `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score), G.st.legsTo > 1 ? `Legs ${p.legs}` : '')).join(''),
     hint: (G, pv) => !pv.done ? coHint(pv.left, 3 - G.turn.length) : '',
     plan: (G, pv) => pv.done || pv.bust ? [] : aimPlan(pv.left, 3 - G.turn.length, G.st.dout),
-    result: G => G.st.p.map((p, i) => `${G.names[i]}: avg ${avg3(p.pts, p.thrown)}`).join(' · '),
+    result: G => G.st.p.map((p, i) => `${i === G.bot ? BOT_NAME[botLevel(G.lvl) || 4] : G.names[i]}: avg ${avg3(p.pts, p.thrown)}`).join(' · '),
   },
 
   cricket: {
