@@ -74,9 +74,9 @@ button.ghost{background:none;border-color:transparent;color:var(--mute)}
 .mc span{color:var(--mute);font-size:13px;line-height:1.4;position:relative}
 .mc svg{position:absolute;right:14px;top:14px;width:44px;height:44px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
 .mc.x01{--c:#ff3b45}.mc.cri{--c:#2fd47a}.mc.trn{--c:#3d9bff}.mc.par{--c:#ffc53d}
-.mc.x01,.mc.par{grid-column:span 2}.mc.par{min-height:120px}
+.mc.onl{--c:#a37bff}.mc.x01,.mc.par,.mc.onl{grid-column:span 2}.mc.par,.mc.onl{min-height:120px}
 .mc.x01{min-height:150px;background:linear-gradient(135deg,#2a1215,#14171c 70%)}
-@media(min-width:760px){.mc.x01,.mc.par{grid-column:span 1;min-height:168px}}
+@media(min-width:760px){.mc.x01,.mc.par{grid-column:span 1;min-height:168px}.mc.onl{grid-column:1/-1}}
 .list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .li{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:0;background:none;padding:12px 16px;min-height:66px;border-bottom:1px solid var(--line);font-weight:400}
 .li:last-child{border-bottom:0}
@@ -271,6 +271,21 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   .card{max-height:96dvh}
 }
 
+/* online */
+.onstack{display:grid;gap:14px}
+.card .onmsg{color:var(--warn);font-weight:600}
+.card .onh{color:var(--ink);font-weight:700;font-size:16px;margin-top:6px}
+.onjoin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.onjoin input{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.onjoin input::placeholder{text-transform:none;letter-spacing:0;font-weight:400}
+.oncodeb{display:grid;justify-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.oncodeb span{color:var(--mute);font-size:13px}
+.oncodeb b{font-size:42px;font-weight:900;letter-spacing:.14em;margin-right:-.14em;user-select:all;-webkit-user-select:all}
+.onseats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.onseats li{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px}
+.onseats i{width:38px;height:38px;border-radius:12px;background:var(--pc);display:grid;place-items:center;font-style:normal;color:#fff}
+.onseats small{color:var(--mute);font-weight:500}
+
 /* statistics */
 .stbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;margin-bottom:14px;align-items:end}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
@@ -327,6 +342,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <button type="button" class="mc cri" data-group="cricket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><b>Cricket</b><span>Close 15–20 and the bull first</span></button>
     <button type="button" class="mc trn" data-group="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><b>Training</b><span>Checkouts · Around the World · 121</span></button>
     <button type="button" class="mc par" data-group="party"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.8 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.9 3.3 1.5-6.4-4.9-4.3 6.5-.6z"/></svg><b>Party</b><span>Killer · Shanghai · Halve-It</span></button>
+    <button type="button" class="mc onl" data-act="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/><path d="M8.2 14.8a5.4 5.4 0 0 1 7.6 0M5 11.4a10 10 0 0 1 14 0M2 8a14.4 14.4 0 0 1 20 0"/></svg><b>Play online</b><span>You and your mates, each at your own board</span></button>
   </div>
   <p class="eyebrow">Set up</p>
   <div class="list">
@@ -518,6 +534,33 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   </form>
 </div>
 
+<!-- online -->
+<div id="online" class="ov" hidden>
+  <form class="card" id="onform">
+    <h2>Play online</h2>
+    <p id="onmsg" class="onmsg" role="status" hidden></p>
+    <div id="onstart" class="onstack">
+      <label for="onname">Your name<input id="onname" type="text" maxlength="20" autocomplete="nickname"></label>
+      <label class="chk" for="oncam"><input id="oncam" type="checkbox">Score my darts with the camera</label>
+      <p class="onh">Join a mate</p>
+      <div class="onjoin"><input id="oncode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Game code" aria-label="Game code"><button type="submit" class="pri">Join</button></div>
+      <p class="onh">Or make a game</p>
+      <label for="onmode">Game<select id="onmode"></select></label>
+      <p id="ondesc"></p>
+      <div class="g2" id="onopts"></div>
+      <div class="btns"><button type="button" id="oncreate" class="pri">Make a game</button><button type="button" id="onx">Cancel</button></div>
+    </div>
+    <div id="onroom" class="onstack" hidden>
+      <div class="oncodeb"><span>Game code</span><b id="oncodeb"></b></div>
+      <p id="onwhat"></p>
+      <ul id="onseats" class="onseats"></ul>
+      <p id="onwait" role="status"></p>
+      <button type="button" id="oninvite">Invite</button>
+      <div class="btns"><button type="button" id="ongo" class="pri">Start</button><button type="button" id="onleave">Leave</button></div>
+    </div>
+  </form>
+</div>
+
 <!-- dart picker -->
 <div id="pick" class="ov" hidden>
   <div class="card">
@@ -556,6 +599,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 <script src="js/vision.js"></script>
 <script src="js/modes.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/online.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -64,3 +64,9 @@ end of the dart is the tip in your view, and show what the camera picks up in re
   turn log each game keeps (`G.log`). Finished games are also stored apart (`dcam-stats`, up to 400).
 - X01 can be played against the computer (four levels, about 30, 43, 60 and 78 a turn).
 - More games: Bob's 27, High score and Killer.
+
+## Online play
+
+`js/online.js` keeps one Firestore document per room (`darts/{CODE}`), shared by a six-character code. Each phone
+scores its own player. The project's Firestore rules need the block in `firestore.rules`, added next to the
+existing ones. To try it locally, run the Firestore emulator and open `index.html?test&emu=PORT`.

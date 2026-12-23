@@ -34,6 +34,7 @@ function saveG() {
   games = games.slice(0, 40);
   SV('games', games);
   keepStats();
+  if (G.online && Net.code === G.online.code && !applying) Net.push(gameRoom());
 }
 // finished games are kept apart in a small form for the statistics, so clearing the list
 // of games does not lose them
@@ -50,7 +51,8 @@ function keepStats() {
 const push = () => { U.push(JSON.stringify(G)); if (U.length > 200) U.shift(); };
 
 function newGame(p) {
-  G = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode:p.mode, opts:p.opts, names:p.names, cam:p.cam, bot:p.bot == null ? -1 : p.bot, lvl:p.lvl || '', log:[],
+  if (!p.online) Net.close();
+  G = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode:p.mode, opts:p.opts, names:p.names, cam:p.cam, bot:p.bot == null ? -1 : p.bot, lvl:p.lvl || '', online:p.online || null, log:[],
     st:MODES[p.mode].init(p.opts, p.names), cur:0, starter:0, round:1, turn:[], over:null, leg:null, msg:'', created:Date.now()};
   U = [];
   D.reset();
@@ -89,6 +91,9 @@ function logTurn() {
   }
   (G.log = G.log || []).push(v);
 }
+// whose darts are they? with an online game, only one player throws at this phone
+const remote = () => !!G && !!G.online && G.over == null && G.leg == null && G.online.seats[G.cur] !== CFG.did;
+const away = () => isBot() || remote();
 const isBot = () => !!G && G.bot === G.cur && G.over == null && G.leg == null;
 
 function endTurn() {
@@ -176,6 +181,7 @@ const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (
 if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener?.('voiceschanged', loadVoices); }
 function speak(t) {
   if (!CFG.voice || !t || !window.speechSynthesis) return;
+  t = t.replace(/!\. /g, '! ');
   try {
     const u = new SpeechSynthesisUtterance(t), lang = HU() ? 'hu' : 'en';
     u.lang = HU() ? 'hu-HU' : 'en-GB';
@@ -308,13 +314,13 @@ const D = makeDetector({
     };
   },
   onDart(x, y) {
-    if (isBot()) return;
+    if (away()) return;
     const [bx, by] = ap(Hi2b, x, y), [n, m] = scoreAt(bx, by);
     status('Dart: ' + lab(n, m), 'ok');
     addDart(n, m, {ix:x, iy:y, x:Math.round(bx), y:Math.round(by)});
   },
-  onTakeout() { if (G && !isBot() && G.turn.length && G.over == null && G.leg == null) endTurn(); },
-  boardEmpty: () => !G || !G.turn.length || isBot(),
+  onTakeout() { if (G && !away() && G.turn.length && G.over == null && G.leg == null) endTurn(); },
+  boardEmpty: () => !G || !G.turn.length || away(),
   status,
 });
 const detecting = () => Cam.src && screen === 'game' && G && G.cam && calOk && $('pick').hidden;
@@ -516,7 +522,7 @@ function draw() {
   }
   if (shown) bullMark(shown, 'rgba(47,212,122,.9)', u * 0.7);
   if (CFG.dbg) drawDebug(W, H);
-  if (G) G.turn.forEach((d, i) => {
+  if (G && !remote()) G.turn.forEach((d, i) => {
     if (d.ix == null) return;
     const x = d.ix * W, y = d.iy * H, r = 9 * u;
     vctx.fillStyle = '#ffc53d'; vctx.strokeStyle = '#111'; vctx.lineWidth = 2 * u;
@@ -630,7 +636,7 @@ function renderHome() {
   $('resume').hidden = !g;
   if (g) {
     $('resume').dataset.id = g.id;
-    $('rtitle').textContent = gameTitle(g);
+    $('rtitle').textContent = gameTitle(g) + (g.online ? ' · online' : '');
     $('rwho').textContent = g.names.join(' vs ');
     $('rwhen').textContent = ago(g.updated);
   }
@@ -711,11 +717,11 @@ function render() {
       return `<button type="button" class="chip empty" data-i="${i}" disabled aria-label="Dart ${i + 1}: not thrown">·</button>`;
     }
     const bust = e.bust && i >= e.at;
-    return `<button type="button" class="chip${bust ? ' bust' : ''}" data-i="${i}" aria-label="Dart ${i + 1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${isBot() ? 'computer' : d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
+    return `<button type="button" class="chip${bust ? ' bust' : ''}" data-i="${i}" aria-label="Dart ${i + 1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${isBot() ? 'computer' : remote() ? 'online' : d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
   }).join('');
   $('tt').textContent = sumV(G.turn);
-  const live = G.over == null && G.leg == null, bot = isBot();
-  const hint = bot ? 'The computer is throwing. Leave the board empty.' : live ? (e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
+  const live = G.over == null && G.leg == null, bot = away();
+  const hint = remote() ? `Waiting for ${G.names[G.cur]} to throw.` : bot ? 'The computer is throwing. Leave the board empty.' : live ? (e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
   const co = hint && hint.startsWith('Checkout: ') ? hint.slice(10).split(' · ') : null;
   $('hint').innerHTML = co ? '<span class="lb">Checkout</span>' + co.map(c => `<span class="co">${esc(c)}</span>`).join('') : esc(hint);
   $('hint').hidden = !hint;
@@ -767,6 +773,7 @@ $('pick').addEventListener('click', e => {
   if (!b) { if (e.target.id === 'pick') $('pick').hidden = true; return; }
   if (b.dataset.k) { K = +b.dataset.k; paintK(); return; }
   if (b.id === 'pickx') { $('pick').hidden = true; return; }
+  if (away()) { $('pick').hidden = true; return; }    // the turn moved on meanwhile
   if (b.id === 'pickdel') { push(); G.turn.splice(pickIdx, 1); G.msg = ''; saveG(); render(); $('pick').hidden = true; return; }
   if (b.dataset.n === undefined) return;
   let n = +b.dataset.n, m = K;
@@ -842,21 +849,182 @@ $('suform').addEventListener('submit', e => {
   else { newGame(pending); pending = null; show('game'); }
 });
 
+/* ---------- online ----------
+   A room is first a lobby {ph:'lobby', host, mode, opts, seats:[{d: phone id, n: name}]}
+   and then a game {ph:'game', seats, G}. Every phone scores its own player's darts and
+   sends the whole game; the others show it. */
+if (!CFG.did) { CFG.did = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36)).join('').slice(0, 14); saveCfg(); }
+let applying = false, lobby = null, linkT = 0, joining = false;
+const ONLINE = ['x01', 'cricket', 'killer', 'shanghai', 'halveit', 'bobs', 'hiscore', 'atw'];
+const gameRoom = () => ({ph:'game', seats:G.names.map((n, i) => ({d:G.online.seats[i], n})), G:Object.assign({}, G, {cam:null, online:null})});
+const inviteUrl = code => location.origin + location.pathname.replace(/index\.html$/, '') + '?join=' + code;
+const goodSeats = s => Array.isArray(s) && s.length > 0 && s.length <= 4 && s.every(x => x && typeof x.d === 'string' && typeof x.n === 'string');
+const goodMode = m => typeof m === 'string' && ONLINE.includes(m);
+
+function onPaint(view, msg) {
+  $('onstart').hidden = view !== 'start'; $('onroom').hidden = view !== 'room';
+  $('onmsg').textContent = msg || ''; $('onmsg').hidden = !msg;
+}
+function onOpts() {
+  const id = $('onmode').value, md = MODES[id];
+  $('ondesc').textContent = md.desc;
+  $('onopts').innerHTML = md.opts.map(o => `<label for="on-${o.id}">${esc(o.label)}<select id="on-${o.id}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('');
+  md.opts.forEach(o => { $('on-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; segify($('on-' + o.id)); });
+}
+function openOnline(code) {
+  if (!$('onmode').options.length) $('onmode').innerHTML = ONLINE.map(id => `<option value="${id}">${esc(MODES[id].name)}</option>`).join('');
+  $('onmode').value = CFG.last.online || 'x01';
+  $('onname').value = CFG.onName || (/^Player \d$/.test(CFG.names[0]) ? '' : CFG.names[0]);
+  $('oncode').value = code || '';
+  $('oncam').checked = CFG.last.cam !== false;
+  onOpts(); onPaint('start');
+  $('online').hidden = false;
+}
+const netWhy = e => e && e.message === 'noroom' ? 'No game with that code. Check it with your mate.'
+  : e && e.message === 'full' ? 'That game already has four players.'
+  : e && e.message === 'started' ? 'That game has already started. If you were in it, join with the same name as before.'
+  : e && e.message === 'closed' ? 'That game was closed by the player who made it.'
+  : e && e.message === 'taken' ? 'Somebody in that game already has this name. Pick another one.'
+  : e && e.code === 'permission-denied' ? 'Online play isn’t switched on in the database yet.'
+  : 'Couldn’t connect. Check your internet and try again.';
+function onName() {
+  const n = $('onname').value.trim();
+  if (!n) { onPaint('start', 'Type your name first.'); $('onname').focus(); return ''; }
+  CFG.onName = n; CFG.last.cam = $('oncam').checked; saveCfg();
+  return cleanRoom(n);
+}
+let netBusy = false;
+async function netDo(fn) {
+  if (netBusy) return;
+  netBusy = true; onPaint('start', 'Connecting…');
+  try { await fn(); } catch (e) { onPaint('start', netWhy(e)); }
+  netBusy = false;
+}
+const createRoom = () => { const n = onName(); if (n) netDo(async () => {
+  const mode = $('onmode').value, opts = {};
+  MODES[mode].opts.forEach(o => { opts[o.id] = $('on-' + o.id).value; CFG.last[mode + '.' + o.id] = opts[o.id]; });
+  CFG.last.online = mode; saveCfg();
+  await joinLive(await Net.create({ph:'lobby', host:CFG.did, mode, opts, seats:[{d:CFG.did, n}]}));
+}); };
+const joinRoom = () => { const n = onName(); if (n) netDo(async () => {
+  const code = roomCode($('oncode').value);
+  if (code.length < 6) throw new Error('noroom');
+  await Net.mutate(code, d => {
+    if (!goodSeats(d.seats)) throw new Error('noroom');
+    if (d.ph === 'closed') throw new Error('closed');
+    if (d.seats.some(s => s.d === CFG.did)) return null;             // back again
+    const same = d.seats.find(s => sameName(s.n, n));
+    if (d.ph === 'game') { if (!same) throw new Error('started'); same.d = CFG.did; return d; }   // new phone or cleared browser
+    if (same) throw new Error('taken');
+    if (d.seats.length >= 4) throw new Error('full');
+    d.seats.push({d:CFG.did, n}); return d;
+  });
+  await joinLive(code);
+}); };
+const joinLive = code => (joining = true, Net).open(code, onRoom, up => {
+  // a short drop is normal, so say something only when it lasts
+  clearTimeout(linkT);
+  if (up) { if (lastStatus.startsWith('Connection lost')) status('Connected again', 'ok'); }
+  else linkT = setTimeout(() => status('Connection lost: reconnecting…', 'warn'), 4000);
+}).catch(() => status('Connection lost: open the game again', 'warn'));
+
+function onRoom(d) {
+  if (!d || !goodSeats(d.seats)) return;
+  if (d.ph === 'closed') { if (lobby) { lobby = null; Net.close(); onPaint('start', netWhy(new Error('closed'))); } return; }
+  if (d.ph === 'lobby') {
+    if (!goodMode(d.mode)) return;
+    lobby = d; paintLobby(); return;
+  }
+  const g = d.G;
+  if (!g || !goodMode(g.mode) || !g.st || !Array.isArray(g.turn) || !Array.isArray(g.names) || g.names.length !== d.seats.length || !(g.cur >= 0 && g.cur < g.names.length)) return;
+  const first = !G || !G.online || G.online.code !== Net.code;
+  if (first && !lobby && !joining) return;
+  joining = false;
+  const was = first ? null : G;
+  g.cam = first ? CFG.last.cam !== false : G.cam;
+  g.online = {code:Net.code, seats:d.seats.map(s => s.d)};
+  g.log = Array.isArray(g.log) ? g.log : [];
+  const keep = G, keepU = U;
+  G = g; U = [];
+  applying = true;
+  try { pv(); if (screen === 'game') { if (was && was.id !== g.id) D.reset(); } saveG(); render(); }
+  catch (e) { G = keep; U = keepU; applying = false; return; }        // not a game this version understands
+  applying = false;
+  $('pick').hidden = true;
+  if (!first) callRemote(was);
+  if (first || lobby) {
+    lobby = null; $('online').hidden = true;
+    if (screen !== 'game') { if (G.cam) { calReturn = 'game'; show('cal'); } else show('game'); }
+  }
+}
+// call what happened on the other phone
+function callRemote(was) {
+  if (was.id !== G.id) { speak(SAY.throws(G.names[G.cur])); return; }
+  if (G.log.length <= was.log.length) return;
+  const v = G.log[G.log.length - 1], who = G.names[v.p];
+  if (G.over != null || G.leg != null) { speak(G.over < 0 ? SAY.draw() : (v.w && own('checkout', {name:who, score:v.r})) || (G.over != null ? SAY.win(G.names[G.over]) : SAY.leg(who))); return; }
+  if (G.mode === 'x01') {
+    if (v.r === 180) toast('180!', 'acc');
+    speak([v.b ? own('bust', {name:who, score:0}) || SAY.bust() : SAY.total(v.r), SAY.require(G.names[G.cur], G.st.p[G.cur].score, G.st.dout)].join('. '));
+  } else speak([SAY.tr(G.msg.replace(/^[^:]*: /, '')), SAY.throws(G.names[G.cur])].filter(Boolean).join('. '));
+}
+function paintLobby() {
+  const mine = lobby.host === CFG.did, n = lobby.seats.length, md = MODES[lobby.mode];
+  onPaint('room');
+  $('oncodeb').textContent = Net.code;
+  $('onwhat').textContent = md.name + md.opts.map(o => { const c = o.ch.find(c => c[0] === lobby.opts[o.id]); return c ? ` · ${o.label.toLowerCase()}: ${c[1].toLowerCase()}` : ''; }).join('');
+  $('onseats').innerHTML = lobby.seats.map((s, i) => `<li style="--pc:${PCOL[i]}"><i>${esc(s.n.charAt(0).toUpperCase())}</i>${esc(s.n)}${s.d === CFG.did ? '<small>you</small>' : ''}</li>`).join('');
+  $('ongo').hidden = !mine; $('ongo').disabled = n < 2;
+  $('onwait').textContent = n < 2 ? 'Send the code or the link to your mates.' : mine ? `${n} players are in. Start when everyone has joined.` : `Waiting for ${(lobby.seats.find(s => s.d === lobby.host) || lobby.seats[0]).n} to start the game.`;
+}
+function leaveRoom() {
+  if (lobby) {
+    const code = Net.code, me = CFG.did;
+    lobby = null; Net.close();
+    Net.mutate(code, d => d.ph !== 'lobby' ? null : d.host === me ? Object.assign(d, {ph:'closed'}) : Object.assign(d, {seats:d.seats.filter(s => s.d !== me)})).catch(() => {});
+  }
+  $('online').hidden = true;
+}
+$('ongo').addEventListener('click', () => {
+  if (!lobby || lobby.seats.length < 2) return;
+  const l = lobby; lobby = null;
+  newGame({mode:l.mode, opts:l.opts, names:l.seats.map(s => s.n), cam:CFG.last.cam !== false, online:{code:Net.code, seats:l.seats.map(s => s.d)}});
+  $('online').hidden = true;
+  if (G.cam) { calReturn = 'game'; show('cal'); } else show('game');
+});
+$('oncreate').addEventListener('click', createRoom);
+$('onform').addEventListener('submit', e => { e.preventDefault(); joinRoom(); });
+$('onx').addEventListener('click', leaveRoom);
+$('onleave').addEventListener('click', leaveRoom);
+$('onmode').addEventListener('change', onOpts);
+$('oncode').addEventListener('input', () => { $('oncode').value = roomCode($('oncode').value.replace(/^.*join=/i, '')); });
+$('oninvite').addEventListener('click', async () => {
+  const url = inviteUrl(Net.code);
+  try { if (navigator.share) { await navigator.share({title:'Darts cam', text:`Play darts with me. Game code: ${Net.code}`, url}); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); $('oninvite').textContent = 'Link copied'; setTimeout(() => { $('oninvite').textContent = 'Invite'; }, 2000); }
+  catch (e) { onPaint('room', url); }
+});
+
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-go],[data-group],[data-act]');
   if (!b) return;
   if (b.dataset.go) show(b.dataset.go);
+  if (b.dataset.act === 'online') openOnline();
   if (b.dataset.group) openSetup(b.dataset.group);
   if (b.dataset.act === 'startcam') Cam.start().then(() => { calBanner(); render(); });
 });
-$('rgo').addEventListener('click', () => { G = games.find(g => g.id === $('resume').dataset.id); U = []; D.reset(); show('game'); });
+function resumeGame(g) {
+  G = g; U = []; D.reset(); show('game');
+  if (G.online) joinLive(G.online.code); else Net.close();
+}
+$('rgo').addEventListener('click', () => resumeGame(games.find(g => g.id === $('resume').dataset.id)));
 $('rdrop').addEventListener('click', () => { games = games.filter(g => g.id !== $('resume').dataset.id); SV('games', games); renderHome(); });
 $('histlist').addEventListener('click', e => {
   const b = e.target.closest('.hrow');
   if (!b) return;
   const g = games.find(x => x.id === b.dataset.id);
-  if (g && g.over == null) { G = g; U = []; D.reset(); show('game'); }
+  if (g && g.over == null) resumeGame(g);
 });
 $('histclear').addEventListener('click', () => {
   const b = $('histclear');
@@ -885,13 +1053,13 @@ $('calhelp').addEventListener('click', () => show('guide'));
 // game screen
 $('gback').addEventListener('click', () => show('home'));
 $('grecal').addEventListener('click', () => { calReturn = 'game'; show('cal'); });
-$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && !isBot()) openPick(+b.dataset.i); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && !away()) openPick(+b.dataset.i); });
 $('add').addEventListener('click', () => openPick(G.turn.length));
 $('undo').addEventListener('click', undo);
 $('wu').addEventListener('click', undo);
-$('next').addEventListener('click', () => { if (G.over != null || G.leg != null) return; push(); endTurn(); });
+$('next').addEventListener('click', () => { if (G.over != null || G.leg != null || away()) return; push(); endTurn(); });
 $('nl').addEventListener('click', nextLeg);
-$('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, cam:G.cam, bot:G.bot, lvl:G.lvl}); render(); });
+$('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, cam:G.cam, bot:G.bot, lvl:G.lvl, online:G.online}); render(); });
 $('ostats').addEventListener('click', () => show('stats'));
 $('ohome').addEventListener('click', () => show('home'));
 $('emptyb').addEventListener('click', () => { D.reset(true); status('Empty board captured', 'ok'); });
@@ -911,18 +1079,19 @@ $('cam').addEventListener('change', () => { CFG.cam = $('cam').value; saveCfg();
 $('setcal').addEventListener('click', () => { calReturn = 'set'; show('cal'); });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { $('setup').hidden = true; $('pick').hidden = true; }
+  if (e.key === 'Escape') { if (!$('online').hidden) leaveRoom(); $('setup').hidden = true; $('pick').hidden = true; }
   if ((e.ctrlKey || e.metaKey) && e.key === 'z' && screen === 'game') { e.preventDefault(); undo(); }
 });
 
 show('home');
 draw();
+{ const j = roomCode(new URLSearchParams(location.search).get('join')); if (j) { history.replaceState(null, '', location.pathname); openOnline(j); } }
 if (!TEST) { loop(); finder(); }
 
 if (TEST) window.__dc = {
   use, show, findOnce, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
-  addDart, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
+  addDart, Net, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   state: () => G, cal: () => cal, calOk: () => calOk,
 };
