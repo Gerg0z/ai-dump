@@ -8,12 +8,16 @@ for (const [w,hu] of B.vocab.es.A) m[hu] = w;
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(keys => { if (!localStorage.tudtad2) localStorage.tudtad2 = JSON.stringify({courses:[{from:"hu",to:"es"}], course:0, wok:keys}); }, fam.map(p => `es|A|${p[0]}`));
   await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
-  const res = [];
-  for (let r=0; r<4 && res.length<5; r++) {
+  const res = [], seen = {};
+  for (let r=0; r<12 && !(res.length>4 && seen.typo && seen.end); r++) {
     await p.click('[data-u="0"]'); await p.click('#ugo');
     for (let k=0;k<10;k++){
       if (await p.$('#tform')) { const ask = await p.textContent('#v-words .qcard .word'), ans = m[ask];
         const lenient = ans.replace(/^(el|la|los|las) /,'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        const bare = lenient.toLowerCase(), kind = bare.length < 5 || /[^a-z]/.test(bare) ? '' : !seen.typo ? 'typo' : !seen.end ? 'end' : '';   // a slip inside the word counts, a wrong last letter doesn't
+        if (kind) { seen[kind] = 1; await p.fill('#tin', kind==='typo' ? bare[0] + 'x' + bare.slice(1) : bare.slice(0,-1) + 'x'); await p.keyboard.press('Enter');
+          const right = !!(await p.$('.dots i.ok:nth-child(' + (k+1) + ')')), note = await p.textContent('.typed');
+          if (right !== (kind==='typo') || /typo/.test(note) !== right) errs.push(`${kind} on ${ans}: right=${right} note=${note}`); if (right) await p.screenshot({path:'typo.png'}); await p.click('#wnext'); continue; }
         await p.fill('#tin', lenient); await p.keyboard.press('Enter');
         res.push(`${ask}: "${lenient}" -> ${(await p.$('.typed')) ? 'REJECTED' : 'ok'} (${ans})`); if (res.length===1) await p.screenshot({path:'typed.png'});
       } else await p.click('#v-words .opt >> nth=0');
@@ -21,5 +25,5 @@ for (const [w,hu] of B.vocab.es.A) m[hu] = w;
     }
     await p.waitForTimeout(400); await p.click('#whome'); await p.waitForTimeout(200);
   }
-  console.log(res.join('\n')); console.log('errors', errs); await b.close();
+  if (!seen.typo || !seen.end) errs.push('typo cases not reached'); console.log(res.join('\n')); console.log('errors', errs); await b.close();
 })();
