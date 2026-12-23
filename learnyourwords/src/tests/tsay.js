@@ -32,5 +32,12 @@ const { chromium } = require('playwright');
       await p.click('.opt >> nth=0'); await p.click('#wnext'); if (await p.$('#wagain')) await p.click('#wagain'); }
     if (!t) errs.push('no typed question reached'); await p.context().close(); }
   { const p = await open('es', 'en', 'light', false); if (await p.$('#wsay')) errs.push('button shown without speech recognition'); await p.context().close(); }
+  { const src = require('fs').readFileSync('/home/user/tudtad2/index.html', 'utf8'), cut = (a, z) => { const i = src.indexOf(a); return src.slice(i, src.indexOf(z, i)); };   // recognisers write numbers as digits
+    const spokenOpt = new Function('B', cut('const normW', '\n// one slip') + '\n' + cut('const NUMS', '\nfunction listen') + '\nreturn spokenOpt;')({vocab:B});
+    for (const to in B) { const N = B[to].A.filter(w => w[3] === 'num'), at = e => N.find(w => w[4] === e);
+      for (const dir of [0, 1]) { const f = dir ? 0 : 1;
+        for (const [h, e] of [['1','one'],['2','two'],['٢','two'],['２','two'],['20','twenty'],['100','hundred'],['1.000','thousand'],['1000','thousand']])
+          if (spokenOpt(h, {lang:to, dir, a:2, opts:['red','ten',e,'five'].map(z => at(z)[f])}) !== 2) errs.push(`${to} ${dir} ${h}`);
+        if (spokenOpt('2', {lang:to, dir, a:0, opts:['red','ten'].map(z => at(z)[f])}) !== -1) errs.push(to + ': a number that is not an option'); } } }
   console.log('errors', errs); await b.close();
 })();

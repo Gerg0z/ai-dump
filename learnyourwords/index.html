@@ -1116,7 +1116,10 @@ const isTypo = (v, w, lang) => nearW(v, w) && !Object.values(B.vocab[lang]).flat
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
 function stopRec(){ if (rec) { const r = rec; rec = null; try { r.abort(); } catch(_) {} } }
+const NUMS = {1:"one", 2:"two", 3:"three", 4:"four", 5:"five", 6:"six", 7:"seven", 8:"eight", 9:"nine", 10:"ten", 20:"twenty", 100:"hundred", 1000:"thousand"};
 function spokenOpt(heard, it){   // index of the option that was said, or -1; the longest match wins, so "ice cream" is not taken for "ice"
+  const num = NUMS[heard.normalize("NFKC").trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/^1[ .,]000$/, "1000")];   // numbers often come back as digits: "dos" -> "2"
+  if (num) return it.opts.findIndex(o => B.vocab[it.lang].A.some(p => p[4] === num && p[it.dir ? 0 : 1] === o));
   const h = normW(heard), flat = h.replace(/ /g, ""), spaced = !/[\u3040-\u30ff\u4e00-\u9fff]/.test(h); let best = -1, len = 0;
   it.opts.forEach((o, k) => { const w = normW(o); if (w && (flat === w.replace(/ /g, "") || (spaced ? ` ${h} `.includes(` ${w} `) : h.includes(w))) && (w.length > len || (w.length === len && k === it.a))) { best = k; len = w.length; } });
   return best;
