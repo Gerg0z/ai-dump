@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sinkers sports bar</title>
+<meta name="claude:search" content="Website for a fictional sports bar called Sinkers with darts, pool and mini golf. Scrolling flies three darts into a 3D board, plays a pool break and rolls a putt through a windmill. Below are a playable darts game, prices, the week's events, food and drink, and a table booking form with a running total. Bold red, yellow and pink retro look.">
+<meta name="description" content="Darts, pool and mini golf under one roof, with live sport, food and cold beer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#top">Sinkers</a>
+  <nav><a href="#games">Games</a><a href="#week">What’s on</a><a href="#food">Food &amp; drink</a></nav>
+  <a class="btn" href="#book">Book</a>
+</header>
+
+<main id="top">
+<div id="ride">
+  <div id="track" aria-hidden="true"><div id="stage"><canvas id="gl"></canvas></div></div>
+
+  <section class="ch hero"><div class="cap">
+    <h1>Darts, pool and mini golf. One bar.</h1>
+    <p>Throw a few, pot a few, putt a few. The match is on and the kitchen’s open late.</p>
+    <p class="acts"><a class="btn" href="#book">Book a game</a><a class="lnk" href="#play">Throw three darts now</a></p>
+  </div></section>
+
+  <section class="ch" id="darts"><div class="cap">
+    <h2>Darts</h2>
+    <p class="count"><b id="n0">180</b> <span>scored with three darts</span></p>
+    <p>Eight steel-tip boards, each with its own table and automatic scoring. We lend you the darts.</p>
+  </div></section>
+
+  <section class="ch" id="pool"><div class="cap">
+    <h2>Pool</h2>
+    <p class="count"><b id="n1">4</b> <span>balls down off the break</span></p>
+    <p>Six nine-foot tables with fresh cloth and straight cues. Book by the hour, or put your name on the board.</p>
+  </div></section>
+
+  <section class="ch" id="golf"><div class="cap">
+    <h2>Mini golf</h2>
+    <p class="count"><b id="n2">1</b> <span id="n2t">stroke, in the hole</span></p>
+    <p>Nine indoor holes, one windmill, and a shelf for your drink at every tee. Allow about 45 minutes.</p>
+  </div></section>
+</div>
+
+<section id="play" class="band"><div class="in two">
+  <div>
+    <h2>Your throw</h2>
+    <p>The sight won’t hold still. Tap the board or press the button to let go. Three darts, highest score wins the next round.</p>
+    <p class="big"><b id="score">0</b> <span id="best">Best: none yet</span></p>
+    <ol id="throws" aria-live="polite"><li>–</li><li>–</li><li>–</li></ol>
+    <p><button class="btn" id="throw" type="button">Throw</button></p>
+  </div>
+  <svg id="board" viewBox="-235 -235 470 470" role="img" aria-label="Dartboard with a moving sight"></svg>
+</div></section>
+
+<section id="games" class="band"><div class="in">
+  <h2>Pick your game</h2>
+  <div id="prices"></div>
+  <p class="note">Sinkers is a made-up bar, so names, prices, times and the address are samples.</p>
+</div></section>
+
+<section id="week" class="band"><div class="in">
+  <h2>What’s on this week</h2>
+  <ol id="days"></ol>
+</div></section>
+
+<section id="food" class="band"><div class="in">
+  <h2>From the kitchen and the taps</h2>
+  <div class="menus" id="menus"></div>
+  <p class="screens"><b>14 screens</b> <span>show live football, rugby, basketball, F1 and the darts. Tell us your match when you book and we’ll seat you in front of it.</span></p>
+</div></section>
+
+<section id="book" class="band"><div class="in two">
+  <div>
+    <h2>Book your spot</h2>
+    <p>Pick a game and a time. You pay at the bar, and you can change your booking up to two hours before.</p>
+    <dl>
+      <dt>Open</dt><dd>Mon to Thu 16:00–00:00<br>Fri 15:00–02:00<br>Sat 12:00–02:00<br>Sun 12:00–23:00</dd>
+      <dt>Find us</dt><dd>12 Station Street, in the old bus depot</dd>
+      <dt>Call</dt><dd>555 0180</dd>
+    </dl>
+  </div>
+  <form id="form">
+    <fieldset><legend>Game</legend><div class="pick">
+      <label><input type="radio" name="game" id="g-darts" value="darts" checked><span>Darts</span></label>
+      <label><input type="radio" name="game" id="g-pool" value="pool"><span>Pool</span></label>
+      <label><input type="radio" name="game" id="g-golf" value="golf"><span>Mini golf</span></label>
+    </div></fieldset>
+    <div class="row">
+      <label for="people">Players<input id="people" type="number" min="1" max="24" value="4" required></label>
+      <label for="hours">Hours<select id="hours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option></select></label>
+    </div>
+    <div class="row">
+      <label for="date">Date<input id="date" type="date" required></label>
+      <label for="time">Start<select id="time"></select></label>
+    </div>
+    <label for="who">Name<input id="who" autocomplete="name" required></label>
+    <p class="total"><span id="what"></span><b id="sum"></b></p>
+    <button class="btn" type="submit">Check booking</button>
+    <p id="done" role="status"></p>
+  </form>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <p class="logo">Sinkers</p>
+  <p>12 Station Street · 555 0180 · Under-18s welcome until 20:00</p>
+  <p>Please drink responsibly.</p>
+</div></footer>
+
+<script src="page.js"></script>
+<script type="module" src="ride.js"></script>
+<!-- keeps half-typed bookings when a new version of the page loads on claude.ai; does nothing elsewhere -->
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
