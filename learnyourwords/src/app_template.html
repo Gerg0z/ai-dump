@@ -142,6 +142,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){.mt.bad{animation:none;border-color:var(--bad)}}
 .pbub:has(.wlist[open]) #umatch{display:none}   /* leaves room for the open list, so the card's title stays below the header */
 @media (max-height:800px){.pbub:has(.wlist[open]) :is(#ugo,.pbar){display:none}}   /* short phones: Start comes back when the list is closed */
+#wsay[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
 .dlv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.dlv b,.dlv .acc{grid-column:1/-1}.dlv .btn{margin:0}.dlv .btn:disabled{opacity:.45;cursor:default}
 .wlist{margin-top:6px;text-align:left}.wlist summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);text-align:center;padding:6px}
 .wlist ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow-y:auto}
@@ -351,7 +352,7 @@ const TX = {
   whichLang:"Melyik nyelv?",level:"Szint",lv:{A:["B1","alapfok · hétköznapi szavak"],B:["B2","középfok · igék, jellem, társadalom"],C:["C1","felsőfok · választékos szavak"],D:["C2","anyanyelvi szint · ritka szavak"]},topic:"Témakör",allT:"Összes",
   langN:{en:"Angol",de:"Német",es:"Spanyol",fr:"Francia",it:"Olasz",pt:"Portugál",ru:"Orosz",zh:"Kínai",ja:"Japán",ar:"Arab"},nWords:n=>`${n} szó`,best:n=>`legjobb: ${n}/10`,go:"Indulhat a kör (10 szó)",
   wordsNote:"A pontokat a kör végén váltjuk XP-re. A gyors válasz több pontot ér.",noVoice:"Ezen az eszközön nincs természetes hangú felolvasó ehhez a nyelvhez, ezért a felolvasás ki van kapcsolva. iPhone-on: Beállítások › Kisegítő lehetőségek › Felolvasott tartalom › Hangok, ott tölts le egy „Továbbfejlesztett” vagy „Prémium” hangot.",
-  howSay:l=>`Hogy mondod ${({en:"angolul",de:"németül",es:"spanyolul",fr:"franciául",it:"olaszul",pt:"portugálul",ru:"oroszul",zh:"kínaiul",ja:"japánul",ar:"arabul"})[l]}?`,meaning:l=>`Mit jelent ${({hu:"magyarul",en:"angolul",de:"németül"})[l]}?`,review:"Ezek visszajönnek az ismétlésben:",perfectRound:"Hibátlan kör!",newWords:n=>`🌱 ${n} új szót tanultál meg`,due:n=>`🔁 Ismétlés: ${n} szó esedékes`,nextRv:(d,n)=>`🔁 Következő ismétlés: ${d>1?`${d} nap múlva`:"holnap"}, ${n} szó`,dueD:"A megtanult szavak 1, 3, 7, 16 és 35 nap múlva jönnek vissza, az elrontottak azonnal.",typeIt:"Írd be a választ",check:"Ellenőrzés",dunno:"Nem tudom",youTyped:"Te ezt írtad:",typo:"Elütés, de elfogadtuk. Te ezt írtad:",wordList:n=>`📖 Szólista (${n})`,otherLevel:"Vissza az ösvényre",unitsDone:(a,n)=>`${a}/${n} témakör kész`,learnedN:(a,n)=>`${a}/${n} szó megtanulva`,startU:"Kezdés",contU:"Folytatás",repeatU:"Ismétlés",startTag:"START",unitDoneT:n=>`🏆 Témakör teljesítve: ${n}`,
+  howSay:l=>`Hogy mondod ${({en:"angolul",de:"németül",es:"spanyolul",fr:"franciául",it:"olaszul",pt:"portugálul",ru:"oroszul",zh:"kínaiul",ja:"japánul",ar:"arabul"})[l]}?`,meaning:l=>`Mit jelent ${({hu:"magyarul",en:"angolul",de:"németül"})[l]}?`,review:"Ezek visszajönnek az ismétlésben:",perfectRound:"Hibátlan kör!",newWords:n=>`🌱 ${n} új szót tanultál meg`,due:n=>`🔁 Ismétlés: ${n} szó esedékes`,nextRv:(d,n)=>`🔁 Következő ismétlés: ${d>1?`${d} nap múlva`:"holnap"}, ${n} szó`,dueD:"A megtanult szavak 1, 3, 7, 16 és 35 nap múlva jönnek vissza, az elrontottak azonnal.",typeIt:"Írd be a választ",check:"Ellenőrzés",dunno:"Nem tudom",youTyped:"Te ezt írtad:",sayIt:"🎤 Kimondom",sayOn:"🎤 Hallgatlak… · koppints, ha elég",sayHeard:t=>`Ezt hallottam: „${t}”. Próbáld újra.`,sayNone:"Nem hallottam semmit. Próbáld újra.",sayNo:"A mikrofon itt nem elérhető. Engedélyezd, vagy nyisd meg az appot Safariban vagy Chrome-ban.",sayNet:"A beszédfelismerés most nem érhető el ehhez a nyelvhez. Válaszolj koppintással vagy írással.",typo:"Elütés, de elfogadtuk. Te ezt írtad:",wordList:n=>`📖 Szólista (${n})`,otherLevel:"Vissza az ösvényre",unitsDone:(a,n)=>`${a}/${n} témakör kész`,learnedN:(a,n)=>`${a}/${n} szó megtanulva`,startU:"Kezdés",contU:"Folytatás",repeatU:"Ismétlés",startTag:"START",unitDoneT:n=>`🏆 Témakör teljesítve: ${n}`,
   feedAll:"Mind",fun:{ok:["Zseni! 🧠","Ez az! 🎉","Na tessék, okostojás! 🥚","Tűz! 🔥","Ki adott neked ilyen agyat? 🤓","Bingó! 🎯"],bad:["Upsz! 🙈","Ajjaj, majdnem! 😅","Hát ez nem jött be 🫠","Semmi gond, legközelebb! 💪","Ezt most a szomszéd mondta? 🙃"],late:["Elaludtál? 😴","Csiga üzemmód 🐌"]},streakN:n=>`🔥 ${n} egymás után!`,guess:"Tippelj!",goalT:"Mai cél",goalDone:"Mai cél teljesítve! 🎉",goalN:(n,g)=>`${n}/${g} helyes válasz ma`,install:"Telepítés appként",installIos:"Appként: Safariban Megosztás gomb → „Főképernyőhöz adás”.",installOther:"Appként: a böngésző menüjében „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz”.",myCourses:"Tanfolyamaim",newCourse:"Új tanfolyam",learnQ:"Milyen nyelvet szeretnél tanulni?",close:"Bezárás",newWord:"Új szó",listen:"Meghallgatás",oneWord:"Egy szó, 10 nyelv",hooks:["🤯 Na ne!","Ezt biztos nem tudtad 👀","Mentsd el, jól jön még 💾","Ezzel nyersz a kocsmakvízen 🍻","Mondd el valakinek ma 🗣️","Megdöbbentő, de igaz 😮"],tag:"#tudtad",like:"Kedvelés",copy:"Másolás",copied:"Kimásolva",copyFail:"Nem sikerült másolni",swipe:"görgess felfelé",dyk:"Tudtad?",
   capital:"Főváros",continent:"Földrész",area:"Terület",currency:"Pénznem",
   guest:"Vendég",totalXp:"összes XP",streakDays:"napos sorozat",correctN:"helyes válasz",learnedW:"megtanult szó",todayCh:"Mai kihívások",missions:"Küldetések",doneT:"Kész",
@@ -384,7 +385,7 @@ const TX = {
   whichLang:"Which language?",level:"Level",lv:{A:["B1","everyday words"],B:["B2","verbs, character, society"],C:["C1","refined words"],D:["C2","native-like · rare, nuanced words"]},topic:"Topic",allT:"All",
   langN:{en:"English",de:"German",es:"Spanish",fr:"French",it:"Italian",pt:"Portuguese",ru:"Russian",zh:"Chinese",ja:"Japanese",ar:"Arabic"},nWords:n=>`${n} words`,best:n=>`best: ${n}/10`,go:"Start round (10 words)",
   wordsNote:"Points turn into XP at the end of the round. Quick answers score more.",noVoice:"This device has no natural-sounding voice for this language, so read-aloud is off. On iPhone: Settings › Accessibility › Spoken Content › Voices, download an “Enhanced” or “Premium” voice.",
-  howSay:l=>`How do you say it in ${tx().langN[l]}?`,meaning:l=>`What does it mean in ${({hu:"Hungarian",en:"English",de:"German"})[l]}?`,review:"Coming back in your review:",perfectRound:"Perfect round!",newWords:n=>`🌱 ${n} new word${n>1?"s":""} learned`,due:n=>`🔁 Review: ${n} word${n>1?"s":""} due`,nextRv:(d,n)=>`🔁 Next review: ${d>1?`in ${d} days`:"tomorrow"}, ${n} word${n>1?"s":""}`,dueD:"Learned words come back after 1, 3, 7, 16 and 35 days, missed words right away.",typeIt:"Type your answer",check:"Check",dunno:"I don't know",youTyped:"You typed:",typo:"Small typo, still counts. You typed:",wordList:n=>`📖 Word list (${n})`,otherLevel:"Back to the path",unitsDone:(a,n)=>`${a}/${n} topics done`,learnedN:(a,n)=>`${a}/${n} words learned`,startU:"Start",contU:"Continue",repeatU:"Review",startTag:"START",unitDoneT:n=>`🏆 Topic complete: ${n}`,
+  howSay:l=>`How do you say it in ${tx().langN[l]}?`,meaning:l=>`What does it mean in ${({hu:"Hungarian",en:"English",de:"German"})[l]}?`,review:"Coming back in your review:",perfectRound:"Perfect round!",newWords:n=>`🌱 ${n} new word${n>1?"s":""} learned`,due:n=>`🔁 Review: ${n} word${n>1?"s":""} due`,nextRv:(d,n)=>`🔁 Next review: ${d>1?`in ${d} days`:"tomorrow"}, ${n} word${n>1?"s":""}`,dueD:"Learned words come back after 1, 3, 7, 16 and 35 days, missed words right away.",typeIt:"Type your answer",check:"Check",dunno:"I don't know",youTyped:"You typed:",sayIt:"🎤 Say it",sayOn:"🎤 Listening… · tap to stop",sayHeard:t=>`I heard: “${t}”. Try again.`,sayNone:"I didn't hear anything. Try again.",sayNo:"The microphone isn't available here. Allow it, or open the app in Safari or Chrome.",sayNet:"Speech recognition isn't available for this language right now. Tap or type your answer.",typo:"Small typo, still counts. You typed:",wordList:n=>`📖 Word list (${n})`,otherLevel:"Back to the path",unitsDone:(a,n)=>`${a}/${n} topics done`,learnedN:(a,n)=>`${a}/${n} words learned`,startU:"Start",contU:"Continue",repeatU:"Review",startTag:"START",unitDoneT:n=>`🏆 Topic complete: ${n}`,
   feedAll:"All",fun:{ok:["Genius! 🧠","Nailed it! 🎉","Look at you, smarty pants! 👖","On fire! 🔥","Big brain energy 🤓","Bingo! 🎯"],bad:["Oops! 🙈","So close! 😅","Well, that didn't work 🫠","No worries, next one! 💪","Did your cat answer that? 🐱"],late:["Fell asleep? 😴","Snail mode 🐌"]},streakN:n=>`🔥 ${n} in a row!`,guess:"Take a guess!",goalT:"Today's goal",goalDone:"Goal reached! 🎉",goalN:(n,g)=>`${n}/${g} right answers today`,install:"Install as an app",installIos:"As an app: in Safari tap Share → “Add to Home Screen”.",installOther:"As an app: in the browser menu choose “Install app” or “Add to Home screen”.",myCourses:"My courses",newCourse:"New course",learnQ:"Which language do you want to learn?",close:"Close",newWord:"New word",listen:"Listen",oneWord:"One word, 10 languages",hooks:["🤯 No way!","Bet you didn't know this 👀","Save this for later 💾","Win pub quiz with this one 🍻","Tell someone today 🗣️","Weird but true 😮"],tag:"#didyouknow",like:"Like",copy:"Copy",copied:"Copied",copyFail:"Couldn't copy",swipe:"swipe up",dyk:"Did you know?",
   capital:"Capital",continent:"Continent",area:"Area",currency:"Currency",
   guest:"Guest",totalXp:"total XP",streakDays:"day streak",correctN:"correct answers",learnedW:"words learned",todayCh:"Today's challenges",missions:"Missions",doneT:"Done",
@@ -417,7 +418,7 @@ const TX = {
   whichLang:"Welche Sprache?",level:"Stufe",lv:{A:["B1","Alltagswörter"],B:["B2","Verben, Charakter, Gesellschaft"],C:["C1","gehobene Wörter"],D:["C2","muttersprachlich · seltene Wörter"]},topic:"Thema",allT:"Alle",
   langN:{en:"Englisch",de:"Deutsch",es:"Spanisch",fr:"Französisch",it:"Italienisch",pt:"Portugiesisch",ru:"Russisch",zh:"Chinesisch",ja:"Japanisch",ar:"Arabisch"},nWords:n=>`${n} Wörter`,best:n=>`Bestwert: ${n}/10`,go:"Runde starten (10 Wörter)",
   wordsNote:"Die Punkte werden am Ende der Runde in XP umgewandelt. Schnelle Antworten bringen mehr.",noVoice:"Auf diesem Gerät gibt es für diese Sprache keine natürlich klingende Stimme, daher ist das Vorlesen aus. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen, dort eine „Erweitert“- oder „Premium“-Stimme laden.",
-  howSay:l=>`Was heißt das auf ${tx().langN[l]}?`,meaning:l=>`Was heißt das auf ${({hu:"Ungarisch",en:"Englisch",de:"Deutsch"})[l]}?`,review:"Kommt in die Wiederholung:",perfectRound:"Fehlerfreie Runde!",newWords:n=>`🌱 ${n} ${n>1?"neue Wörter":"neues Wort"} gelernt`,due:n=>`🔁 Wiederholen: ${n} ${n>1?"Wörter":"Wort"} fällig`,nextRv:(d,n)=>`🔁 Nächste Wiederholung: ${d>1?`in ${d} Tagen`:"morgen"}, ${n} ${n>1?"Wörter":"Wort"}`,dueD:"Gelernte Wörter kommen nach 1, 3, 7, 16 und 35 Tagen wieder, falsche sofort.",typeIt:"Schreib deine Antwort",check:"Prüfen",dunno:"Weiß nicht",youTyped:"Du hast geschrieben:",typo:"Kleiner Tippfehler, zählt trotzdem. Du hast geschrieben:",wordList:n=>`📖 Wortliste (${n})`,otherLevel:"Zurück zum Pfad",unitsDone:(a,n)=>`${a}/${n} Themen fertig`,learnedN:(a,n)=>`${a}/${n} Wörter gelernt`,startU:"Starten",contU:"Weiter",repeatU:"Wiederholen",startTag:"START",unitDoneT:n=>`🏆 Thema geschafft: ${n}`,
+  howSay:l=>`Was heißt das auf ${tx().langN[l]}?`,meaning:l=>`Was heißt das auf ${({hu:"Ungarisch",en:"Englisch",de:"Deutsch"})[l]}?`,review:"Kommt in die Wiederholung:",perfectRound:"Fehlerfreie Runde!",newWords:n=>`🌱 ${n} ${n>1?"neue Wörter":"neues Wort"} gelernt`,due:n=>`🔁 Wiederholen: ${n} ${n>1?"Wörter":"Wort"} fällig`,nextRv:(d,n)=>`🔁 Nächste Wiederholung: ${d>1?`in ${d} Tagen`:"morgen"}, ${n} ${n>1?"Wörter":"Wort"}`,dueD:"Gelernte Wörter kommen nach 1, 3, 7, 16 und 35 Tagen wieder, falsche sofort.",typeIt:"Schreib deine Antwort",check:"Prüfen",dunno:"Weiß nicht",youTyped:"Du hast geschrieben:",sayIt:"🎤 Sagen",sayOn:"🎤 Ich höre zu… · tippen zum Beenden",sayHeard:t=>`Ich habe „${t}“ gehört. Versuch es noch einmal.`,sayNone:"Ich habe nichts gehört. Versuch es noch einmal.",sayNo:"Das Mikrofon ist hier nicht verfügbar. Erlaube es oder öffne die App in Safari oder Chrome.",sayNet:"Die Spracherkennung ist für diese Sprache gerade nicht verfügbar. Tippe oder schreib deine Antwort.",typo:"Kleiner Tippfehler, zählt trotzdem. Du hast geschrieben:",wordList:n=>`📖 Wortliste (${n})`,otherLevel:"Zurück zum Pfad",unitsDone:(a,n)=>`${a}/${n} Themen fertig`,learnedN:(a,n)=>`${a}/${n} Wörter gelernt`,startU:"Starten",contU:"Weiter",repeatU:"Wiederholen",startTag:"START",unitDoneT:n=>`🏆 Thema geschafft: ${n}`,
   feedAll:"Alle",fun:{ok:["Genie! 🧠","Volltreffer! 🎉","Schlaumeier am Werk! 🤓","Läuft bei dir! 🔥","Bingo! 🎯"],bad:["Hoppla! 🙈","Knapp vorbei! 😅","Das war wohl nix 🫠","Kein Ding, nächste Runde! 💪","Hat das deine Katze getippt? 🐱"],late:["Eingeschlafen? 😴","Schneckenmodus 🐌"]},streakN:n=>`🔥 ${n} in Folge!`,guess:"Rate mal!",goalT:"Tagesziel",goalDone:"Ziel erreicht! 🎉",goalN:(n,g)=>`${n}/${g} richtige Antworten heute`,install:"Als App installieren",installIos:"Als App: in Safari Teilen → „Zum Home-Bildschirm“.",installOther:"Als App: im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“.",myCourses:"Meine Kurse",newCourse:"Neuer Kurs",learnQ:"Welche Sprache möchtest du lernen?",close:"Schließen",newWord:"Neues Wort",listen:"Anhören",oneWord:"Ein Wort, 10 Sprachen",hooks:["🤯 Echt jetzt?","Wetten, das wusstest du nicht 👀","Speicher dir das 💾","Damit gewinnst du jedes Kneipenquiz 🍻","Erzähl das heute jemandem 🗣️","Verrückt, aber wahr 😮"],tag:"#schongewusst",like:"Gefällt mir",copy:"Kopieren",copied:"Kopiert",copyFail:"Kopieren fehlgeschlagen",swipe:"nach oben wischen",dyk:"Schon gewusst?",
   capital:"Hauptstadt",continent:"Kontinent",area:"Fläche",currency:"Währung",
   guest:"Gast",totalXp:"XP gesamt",streakDays:"Tage Serie",correctN:"richtige Antworten",learnedW:"gelernte Wörter",todayCh:"Heutige Challenges",missions:"Missionen",doneT:"Fertig",
@@ -898,7 +899,7 @@ function openCourses(step, from){   // step: "list" | "from" | "to"
     const y = x;
     el.innerHTML = `<div class="logo" style="text-align:center;font-size:28px;margin:8px 0 4px">learnyour<span>words</span></div>
       <p class="note" style="text-align:center">${y.gNote}</p><button class="btn acc" id="gin0">${y.gIn}</button><button class="btn ghost" id="guest0">${y.goGuest}</button>`;
-    $("gin0").onclick = fbSignIn; $("guest0").onclick = () => openCourses("from");
+    $("gin0").onclick = fbSignIn; $("guest0").onclick = () => { try { localStorage.setItem("lyw_guest", "1"); } catch(_) {} S.courses.length ? (el.hidden = true) : openCourses("from"); };
   } else if (step==="list") {
     el.innerHTML = `<h2 class="sec">${x.myCourses}</h2><div style="display:grid;gap:8px">${S.courses.map((c,i)=>`<button class="choice" data-ci="${i}" aria-pressed="${i===S.course}"><b>${esc(WL[c.to])}</b><span>${esc(FROM[c.from])} → ${esc(WL[c.to])} · ${x.learnedW}: ${(i === S.course ? S.wok : (c.p && c.p.wok) || []).filter(k => k.startsWith(c.to + "|")).length}</span></button>`).join("")}</div>
       <button class="btn acc" id="crsNew">+ ${x.newCourse}</button>${close}`;
@@ -946,6 +947,7 @@ function unitProg(lang, u, ok){ const pool = wpool(lang, u.lvl, u.top); return [
 const ZIG = [0, 52, 84, 52, 0, -52, -84, -52];
 let pathSel = null;
 function renderWordsHome(keep){
+  stopRec(); micOn = false;
   badge();
   wSel.lang = CL();
   wr = null; const x = tx(), L = wSel.lang, ok = new Set(S.wok), us = units(L), prog = us.map(u => unitProg(L, u, ok));
@@ -1057,7 +1059,42 @@ const normW = s => String(s).replace(/\(.*?\)/g, " ").toLowerCase().normalize("N
 const nearW = (a, b) => { if (a === b || b.length < 5 || a.at(-1) !== b.at(-1)) return false; let i = 0; while (a[i] === b[i]) i++;
   return a.slice(i+1) === b.slice(i+1) || a.slice(i+1) === b.slice(i) || a.slice(i) === b.slice(i+1) || (a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2)); };
 const isTypo = (v, w, lang) => nearW(v, w) && !Object.values(B.vocab[lang]).flat().some(p => normW(p[0]) === v);   // another real word is a wrong answer, not a typo
+// answering out loud: the browser's own speech recognition; the button only shows where it exists
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, micOn = false;   // micOn: once tapped, the microphone comes back on in every question until it's tapped off or the round is left
+function micOff(){ micOn = false; if (rec) return rec.stop(); const b = $("wsay"); if (b) { b.textContent = tx().sayIt; b.setAttribute("aria-pressed", "false"); } }
+document.addEventListener("visibilitychange", () => { if (document.hidden && micOn) micOff(); });
+function stopRec(){ if (rec) { const r = rec; rec = null; try { r.abort(); } catch(_) {} } }
+const NUMS = {1:"one", 2:"two", 3:"three", 4:"four", 5:"five", 6:"six", 7:"seven", 8:"eight", 9:"nine", 10:"ten", 20:"twenty", 100:"hundred", 1000:"thousand"};
+function spokenOpt(heard, it){   // index of the option that was said, or -1; the longest match wins, so "ice cream" is not taken for "ice"
+  const num = NUMS[heard.normalize("NFKC").trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/^1[ .,]000$/, "1000")];   // numbers often come back as digits: "dos" -> "2"
+  if (num) return it.opts.findIndex(o => B.vocab[it.lang].A.some(p => p[4] === num && p[it.dir ? 0 : 1] === o));
+  const h = normW(heard), flat = h.replace(/ /g, ""), spaced = !/[\u3040-\u30ff\u4e00-\u9fff]/.test(h); let best = -1, len = 0;
+  it.opts.forEach((o, k) => { const w = normW(o); if (w && (flat === w.replace(/ /g, "") || (spaced ? ` ${h} `.includes(` ${w} `) : h.includes(w))) && (w.length > len || (w.length === len && k === it.a))) { best = k; len = w.length; } });
+  return best;
+}
+function listen(it, btn, answer, auto, quiet = 0){   // auto: started by the app, not by a tap; quiet: silent stretches so far in this question
+  const x = tx(), note = $("wheard"), lang = it.dir ? it.lang : course().from, say1 = m => { note.textContent = m; note.hidden = !m; };
+  micOn = true;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  const r = rec = new SR(); let last = [], err = "", timer;
+  r.lang = lang === "hu" ? "hu-HU" : SPEECH[lang] || lang; r.interimResults = true; r.maxAlternatives = 5;
+  const end = pick => { clearTimeout(timer); if (rec !== r) return; stopRec(); if (!btn.isConnected) return;
+    const denied = /not-allowed|service|audio-capture/.test(err), net = /network|language/.test(err); if (denied || net || $("v-words").hidden) micOn = false;
+    if (pick < 0 && micOn && (last[0] || quiet < 2)) {   // not understood or still thinking: keep listening
+      if (last[0]) say1(x.sayHeard(last[0]));
+      return setTimeout(() => { if (btn.isConnected && micOn && !rec) listen(it, btn, answer, true, last[0] ? 0 : quiet + 1); }, 250); }
+    btn.textContent = x.sayIt; btn.setAttribute("aria-pressed", "false"); if ($("v-words").hidden) return;
+    if (pick >= 0) { if (it.type) it.typed = last[0]; return answer(pick, btn); }
+    say1(denied ? (auto ? "" : x.sayNo) : net ? x.sayNet : last[0] ? x.sayHeard(last[0]) : x.sayNone); };
+  r.onresult = e => { last = [...e.results[e.results.length-1]].map(a => a.transcript.trim()).filter(Boolean); if (last.some(t => spokenOpt(t, it) === it.a)) end(it.a); };
+  r.onerror = e => { err = e.error || ""; };
+  r.onend = () => end(it.type ? -1 : last.map(t => spokenOpt(t, it)).find(k => k >= 0) ?? -1);   // a typed question hides its options, so another word only means "try again"
+  if (!auto) say1(""); btn.textContent = x.sayOn; btn.setAttribute("aria-pressed", "true");
+  try { r.start(); timer = setTimeout(() => { try { r.stop(); } catch(_) {} setTimeout(() => r.onend(), 1500); }, 8000); } catch(_) { err = "service"; end(-1); }   // some phones never end on their own
+}
 function renderWords(){
+  stopRec();
   const x = tx(), n = wr.ans.length;
   if (n>=wr.items.length && !wr.shown) return renderWordsDone();
   const i = wr.shown ? n-1 : n, it = wr.items[i], picked = wr.shown ? wr.ans[i] : null;
@@ -1068,7 +1105,7 @@ function renderWords(){
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
     `${it.typed && (it.typo || wr.gain[i]===0) ? `<p class="typed">${it.typo ? x.typo : x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=it.typed!==undefined&&!wr.gain[i]?"":x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
-    ${picked!==null?`<button class="btn" id="wnext">${i<wr.items.length-1?x.next:x.result}</button>`:""}${hear?`<button class="btn ghost" id="wnohear">${x.noHear}</button>`:""}
+    ${picked!==null?`<button class="btn" id="wnext">${i<wr.items.length-1?x.next:x.result}</button>`:""}${hear?`<button class="btn ghost" id="wnohear">${x.noHear}</button>`:""}${SR && !hear && picked===null?`<button class="btn ghost" id="wsay" aria-pressed="false">${x.sayIt}</button><p class="note" id="wheard" role="status" hidden></p>`:""}
     <button class="btn ghost" id="wquit">${x.quit}</button>`;
   const answer = (k, b) => {
     const t=T(), ok = k===it.a, p = ok ? 100 + Math.max(0, Math.round(50*(1-(performance.now()-wr.t0)/10000))) + (it.type ? 50 : 0) : 0;
@@ -1081,8 +1118,9 @@ function renderWords(){
     save(); badge(); renderWords(); if (ok) $("wscore").classList.add("bump"); speechOk = true; say(it.dir ? it.opts[it.a] : it.ask, it.lang); };
   if (hear) { say(it.ask, it.lang); $("wnohear").onclick = () => { wr.items.forEach(z => z.hear = false); renderWords(); }; }
   $("v-words").querySelectorAll(".opt:not(:disabled)").forEach(b => b.onclick = () => answer(+b.dataset.k, b));
+  if ($("wsay")) { const b = $("wsay"); b.onclick = () => b.getAttribute("aria-pressed") === "true" ? micOff() : listen(it, b, answer); if (micOn) listen(it, b, answer, true); }
   if ($("tform")) {
-    const inp = $("tin"); inp.focus({preventScroll:true});
+    const inp = $("tin"); if (!micOn) inp.focus({preventScroll:true});   // no keyboard popping up while talking
     $("tform").onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return inp.focus();
       const n = normW(v), w = normW(it.opts[it.a]); it.typed = v; it.typo = isTypo(n, w, it.lang); answer(n === w || it.typo ? it.a : -1, $("tform")); };
     $("tno").onclick = () => { it.typed = ""; answer(-1, $("tform")); };
@@ -1324,6 +1362,7 @@ function tab(w){
   ["quiz","words","feed","me"].forEach(x=>{ $("v-"+x).hidden = x!==w; });
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected", b.dataset.t===w));
   if (w==="me") renderMe();
+  if (w!=="words" && micOn) micOff();
   if (w==="words" && !wr) renderWordsHome();
 }
 function applyLang(){
@@ -1364,11 +1403,11 @@ async function connect(){
 // ---------- Google sign-in (website build): Firebase Auth + one Firestore doc per user ----------
 const GCID = "61422756236-606di3j5gv5hdrf1japnhco3qe7hg2hj.apps.googleusercontent.com";   // the Firebase project's Google web client (public)
 const FB = {apiKey:"AIzaSyCvnn_Lb-L7qiyh1X9a2diM78kIhlGOJ3Y", authDomain:"learnyourwords.firebaseapp.com", projectId:"learnyourwords", storageBucket:"learnyourwords.firebasestorage.app", messagingSenderId:"61422756236", appId:"1:61422756236:web:a83aa5102bf609bc4976a9"};   // public web config (not a secret); null hides the sign-in
-let fbUser = null, fbTimer = null;
+let fbUser = null, fbTimer = null, fbRead = false;   // fbRead: the saved copy was read, so writing cannot wipe progress we never saw
 const fbLoad = () => window.firebase ? Promise.resolve() : ["app","auth","firestore"].reduce((p, m) => p.then(() => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`; s.onload = ok; s.onerror = no; document.head.appendChild(s); })), Promise.resolve());
 const fbDoc = () => firebase.firestore().collection("users").doc(fbUser.uid);
-function fbPush(){ clearTimeout(fbTimer); fbTimer = setTimeout(() => { if (fbUser) fbDoc().set({j: JSON.stringify(S), xp: S.xp, t: Date.now()}).catch(()=>{}); }, 1500); }
+function fbPush(){ clearTimeout(fbTimer); fbTimer = setTimeout(() => { if (fbUser && fbRead) fbDoc().set({j: JSON.stringify(S), xp: S.xp, t: Date.now()}).catch(()=>{}); }, 1500); }
 async function fbInit(){
   if (!WEB || !FB) return;
   try { localStorage.getItem("lyw_fb") && await fbLoad(); } catch(_) { return; }
@@ -1379,8 +1418,9 @@ async function fbInit(){
     meProfile = u ? {name: u.displayName || u.email, avatarUrl: u.photoURL || ""} : null;
     if (u) {
       // shortcut: the copy with more XP wins (XP only grows), same rule as the claude.ai sync; upgrade to a field merge if people edit on two devices at once
-      const snap = await fbDoc().get().catch(() => null), r = snap && snap.exists ? snap.data() : null;
-      if (r && (r.xp||0) > S.xp) { S = Object.assign(fresh(), JSON.parse(r.j)); norm(); migratePC(); applyGloss(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch(_) {} loadSeen(); pruneMiss(); applyLang(); renderWordsHome(); renderFeed(); }
+      const snap = await fbDoc().get().catch(() => null), r = snap && snap.exists ? snap.data() : null; fbRead = !!snap;
+      if (!snap && !S.courses.length) { alert(tx().gFail); firebase.auth().signOut(); return; }   // stay on the sign-in screen, so it can be tried again
+      if (r && ((r.xp||0) > S.xp || (!S.courses.length && r.j))) { S = Object.assign(fresh(), JSON.parse(r.j)); norm(); migratePC(); applyGloss(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch(_) {} loadSeen(); pruneMiss(); applyLang(); renderWordsHome(); renderFeed(); }
       else fbPush();
       if ($("gin0")) S.courses.length ? ($("crs").hidden = true) : openCourses("from");
     }
@@ -1425,7 +1465,8 @@ fetch("bank.json").then(r=>r.json()).then(b=>{
   applyGloss(); loadSeen(); pruneMiss(); buildPools(); applyLang(); buildSlides();
   if (S.daily && S.daily.d !== TODAY) S.daily = null;
   renderHome(); renderWordsHome(); renderFeed(); save();
-  if (!S.courses.length) openCourses(WEB && FB ? "start" : "from");
+  let asked = true; try { asked = localStorage.getItem("lyw_fb") || localStorage.getItem("lyw_guest"); } catch(_) {}
+  if (!S.courses.length || (WEB && FB && !asked)) openCourses(WEB && FB ? "start" : "from");   // sign-in comes first until it's done or declined
   connect(); fbReturn();
   if (frzUsed) toast(tx().frzUsed);
 }).catch(e=>{ console.error(e); $("v-quiz").innerHTML = `<p class="note">${tx().loadFail}</p>`; });
