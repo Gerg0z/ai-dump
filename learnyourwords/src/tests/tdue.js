@@ -19,5 +19,12 @@ const { chromium } = require('playwright');
     await p.click('#whome'); await p.click('#wdue'); await p.click('[data-due="ABCD"]'); if (await p.$$eval('.dots i', a => a.length) !== 10) errs.push('all levels round is not 10');
     await p.context().close();
   }
+  // nothing due: the home screen says when the next review is, for this course only
+  for (const [ui, cs, off, want] of [['en','light',1,/tomorrow, 2 words/],['hu','dark',3,/3 nap múlva, 2 szó/],['de','light',7,/in 7 Tagen, 2 Wörter/]]) {
+    const p = await (await b.newContext({viewport:{width:360,height:740}, colorScheme:cs})).newPage(); p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(({keys, ui, off}) => { const n = new Date(), day = Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())/864e5);
+      localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from:'hu',to:'fr'}], course:0, wok:keys, wbox:{[keys[0]]:[1,day+off], [keys[1]]:[1,day+off], [keys[2]]:[4,day+16], 'es|A|la madre':[1,day+1]}}); }, {keys:keys.slice(0,3), ui, off});
+    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200); const t = await p.textContent('#nextrv').catch(() => 'missing');
+    if (!want.test(t) || await p.$('#wdue')) errs.push('next review line: ' + t); await p.evaluate(() => document.querySelector('#v-words').scrollTop = 0); await p.screenshot({path:`next-${ui}.png`}); await p.context().close(); }
   console.log('errors', errs); await b.close();
 })();
