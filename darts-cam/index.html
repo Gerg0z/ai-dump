@@ -445,6 +445,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <label class="chk" for="voice"><input id="voice" type="checkbox">Caller: announce the score and what is left on a checkout</label>
     <label for="lang">Caller language<select id="lang"><option value="en">English</option><option value="hu">Magyar</option></select></label>
     <label for="vpick" id="vpickw" hidden>Voice<select id="vpick"></select></label>
+    <p class="note" style="text-align:left;margin:4px 0">Recorded announcer made with <a href="https://elevenlabs.io" target="_blank" rel="noopener">ElevenLabs</a>. Player names are only said by the phone's voices.</p>
     <h3 style="margin-top:14px">Your own lines</h3>
     <p class="note" style="text-align:left;margin:4px 0">Said instead of the usual call. Leave empty for the default. Use {name} for the player and {score} for the points; put several lines between | and one is picked at random.</p>
     <label for="line-checkout">Checkout<input id="line-checkout" class="line" data-k="checkout" type="text" placeholder="Game shot! {name} wins" maxlength="200"></label>

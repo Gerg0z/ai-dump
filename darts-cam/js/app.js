@@ -187,15 +187,97 @@ function voiceRank(v) {
 const voicesFor = lang => voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(lang)).map(v => [voiceRank(v), v]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 function paintVoices() {
   const lang = HU() ? 'hu' : 'en', list = voicesFor(lang), sel = $('vpick');
-  sel.innerHTML = '<option value="">Best on this phone</option>' + list.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  sel.innerHTML = (HU() ? '<option value="">Best on this phone</option>' : '<option value="">Announcer (recorded)</option><option value="phone">Best on this phone</option>') + list.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
   sel.value = (CFG.voices || {})[lang] || '';
   if (sel.selectedIndex < 0) sel.value = '';
-  $('vpickw').hidden = !list.length;
+  $('vpickw').hidden = HU() && !list.length;
 }
 if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener?.('voiceschanged', loadVoices); }
+/* the recorded announcer (English): short clips, joined into whole calls. A line it has no
+   recording for, such as your own lines, is said by the phone's voice instead. */
+const Clips = {
+  idx:null, bytes:null, ctx:null, buf:{}, q:Promise.resolve(), end:0, asked:false,
+  on: () => !HU() && !(CFG.voices || {}).en,
+  load() {
+    if (Clips.asked || !/^http/.test(location.protocol)) return;
+    Clips.asked = true;
+    Promise.all([fetch('voice/en.json').then(r => r.ok ? r.json() : Promise.reject()), fetch('voice/en.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject())])
+      .then(([i, b]) => { Clips.idx = i; Clips.bytes = b; }).catch(() => { Clips.asked = false; });
+  },
+  // phones only let a page make sound after a tap
+  unlock() {
+    if (!CFG.voice || !Clips.on()) return;
+    Clips.load();
+    try {
+      if (!Clips.ctx) {
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // also with the ringer off
+        Clips.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (Clips.ctx.state !== 'running') Clips.ctx.resume().catch(() => {});
+    } catch (e) {}
+  },
+  // the clips that make up a line, or null when part of it has no recording
+  RULES: [
+    [/^[\s.,!]+/, () => []],
+    [/^one hundred and eighty\b/i, () => ['t180']],
+    [/^game shot! .+? wins the leg\b/i, () => ['leg']],
+    [/^game shot! .+? wins\b(?=\W*$)/i, () => ['match']],
+    [/^game over\. it is a draw/i, () => ['draw']],
+    [/^game over\. .+ wins\b(?=\W*$)/i, () => ['match']],
+    [/^([^.]+, )?you require\b/i, () => ['req']],
+    [/^computer to throw\b/i, () => ['comp']],
+    [/^[^.]+ to throw\b/i, () => ['nextp']],
+    [/^good boy\b/i, () => ['good']], [/^you busted,? you dumb fuck\b/i, () => ['dumb']],
+    [/^bust(\. no score)?\b/i, () => ['bust']], [/^(no score|0 scored|0 points)\b/i, () => ['noscore']],
+    [/^(next target|next)\b/i, () => ['next']], [/^checked out\b/i, () => ['out']], [/^out of darts\b/i, () => ['nodarts']],
+    [/^halved\b/i, () => ['halved']], [/^miss(ed)?\b/i, () => ['miss']], [/^(bullseye|bull)\b/i, () => ['bull']],
+    [/^(treble |t)(?=\d)/i, () => ['treble']], [/^(double |d)(?=\d)/i, () => ['double']],
+    [/^(points|scored|left)\b/i, m => [m[1].toLowerCase()]],
+    [/^point the camera at the board\b/i, () => ['point']], [/^perfect\. the board is locked, tap play\b/i, () => ['perfect']],
+    [/^\d+\b/, m => [String(+m[0])]],
+  ],
+  plan(t) {
+    const out = [];
+    while (t) {
+      let hit = null;
+      for (const [re, f] of Clips.RULES) { const m = re.exec(t); if (m) { hit = f(m); t = t.slice(m[0].length); break; } }
+      if (!hit) return null;
+      out.push(...hit);
+    }
+    return out.length && (!Clips.idx || out.every(k => Clips.idx[k])) ? out : null;
+  },
+  get(k) {
+    const [o, n] = Clips.idx[k];
+    return Clips.buf[k] || (Clips.buf[k] = new Promise((ok, no) => Clips.ctx.decodeAudioData(Clips.bytes.slice(o, o + n), ok, no)));
+  },
+  say(keys, line) {
+    Clips.q = Clips.q.then(() => Promise.all(keys.map(Clips.get))).then(bufs => {
+      const c = Clips.ctx;
+      let at = Math.max(c.currentTime + 0.02, Clips.end);
+      bufs.forEach((b, i) => {
+        const n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(at);
+        at += b.duration + (keys[i] === 'req' || keys[i] === 'treble' || keys[i] === 'double' ? 0 : 0.08);
+      });
+      Clips.end = at + 0.12;
+    }).catch(() => phoneSay(line));
+  },
+};
+for (const ev of ['pointerup', 'touchend', 'click']) document.addEventListener(ev, Clips.unlock, {capture:true, passive:true});
 function speak(t) {
-  if (!CFG.voice || !t || !window.speechSynthesis) return;
+  if (!CFG.voice || !t) return;
   t = t.replace(/!\. /g, '! ');
+  const c = Clips.ctx;
+  if (Clips.on() && Clips.bytes && c) {
+    const keys = c.state === 'running' ? Clips.plan(t) : null;
+    if (keys) { Clips.say(keys, t); return; }
+    // let a recorded call finish before the phone's voice starts
+    const wait = Clips.end - c.currentTime;
+    if (c.state === 'running' && wait > 0) { setTimeout(phoneSay, wait * 1000, t); return; }
+  }
+  phoneSay(t);
+}
+function phoneSay(t) {
+  if (!window.speechSynthesis) return;
   try {
     const u = new SpeechSynthesisUtterance(t), lang = HU() ? 'hu' : 'en';
     u.lang = HU() ? 'hu-HU' : 'en-GB';
@@ -1086,7 +1168,7 @@ $('linetest').addEventListener('click', () => {
 });
 $('voice').addEventListener('change', () => { CFG.voice = $('voice').checked; saveCfg(); if (CFG.voice) speak(SAY.total(100)); });
 $('lang').addEventListener('change', () => { CFG.lang = $('lang').value; saveCfg(); paintVoices(); speak(SAY.require('', 121, true)); });
-$('vpick').addEventListener('change', () => { CFG.voices = Object.assign({}, CFG.voices, {[HU() ? 'hu' : 'en']:$('vpick').value}); saveCfg(); speak(SAY.require('', 121, true)); });
+$('vpick').addEventListener('change', () => { CFG.voices = Object.assign({}, CFG.voices, {[HU() ? 'hu' : 'en']:$('vpick').value}); saveCfg(); Clips.unlock(); speak(SAY.require('', 121, true)); });
 $('sens').addEventListener('input', () => { CFG.sens = +$('sens').value; $('sensv').textContent = CFG.sens; saveCfg(); });
 $('tip').addEventListener('change', () => { CFG.tip = $('tip').value; saveCfg(); });
 $('dbg').addEventListener('change', () => { CFG.dbg = $('dbg').checked; saveCfg(); });
@@ -1106,7 +1188,7 @@ if (!TEST) { loop(); finder(); }
 if (TEST) window.__dc = {
   use, show, findOnce, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
-  addDart, Net, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
+  addDart, Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   state: () => G, cal: () => cal, calOk: () => calOk,
 };

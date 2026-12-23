@@ -11,7 +11,7 @@ each dart automatically. No install: open it in the phone's browser.
 
 During a game it checks the board again whenever it's empty, so a bumped phone is
 followed automatically. Up to 4 players, unfinished games can be continued from the home screen or
-**My games**, and a caller announces each turn's score and what is left on a checkout (English or Hungarian, with a choice of the phone's voices in Settings); the route is shown under every player's score.
+**My games**, and a caller announces each turn's score and what is left on a checkout (English or Hungarian, by a recorded announcer or one of the phone's voices, see Settings); the route is shown under every player's score.
 Everything also works without the camera: tap **+ Dart**.
 
 ## Run it
@@ -70,3 +70,9 @@ end of the dart is the tip in your view, and show what the camera picks up in re
 `js/online.js` keeps one Firestore document per room (`darts/{CODE}`), shared by a six-character code. Each phone
 scores its own player. The project's Firestore rules need the block in `firestore.rules`, added next to the
 existing ones. To try it locally, run the Firestore emulator and open `index.html?test&emu=PORT`.
+
+## Announcer voice
+
+`voice/en.bin` holds short MP3 clips one after another and `voice/en.json` says where each one starts
+and how long it is. They were made with [ElevenLabs](https://elevenlabs.io) on its free plan, so they are
+for non-commercial use with credit. Lines without a clip are spoken by the phone's own voice.
