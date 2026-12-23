@@ -34,5 +34,10 @@ const { chromium } = require('playwright');
   if (!op || await p.$eval('#pbub', e => !e.hidden)) errs.push('Esc did not close the topic card (open=' + op + ')');
   const s = await p.evaluate(() => JSON.parse(localStorage.getItem('tudtad2')));
   if (s.ui !== 'de' || s.lang !== 'hu') errs.push('ui/lang mixed up: ' + s.ui + '/' + s.lang);
+  // small phones: question and points stay on one line even with the longest language name, so the card never jumps
+  if (await p.$eval('#pbub', e => e.hidden)) await p.click('.pbtn.cur', {force:true}); await p.click('#ugo'); await p.waitForSelector('#v-words .qcard');
+  for (const w of [360, 375, 390]) for (const q of ['Was heißt das auf Portugiesisch?', 'How do you say it in Portuguese?', 'Hogy mondod portugálul?']) { await p.setViewportSize({width:w, height:740});
+    const h = await p.evaluate(q => { const c = document.querySelector('#v-words .cat'), one = document.createElement('span'); c.firstChild.textContent = q; document.querySelector('#wscore').textContent = '1350 Pkt.'; one.className = 'cat'; one.textContent = 'x'; c.after(one); const r = c.offsetHeight / one.offsetHeight; one.remove(); return r; }, q);
+    if (h > 1.5) errs.push(`question line wraps at ${w}: ${q}`); }
   console.log(out.join('\n')); console.log('errors', errs); await b.close();
 })();
