@@ -20,3 +20,4 @@ No build step. Serve the folder with any web server (`python3 -m http.server`); 
 - Discount codes are made in the visitor's browser, so anyone technical could fake one, and staff have no list to check against. Real codes need a small server that issues and redeems them.
 
 The Bagel Fat One font file has ő, ű, Ő and Ű added, since the original lacks them.
+- The one-try-a-week limit on Beat the Ball is kept in the visitor's browser, so clearing it or using another device gives a new try. The same server could enforce it.

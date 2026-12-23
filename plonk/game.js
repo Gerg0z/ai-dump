@@ -11,6 +11,11 @@ const SAY = {
   bad: ['The board moved.', 'I have no hands, OK?', 'That was a warm-up.'],
   ouch: ['Lucky.', 'Hey!', 'Do that again. No, don’t.'],
 };
+// One try a week, kept in this browser. It counts from the first dart and opens again seven days later.
+let nextTry = 0; try { nextTry = +localStorage.getItem('plonk-next-try') || 0; } catch {}
+const locked = () => { try { nextTry = Math.max(nextTry, +localStorage.getItem('plonk-next-try') || 0); } catch {} return Date.now() < nextTry; };
+const useTry = () => { const d = new Date(); nextTry = +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7); try { localStorage.setItem('plonk-next-try', nextTry); } catch {} };
+const nextDay = () => new Date(nextTry).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 let made = false;
 const near = new IntersectionObserver(async e => { if (!made && e.some(x => x.isIntersecting)) { made = true; near.disconnect(); await fonts; try { play(); } catch (err) { console.warn('Game is off:', err.message); $('panel').innerHTML = '<h3>No 3D here</h3><p>This browser can’t run the game. Come and beat the Ball in person.</p>'; } } }, { rootMargin: '600px' });
 near.observe($('oche'));
@@ -52,11 +57,12 @@ function play() {
   const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.283 * Math.random());
 
   async function match() {
+    if (locked()) return shut();
     const id = ++gameId; rounds = [[[], [], []], [[], [], []]]; clear(); $('panel').hidden = true; on = true; mood = 0; $('oche').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); canvas.focus({ preventScroll: true }); say('hi');
     for (let r = 0; r < 3; r++) {
       board2(0, r); call(r === 2 ? 'Last round' : `Round ${r + 1}`);
       for (let n = 0; n < 3; n++) {
-        busy = false; const [x, y] = await new Promise(res => threw = res); if (id !== gameId) return;
+        busy = false; const [x, y] = await new Promise(res => threw = res); if (id !== gameId) return; if (!r && !n) useTry();
         await fly(0, x, y); const [pts, name] = scoreAt(x, y); rounds[0][r].push(pts); board2(0, r); call(name); if (pts >= 40) { mood = -1; say('ouch', 1200); } else mood = pts < 6 ? 1 : 0;
         await wait(350);
       }
@@ -76,10 +82,13 @@ function play() {
       let code; try { code = JSON.parse(localStorage.getItem('plonk-win'))?.code; } catch {}
       if (!code) { const L = 'ACDEFHJKLMNPRTUVWXY34679'; code = 'PLONK-'; for (let i = 0; i < 5; i++) code += pick(L); }
       window.plonkWin(code); $('ptitle').textContent = a > b ? 'You beat him!' : 'A tie! We’ll give you that.'; $('ptext').textContent = `${a} to ${b}. That’s ${P.discount}% off your next booking.`; $('code').textContent = code;
-    } else { $('ptitle').textContent = 'The Ball wins'; $('ptext').textContent = `${b} to ${a}. ${b - a < 25 ? 'So close. ' : ''}Have another go, he’s getting tired.`; }
-    $('code').hidden = $('copy').hidden = $('use').hidden = !win; $('start').textContent = win ? 'Play again' : 'Try again'; $('start').classList.toggle('line', win); $('use').classList.toggle('line', !win);
-    $('panel').hidden = false; $('start').focus({ preventScroll: true });
+    } else { $('ptitle').textContent = 'Plonk wins'; $('ptext').textContent = `${b} to ${a}. ${b - a < 25 ? 'So close. ' : ''}Your next try is on ${nextDay()}.`; }
+    $('code').hidden = $('copy').hidden = $('use').hidden = !win; $('start').hidden = true; $('use').classList.toggle('line', !win);
+    $('panel').hidden = false; $(win ? 'copy' : 'ptitle').focus({ preventScroll: true });
   }
+  function shut() { $('ptitle').textContent = 'One try a week'; $('ptext').textContent = `You’ve had yours. Your next try is on ${nextDay()}.`; $('start').hidden = true; }
+  if (locked()) shut();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !on && !locked()) $('start').hidden = false; });
   $('start').onclick = match;
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Selected'; } setTimeout(() => $('copy').textContent = 'Copy code', 1600); };
 
