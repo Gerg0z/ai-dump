@@ -14,6 +14,7 @@ const { chromium } = require('playwright');
     while (!(await p.$('.done'))) { if (!/B2/.test(await p.textContent('.meta'))) errs.push('not a B2 word'); n++;
       if (await p.$('#tform')) await p.click('#tno'); else await p.click('#v-words .opt >> nth=0'); await p.click('#wnext'); }
     const left = 17 - (3 - await p.$$eval('.recap .n', a => a.length)); if (+(await p.textContent('#badge')) !== left) errs.push('tab badge is stale after the round');
+    if (left > 14 && !/review|ismétlésbe|Wiederholung/.test(await p.textContent('.recap p'))) errs.push('result screen does not say where wrong words go');
     if (n !== 3) errs.push('B2 round had ' + n); if (!!(await p.$('#wagain')) !== !!(await p.$('.recap'))) errs.push('again must show only while B2 words are still wrong');
     await p.click('#whome'); await p.click('#wdue'); await p.click('[data-due="ABCD"]'); if (await p.$$eval('.dots i', a => a.length) !== 10) errs.push('all levels round is not 10');
     await p.context().close();
