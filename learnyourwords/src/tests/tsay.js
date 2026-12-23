@@ -33,6 +33,8 @@ const { chromium } = require('playwright');
     if (await p.getAttribute('#wsay', 'aria-pressed') !== 'false') errs.push('mic still on after leaving the tab');
     await p.click('#wsay'); await p.click('.opt >> nth=0'); await p.click('#wnext'); if (await p.getAttribute('#wsay', 'aria-pressed') !== 'true') errs.push('mic not on after a tapped answer');
     await p.click('#wsay'); await p.click('.opt >> nth=0'); await p.click('#wnext'); if (await p.getAttribute('#wsay', 'aria-pressed') !== 'false') errs.push('mic back on although it was turned off'); await p.context().close(); }
+  { const p = await open('es', 'en', 'light'); const q = await info(p, 'es'), w = q.opts.find(o => bare(o) !== bare(q.right)); await p.click('#wsay');   // a wrong option among the weaker guesses is not a mistake
+    await hear(p, 'zzz qqq', bare(w)); await end(p); if (await p.$('#wnext')) errs.push('a weaker guess counted as a mistake'); await p.context().close(); }
   { const p = await open('es', 'en', 'light', true, 1); let t = 0;   // typed questions can be answered out loud too
     for (let k = 0; k < 40 && !t; k++) { if (await p.$('#tform')) { t = 1; const q = await info(p, 'es'); await p.click('#wsay'); await hear(p, q.right); if (!(await p.$('.opt.ok')) || !/Correct/.test(await p.textContent('.opt.ok'))) errs.push('typed question not accepted out loud'); break; }
       await p.click('.opt >> nth=0'); await p.click('#wnext'); if (await p.$('#wagain')) await p.click('#wagain'); }

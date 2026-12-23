@@ -1130,7 +1130,7 @@ function listen(it, btn, answer, auto, quiet = 0){   // auto: started by the app
     say1(denied ? (auto ? "" : x.sayNo) : net ? x.sayNet : last[0] ? x.sayHeard(last[0]) : x.sayNone); };
   r.onresult = e => { last = [...e.results[e.results.length-1]].map(a => a.transcript.trim()).filter(Boolean); if (last.some(t => spokenOpt(t, it) === it.a)) end(it.a); };
   r.onerror = e => { err = e.error || ""; };
-  r.onend = () => end(it.type ? -1 : last.map(t => spokenOpt(t, it)).find(k => k >= 0) ?? -1);   // a typed question hides its options, so another word only means "try again"
+  r.onend = () => end(it.type || !last[0] ? -1 : spokenOpt(last[0], it));   // only the best guess can count as a mistake; a typed question hides its options, so there another word only means "try again"
   if (!auto) say1(""); btn.textContent = x.sayOn; btn.setAttribute("aria-pressed", "true");
   try { r.start(); timer = setTimeout(() => { try { r.stop(); } catch(_) {} setTimeout(() => r.onend(), 1500); }, 8000); } catch(_) { err = "service"; end(-1); }   // some phones never end on their own
 }
