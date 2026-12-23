@@ -5,7 +5,6 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 document.querySelectorAll('.pc').forEach(e => e.textContent = P.discount);
-document.querySelectorAll('.ph-time').forEach(e => e.textContent = P.plonkHour.time);
 document.documentElement.classList.add('athero');
 
 // ---- scorecard

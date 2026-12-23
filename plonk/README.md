@@ -1,6 +1,6 @@
 # Plonk social club
 
-One-page site for Plonk, Sopron, built from the brand sheet. Scrolling follows the Ball as it falls through five 3D rooms: the wordmark, crazy golf (hole 02, the fire tower), darts, pool and the bar. Below that: nine playable mini golf holes based on places around Sopron, Beat the Ball (a playable darts match that wins a discount code), a working scorecard, the drinks list and a booking request form.
+One-page site for Plonk, Sopron, built from the brand sheet. Scrolling follows the Ball as it falls through four 3D rooms: the wordmark, crazy golf (hole 02, the fire tower), darts and pool. Below that: nine playable mini golf holes based on places around Sopron, Beat the Ball (a playable darts match that wins a discount code), a working scorecard, the drinks list and a booking request form.
 
 No build step. Serve the folder with any web server (`python3 -m http.server`); opening the file directly won't load the 3D.
 

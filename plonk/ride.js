@@ -1,4 +1,4 @@
-// The scroll ride. One ball falls through five rooms: wordmark, golf, darts, pool, bar.
+// The scroll ride. One ball falls through four rooms: wordmark, golf, darts, pool.
 import { T, GREEN, CREAM, RED, DEEP, TURF, clamp, mix, ease, span, calm, fonts, mat, gloss, mesh, paint, setup, makeBoard, dartKit, makeBall } from './models.js';
 
 const $ = id => document.getElementById(id), root = document.documentElement, canvas = $('gl');
@@ -7,7 +7,7 @@ try { start(); } catch (e) { console.warn('3D is off:', e.message); root.classLi
 
 function start() {
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, .1, 140), { gl, sun } = setup(canvas, scene);
-const Y = [0, -46, -92, -138, -184];
+const Y = [0, -46, -92, -138];
 const world = y => { const g = new T.Group(); g.position.y = y; scene.add(g); return g; };
 const floor = (g, y, o = .3) => { const f = mesh(new T.PlaneGeometry(90, 90), new T.ShadowMaterial({ color: DEEP, opacity: o }), 0, y, 0, g); f.rotation.x = -Math.PI / 2; f.castShadow = false; return f; };
 const flat = m => { m.rotation.x = -Math.PI / 2; m.castShadow = false; return m; };
@@ -120,21 +120,6 @@ const FR = 254, POS = new Float32Array(FR * 48), ROT = new Float32Array(FR * 64)
 }
 const GONE = POS.slice((FR - 1) * 48, (FR - 1) * 48 + 3);
 
-// ================= bar =================
-const barW = world(Y[4]), LEVEL = 1.72, drink = new T.Group(), drops = [];
-floor(barW, 0, .3); barW.add(drink);
-{
-  mesh(new T.CylinderGeometry(2.15, 2.15, .1, 64), gloss(GREEN), 0, .05, 0, barW); mesh(new T.TorusGeometry(1.95, .025, 8, 80), mat(CREAM), 0, .105, 0, barW).rotation.x = Math.PI / 2;
-  const glass = new T.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, side: 2, depthWrite: false, envMapIntensity: 2.2 });
-  const g = mesh(new T.LatheGeometry(V([[0, .1], [1.2, .1], [1.3, .16], [1.52, 2.62], [1.49, 2.66], [1.45, 2.62], [1.24, .34], [0, .34]]), 72), glass, 0, 0, 0, barW); g.castShadow = false; g.renderOrder = 3;
-  mesh(new T.CylinderGeometry(1.37, 1.235, LEVEL - .36, 64), gloss('#c5402a', { emissive: '#7a1d0c', emissiveIntensity: .45 }), 0, (LEVEL + .36) / 2, 0, drink);
-  for (const [x, z, r] of [[-.75, -.6, .5], [.8, -.55, 1.2]]) { const i = mesh(new T.BoxGeometry(.62, .62, .62), new T.MeshPhysicalMaterial({ color: '#fff', transparent: true, opacity: .55, roughness: .15 }), x, LEVEL + .02, z, drink); i.rotation.set(.4, r, .3); }
-  const slice = new T.Group(); slice.position.set(1.42, 2.72, .25); slice.rotation.set(0, .5, .25); barW.add(slice);
-  mesh(new T.CylinderGeometry(.62, .62, .1, 48), gloss('#d9593a'), 0, 0, 0, slice).rotation.x = Math.PI / 2; for (const z of [-.055, .055]) { mesh(new T.CircleGeometry(.55, 48), mat(CREAM, .6, { side: 2 }), 0, 0, z, slice); for (let i = 0; i < 8; i++) mesh(new T.CircleGeometry(.47, 12, i * Math.PI / 4 + .06, Math.PI / 4 - .12), gloss('#d9593a', { side: 2 }), 0, 0, z * 1.15, slice); }
-  const straw = mesh(new T.CylinderGeometry(.075, .075, 4.1, 20), mat('#fff', .5, { map: paint(16, 256, (c, w, h) => { c.fillStyle = CREAM; c.fillRect(0, 0, w, h); c.fillStyle = GREEN; for (let y = 0; y < h; y += 32) c.fillRect(0, y, w, 16); }) }), -.98, 2.35, -.5, barW); straw.rotation.z = .2;
-  const dg = new T.SphereGeometry(1, 16, 12), dm = gloss('#c5402a'); for (let i = 0; i < 34; i++) { const d = mesh(dg, dm, 0, 0, 0, barW), a = i * 2.4; d.userData = { a, v: 1.1 + (i * .37 % 1) * 1.6, u: 5 + (i * .61 % 1) * 5, s: .05 + (i * .23 % 1) * .09 }; drops.push(d); }
-}
-
 // ================= the Ball and where he is =================
 const hero = makeBall(); scene.add(hero.g);
 const UP = new T.Vector3(0, 1, 0), RX = new T.Vector3(1, 0, 0), RZ = new T.Vector3(0, 0, 1), q1 = new T.Quaternion(), q2 = new T.Quaternion();
@@ -163,10 +148,6 @@ const ROOM = [
     const f = frame(p), i = Math.floor(f), q = f - i, n = i * 48, m = Math.min(FR - 1, i + 1) * 48, b = span(p, 0, .05);
     return { x: mix(POS[n], POS[m], q), y: mix(POS[n + 1], POS[m + 1], q) + .4 * Math.sin(b * Math.PI) * (1 - b), z: mix(POS[n + 2], POS[m + 2], q), r: BR, roll: new T.Quaternion().fromArray(ROT, i * 64), tuck: span(p, .15, .18), mood: p < .17 ? (p < .08 ? 0 : -1) : 2, look: p < .17 ? [span(p, .04, .08) * -.95, .1] : [0, 0] };
   },
-  (p, now) => {
-    const f = span(p, .02, .2), s = p - .2, dip = s > 0 ? Math.exp(-s * 14) * Math.cos(s * 42) : 0, idle = calm ? 0 : Math.sin(now / 900) * .04;
-    return { x: 0, y: f < 1 ? mix(7.2, LEVEL + .1, f * f) : LEVEL + .45 - dip * .55 + idle, z: .1, r: 1.02, mood: f < 1 ? 2 : 1, look: f < 1 ? [0, -1] : 'mouse', tilt: calm ? 0 : Math.sin(now / 1300) * .06 };
-  },
 ];
 const frame = p => Math.pow(span(p, .16, .97), 1.35) * (FR - 1.01);
 
@@ -177,10 +158,9 @@ const SHOT = [
   [[0, -14, 5, 9.4, -2.6, 2.5, 0], [.42, -5.5, 8.4, 15.4, -.4, 1.6, -1], [.72, 5.5, 10, 15.8, .4, 1.5, -1.4], [1, 16.2, 8.6, 2.6, 1.1, 1.7, -2.5]],
   [[0, 3.2, -1, 10.4, .5, -.7, 0], [.55, 2.2, .4, 9.4, .6, -.6, 0], [1, -2.2, .9, 9.4, .5, -.3, 0]],
   [[0, -2.7, 3.4, -1.7, -2.5, .1, 0], [.15, -2.8, 3, -1.5, -2.5, .12, 0], [.36, -13, 9.5, 3, -.4, -.4, 0], [1, -8.5, 14.5, 2, .1, -.4, 0]],
-  [[0, -1.6, 4, 10.6, 0, 2, 0], [.25, -.8, 3.4, 9.2, 0, 1.75, 0], [1, 2.6, 3, 7.4, 0, 1.75, 0]],
 ];
-const FIT = [1.24, .92, .82, .68, .78];            // phone: how far back the camera stands in each room
-const BG = [GREEN, CREAM, RED, GREEN, CREAM], LIMB = [CREAM, GREEN, CREAM, GREEN, GREEN].map(c => new T.Color(c)), FG = [CREAM, GREEN, CREAM, CREAM, GREEN];
+const FIT = [1.24, .92, .82, .68];            // phone: how far back the camera stands in each room
+const BG = [GREEN, CREAM, RED, GREEN], LIMB = [CREAM, GREEN, CREAM, GREEN].map(c => new T.Color(c)), FG = [CREAM, GREEN, CREAM, CREAM];
 const shot = (c, p) => { const s = SHOT[c]; let i = 0; while (i < s.length - 2 && p > s[i + 1][0]) i++; const t = ease(span(p, s[i][0], s[i + 1][0])); return s[i].map((v, k) => mix(v, s[i + 1][k], t) + (k === 2 || k === 5 ? Y[c] : 0)); };
 
 const secs = [...document.querySelectorAll('.ch')], head = document.querySelector('header'), ride = $('ride');
@@ -199,7 +179,7 @@ function draw(now) {
   if (box.bottom < 0 && S) { root.classList.remove('athero'); return; }
   const dt = Math.min(.05, (now - last) / 1000); last = now; t0 ||= now;
   const goal = read(); S = S && !calm ? S.map((v, i) => mix(v, goal[i], 1 - Math.exp(-dt * 9))) : goal;
-  const at = S[0], c = Math.min(3, Math.floor(at + 1e-4)), t = clamp(at - c), k = ease(t), pr = S.slice(1);
+  const at = S[0], c = Math.min(2, Math.floor(at + 1e-4)), t = clamp(at - c), k = ease(t), pr = S.slice(1);
   root.classList.toggle('athero', at < .5);
 
   // camera, eased between rooms
@@ -212,7 +192,7 @@ function draw(now) {
   const edge = secs[c + 1].getBoundingClientRect().top - box.top - Math.max(0, -box.top); $('stage').style.background = `linear-gradient(${BG[c]} ${edge}px, ${BG[c + 1]} ${edge}px)`;
   const y = mix(Y[c], Y[c + 1], k); sun.position.set(-5, y + 12, 9); sun.target.position.set(0, y, 0);
   const near = edge < 36 ? c + 1 : c; if (box.bottom >= 70) { if (FG[near] !== fg) head.style.setProperty('--fg', fg = FG[near]); head.classList.toggle('onred', near === 2); }
-  [heroW, golfW, dartsW, poolW, barW].forEach((w, i) => { w.visible = Math.abs(at - i) < 1; });
+  [heroW, golfW, dartsW, poolW].forEach((w, i) => { w.visible = Math.abs(at - i) < 1; });
 
   // the Ball
   const A = ROOM[c](pr[c], now), B = t > 0 ? ROOM[c + 1](pr[c + 1], now) : A, kb = ease(clamp(t * 1.05));
@@ -252,10 +232,6 @@ function draw(now) {
     const pull = p < .11 ? ease(p / .11) : 1 - span(p, .11, .16) ** 2, off = span(p, .2, .34);
     cue.position.set(-2.82 - pull * .9 - off * 5, .21 + off * 1.8, 0); cue.visible = off < 1;
     put('n3', DOWN.filter(d => f > d + 6).length); put('t3', f > FR - 8 ? 'balls down, and the white' : 'balls down off the break');
-  }
-  if (barW.visible) {
-    const s = (pr[4] - .2) * 5;
-    drops.forEach(d => { const { a, v, u, s: z } = d.userData, h = LEVEL + u * s - 9 * s * s, w = Math.cos(a) * v * s, l = Math.sin(a) * v * s; d.visible = s > 0 && h > (Math.hypot(w, l) < 1.4 ? LEVEL : .1); d.position.set(w * 1.6, h, l * 1.6); d.scale.setScalar(z); });
   }
   gl.render(scene, cam);
 }
