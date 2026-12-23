@@ -110,7 +110,11 @@ function gameSummary(g) {
 
 /* ---------- the computer opponent ---------- */
 // how far its darts stray (mm, standard deviation) from where it aims
-const BOTS = {easy:26, medium:18.5, hard:13, pro:9.5};
+// ten levels; the average is what each one scores a turn over many games of 501
+const BOTS = {1:37.5, 2:28.8, 3:22.9, 4:18.3, 5:15.6, 6:13.2, 7:11.4, 8:9.6, 9:7.9, 10:6.6};
+const BOT_AVG = {1:20, 2:27, 3:35, 4:43, 5:51, 6:60, 7:69, 8:78, 9:88, 10:98};
+// the four levels there used to be, for saved games and settings
+const botLevel = l => ({easy:'2', medium:'4', hard:'6', pro:'8'})[l] || (BOTS[l] ? String(l) : '');
 function botDart(left, k, dout, level, rnd = Math.random) {
   const a = aimPlan(left, k, dout)[0], l = a ? a.l : left > 60 ? 'T20' : '1';
   let x = 0, y = 0;
@@ -118,6 +122,6 @@ function botDart(left, k, dout, level, rnd = Math.random) {
     const n = +l.replace(/\D/g, ''), r = l[0] === 'T' ? 103 : l[0] === 'D' ? 166 : 134, t = ORD.indexOf(n) * Math.PI / 10;
     x = r * Math.sin(t); y = -r * Math.cos(t);
   } else if (l === '25') x = 11;
-  const g = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()) * BOTS[level];
+  const g = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()) * BOTS[botLevel(level) || 4];
   return scoreAt(x + g(), y + g());
 }

@@ -153,13 +153,12 @@ const SAY = {
   draw: () => HU() ? 'Vége, döntetlen' : 'Game over. It is a draw',
   over: who => HU() ? `Vége, ${who} nyert` : `Game over. ${who} wins`,
   throws: who => HU() ? `${who} dob` : `${who} to throw`,
-  // "Anna, you require 141. Treble 20, treble 19, double 12"
+  // "Anna, you require 141"; the route itself is only shown on the screen
   // only when the score can be finished this turn; otherwise just who throws next
   require(who, left, dout) {
     const co = left <= 170 ? checkout(left, 3) : null;
     if (!co && !(dout === false && left <= 180)) return who ? SAY.throws(who) : '';
-    const head = HU() ? `${who ? who + ', ' : ''}${left} kell` : `${who ? who + ', you' : 'You'} require ${left}`;
-    return head + (co ? '. ' + co.map(dartWord).join(', ') : '');
+    return HU() ? `${who ? who + ', ' : ''}${left} kell` : `${who ? who + ', you' : 'You'} require ${left}`;
   },
   // the few lines the training and party modes return, in Hungarian
   tr(t) {
@@ -177,7 +176,22 @@ function own(k, vars) {
   return t[Math.floor(Math.random() * t.length)].replace(/\{(name|score)\}/g, (m, v) => vars[v] != null ? vars[v] : '');
 }
 let voices = [];
-const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} };
+const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} paintVoices(); };
+// phones list natural voices next to joke voices and old synthetic ones, in no useful order
+const ROBOT = /eloquence|espeak|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+function voiceRank(v) {
+  const s = v.name + ' ' + v.voiceURI, l = v.lang.replace('_', '-').toLowerCase();
+  return (/premium/i.test(s) ? 50 : /natural|neural|siri/i.test(s) ? 45 : /enhanced/i.test(s) ? 40 : /google|online/i.test(s) ? 20 : 0)
+    - (/super-compact/i.test(s) ? 5 : 0) - (ROBOT.test(s) ? 100 : 0) + (l === 'en-gb' ? 6 : l === 'en-ie' || l === 'en-au' ? 3 : 0) + (/daniel|arthur/i.test(v.name) ? 2 : 0);
+}
+const voicesFor = lang => voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(lang)).map(v => [voiceRank(v), v]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+function paintVoices() {
+  const lang = HU() ? 'hu' : 'en', list = voicesFor(lang), sel = $('vpick');
+  sel.innerHTML = '<option value="">Best on this phone</option>' + list.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  sel.value = (CFG.voices || {})[lang] || '';
+  if (sel.selectedIndex < 0) sel.value = '';
+  $('vpickw').hidden = !list.length;
+}
 if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener?.('voiceschanged', loadVoices); }
 function speak(t) {
   if (!CFG.voice || !t || !window.speechSynthesis) return;
@@ -185,9 +199,9 @@ function speak(t) {
   try {
     const u = new SpeechSynthesisUtterance(t), lang = HU() ? 'hu' : 'en';
     u.lang = HU() ? 'hu-HU' : 'en-GB';
-    const v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang + (lang === 'en' ? '-gb' : ''))) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang));
-    if (v) u.voice = v;
-    u.rate = 1.02;
+    const list = voicesFor(lang), v = list.find(v => v.voiceURI === (CFG.voices || {})[lang]) || list[0];
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = 1;
     speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -203,7 +217,7 @@ function segify(sel) {
   const old = sel.previousElementSibling;
   if (old && old.classList.contains('seg')) old.remove();
   const box = document.createElement('div');
-  box.className = 'seg'; box.setAttribute('role', 'radiogroup');
+  box.className = sel.options.length > 8 ? 'seg many' : 'seg'; box.setAttribute('role', 'radiogroup');
   const paint = () => box.querySelectorAll('button').forEach(b => { const on = b.dataset.v === sel.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   [...sel.options].forEach(o => {
     const b = document.createElement('button');
@@ -691,7 +705,7 @@ $('streset').addEventListener('click', () => {
 
 function renderSet() {
   $('voice').checked = CFG.voice;
-  $('lang').value = CFG.lang; segify($('lang'));
+  $('lang').value = CFG.lang; segify($('lang')); paintVoices();
   document.querySelectorAll('input.line').forEach(i => { i.value = (CFG.lines || {})[i.dataset.k] || ''; });
   $('sens').value = CFG.sens; $('sensv').textContent = CFG.sens;
   $('tip').value = CFG.tip;
@@ -810,13 +824,13 @@ function paintSetup() {
   $('suopts').innerHTML = md.opts.map(o => `<label for="o-${o.id}">${esc(o.label)}<select id="o-${o.id}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('');
   md.opts.forEach(o => { $('o-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; segify($('o-' + o.id)); });
   $('subotw').hidden = !md.bot;
-  $('subot').value = CFG.last.bot || ''; segify($('subot'));
+  $('subot').value = botLevel(CFG.last.bot); segify($('subot'));
   paintPlayers();
 }
 function paintPlayers() {
-  const lv = {easy:30, medium:43, hard:60, pro:78}[$('subot').value];
+  const lv = BOT_AVG[$('subot').value];
   $('subotn').hidden = $('subotw').hidden || !lv;
-  $('subotn').textContent = `Averages about ${lv} a turn.`;
+  $('subotn').textContent = `Level ${$('subot').value} averages about ${lv} a turn.`;
   const md = MODES[$('sumode').value], max = md.bot && $('subot').value ? md.max - 1 : md.max;
   const opts = []; for (let n = md.min; n <= max; n++) opts.push(`<option>${n}</option>`);
   $('np').innerHTML = opts.join('');
@@ -1071,7 +1085,8 @@ $('linetest').addEventListener('click', () => {
   speak([own('checkout', v) || SAY.win('Greg'), own('bust', v) || SAY.bust(), own('t180', v) || SAY.total(180)].join('. '));
 });
 $('voice').addEventListener('change', () => { CFG.voice = $('voice').checked; saveCfg(); if (CFG.voice) speak(SAY.total(100)); });
-$('lang').addEventListener('change', () => { CFG.lang = $('lang').value; saveCfg(); speak(SAY.require('', 121, true)); });
+$('lang').addEventListener('change', () => { CFG.lang = $('lang').value; saveCfg(); paintVoices(); speak(SAY.require('', 121, true)); });
+$('vpick').addEventListener('change', () => { CFG.voices = Object.assign({}, CFG.voices, {[HU() ? 'hu' : 'en']:$('vpick').value}); saveCfg(); speak(SAY.require('', 121, true)); });
 $('sens').addEventListener('input', () => { CFG.sens = +$('sens').value; $('sensv').textContent = CFG.sens; saveCfg(); });
 $('tip').addEventListener('change', () => { CFG.tip = $('tip').value; saveCfg(); });
 $('dbg').addEventListener('change', () => { CFG.dbg = $('dbg').checked; saveCfg(); });

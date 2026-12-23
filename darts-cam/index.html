@@ -207,6 +207,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none}
 .seg button{flex:1 0 auto;min-height:38px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:14px;white-space:nowrap}
 .seg button.on{background:var(--card3);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .seg.many { display:grid; grid-template-columns:repeat(6, 1fr); }
 .seg+select,select.segd{display:none}
 
 /* sheets */
@@ -441,8 +442,9 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   <h2 class="pagehead">Settings</h2>
   <div class="panel">
     <h3>Sound</h3>
-    <label class="chk" for="voice"><input id="voice" type="checkbox">Caller: announce the score and the checkout</label>
+    <label class="chk" for="voice"><input id="voice" type="checkbox">Caller: announce the score and what is left on a checkout</label>
     <label for="lang">Caller language<select id="lang"><option value="en">English</option><option value="hu">Magyar</option></select></label>
+    <label for="vpick" id="vpickw" hidden>Voice<select id="vpick"></select></label>
     <h3 style="margin-top:14px">Your own lines</h3>
     <p class="note" style="text-align:left;margin:4px 0">Said instead of the usual call. Leave empty for the default. Use {name} for the player and {score} for the points; put several lines between | and one is picked at random.</p>
     <label for="line-checkout">Checkout<input id="line-checkout" class="line" data-k="checkout" type="text" placeholder="Game shot! {name} wins" maxlength="200"></label>
@@ -520,7 +522,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
     <label for="sumode" id="sumodew">Game<select id="sumode"></select></label>
     <p id="sudesc"></p>
     <div class="g2" id="suopts"></div>
-    <label for="subot" id="subotw">Computer opponent<select id="subot"><option value="">Off</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="pro">Pro</option></select></label>
+    <label for="subot" id="subotw">Computer opponent<select id="subot"><option value="">Off</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
     <p id="subotn" hidden></p>
     <label for="np" id="npw">Players<select id="np"></select></label>
     <div class="names">

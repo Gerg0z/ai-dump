@@ -11,7 +11,7 @@ each dart automatically. No install: open it in the phone's browser.
 
 During a game it checks the board again whenever it's empty, so a bumped phone is
 followed automatically. Up to 4 players, unfinished games can be continued from the home screen or
-**My games**, and a caller announces each turn's score and the checkout route (English or Hungarian); the route is also shown under every player's score.
+**My games**, and a caller announces each turn's score and what is left on a checkout (English or Hungarian, with a choice of the phone's voices in Settings); the route is shown under every player's score.
 Everything also works without the camera: tap **+ Dart**.
 
 ## Run it
@@ -62,7 +62,7 @@ end of the dart is the tip in your view, and show what the camera picks up in re
 
 - `js/stats.js` works out averages, first 9, checkout rate, hits per double, the dart map and the trend from the
   turn log each game keeps (`G.log`). Finished games are also stored apart (`dcam-stats`, up to 400).
-- X01 can be played against the computer (four levels, about 30, 43, 60 and 78 a turn).
+- X01 can be played against the computer (ten levels, from about 20 to about 98 a turn).
 - More games: Bob's 27, High score and Killer.
 
 ## Online play

@@ -450,13 +450,13 @@ function boardCal(f, w, h) {
    opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
 function makeDetector(opt) {
   const PW = 480, STABLE = 4, MINPX = 25;
-  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, onBoardDarts = [], warm = 0, warmNeed = 8, movedSince = false;
+  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, onBoardDarts = [], warm = 0, warmNeed = 8, movedSince = false;
 
   function size(w, h) {
     PH = Math.round(PW * h / w); N = PW * PH;
     pc = document.createElement('canvas'); pc.width = PW; pc.height = PH;
     pctx = pc.getContext('2d', {willReadFrequently:true});
-    bin = new Uint8Array(N); dil = new Uint8Array(N); lab32 = new Int32Array(N);
+    bin = new Uint8Array(N); dil = new Uint8Array(N); nosh = new Uint8Array(N); shad = new Uint8Array(N); lab32 = new Int32Array(N);
     buildMask();
   }
   function buildMask() {
@@ -532,7 +532,27 @@ function makeDetector(opt) {
     }
     return c;
   }
+  // a dart's shadow: the same board colour, only somewhat darker. A steel point greys the
+  // colour out and a barrel is much darker, so neither looks like this. (On black there is
+  // no telling, but a shadow is not seen there either.)
+  function isShadow(g, r, i) {
+    // too dark or too grey there: nothing to tell steel from shadow by
+    if (r[i] < 70 || Math.abs(r.c[i]) + Math.abs(r.m[i]) < 30) return false;
+    const k = (g[i] - (g.mean - r.mean)) / r[i];
+    if (k < 0.68 || k > 1.08) return false;
+    const dc = g.c[i] - k * r.c[i], dm = g.m[i] - k * r.m[i], tc = 10 + 0.15 * r.cedge[i], tm = 9 + 0.15 * r.medge[i];
+    if (k < 1 && Math.abs(dc) < tc && Math.abs(dm) < tm) return true;
+    // on cream with more than one lamp the shadow of one is tinted warm by the other
+    return r[i] > 140 && r.c[i] > 34 && dc > -tc && dc < 70 && dm > -16 && dm < 24;
+  }
   function locate(b, g, r) {
+    // leave the shadow out, unless hardly anything else is left
+    let shN = 0;
+    if (g && r) {
+      let n = 0;
+      for (let i = 0; i < N; i++) { nosh[i] = shad[i] = 0; if (b[i]) { n++; if (isShadow(g, r, i)) { shN++; shad[i] = 1; } else nosh[i] = 1; } }
+      if (n - shN > n * 0.35) b = nosh; else shN = 0;
+    }
     dil.fill(0);
     for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
       const i = y*PW + x;
@@ -553,7 +573,14 @@ function makeDetector(opt) {
         for (const k of nb) if (k >= 0 && k < N && dil[k] && !lab32[k]) { lab32[k] = id; st.push(k); }
       }
       // a dart's point is in the board: pieces that never touch it are noise on the surround
-      if (px.length >= 6 && px.some(j => onBoard[j])) comps.push(px);
+      if (px.length < 6 || !px.some(j => onBoard[j])) continue;
+      // slivers left over where a shadow crosses a wire: small, with shadow all around
+      if (shN && px.length < PW * 0.25) {
+        let s = 0, own = 0;
+        for (const j of px) if (b[j]) own++; else if (shad[j]) s++;
+        if (s > own * 0.5) continue;
+      }
+      comps.push(px);
     }
     if (!comps.length) return null;
     comps.sort((a, b) => b.length - a.length);
@@ -632,7 +659,9 @@ function makeDetector(opt) {
         for (const s of [-2, -1, 0, 1, 2]) {
           const ls = lat + s, x = Math.round(tip[0] + ux2 * k - uy2 * ls), y = Math.round(tip[1] + uy2 * k + ux2 * ls);
           if (x < 1 || y < 1 || x >= PW - 1 || y >= PH - 1) continue;
-          const i = y * PW + x, d = g[i] - r[i] - off, dc = g.c[i] - r.c[i] - (g.cmean - r.cmean), dm = g.m[i] - r.m[i] - (g.mmean - r.mmean);
+          const i = y * PW + x;
+          if (isShadow(g, r, i)) continue;
+          const d = g[i] - r[i] - off, dc = g.c[i] - r.c[i] - (g.cmean - r.cmean), dm = g.m[i] - r.m[i] - (g.mmean - r.mmean);
           if (d > T2 + 0.4 * r.edge[i] || d < -T2 - 0.4 * r.edge[i] || Math.abs(dc) > T2 * 0.8 + 0.4 * r.cedge[i] || Math.abs(dm) > T2 * 0.7 + 0.4 * r.medge[i]) { hs += ls; hn++; }
         }
         // follow the point sideways a little, but never far from the line
