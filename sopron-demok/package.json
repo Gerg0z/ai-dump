@@ -1,1 +1,27 @@
-{"name":"sopron-demok","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"@fontsource/abril-fatface":"^5.3.1","@fontsource/alfa-slab-one":"^5.3.1","@fontsource/anybody":"^5.3.1","@fontsource/archivo":"^5.3.1","@fontsource/archivo-black":"^5.3.1","@fontsource/baloo-2":"^5.3.1","@fontsource/bowlby-one":"^5.3.1","@fontsource/bricolage-grotesque":"^5.3.2","@fontsource/caprasimo":"^5.3.1","@fontsource/chonburi":"^5.3.1","@fontsource/dela-gothic-one":"^5.3.1","@fontsource/figtree":"^5.3.1","@fontsource/gilda-display":"^5.3.1","@fontsource/grenze-gotisch":"^5.3.1","@fontsource/jost":"^5.3.1","@fontsource/karla":"^5.3.1","@fontsource/lilita-one":"^5.3.1","@fontsource/metamorphous":"^5.3.1","@fontsource/nunito-sans":"^5.3.1","@fontsource/pirata-one":"^5.3.1","@fontsource/ribeye-marrow":"^5.3.1","@fontsource/rubik":"^5.3.1","@fontsource/work-sans":"^5.3.1","@fontsource/yeseva-one":"^5.3.1","@fontsource/young-serif":"^5.3.1","esbuild":"^0.25.0","three":"^0.180.0"}}
+{
+  "name": "sopron-demok",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/figtree": "^5.3.1",
+    "@fontsource/gilda-display": "^5.3.1",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/josefin-sans": "^5.3.1",
+    "@fontsource/karla": "^5.3.1",
+    "@fontsource/libre-caslon-text": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@fontsource/mulish": "^5.3.1",
+    "@fontsource/red-hat-display": "^5.3.1",
+    "@fontsource/red-hat-text": "^5.3.1",
+    "@fontsource/work-sans": "^5.3.1",
+    "esbuild": "^0.25.0"
+  }
+}

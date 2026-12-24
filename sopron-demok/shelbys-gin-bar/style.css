@@ -1,14 +1,15 @@
-@font "Abril" abril-fatface 400;
-@font "Fig" figtree 500;
-@font "Fig" figtree 700;
-:root{--a:#3a0f35;--p:#ff7d6b;--l:#c9e265;--c:#ffeede;--liq:#ff7d6b}
-body{background:var(--a);color:var(--c);font:500 18px/1.5 Fig,sans-serif}h1,h2,.logo{font-family:Abril,serif;font-weight:400;line-height:.98}h1{font-size:clamp(50px,7.4vw,124px)}h2{font-size:clamp(36px,4.6vw,68px)}
-.bar{position:relative;min-height:calc(100svh - 34px);display:grid;grid-template-columns:1.1fr .9fr 1.1fr;align-items:center;gap:24px;padding:30px clamp(18px,4vw,64px);overflow:hidden;background:var(--p);color:var(--a);transition:background .7s}
-.gl{position:absolute;inset:0}.l,.mix{position:relative;z-index:2}.l{align-self:stretch;display:flex;flex-direction:column;pointer-events:none}.logo{font-size:26px}.l h1{margin-top:auto}.lead{margin:22px 0 auto;max-width:22em;font-size:20px}
-.mix{grid-column:3}fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:700;margin-bottom:9px;padding:0}.opt{display:flex;flex-wrap:wrap;gap:8px}.opt button{min-height:46px;padding:0 17px;border-radius:12px;border:2px solid var(--a);font-weight:700;transition:background .15s}.opt button:hover{background:#3a0f3522}.opt [aria-pressed=true]{background:var(--a);color:var(--c)}
-.res{border-top:2px solid var(--a);padding-top:18px}.res h2{font-size:clamp(30px,3vw,46px)}.res>p{margin-top:8px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px!important}.btn{min-height:50px;padding:0 22px;border-radius:12px;background:var(--a);color:var(--c);font-weight:700;display:inline-flex;align-items:center;text-decoration:none;border:2px solid var(--a)}.btn.line{background:none;color:inherit;border-color:currentColor}.btn:hover{filter:brightness(1.25)}
-.tbl,.where{padding:clamp(72px,9vw,140px) clamp(18px,4vw,64px);display:grid;grid-template-columns:1fr 1.2fr;gap:56px}.tbl p{margin-top:16px;max-width:30em}.tbl .btn{background:var(--l);border-color:var(--l);color:var(--a)}.tbl .btn.line{background:none;color:var(--c);border-color:var(--c)}
-form{display:grid;grid-template-columns:1fr 1fr;gap:18px}label{display:grid;gap:6px;font-weight:700}input,select{height:52px;border-radius:12px;border:0;padding:0 14px;background:var(--c);color:var(--a);width:100%;min-width:0}.msg,form .row,[data-say]{grid-column:1/-1}.msg{border-left:0;background:#56204f;border-radius:14px;padding:22px}.msg p{margin:0;white-space:pre-line;max-width:none}[data-say]{min-height:1.5em;margin:0!important}
-.where{background:var(--l);color:var(--a)}.where p{margin-top:16px}.where p a:not(.btn){display:inline-block;padding:9px 0}.st{font-weight:700;font-size:22px}footer{padding:26px clamp(18px,4vw,64px)}
-@media(max-width:900px){.bar{display:flex;flex-direction:column;align-items:stretch;padding-top:14px;min-height:0;padding-bottom:40px}.gl{position:relative;inset:auto;height:50svh;margin:0 -18px}.l h1{margin-top:14px}.lead{margin:12px 0 0;font-size:18px}.tbl,.where,form{grid-template-columns:1fr}}
-@media(max-width:900px){.l{order:1}.gl{order:2}.mix{order:3}}
+@font "Josefin Sans" josefin-sans 400;
+@font "Josefin Sans" josefin-sans 600;
+@font "Mulish" mulish 400;
+@font "Mulish" mulish 600;
+:root{--f:"Mulish",sans-serif;--h:"Josefin Sans",sans-serif;--hw:400;--bg:#0e1219;--ink:#f1ece2;--mut:#aeb0b2;--line:#2c323d;--ac:#c9a265;--ac2:#e0bd84;--on:#14110b;--field:#171c26;--fline:#6d7482;--ok:#9fd8a8}
+.logo{color:var(--ac)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,6vw,88px);align-items:center;padding:clamp(28px,4vw,56px) 0}
+.hero .tx,.gap,.pick .tx{display:grid;gap:20px;align-content:start}
+.hero img{width:100%;max-height:78vh;object-fit:cover;object-position:50% 35%}
+.pick{background:#171c26}.pick .two{align-items:center}
+.ph img{width:100%;aspect-ratio:4/5;object-fit:cover;max-height:640px}
+.pick h3{font-size:1.05rem;color:var(--ac);margin-bottom:-8px}
+.res{border-top:1px solid var(--line);padding-top:18px;min-height:112px}.nm{font-family:var(--h);font-size:1.5rem;line-height:1.2;margin-bottom:6px}
+#hol{border-top:1px solid var(--line)}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.hero img{aspect-ratio:4/5;max-height:none}.ph img{aspect-ratio:1}}
