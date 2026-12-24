@@ -77,7 +77,7 @@ function aimPlan(left, k, dout) {
 // checkout route under a player's score, when it can be finished in three darts
 const route = left => { const c = left <= 170 && left > 1 ? checkout(left, 3) : null; return c ? `<span class="route">${c.map(x => `<i>${x}</i>`).join('')}</span>` : ''; };
 // one player card: colour avatar, name and details, big score on the right
-const PCOL = ['#ff3b45', '#3d9bff', '#2fd47a', '#ffc53d'];
+const PCOL = ['#dc2f40', '#1f6fd6', '#0d8052', '#b06400'];
 const card = (G, i, big, sub, tag) =>
   `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}" style="--pc:${PCOL[i % 4]}">${i === G.bot ? `<div class="av bot"><img src="art/l${botLevel(G.lvl) || 4}.webp" alt=""></div>` : `<div class="av">${esc((G.names[i] || '?').trim().charAt(0).toUpperCase() || '?')}</div>`}` +
   `<div><div class="nm">${esc(i === G.bot ? BOT_NAME[botLevel(G.lvl) || 4] : G.names[i])}${tag ? `<span>${tag}</span>` : ''}</div><div class="st">${sub}</div></div><div class="sc">${big}</div></div>`;

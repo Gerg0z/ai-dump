@@ -91,3 +91,14 @@ for non-commercial use with credit. Lines without a clip are spoken by the phone
 
 Hoot the owl is modelled in code with Blender (`python tools/owl.py 560 48`, needs `bpy`), and the
 chalk sketches are drawn by `tools/sketches.py`. The finished pictures are in `art/`.
+
+## A dart behind another
+
+The point of a dart is always its part furthest back, so an earlier dart can hide it.
+`behind()` in `js/vision.js` notices this, guesses the point from how long this player's darts
+look from the camera, and marks the dart as hidden (blue sticker, Hoot asks to pull the front
+one first). While the darts are pulled, `recheck()` looks at every picture, hand in view or not,
+and measures the hidden dart again against the empty board as soon as it is free. If the score
+changes, the turn is corrected (`onFix` in `js/app.js`). A dart fixed by hand is left alone.
+
+`node test/behind.js [seed] [scenarios]` plays exactly this.

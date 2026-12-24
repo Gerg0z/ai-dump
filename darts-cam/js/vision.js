@@ -527,7 +527,7 @@ function boardCal(f, w, h) {
    opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
 function makeDetector(opt) {
   const PW = 480, STABLE = 4, MINPX = 25;
-  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, onBoardDarts = [], warm = 0, warmNeed = 8, movedSince = false;
+  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, onBoardDarts = [], hidden = [], hiEmpty = null, hiEmptyA = null, lens = [], warm = 0, warmNeed = 8, movedSince = false;
 
   function size(w, h) {
     PH = Math.round(PW * h / w); N = PW * PH;
@@ -542,12 +542,15 @@ function makeDetector(opt) {
     mask = new Uint8Array(N); maskN = 0; onBoard = new Uint8Array(N);
     if (!H) return;
     const lim = RAD.dout * 1.45;
+    // darts stick out towards the camera: their flights show up beside the board
+    const out = [], sp = opt.space && opt.space();
+    if (sp) for (const z of [50, 100, 145]) { const q = [[-170, 0], [0, -170], [170, 0], [0, 170]], h = homog(q.map(c => sp(c[0], c[1], z)), q); if (h) out.push(h); }
     for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
       const [bx, by] = ap(H, (x + .5) / PW, (y + .5) / PH), r = Math.hypot(bx, by);
       // the picture's border is left out: rounded corners, buttons and edge noise live there
       const mg = PW * 0.025;
       if (x < mg || y < mg || x > PW - 1 - mg || y > PH - 1 - mg) continue;
-      if (r < lim) { mask[y*PW + x] = 1; maskN++; }
+      if (r < lim || out.some(h => { const q = ap(h, (x + .5) / PW, (y + .5) / PH); return Math.hypot(q[0], q[1]) < RAD.dout + 6; })) { mask[y*PW + x] = 1; maskN++; }
       if (r < RAD.dout + 8) onBoard[y*PW + x] = 1;
     }
     reset();
@@ -555,7 +558,7 @@ function makeDetector(opt) {
   let blocked = false, before = null;
   // quick: the camera was steady already (a re-align, or the player asked for it), so a
   // short wait is enough before taking the new reference
-  function reset(quick) { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; before = null; hiRef = null; onBoardDarts = []; warm = 0; warmNeed = quick ? 2 : 8; }
+  function reset(quick) { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; before = null; hiRef = null; onBoardDarts = []; hidden = []; hiEmpty = null; warm = 0; warmNeed = quick ? 2 : 8; }
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
@@ -669,6 +672,9 @@ function makeDetector(opt) {
     empty = empty ? warp(empty, m) : null;
     const back = inv(m), mv = px => px.map(j => { const x = j % PW, y = (j / PW) | 0, u = Math.round(back[0]*x + back[1]*y + back[2]), v = Math.round(back[3]*x + back[4]*y + back[5]); return u >= 0 && v >= 0 && u < PW && v < PH ? v * PW + u : j; });
     onBoardDarts = onBoardDarts.map(mv);
+    if (hiEmpty) hiEmptyA = comp(hiEmptyA || ID, m);
+    const pt = q => [back[0]*q[0] + back[1]*q[1] + back[2], back[3]*q[0] + back[4]*q[1] + back[5]];
+    for (const h of hidden) { h.px = mv(h.px); h.tip = pt(h.tip); h.near = pt(h.near); h.far = pt(h.far); h.last = null; }
     if (opt.onMove) opt.onMove((x, y) => { const X = x * PW - .5, Y = y * PH - .5; return [(back[0]*X + back[1]*Y + back[2] + .5) / PW, (back[3]*X + back[4]*Y + back[5] + .5) / PH]; });
   }
 
@@ -749,9 +755,9 @@ function makeDetector(opt) {
     // on cream with more than one lamp the shadow of one is tinted warm by the other
     return r[i] > 140 && r.c[i] > 34 && dc > -tc && dc < 70 && dm > -16 && dm < 24;
   }
-  let seen = null;
+  let seen = null, at = null;
   function locate(b, g, r) {
-    seen = null;
+    seen = at = null;
     // leave the shadow out, unless hardly anything else is left
     let shN = 0;
     if (g && r) {
@@ -768,7 +774,8 @@ function makeDetector(opt) {
     // take the biggest piece plus every piece close enough to belong to it
     lab32.fill(0);
     let id = 0;
-    const st = [], comps = [];
+    const st = [], comps = [], taken = new Uint8Array(N);
+    for (const px of onBoardDarts) for (const j of px) for (const o of [0, -3, 3, -3 * PW, 3 * PW]) if (j + o >= 0 && j + o < N) taken[j + o] = 1;
     for (let i = 0; i < N; i++) {
       if (!dil[i] || lab32[i]) continue;
       id++; const px = []; st.push(i); lab32[i] = id;
@@ -779,7 +786,8 @@ function makeDetector(opt) {
         for (const k of nb) if (k >= 0 && k < N && dil[k] && !lab32[k]) { lab32[k] = id; st.push(k); }
       }
       // a dart's point is in the board: pieces that never touch it are noise on the surround
-      if (px.length < 6 || !px.some(j => onBoard[j])) continue;
+      // (or they start at another dart: the rest is hidden behind it)
+      if (px.length < 6 || !(px.some(j => onBoard[j]) || (px.length > 40 && px.some(j => taken[j])))) continue;
       // slivers left over where a shadow crosses a wire: small, with shadow all around
       if (shN && px.length < PW * 0.25) {
         let s = 0, own = 0;
@@ -873,7 +881,7 @@ function makeDetector(opt) {
         // follow the point sideways a little, but never far from the line
         if (hn) { last = k; miss = 0; lastLat = hs / hn; lat = Math.max(-2, Math.min(2, lat * 0.5 + lastLat * 0.5)); } else miss++;
       }
-      const near = tip;
+      const near = tip; at = {near, u:[ux2, uy2], far:other};
       tip = [tip[0] + ux2 * last - uy2 * lastLat, tip[1] + uy2 * last + ux2 * lastLat];
       seen = closeLook(near, [ux2, uy2]);
       if (seen) { const t = seen.tip, al = (t[0] - near[0]) * ux2 + (t[1] - near[1]) * uy2; if (al > -L * 0.35 && al < reach * 1.5 + 6) tip = t; }
@@ -894,6 +902,103 @@ function makeDetector(opt) {
     lastBlob = {A, B, n:best.length, px:Int32Array.from(best), on:!!onBoard[ti]};
     return [(tip[0] + .5) / PW, (tip[1] + .5) / PH];
   }
+
+  /* ---- a dart behind another ----
+     The point is always the part furthest back, so if an earlier dart is in front of the
+     place where this one goes in, the point can't be seen. Then the best guess comes from how
+     long this player's darts look from here, kept inside the stretch that is covered. The
+     dart is remembered, and looked at again as soon as the ones in front are pulled. */
+  const inMask = q => { const x = Math.round(q[0]), y = Math.round(q[1]); return x >= 0 && y >= 0 && x < PW && y < PH && !!mask[y * PW + x]; };
+  const perMm = q => { const tf = opt.tail && opt.tail(), d = tf && tf((q[0] + .5) / PW, (q[1] + .5) / PH); return d ? d[2] * PW : 0; };
+  // a flight is solid, also where it has the colour of the board behind it: fill the outline
+  // of the outer third of a dart (the end that points the way flights point from here)
+  function fillFlight(px, occ) {
+    const tf = opt.tail && opt.tail(), c = [0, 0]; for (const j of px) { c[0] += j % PW / px.length; c[1] += ((j / PW) | 0) / px.length; }
+    const d = tf && tf((c[0] + .5) / PW, (c[1] + .5) / PH); if (!d) return;
+    const t = j => (j % PW) * d[0] + ((j / PW) | 0) * d[1]; let hi = -1e9; for (const j of px) hi = Math.max(hi, t(j));
+    const P = Array.from(px).filter(j => t(j) > hi - 50 * d[2] * PW).map(j => [j % PW, (j / PW) | 0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const half = q => { const h = []; for (const p of q) { while (h.length > 1 && (h[h.length-1][0] - h[h.length-2][0]) * (p[1] - h[h.length-2][1]) - (h[h.length-1][1] - h[h.length-2][1]) * (p[0] - h[h.length-2][0]) <= 0) h.pop(); h.push(p); } return h; };
+    const lo = half(P), up = half(P.reverse());
+    const at = (h, x) => { for (let i = 1; i < h.length; i++) { const a = h[i-1], b = h[i]; if ((x - a[0]) * (x - b[0]) <= 0 && a[0] !== b[0]) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return null; };
+    if (lo.length < 2) return;
+    for (let x = lo[0][0]; x <= lo[lo.length-1][0]; x++) { const a = at(lo, x), b = at(up, x); if (a === null || b === null) continue; for (let y = Math.round(Math.min(a, b)); y <= Math.max(a, b); y++) occ[y*PW + x] = 1; }
+  }
+  // the flight may hang beside the board as a loose piece: follow the dart's line to its end
+  function flightEnd(near, u, far) {
+    const mm = perMm(near), f0 = (near[0] - far[0]) * u[0] + (near[1] - far[1]) * u[1], max = 200 * mm, n = new Int32Array(Math.ceil(max) + 2);
+    if (!(mm > 0) || !lastBin) return far;
+    const x0 = Math.min(near[0], near[0] - u[0] * max) - 14, x1 = Math.max(near[0], near[0] - u[0] * max) + 14, y0 = Math.min(near[1], near[1] - u[1] * max) - 14, y1 = Math.max(near[1], near[1] - u[1] * max) + 14;
+    for (let y = Math.max(0, y0 | 0); y < Math.min(PH, y1); y++) for (let x = Math.max(0, x0 | 0); x < Math.min(PW, x1); x++) if (lastBin[y*PW + x]) {
+      const dx = near[0] - x, dy = near[1] - y, a = dx * u[0] + dy * u[1], l = Math.abs(dx * u[1] - dy * u[0]);
+      if (a >= 0 && a < max && l < 6 + a * 0.07) n[a | 0]++;
+    }
+    let end = f0, gap = 0;
+    for (let a = Math.max(0, f0 | 0); a < max && gap < 45 * mm; a++) if (n[a] > 1) { end = a; gap = 0; } else gap++;
+    return end > f0 + 3 ? [near[0] - u[0] * end, near[1] - u[1] * end] : far;
+  }
+  function behind(t) {
+    if (!at || !lastBlob) return null;
+    const {near, u} = at, far = flightEnd(at.near, at.u, at.far), tip = [t[0] * PW - .5, t[1] * PH - .5], mm = perMm(tip);
+    if (!(mm > 0)) return null;
+    const cut = [-4, 0, 4].some(k => !inMask([far[0] - u[0] * 4 + u[1] * k, far[1] - u[1] * 4 - u[0] * k])), full = Math.hypot(tip[0] - far[0], tip[1] - far[1]) / mm;
+    const occ = new Uint8Array(N);
+    for (const px of onBoardDarts) { for (const j of px) occ[j] = 1; fillFlight(px, occ); }
+    const covered = k => { let c = 0; for (const s of [-1, 0, 1]) { const x = Math.round(near[0] + u[0]*k - u[1]*s), y = Math.round(near[1] + u[1]*k + u[0]*s); if (x >= 0 && y >= 0 && x < PW && y < PH && occ[y*PW + x]) c++; } return c > 1; };
+    let k0 = null, k1 = 0;
+    for (let k = -5; k < 75 * mm; k++) if (covered(k)) { if (k0 === null) k0 = k; k1 = k; } else if (k0 === null ? k > 6 : k > k1 + Math.max(3, 14 * mm)) break;   // (a flight has holes where it matches the board)
+    const own = Math.round(tip[1]) * PW + Math.round(tip[0]);
+    // the network sees the point itself, out in the open
+    const open = seen && seen.conf > 0.85 && !occ[own];
+    if (k0 === null || k1 - k0 < 5 || open) {
+      if (!cut && !onBoardDarts.length && full > 60 && full < 190) { lens.push(full); if (lens.length > 9) lens.shift(); }
+      return null;
+    }
+    let k = (Math.max(0, k0) + Math.min(k1, k0 + 50 * mm)) / 2;
+    if (!cut) {
+      const L = lens.length ? lens.slice().sort((a, b) => a - b)[lens.length >> 1] : 145;
+      k = L * mm - ((near[0] - far[0]) * u[0] + (near[1] - far[1]) * u[1]);
+    }
+    k = Math.max(0, Math.min(k1, k));
+    return {tip:[near[0] + u[0]*k, near[1] + u[1]*k], near, u, far, len:Math.max(k1, k) + 15 * mm, px:lastBlob.px, last:null};
+  }
+  // every picture while darts are coming out, hand in view or not: is a hidden one free now?
+  function recheck(g) {
+    if (!hidden.length) return;
+    if (opt.boardEmpty() || !empty || !hiEmpty) { hidden = []; return; }
+    count(g, empty, bin);
+    for (const h of hidden.slice()) {
+      const own = new Uint8Array(N); for (const j of h.px) own[j] = 1;
+      // the part that was always in view must still be there
+      let n = 0, c = 0; for (const j of h.px) { n++; if (bin[j]) c++; }
+      if (c < n * 0.4) { h.last = null; continue; }
+      const other = new Uint8Array(N);
+      for (const px of onBoardDarts) if (px !== h.src) { let d = 0; for (const j of px) if (bin[j]) d++; if (d > px.length * 0.3) for (const j of px) if (!own[j]) other[j] = 1; }
+      // around it the board must look empty: no flight in front, no hand
+      const back = (h.near[0] - h.far[0]) * h.u[0] + (h.near[1] - h.far[1]) * h.u[1], b = new Uint8Array(N);
+      let zone = 0, dirt = 0, cover = 0;
+      for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+        const dx = x - h.near[0], dy = y - h.near[1], a = dx * h.u[0] + dy * h.u[1], l = Math.abs(dx * h.u[1] - dy * h.u[0]), i = y*PW + x;
+        if (a < -back - 8 || a > h.len || l > 26) continue;
+        if (a > -6 && l < 7 && other[i]) cover++;
+        if (own[i] || (l < 8 && !other[i])) { if (bin[i]) b[i] = 1; continue; }
+        if (a < -back * 0.75 || other[i] || !mask[i]) continue;
+        zone++; if (bin[i]) dirt++;
+      }
+      if (cover > 6 || !zone || dirt > zone * 0.06) { h.last = null; continue; }
+      const keep = [lastBlob, hiRef, hiRefA, hiCur];
+      hiCur = hiGrab(); hiRef = hiEmpty; hiRefA = hiEmptyA;
+      const t = locate(b, g, empty), conf = seen ? seen.conf : 0;
+      [lastBlob, hiRef, hiRefA, hiCur] = keep;
+      if (!t || conf < 0.4) { h.last = null; continue; }
+      const q = [t[0] * PW, t[1] * PH], a = (q[0] - h.near[0]) * h.u[0] + (q[1] - h.near[1]) * h.u[1], l = Math.abs((q[0] - h.near[0]) * h.u[1] - (q[1] - h.near[1]) * h.u[0]);
+      if (a < -12 || a > h.len || l > 10) { h.last = null; continue; }
+      // sure at once, or twice the same
+      if (conf > 0.9 || (h.last && Math.hypot(h.last[0] - q[0], h.last[1] - q[1]) < 3)) {
+        hidden.splice(hidden.indexOf(h), 1);
+        opt.onFix([(h.tip[0] + .5) / PW, (h.tip[1] + .5) / PH], t);
+      } else h.last = q;
+    }
+  }
   function step(src, crop) {
     if (!pc || !maskN) return;
     const g = grab(src, crop);
@@ -908,6 +1013,7 @@ function makeDetector(opt) {
     }
     const mv = count(g, prev, null, true);
     prev = g;
+    if (hidden.length && movedSince) recheck(g);
     if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; lastDart = null; before = null; movedSince = true; opt.status('Movement…'); return; }
     stable++;
     if (stable === STABLE) evaluate(g);
@@ -917,7 +1023,7 @@ function makeDetector(opt) {
       const {was, px} = before, off = (g.mean || 0) - (was.mean || 0), T = opt.thr() * 0.7; before = null;
       let n = 0, c = 0;
       for (const j of px) if (mask[j]) { n++; if (Math.abs(g[j] - was[j] - off) > T || Math.abs(g.c[j] - was.c[j] - g.cmean + was.cmean) > T * 0.8) c++; }
-      if (n && c < n * 0.2) { onBoardDarts.pop(); lastDart = null; setRef(g); if (opt.onGone) opt.onGone(); }
+      if (n && c < n * 0.2) { const px0 = onBoardDarts.pop(); hidden = hidden.filter(h => h.src !== px0); lastDart = null; setRef(g); if (opt.onGone) opt.onGone(); }
     }
     // still blocked after ~1.5 s of no movement: that is the scene now (or the start
     // picture had a hand in it), so take it as the new reference
@@ -931,7 +1037,7 @@ function makeDetector(opt) {
     else if (stable > STABLE && stable % 20 === 1) drift(g);
   }
   function pulled(g) {
-    setRef(g); empty = g; onBoardDarts = []; before = null;
+    setRef(g); empty = g; onBoardDarts = []; hidden = []; before = null;
     opt.status('Darts pulled', 'ok'); opt.onTakeout();
   }
   // most of what changed now matches the empty board again
@@ -990,6 +1096,16 @@ function makeDetector(opt) {
       let fp = 0; for (const px of onBoardDarts) fp += px.length;
       if (inF > all * 0.6 || (all < fp * 3 && looksEmpty(g, 0.6))) return pulled(g);
     }
+    // only some of them are out: the others stay as they are
+    if (!blocked && movedSince && !opt.boardEmpty() && onBoardDarts.length) {
+      const T = opt.thr(), off = (g.mean || 0) - (empty.mean || 0), like = j => Math.abs(g[j] - empty[j] - off) < T + 0.7 * empty.edge[j];
+      const out = onBoardDarts.filter(px => { let c = 0, s = 0; for (const j of px) { if (bin[j]) c++; if (like(j)) s++; } return c > px.length * 0.3 && s > px.length * 0.8; });
+      if (out.length === onBoardDarts.length) return pulled(g);
+      if (out.length) {
+        let all = 0, ok = 0; for (let i = 0; i < N; i++) if (bin[i]) { all++; if (like(i)) ok++; }
+        if (ok > all * 0.7) { onBoardDarts = onBoardDarts.filter(px => !out.includes(px)); setRef(g); opt.status('Dart pulled', 'ok'); return; }
+      }
+    }
     // the turn was moved on by hand while darts were still in the board, and now they are
     // pulled: the change brings back the empty board, so it is not a new dart
     if (!blocked && opt.boardEmpty() && looksEmpty(g)) { setRef(g); empty = g; opt.status('Darts pulled', 'ok'); return; }
@@ -1005,7 +1121,8 @@ function makeDetector(opt) {
       return;
     }
     hiCur = hiGrab();
-    const t = locate(bin, g, ref), was = ref;
+    const t = locate(bin, g, ref), was = ref, hide = t && behind(t);
+    if (opt.boardEmpty() && !onBoardDarts.length) { hiEmpty = hiRef; hiEmptyA = hiRefA; }
     setRef(g, hiCur);
     // more of the same dart showing up while nothing moved (its shaft or flight, a shadow):
     // a new dart flies in, and it isn't hidden along the last one's line
@@ -1016,7 +1133,8 @@ function makeDetector(opt) {
       const inside = p => along(p) > -0.35 && along(p) < 1.35;
       if (Math.max(off(lastBlob.A), off(lastBlob.B)) < 4 + n * 0.08 && inside(lastBlob.A) && inside(lastBlob.B) && lastBlob.n < pn * 0.6) { opt.status('Watching', 'ok'); return; }
     }
-    if (t) { opt.onDart(t[0], t[1]); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; if (lastBlob && lastBlob.on) onBoardDarts.push(lastBlob.px); movedSince = false; before = lastBlob ? {was, px:lastBlob.px} : null; }
+    if (hide) { t[0] = (hide.tip[0] + .5) / PW; t[1] = (hide.tip[1] + .5) / PH; hide.src = lastBlob.px; }
+    if (t) { opt.onDart(t[0], t[1], !!hide); if (hide && !opt.boardEmpty()) hidden.push(hide); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; if (lastBlob && (lastBlob.on || hide)) onBoardDarts.push(lastBlob.px); movedSince = false; before = lastBlob ? {was, px:lastBlob.px} : null; }
     else opt.status('Watching', 'ok');
   }
   function drift(g) {
@@ -1027,5 +1145,5 @@ function makeDetector(opt) {
     if (count(g, ref) < MINPX / 2) { blend(ref); hiRef = hiGrab(); hiRefA = ID; }
     if (opt.boardEmpty() && count(g, empty) < MINPX / 2) blend(empty);
   }
-  return {size, buildMask, step, reset, still:() => stable > STABLE, debug:() => ({bin:lastBin, PW, PH, blob:lastBlob})};
+  return {size, buildMask, step, reset, still:() => stable > STABLE, waiting:() => hidden.length > 0, debug:() => ({bin:lastBin, PW, PH, blob:lastBlob})};
 }

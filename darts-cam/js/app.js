@@ -75,8 +75,8 @@ function addDart(n, m, extra) {
   if (extra && extra.ix != null) try { navigator.vibrate?.(35); } catch (er) {}
   const tot = sumV(G.turn);
   if (e.bust) toast('Bust', 'bad');
-  else if (G.turn.length === 3 && tot === 180) toast('180!', 'acc');
-  else if (G.turn.length === 3 && tot >= 100 && G.mode === 'x01') toast(String(tot), '');
+  else if (G.turn.length === 3 && tot === 180) { toast('180!', 'acc'); confetti(160); }
+  else if (G.turn.length === 3 && tot >= 100 && G.mode === 'x01') { toast(String(tot), 'acc'); confetti(70); }
   // without the camera nobody pulls darts in view, so a finished turn moves on by itself
   if (e.win || (e.done && !G.cam)) endTurn(); else { saveG(); render(); }
 }
@@ -101,6 +101,7 @@ function endTurn() {
   G.turn = [];
   const called = G.called; G.called = false;
   const fin = own('checkout', {name:who, score:fs});
+  if ((r.winner != null || r.leg != null) && (r.winner ?? r.leg) !== G.bot && !(r.winner < 0)) confetti(140);
   if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(fin || SAY.win(who)); }
   else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(fin || SAY.leg(who)); }
   else {
@@ -439,6 +440,8 @@ const D = makeDetector({
     if (!G || away() || !G.turn.length || G.turn[G.turn.length - 1].ix == null || G.over != null || G.leg != null) return;
     undo(); status('No dart there: taken back', 'warn');
   },
+  // where a place in front of the board shows up in the picture (mm; z towards the camera)
+  space: () => { if (!calOk) return null; const q = cameraPose(Hb2i); return (x, y, z) => q.proj(x, y, q.front * z); },
   // picture direction in which a dart's flight appears from its point
   tail: () => {
     if (!calOk) return null;
@@ -448,18 +451,34 @@ const D = makeDetector({
       return n > 1e-4 ? [d[0] / n, d[1] / n, n / 110] : null;   // direction, and picture length of 1 mm of dart
     };
   },
-  onDart(x, y) {
+  // the darts in front are out, and a hidden one can be seen now
+  onFix(was, now) {
+    if (!G || away() || G.over != null || G.leg != null) return;
+    let i = -1, bd = 0.02;
+    G.turn.forEach((d, k) => { if (d.ix == null || !d.hid) return; const q = Math.hypot(d.ix - was[0], d.iy - was[1]); if (q < bd) { bd = q; i = k; } });
+    if (i < 0) return;
+    const d = G.turn[i], old = d.l, b0 = pv(), [bx, by] = ap(Hi2b, now[0], now[1]), [n, m] = scoreAt(bx, by), l = lab(n, m);
+    if (l !== old) push();
+    Object.assign(d, {n, m, v:n * m, l, ix:now[0], iy:now[1], x:Math.round(bx), y:Math.round(by), hid:false, chk:true});
+    if (l === old) { status(`Dart ${i + 1} checked: ${l}`, 'ok'); saveG(); render(); return; }
+    const e = pv(); G.msg = e.bust ? 'Bust!' : '';
+    status(`Dart ${i + 1} corrected: ${l}`, 'ok'); toast(`${old} → ${l}`, 'fix');
+    if (e.win) { G.turn = G.turn.slice(0, e.at + 1); endTurn(); return; }
+    if (e.bust && !b0.bust) speak(SAY.bust()); else if (e.done && G.mode === 'x01' && !e.bust) speak(SAY.total(sumV(G.turn)));
+    saveG(); render();
+  },
+  onDart(x, y, hid) {
     if (away()) return;
     const [bx, by] = ap(Hi2b, x, y), [n, m] = scoreAt(bx, by);
     status('Dart: ' + lab(n, m), 'ok');
-    addDart(n, m, {ix:x, iy:y, x:Math.round(bx), y:Math.round(by)});
+    addDart(n, m, {ix:x, iy:y, x:Math.round(bx), y:Math.round(by), hid:!!hid});
   },
   onTakeout() { if (G && !away() && G.turn.length && G.over == null && G.leg == null) endTurn(); },
   boardEmpty: () => !G || !G.turn.length || away(),
   status,
 });
 const detecting = () => Cam.src && screen === 'game' && G && G.cam && calOk && $('pick').hidden;
-function loop() { if (detecting()) D.step(Cam.src, Cam.crop()); setTimeout(loop, 90); }
+function loop() { if (detecting()) D.step(Cam.src, Cam.crop()); setTimeout(loop, D.waiting() ? 30 : 90); }
 
 /* ---------- automatic board finder ----------
    Runs all the time on the calibration screen, and every few seconds during a game
@@ -862,15 +881,18 @@ function render() {
       return `<button type="button" class="chip empty" data-i="${i}" disabled aria-label="Dart ${i + 1}: not thrown">·</button>`;
     }
     const bust = e.bust && i >= e.at;
-    return `<button type="button" class="chip${bust ? ' bust' : ''}" data-i="${i}" aria-label="Dart ${i + 1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${isBot() ? 'computer' : remote() ? 'online' : d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
+    return `<button type="button" class="chip${bust ? ' bust' : d.hid ? ' hid' : ' v' + (d.n === 25 ? 'b' : d.m === 1 ? 1 : d.m || 0)}" data-i="${i}" aria-label="Dart ${i + 1}: ${esc(d.l)}. Tap to change">${esc(d.l)}<small>${isBot() ? 'computer' : remote() ? 'online' : d.hid ? 'hidden' : d.chk ? 'checked' : d.ix == null ? 'entered' : 'tap to fix'}</small></button>`;
   }).join('');
   $('tt').textContent = sumV(G.turn);
-  const live = G.over == null && G.leg == null, bot = away();
-  const hint = remote() ? `Waiting for ${G.names[G.cur]} to throw.` : bot ? `${botName()} is throwing. Leave the board empty.` : live ? (e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
+  const live = G.over == null && G.leg == null, bot = away(), hid = e.done && !e.win ? G.turn.findIndex(d => d.hid) : -1;
+  const hint = remote() ? `Waiting for ${G.names[G.cur]} to throw.` : bot ? `${botName()} is throwing. Leave the board empty.` : live ? (hid >= 0 ? `Dart ${hid + 1} is hidden behind another. Pull the one in front first and I’ll check it.` : e.done && !e.win ? (G.mode === 'x01' && !e.bust ? `Scored ${sumV(G.turn)}. Pull your darts, or tap Next.` : 'Turn over. Pull your darts, or tap Next.') : md.hint(G, e)) : '';
   const co = hint && hint.startsWith('Checkout: ') ? hint.slice(10).split(' · ') : null;
   $('hint').innerHTML = co ? '<span class="lb">Checkout</span>' + co.map(c => `<span class="co">${esc(c)}</span>`).join('') : esc(hint);
-  $('hint').hidden = !hint;
-  $('msg').textContent = G.msg || '';
+  const say = hootSays(e, hid, live);
+  if (say.q) $('hint').innerHTML = `<q>${esc(say.q)}</q>` + (co || hint ? '<span>' + $('hint').innerHTML + '</span>' : '');
+  $('hoot').hidden = !hint && !say.q;
+  if (!$('hootface').src.endsWith(`/${say.face}.webp`)) $('hootface').src = `art/${say.face}.webp`;
+  $('msg').textContent = e.bust ? '' : G.msg || '';
   $('undo').disabled = !U.length; $('wu').disabled = !U.length;
   $('add').disabled = e.done || !live || bot;
   $('next').disabled = !live || bot;
@@ -891,6 +913,42 @@ function render() {
     $('osum').innerHTML = G.mode === 'x01' ? gameSummary(slim(G)) : '';
   }
   botTick();
+}
+/* Hoot's face and one-liner for what just happened */
+function hootSays(e, hid, live) {
+  if (hid >= 0) return {face:'ref', q:'Hang on, I can’t see one!'};
+  const tt = sumV(G.turn), n = G.turn.length, d = G.turn[n - 1];
+  if (!live) return {face:'win'};
+  if (e.bust) return {face:'sad', q:'Oof. Too many!'};
+  if (e.done && !away()) {
+    if (G.mode !== 'x01') return {face:'hero'};
+    if (tt === 180) return {face:'win', q:'ONE HUNDRED AND EIGHTY!'};
+    if (tt >= 100) return {face:'win', q:'A ton! Hoo-hoo!'};
+    if (tt === 0) return {face:'sad', q:'The wall says ouch.'};
+    if (tt === 26) return {face:'sad', q:'Bed and breakfast. Classic.'};
+    return {face:tt >= 60 ? 'win' : 'hero', q:tt >= 80 ? 'Now we’re cooking!' : tt >= 60 ? 'Nice darts!' : ''};
+  }
+  if (d && !away()) {
+    if (d.m === 0) return {face:'sad', q:'Mind the wall!'};
+    if (d.n === 25 && d.m === 2) return {face:'win', q:'Right in my eye!'};
+    if (d.n === 20 && d.m === 3) return {face:'win', q:'Treble 20! Again!'};
+  }
+  return {face:away() ? 'ref' : 'hero'};
+}
+/* confetti for the big moments */
+let cfT = 0;
+function confetti(n) {
+  const c = $('conf'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext('2d'), col = ['#dc2f40', '#0d8052', '#ffcb2e', '#4db1ff', '#fff3d6', '#c44fe0'];
+  const P = Array.from({length:n}, (_, i) => ({x:W * (i % 2 ? 1.02 : -.02), y:H * .55, vx:(i % 2 ? -1 : 1) * (.2 + Math.random()) * W * .9, vy:-(.5 + Math.random()) * H * .95, r:Math.random() * 6, w:(Math.random() - .5) * 14, s:7 + Math.random() * 8, c:col[i % 6]}));
+  const id = ++cfT, t0 = performance.now(); let last = t0; c.hidden = false;
+  const go = t => {
+    if (id !== cfT) return;
+    const dt = Math.min(.05, (t - last) / 1000); last = t; x.clearRect(0, 0, W, H);
+    for (const p of P) { p.vy += H * 1.5 * dt; p.vx *= 1 - 1.6 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.w * dt; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4 * Math.cos(p.r * 2), p.s, p.s / 2 * Math.cos(p.r * 2)); x.restore(); }
+    if (t - t0 < 2600) requestAnimationFrame(go); else c.hidden = true;
+  };
+  requestAnimationFrame(go);
 }
 // the computer throws by itself, one dart at a time
 let botT = 0;
@@ -932,7 +990,7 @@ $('pick').addEventListener('click', e => {
     push();
     const old = G.turn[pickIdx];
     if (old.n !== n || old.m !== m) old.x = old.y = null;    // the place was wrong too
-    Object.assign(old, {n, m, v:n * m, l:lab(n, m)});
+    Object.assign(old, {n, m, v:n * m, l:lab(n, m), hid:false, chk:false});
     const e2 = pv();
     G.msg = e2.bust ? 'Bust!' : '';
     if (e2.win) { G.turn = G.turn.slice(0, e2.at + 1); endTurn(); } else { saveG(); render(); }

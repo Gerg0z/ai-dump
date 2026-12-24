@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0c0f">
+<meta name="theme-color" content="#1a1742">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Darts cam</title>
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="art/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Hoot and the sketches */
 .hello{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
@@ -34,15 +34,14 @@
 .emptyart img{width:min(230px,62vw);height:auto}
 .guideart{display:block;width:min(300px,76vw);height:auto;margin:4px auto 10px}
 .brand img{width:42px;height:42px;border-radius:13px;background:var(--card3)}
-:root{color-scheme:dark;--bg:#0a0c0f;--bg2:#0e1115;--card:#14171c;--card2:#1b1f26;--card3:#232833;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
-  --ink:#f2f4f7;--mute:#8b93a1;--dim:#5d6470;--acc:#ff3b45;--acc2:#ff6a4d;--ok:#2fd47a;--warn:#ffc53d;--blue:#3d9bff;--vio:#a37bff;
+:root{color-scheme:dark;--bg:#1a1742;--bg2:#141135;--card:#26225a;--card2:#363078;--card3:#463f95;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
+  --ink:#fff;--mute:#bdb9e6;--dim:#9691cc;--acc:#ff4d5a;--acc2:#ff7a4d;--ok:#35e08b;--warn:#ffd23f;--blue:#4db1ff;--vio:#c59bff;--fun:Fredoka,Baloo,'Arial Rounded MT Bold',Inter,sans-serif;
   --r:20px;--r2:14px;--sh:0 10px 30px rgba(0,0,0,.35);--grad:linear-gradient(135deg,#ff3b45,#ff7a45)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;overflow-x:clip;-webkit-font-smoothing:antialiased;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  background-image:radial-gradient(1200px 500px at 85% -10%,rgba(255,59,69,.10),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(61,155,255,.07),transparent 60%);background-attachment:fixed}
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 h1,h2,h3{letter-spacing:-.02em;line-height:1.1}
 h2{margin:0;font-size:26px;font-weight:800}
 button{font:600 15px Inter,sans-serif;min-height:46px;padding:0 16px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--card2);color:var(--ink);cursor:pointer;transition:transform .12s,background .15s,border-color .15s,opacity .15s}
@@ -72,7 +71,7 @@ button.ghost{background:none;border-color:transparent;color:var(--mute)}
 #top .ib{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border-color:var(--line)}
 #top .ib svg{width:20px;height:20px}
 #tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-  background:rgba(20,23,28,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line2);border-radius:22px;padding:6px;z-index:3;box-shadow:var(--sh)}
+  background:rgba(38,34,90,.9);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line2);border-radius:22px;padding:6px;z-index:3;box-shadow:var(--sh)}
 #tabs button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--mute);min-height:52px;padding:4px;border-radius:16px}
 #tabs button svg{width:22px;height:22px}
 #tabs button.on{color:var(--ink);background:rgba(255,255,255,.08)}
@@ -109,7 +108,7 @@ button.ghost{background:none;border-color:transparent;color:var(--mute)}
 .li::after{content:"";width:8px;height:8px;border-right:2px solid var(--dim);border-top:2px solid var(--dim);transform:rotate(45deg);margin-right:4px}
 
 /* sub bars */
-.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;z-index:2;background:rgba(10,12,15,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;z-index:2;background:rgba(26,23,66,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .bar h2{font-size:18px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .icon{width:42px;min-height:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);border-radius:50%}
 .icon svg{width:20px;height:20px}
@@ -117,7 +116,7 @@ button.ghost{background:none;border-color:transparent;color:var(--mute)}
 /* camera */
 .camwrap{position:relative;background:#000;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line)}
 #view{display:block;width:100%;height:auto;touch-action:none}
-.camoff{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 35%,#1b2029,#0a0c0f)}
+.camoff{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:20px;background:#110e30}
 .camoff div{display:grid;gap:12px;justify-items:center;max-width:340px}
 .camoff p{margin:0;color:var(--mute);font-size:14px}
 .camoff svg{width:54px;height:54px;color:var(--dim)}
@@ -353,6 +352,112 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 #toast.acc{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 30px rgba(255,59,69,.5))}
 #toast.bad{color:var(--acc)}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+
+/* ---- the fairground look: flat bright fields, chunky buttons that press down, sticker darts ---- */
+h1,h2,h3,button,.brand,.mc b,.sc,.nm,.chip,#toast,.tot b,#who,.hint .co,.tile b,.pagehead,#botcard b,.oncodeb b,.pc .av{font-family:var(--fun);letter-spacing:0}
+h2,.hello h2,.brand,.pagehead,.win h2,.mc b,.sc,.chip,.tot b{font-weight:700}
+button{border:0;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s,background .15s,opacity .15s}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,.28)}
+button.pri{background:#ff4d5a;box-shadow:0 5px 0 #b3202f;font-size:17px}
+button.pri:active:not(:disabled){box-shadow:0 0 0 #b3202f}
+button.on{background:var(--warn);color:#2a1c00}
+button.ghost,.linkb,.li,.hrow,#tabs button,.seg button,#mult button,.icon,.flip,#top .ib{box-shadow:none}
+.icon,#top .ib{background:var(--card2);border:0}
+.eyebrow,.panel h3{letter-spacing:0;text-transform:none;font:600 17px var(--fun);color:var(--ink)}
+.live{letter-spacing:0;text-transform:none}
+
+.hello{position:relative;margin:0 -18px 20px;padding:26px 18px 14px;overflow:hidden;isolation:isolate;min-height:226px}
+.hello h2{font-size:42px;line-height:1}
+.hello p{font-size:16px;color:#dedbff;margin-top:10px;max-width:11em}
+.hello .spin{position:absolute;z-index:-1;width:320px;height:320px;right:-98px;top:-46px;animation:spin 160s linear infinite}
+.hello .spin svg{width:100%;height:100%;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hello img{width:clamp(150px,45vw,210px);margin:0 -4px 0 0}
+
+.mc{border:0;background:var(--c);color:#fff;box-shadow:0 6px 0 var(--d);transition:transform .08s,box-shadow .08s;padding:14px 16px 16px}
+.mc:active:not(:disabled){transform:translateY(6px);box-shadow:0 0 0 var(--d)}
+.mc::before{inset:auto -30px -70px auto;width:210px;height:210px;border-radius:50%;background:none;border:26px solid rgba(255,255,255,.1);opacity:1}
+.mc b{font-size:29px;line-height:1.05}
+.mc span{color:inherit;font-size:14px;font-weight:500;opacity:.95}
+.mc img{filter:brightness(0) invert(1);opacity:.96}
+.mc.x01{--c:#dc2f40;--d:#8f1526;background:var(--c)}.mc.cri{--c:#0d8052;--d:#075033}.mc.trn{--c:#1f6fd6;--d:#114389}
+.mc.par{--c:#ffcb2e;--d:#b98600;color:#2a1c00}.mc.par img{filter:brightness(0);opacity:.85}.mc.par::before{border-color:rgba(255,255,255,.3)}
+.mc.onl{--c:#a83fc4;--d:#6b2180}
+.modes{gap:14px 12px;padding-bottom:6px}
+.resume{background:var(--card2);border:0;box-shadow:none}
+.list,.panel,.tile,.turn,.banner,.zoom,.setup-tip,.ctab{border:0}
+
+#tabs{border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#tabs button{font-family:var(--fun);font-size:12px;color:var(--mute)}
+#tabs button.on{background:var(--warn);color:#2a1c00}
+#tabs button.on svg{color:inherit}
+
+.seg{border:0;border-radius:16px}
+.seg button{border-radius:12px;font-size:16px;min-height:42px}
+.seg button.on{background:var(--warn);color:#2a1c00;box-shadow:none}
+#mult{border:0}#mult button.on{background:var(--warn);color:#2a1c00}
+input[type=range]::-webkit-slider-thumb{background:var(--warn)}
+.card{border:0;border-radius:30px 30px 0 0}
+.card h2{font-size:30px}
+@media(min-width:700px){.card{border-radius:30px}}
+#botcard{background:var(--card2);border:0;border-radius:24px}
+#botcard b{font-size:24px}#botcard span{color:#dedbff}
+.lvbar{height:12px;background:var(--bg2)}
+.k3 button{font-size:21px}
+
+/* game: whoever throws owns the colour */
+.pc{border:0;border-radius:24px}
+.pc .av{border-radius:50%;font-size:21px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
+.pc .av.bot{background:#ffe9b8;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
+.pc.on{background:var(--pc);box-shadow:0 5px 0 color-mix(in srgb,var(--pc) 60%,#000)}
+.pc.on::before{display:none}
+.pc.on .st,.pc.on .nm span{color:#fff}.pc.on .nm span{background:rgba(0,0,0,.22)}
+.pc.on .av:not(.bot){background:rgba(0,0,0,.22)}
+.pc:not(.on){opacity:1;background:var(--card)}
+.pc:not(.on) .sc{color:#d6d3f5}
+.nm{font-size:18px;font-weight:600}
+.route i,.pc.on .route i{background:#fff;color:#1a1742;border:0;font-family:var(--fun);font-weight:700}
+.chip{border:0;border-radius:18px;font-size:32px;min-height:82px;background:#fff3d6;color:#241d4f;box-shadow:0 4px 0 #cdb98a;transform:rotate(var(--t,0deg));animation:stick .34s cubic-bezier(.3,1.7,.5,1) both}
+.chip:nth-child(1){--t:-2deg}.chip:nth-child(3){--t:2deg}
+@keyframes stick{from{transform:rotate(var(--t,0deg)) scale(1.5);opacity:0}to{transform:rotate(var(--t,0deg))}}
+.chip small{color:inherit;opacity:.8;font-size:12px}
+.chip.v2{background:#0d8052;color:#fff;box-shadow:0 4px 0 #075033}
+.chip.v3{background:#dc2f40;color:#fff;box-shadow:0 4px 0 #8f1526}
+.chip.vb{background:#ffcb2e;color:#2a1c00;box-shadow:0 4px 0 #b98600}
+.chip.v0{background:var(--card3);color:#fff;box-shadow:0 4px 0 var(--bg2)}
+.chip.bust{background:var(--bg2);color:#ff8d96;box-shadow:inset 0 0 0 2px #ff4d5a;text-decoration:line-through}.chip.bust small{text-decoration:none}
+.chip.empty{background:var(--bg2);color:var(--dim);box-shadow:inset 0 0 0 2px rgba(255,255,255,.09);animation:none;transform:none;opacity:1}
+.chip.aim{color:var(--mute);opacity:1}.chip.aim small{color:var(--dim)}
+.chip.hid{background:#4db1ff;color:#0b2036;box-shadow:0 4px 0 #1f6fd6}.chip.hid::first-line{letter-spacing:0}
+.tot{font-size:15px}.tot b{font-size:32px}
+
+/* Hoot talks */
+.hoot{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px;align-items:end;margin:10px 0 12px}
+.hoot img{width:86px;height:auto;margin:0 -8px -4px -8px}
+.hoot .hint{margin:0;position:relative;background:#fff;border:0;color:#241d4f;border-radius:18px;padding:12px 14px;font:500 15px/1.35 Inter,sans-serif;min-height:52px;align-self:center}
+.hoot .hint::before{content:"";position:absolute;left:-9px;bottom:14px;border:7px solid transparent;border-right:10px solid #fff;border-left:0}
+.hoot .hint .lb{letter-spacing:0;text-transform:none;font-size:14px;color:#241d4f}
+.hoot .hint .co{background:#0d8052;color:#fff}
+.hoot .hint q{quotes:none;font:600 19px/1.2 var(--fun);flex:1 0 100%}
+.msg{color:var(--warn);min-height:0}.msg:empty{display:none}
+.acts button{min-height:54px;font-size:16px}
+#toast.acc{background:none;color:var(--warn);filter:none;text-shadow:0 5px 0 #b3202f}
+#toast{text-shadow:0 5px 0 rgba(0,0,0,.45)}
+#toast.fix{color:#fff;font-size:clamp(34px,10vw,72px);text-shadow:0 5px 0 #1f6fd6}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+.pill{font-family:var(--fun)}
+.li i{border-radius:50%}
+.win h2{font-size:38px}
+.win .face{filter:none;width:210px}
+@media (orientation:landscape) and (max-height:640px){
+  .hello{min-height:0;padding-top:12px}.hello .spin{right:-20px;top:-60px}
+  .warnline{width:0;min-width:100%}
+  .chip{min-height:50px;font-size:23px}
+  .hoot{margin:6px 0 8px;grid-template-columns:52px minmax(0,1fr)}.hoot img{width:62px}
+  .hoot .hint{padding:8px 12px;min-height:40px;font-size:14px}.hoot .hint q{font-size:16px}
+  .hoot .hint .co{height:30px;font-size:16px}
+  .tot b{font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -365,7 +470,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 
 <!-- HOME -->
 <section id="s-home" class="screen wrap">
-  <div class="hello"><div><h2>Ready to throw?</h2><p>Hoot is watching the board. Pick a game.</p></div><img src="art/hero.webp" alt="Hoot, an owl with bullseye eyes, about to throw a dart" width="480" height="415"></div>
+  <div class="hello"><div class="spin" aria-hidden="true"><svg viewBox="-190 -190 380 380"><circle r="188" fill="#110e30"/><g fill="none" transform="rotate(-9)"><circle r="57" stroke="#3a347f" stroke-width="82"/><circle r="57" stroke="#28235f" stroke-width="82" stroke-dasharray="17.907 17.907"/><circle r="134" stroke="#3a347f" stroke-width="56"/><circle r="134" stroke="#28235f" stroke-width="56" stroke-dasharray="42.097 42.097"/><circle r="102" stroke="#0d8052" stroke-width="10"/><circle r="102" stroke="#dc2f40" stroke-width="10" stroke-dasharray="32.044 32.044"/><circle r="166" stroke="#0d8052" stroke-width="11"/><circle r="166" stroke="#dc2f40" stroke-width="11" stroke-dasharray="52.150 52.150"/></g><circle r="16" fill="#0d8052"/><circle r="7" fill="#dc2f40"/></svg></div><div><h2>Ready to throw?</h2><p>Hoot is watching the board. Pick a game.</p></div><img src="art/hero.webp" alt="Hoot, an owl with bullseye eyes, about to throw a dart" width="480" height="415"></div>
   <div class="resume" id="resume" hidden>
     <div class="row"><span class="live">In progress</span><span id="rwhen"></span></div>
     <h3 id="rtitle"></h3>
@@ -441,7 +546,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
         <div class="row"><b id="who"></b><span id="round" style="color:var(--mute)"></span></div>
         <div class="chips" id="chips"></div>
         <div class="tot"><span>This turn</span><b id="tt">0</b></div>
-        <div class="hint" id="hint" hidden></div>
+        <div class="hoot" id="hoot"><img id="hootface" src="art/hero.webp" alt="" width="480" height="415"><div class="hint" id="hint" aria-live="polite"></div></div>
         <div class="msg" id="msg" aria-live="polite"></div>
         <div class="acts">
           <button id="add" type="button">+ Dart</button>
@@ -632,6 +737,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
   </div>
 </div>
 
+<canvas id="conf" hidden aria-hidden="true"></canvas>
 <div id="toast" aria-hidden="true"></div>
 <video id="vid" playsinline muted autoplay style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1"></video>
 <script src="js/vision.js"></script>
