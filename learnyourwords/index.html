@@ -1092,16 +1092,19 @@ function freshWords(lang, lvl, top){
   const rank = p => (ok.has(pre+p[0]) ? 2 : 0) + (recent.has(pre+p[0]) ? 1 : 0);
   return shuffle(pool).sort((a, b) => rank(a) - rank(b)).slice(0,10);
 }
-function startWords(list, review=false){
-  list = list || freshWords(wSel.lang, wSel.lvl, wSel.top).map(p=>({lang:wSel.lang, lvl:wSel.lvl, p}));
-  S.wseen = [...S.wseen, ...list.map(({lang,lvl,p}) => `${lang}|${lvl}|${p[0]}`)].slice(-4000); save();
-  const items = list.map(({lang,lvl,p})=>{ const w0 = normW(p[0]), w1 = normW(p[1]), pool = B.vocab[lang][lvl].filter(x => x===p || (normW(x[0])!==w0 && normW(x[1])!==w1)), dir = Math.random()<.5 ? 0 : 1;   // 0: foreign → Hungarian, 1: Hungarian → foreign; words that sound the same ("naranja" / "naranja (color)") are never options for each other
+function wordItem({lang,lvl,p}, dir){   // one question about a word
+  const w0 = normW(p[0]), w1 = normW(p[1]), pool = B.vocab[lang][lvl].filter(x => x===p || (normW(x[0])!==w0 && normW(x[1])!==w1));   // dir 0: foreign → Hungarian, 1: Hungarian → foreign; words that sound the same ("naranja" / "naranja (color)") are never options for each other
     const same = pool.filter(x => x!==p && x[2]===p[2]), sameT = same.filter(x => x[3]===p[3]);   // same topic and word class makes it harder
     const others = sameT.length >= 3 ? sameT : same.length >= 3 ? same : pool.filter(x=>x!==p);
     const opts = shuffle([p,...shuffle(others).slice(0,3)]);
     const key = `${lang}|${lvl}|${p[0]}`, type = dir===1 && LATIN.has(lang) && S.wok.includes(key) && Math.random() < .5;   // produce known words, don't just recognise them
     const hear = dir===0 && S.snd && !!voiceFor(lang) && Math.random() < .4;   // listening question: the word is only spoken until it's answered
-    return {lang, lvl, key, ask:p[dir], opts:opts.map(o=>o[1-dir]), a:opts.indexOf(p), dir, type, hear}; });
+    return {lang, lvl, p, key, ask:p[dir], opts:opts.map(o=>o[1-dir]), a:opts.indexOf(p), dir, type, hear};
+}
+function startWords(list, review=false){
+  list = list || freshWords(wSel.lang, wSel.lvl, wSel.top).map(p=>({lang:wSel.lang, lvl:wSel.lvl, p}));
+  S.wseen = [...S.wseen, ...list.map(({lang,lvl,p}) => `${lang}|${lvl}|${p[0]}`)].slice(-4000); save();
+  const items = list.map(z => wordItem(z, micOn ? 1 : Math.random()<.5 ? 0 : 1));
   const u = !review && wSel.top ? {lvl:wSel.lvl, top:wSel.top} : null, wasDone = u && (([a,n]) => a===n)(unitProg(wSel.lang, u, new Set(S.wok)));
   wr = {items, review, ans:[], gain:[], pts:0, shown:false, t0:performance.now(), u, wasDone}; renderWords();
 }
@@ -1115,8 +1118,8 @@ const nearW = (a, b) => { if (a === b || b.length < 5 || a.at(-1) !== b.at(-1)) 
 const isTypo = (v, w, lang) => nearW(v, w) && !Object.values(B.vocab[lang]).flat().some(p => normW(p[0]) === v);   // another real word is a wrong answer, not a typo
 // answering out loud: the browser's own speech recognition; the button only shows where it exists
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, micOn = false;   // micOn: once tapped, the microphone comes back on in every question until it's tapped off or the round is left
-function micOff(){ micOn = false; if (rec) return rec.stop(); const b = $("wsay"); if (b) { b.textContent = tx().sayIt; b.setAttribute("aria-pressed", "false"); } }
+let rec = null, micOn = false;   // micOn: once tapped, the microphone stays on in every question until it's tapped off or the round is left
+function micOff(){ micOn = false; if (rec) { const r = rec; r.stop(); return setTimeout(() => { if (rec === r) r.onend(); }, 1500); } const b = $("wsay"); if (b) { b.textContent = tx().sayIt; b.setAttribute("aria-pressed", "false"); } }
 document.addEventListener("visibilitychange", () => { if (document.hidden && micOn) micOff(); });
 function stopRec(){ if (rec) { const r = rec; rec = null; try { r.abort(); } catch(_) {} } }
 const NUMS = {1:"one", 2:"two", 3:"three", 4:"four", 5:"five", 6:"six", 7:"seven", 8:"eight", 9:"nine", 10:"ten", 20:"twenty", 100:"hundred", 1000:"thousand"};
@@ -1127,28 +1130,45 @@ function spokenOpt(heard, it){   // index of the option that was said, or -1; th
   it.opts.forEach((o, k) => { const w = normW(o); if (w && (flat === w.replace(/ /g, "") || (spaced ? ` ${h} `.includes(` ${w} `) : h.includes(w))) && (w.length > len || (w.length === len && k === it.a))) { best = k; len = w.length; } });
   return best;
 }
-function listen(it, btn, answer, auto, quiet = 0){   // auto: started by the app, not by a tap; quiet: silent stretches so far in this question
-  const x = tx(), note = $("wheard"), lang = it.dir ? it.lang : course().from, say1 = m => { note.textContent = m; note.hidden = !m; if (m) note.scrollIntoView({block:"nearest"}); };   // scrolls only if the message does not fit on the screen
-  micOn = true;
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  const r = rec = new SR(); let last = [], err = "", timer;
-  r.lang = lang === "hu" ? "hu-HU" : SPEECH[lang] || lang; r.interimResults = true; r.maxAlternatives = 5;
-  const end = pick => { clearTimeout(timer); if (rec !== r) return; stopRec(); if (!btn.isConnected) return;
-    const denied = /not-allowed|service|audio-capture/.test(err), net = /network|language/.test(err); if (denied || net || $("v-words").hidden) micOn = false;
-    if (pick < 0 && micOn && (last[0] || quiet < 2)) {   // not understood or still thinking: keep listening
-      if (last[0]) say1(x.sayHeard(last[0]));
-      return setTimeout(() => { if (btn.isConnected && micOn && !rec) listen(it, btn, answer, true, last[0] ? 0 : quiet + 1); }, 250); }
-    btn.textContent = x.sayIt; btn.setAttribute("aria-pressed", "false"); if ($("v-words").hidden) return;
-    if (pick >= 0) { if (it.type) it.typed = last[0]; return answer(pick, btn); }
-    say1(denied ? (auto ? "" : x.sayNo) : net ? x.sayNet : last[0] ? x.sayHeard(last[0]) : x.sayNone); };
-  r.onresult = e => { last = [...e.results[e.results.length-1]].map(a => a.transcript.trim()).filter(Boolean); if (last.some(t => spokenOpt(t, it) === it.a)) end(it.a); };
+// One recogniser stays open for the whole round: phones play a chime whenever the microphone goes on or off, and a page can't mute that.
+const toks = s => /[\u3040-\u30ff\u4e00-\u9fff]/.test(s) ? [...s.replace(/\s/g, "")] : s.trim().split(/\s+/).filter(Boolean);
+function markHeard(r){ const n = r.res ? r.res.length : 0; r.from = {n, k:n ? toks(r.res[n-1][0].transcript).length : 0}; }   // everything up to here is done with
+function heardNow(r){   // the guesses for what was said since the mark; some phones add new results, others keep extending one
+  const rs = r.res, i = rs.length - 1; if (i < r.from.n - 1) r.from = {n:0, k:0};
+  const {n, k} = r.from, alts = i < 0 ? [] : [...rs[i]].map(a => a.transcript.trim());
+  if (i < n) return alts.map(t => toks(t).slice(k).join(/[\u3040-\u30ff\u4e00-\u9fff]/.test(t) ? "" : " ")).filter(Boolean);
+  const pre = [...rs].slice(n, i).map(z => z[0].transcript.trim()).join(" "); return alts.map(t => `${pre} ${t}`.trim()).filter(Boolean);
+}
+function judge(r, q){   // the speaker paused: a wrong option counts, anything else only means "try again"
+  clearTimeout(q.t); if (r.q !== q || !q.last[0]) return;
+  if (q.echo && performance.now() - q.t0 < 2500 && normW(q.last[0]) === q.echo) { q.last = []; return markHeard(r); }   // the app's own voice, still reading the previous word
+  const pick = q.it.type ? -1 : spokenOpt(q.last[0], q.it);   // only the best guess can count as a mistake; a typed question hides its options
+  if (pick >= 0) return picked(r, q, pick);
+  q.say(tx().sayHeard(q.last[0])); q.last = []; q.quiet = 0; markHeard(r);
+}
+function picked(r, q, k){ clearTimeout(q.t); r.q = null; if (q.it.type) q.it.typed = q.last[0]; q.answer(k, q.btn); }
+function listen(it, btn, answer, auto, quiet = 0, echo = ""){   // auto: started by the app, not by a tap; quiet: silent stretches so far in this question
+  const x = tx(), note = $("wheard"), l = it.dir ? it.lang : course().from, lang = l === "hu" ? "hu-HU" : SPEECH[l] || l;
+  const say = m => { note.textContent = m; note.hidden = !m; if (m) note.scrollIntoView({block:"nearest"}); };   // scrolls only if the message does not fit on the screen
+  const q = {it, btn, answer, say, auto, quiet, echo, last:[], t0:performance.now()};
+  micOn = true; if (window.speechSynthesis) speechSynthesis.cancel();
+  if (!auto) say(""); btn.textContent = x.sayOn; btn.setAttribute("aria-pressed", "true");
+  if (rec && rec.lang === lang) { markHeard(rec); rec.q = q; return; }
+  stopRec(); const r = rec = new SR(); let err = "";
+  Object.assign(r, {lang, continuous:true, interimResults:true, maxAlternatives:5, q, from:{n:0, k:0}});
+  r.onresult = e => { r.res = e.results; const q = r.q; if (rec !== r || !q) return; const last = heardNow(r); if (!last.length) return;
+    q.last = last; clearTimeout(q.t); if (last.some(t => spokenOpt(t, q.it) === q.it.a)) return picked(r, q, q.it.a);
+    if (e.results[e.results.length-1].isFinal) judge(r, q); else q.t = setTimeout(() => judge(r, q), 1200); };
   r.onerror = e => { err = e.error || ""; };
-  r.onend = () => end(it.type || !last[0] ? -1 : spokenOpt(last[0], it));   // only the best guess can count as a mistake; a typed question hides its options, so there another word only means "try again"
-  if (!auto) say1(""); btn.textContent = x.sayOn; btn.setAttribute("aria-pressed", "true");
-  try { r.start(); timer = setTimeout(() => { try { r.stop(); } catch(_) {} setTimeout(() => r.onend(), 1500); }, 8000); } catch(_) { err = "service"; end(-1); }   // some phones never end on their own
+  r.onend = () => { if (rec !== r) return; let q = r.q; if (q) judge(r, q); rec = null; q = r.q; if (!q || !q.btn.isConnected) return;
+    const denied = /not-allowed|service|audio-capture/.test(err), net = /network|language/.test(err), off = !micOn; if (denied || net || $("v-words").hidden) micOn = false;
+    if (micOn && q.quiet < 2) return setTimeout(() => { if (q.btn.isConnected && micOn && !rec) listen(q.it, q.btn, q.answer, true, q.quiet + 1); }, 250);   // some browsers stop after a short silence
+    q.btn.textContent = tx().sayIt; q.btn.setAttribute("aria-pressed", "false"); if ($("v-words").hidden) return;
+    if (denied) q.say(q.auto ? "" : tx().sayNo); else if (net) q.say(tx().sayNet); else if (!off) q.say(tx().sayNone); };
+  try { r.start(); } catch(_) { err = "service"; r.onend(); }
 }
 function renderWords(){
-  stopRec();
+  if (!micOn) stopRec(); else if (rec) rec.q = null;   // open, but ignored until the next question
   const x = tx(), n = wr.ans.length;
   if (n>=wr.items.length && !wr.shown) return renderWordsDone();
   const i = wr.shown ? n-1 : n, it = wr.items[i], picked = wr.shown ? wr.ans[i] : null;
@@ -1172,7 +1192,8 @@ function renderWords(){
     save(); badge(); renderWords(); if (ok) $("wscore").classList.add("bump"); speechOk = true; say(it.dir ? it.opts[it.a] : it.ask, it.lang); };
   if (hear) { say(it.ask, it.lang); $("wnohear").onclick = () => { wr.items.forEach(z => z.hear = false); renderWords(); }; }
   $("v-words").querySelectorAll(".opt:not(:disabled)").forEach(b => b.onclick = () => answer(+b.dataset.k, b));
-  if ($("wsay")) { const b = $("wsay"); b.onclick = () => b.getAttribute("aria-pressed") === "true" ? micOff() : listen(it, b, answer); if (micOn) listen(it, b, answer, true); }
+  const speak = () => { if (!micOn) wr.items = wr.items.map((z, k) => k > i ? wordItem(z, 1) : z); listen(it, $("wsay"), answer); };   // while talking, the rest of the round is "say it in the language you learn": more practice, and no language switch that would restart the microphone
+  if ($("wsay")) { const b = $("wsay"); b.onclick = () => b.getAttribute("aria-pressed") === "true" ? micOff() : speak(); if (micOn) listen(it, b, answer, true, 0, i ? normW(wr.items[i-1].p[0]) : ""); }
   if ($("tform")) {
     const inp = $("tin"); if (!micOn) inp.focus({preventScroll:true});   // no keyboard popping up while talking
     $("tform").onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return inp.focus();
@@ -1194,6 +1215,7 @@ function finishWords(){
   save(true); hud(); const w = wr; setTimeout(() => sfx(w.newLv > w.oldLv || w.unitDone ? "level" : "done"), 350);
 }
 function renderWordsDone(){
+  stopRec();
   const x = tx(), score = wr.gain.filter(g=>g>0).length;
   const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.dir?it.ask:it.opts[it.a])} = <button class="rsay" data-say="${esc(it.dir?it.opts[it.a]:it.ask)}" data-l="${it.lang}" dir="auto">${esc(it.dir?it.opts[it.a]:it.ask)}</button></span><em></em></div>`).join("");
   $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
