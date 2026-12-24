@@ -30,5 +30,15 @@ async function setCourse(p, from, to){
   await setCourse(p, 'hu', 'es'); await p.waitForTimeout(800);
   console.log('es reels:', await p.$$eval('.reel .rtag', t=>t.slice(0,6).map(x=>x.textContent)));
   console.log('said', await p.evaluate(()=>window.__said));
+  // courses based on English or German get picture cards too, with the meaning in the course's base language
+  for (const [from, to, ui, cs] of [['en','es','en','light'],['de','it','de','dark']]) { const V = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab[to];
+    const q = await (await b.newContext({viewport:{width:375,height:740}, colorScheme:cs})).newPage(); q.on('pageerror', e => errs.push(e.message));
+    await q.addInitScript(({from, to, ui}) => { localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from,to}], course:0}); }, {from, to, ui});
+    await q.goto('http://localhost:8765/index.html'); await q.waitForTimeout(1000); await q.click('nav button[data-t="feed"]'); await q.waitForTimeout(500);
+    const w = await q.$$eval('.reel', a => a.filter(e => e.querySelector('.rword')).map(e => [e.querySelector('.rword').firstChild.textContent, e.querySelector('.rmean').textContent])), all = Object.values(V).flat();
+    if (!w.length) errs.push(`${from}->${to}: no picture cards`); console.log(from, to, JSON.stringify(w.slice(0,4)));
+    for (const [a, m] of w) if (!all.some(z => z[0] === a && z[from === 'en' ? 4 : 5] === m)) errs.push(`${from}->${to}: ${a} = ${m}`);
+    await q.locator('.reel:has(.rword)').first().scrollIntoViewIfNeeded(); await q.waitForTimeout(1500); await q.screenshot({path:`r_${from}.png`});
+    await q.locator('.reel:has([data-g])').first().scrollIntoViewIfNeeded(); await q.waitForTimeout(1500); await q.locator('.reel.play [data-g]').first().click().catch(() => {}); await q.waitForTimeout(500); await q.screenshot({path:`r_${from}_g.png`}); await q.context().close(); }
   console.log('errors', errs); await b.close();
 })();

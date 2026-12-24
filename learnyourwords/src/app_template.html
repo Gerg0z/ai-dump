@@ -1222,7 +1222,8 @@ let CONCEPTS = null;
 function concepts(){   // pictured words with their form in every language
   if (CONCEPTS) return CONCEPTS;
   const by = {};
-  for (const l of BIG) for (const lvl of "ABCD") for (const [w, hu, pos] of B.vocab[l][lvl]) if (B.pics[hu]) (by[hu] = by[hu] || {hu, pic:B.pics[hu], pos, w:{}}).w[l] = w;
+  for (const l of BIG) for (const lvl of "ABCD") for (const p of B.vocab[l][lvl]) { const [w, m, pos] = p, hu = p[6] || m;   // p[6]: the Hungarian meaning, also in courses based on English or German
+    if (B.pics[hu]) (by[hu] = by[hu] || {hu, pic:B.pics[hu], pos, w:{}}).w[l] = w; }
   return CONCEPTS = Object.values(by).filter(c => c.w.en && c.w.de);
 }
 const meanOf = (c, l) => S.lang==="hu" || S.lang===l ? c.hu : c.w[S.lang];   // English UI + English word: show Hungarian
