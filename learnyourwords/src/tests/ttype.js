@@ -28,6 +28,7 @@ for (const [w,hu] of B.vocab.es.A) m[hu] = w;
   { const fs = require('fs'), V = JSON.parse(fs.readFileSync('/home/user/tudtad2/bank.json')).vocab, src = fs.readFileSync('/home/user/tudtad2/index.html', 'utf8'), i = src.indexOf('const normW');   // iPhones type l’eau, not l'eau
     const normW = new Function(src.slice(i, src.indexOf('\n// one slip', i)) + '\nreturn normW;')(); let n = 0;
     for (const l in V) for (const w of Object.values(V[l]).flat()) if (/'/.test(w[0])) { n++; for (const c of '’‘') if (normW(w[0].replace(/'/g, c)) !== normW(w[0])) errs.push(`curly apostrophe: ${l} ${w[0]}`); }
+    const oe = Object.values(V.fr).flat().filter(w => /œ/.test(w[0])); if (!oe.length) errs.push('no word with œ'); oe.forEach(w => { if (normW(w[0].replace(/œ/g, 'oe')) !== normW(w[0])) errs.push('oe for œ: ' + w[0]); });   // sœur typed as soeur
     if (n < 300) errs.push('too few words with an apostrophe: ' + n); }
   if (!seen.typo || !seen.end) errs.push('typo cases not reached'); console.log(res.join('\n')); console.log('errors', errs); await b.close();
 })();
