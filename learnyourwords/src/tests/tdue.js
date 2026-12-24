@@ -34,5 +34,17 @@ const { chromium } = require('playwright');
       while (!(await p.$('.done'))) { if (await p.$('#tform')) await p.click('#tno'); else await p.click('#v-words .opt >> nth=0'); seen.push(await p.textContent('.qcard .word'), await p.textContent('.opt.ok span')); await p.click('#wnext'); }
       if (seen.length !== 20) errs.push('review round length ' + seen.length/2);
       for (const w of miss) if (!seen.includes(w[0])) errs.push('missed word not in the next review: ' + w[0]); await p.context().close(); })); }
+  // words that sound the same are never options for each other
+  { const V = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab, bare = z => z.replace(/\(.*?\)/g, '').trim().toLowerCase(); let twins = 0, shown = 0;
+    await Promise.all(['es','en','zh'].map(async to => { const keys = [];
+      for (const l of 'ABCD') for (const w of V[to][l]) if (V[to][l].some(z => z !== w && z[2] === w[2] && (bare(z[0]) === bare(w[0]) || bare(z[1]) === bare(w[1])))) keys.push(`${to}|${l}|${w[0]}`);
+      twins += keys.length; if (!keys.length) return;
+      const p = await (await b.newContext({viewport:{width:360,height:740}})).newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(e.message));
+      await p.addInitScript(({keys, to}) => { localStorage.tudtad2 = JSON.stringify({pcv:1, courses:[{from:'hu',to}], course:0, wmiss:keys}); }, {keys, to});
+      await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200); await p.click('#wdue'); await p.click('[data-due="ABCD"]');
+      for (let r = 0; r < 6; r++) { while (!(await p.$('.done'))) { const o = (await p.$$eval('.opt span:first-child', a => a.map(e => e.textContent))).map(bare); await p.click('#v-words .opt >> nth=0');
+          const right = bare(await p.textContent('.opt.ok span')); shown++; if (o.filter(z => z === right).length > 1) errs.push(`${to}: two right options for ${right}`); await p.click('#wnext'); }
+        if (!(await p.$('#wagain'))) break; await p.click('#wagain'); }
+      await p.context().close(); })); console.log('words with a twin', twins, 'questions', shown); if (!twins || !shown) errs.push('twin check did not run'); }
   console.log('errors', errs); await b.close();
 })();

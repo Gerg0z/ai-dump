@@ -1095,7 +1095,7 @@ function freshWords(lang, lvl, top){
 function startWords(list, review=false){
   list = list || freshWords(wSel.lang, wSel.lvl, wSel.top).map(p=>({lang:wSel.lang, lvl:wSel.lvl, p}));
   S.wseen = [...S.wseen, ...list.map(({lang,lvl,p}) => `${lang}|${lvl}|${p[0]}`)].slice(-4000); save();
-  const items = list.map(({lang,lvl,p})=>{ const pool = B.vocab[lang][lvl], dir = Math.random()<.5 ? 0 : 1;   // 0: foreign → Hungarian, 1: Hungarian → foreign
+  const items = list.map(({lang,lvl,p})=>{ const w0 = normW(p[0]), w1 = normW(p[1]), pool = B.vocab[lang][lvl].filter(x => x===p || (normW(x[0])!==w0 && normW(x[1])!==w1)), dir = Math.random()<.5 ? 0 : 1;   // 0: foreign → Hungarian, 1: Hungarian → foreign; words that sound the same ("naranja" / "naranja (color)") are never options for each other
     const same = pool.filter(x => x!==p && x[2]===p[2]), sameT = same.filter(x => x[3]===p[3]);   // same topic and word class makes it harder
     const others = sameT.length >= 3 ? sameT : same.length >= 3 ? same : pool.filter(x=>x!==p);
     const opts = shuffle([p,...shuffle(others).slice(0,3)]);
