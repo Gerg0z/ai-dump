@@ -1234,7 +1234,7 @@ function buildSlides(){
   const facts = B.facts.map((f,k) => ({key:"f"+k, kind:"fact", cat:f.cat, f})).filter(f => f.cat===CL() || f.cat==="nyelv");
   cs.slice(0, 60).forEach((c,k) => { const l = reelLang(); if (c.w[l]) s.push({key:`w${l}|${c.hu}`, kind:k%3===2 ? "guess" : "word", cat:l, c}); });
   s.push(...facts);
-  const pool = shuffle(s); slides = [];   // no two reels of the same kind in a row when avoidable
+  const pool = shuffle(s); slides = []; slides.to = CL();   // no two reels of the same kind in a row when avoidable
   while (pool.length) { const last = slides.length && slides[slides.length-1].kind;
     const j = pool.findIndex(z => z.kind !== last); slides.push(pool.splice(j < 0 ? 0 : j, 1)[0]); }
 }
@@ -1271,6 +1271,7 @@ function playReel(el){   // replay the card's animation and say the word, like a
   if (speechOk && sl && sl.kind==="word") setTimeout(() => { if (el.classList.contains("play")) say(sl.c.w[sl.cat], sl.cat); }, 800);
 }
 function renderFeed(){
+  if (slides.to !== CL()) buildSlides();   // a sign-in can bring back another course after the feed was built
   const x = tx(), cats = ["all", ...BIG, "nyelv"];
   $("feedChips").hidden = true; $("feedChips").innerHTML = cats.map(c=>`<button class="chip" data-fc="${c}" aria-pressed="${feedCat===c}">${esc(c==="all"?x.feedAll:catName(c))}</button>`).join("");
   $("feedChips").querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{ feedCat=b.dataset.fc; $("feed").scrollTop=0; buildSlides(); renderFeed(); });

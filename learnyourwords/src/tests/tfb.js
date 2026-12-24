@@ -45,6 +45,8 @@ const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__wri
   await p.click('#gin0'); await p.waitForTimeout(1500);
   out.push('after sign-in welcome hidden: ' + await p.isHidden('#crs') + ' hud: ' + await p.$eval('#crsBtn', e => e.textContent));
   if (!(await p.isHidden('#crs'))) errs.push('welcome screen stayed open');
+  await p.click('nav button[data-t="feed"]'); await p.waitForTimeout(500); const tags = await p.$$eval('.reel [data-say]', a => [...new Set(a.map(e => e.dataset.l))]);   // the feed follows the restored course
+  if (tags.join() !== 'fr') errs.push('feed language after sign-in: ' + tags);
   await p.close();
   // 4) guest: welcome -> language picker
   p = await run(null, {courses:[], course:0}, false); await p.click('#guest0'); await p.waitForTimeout(200);
