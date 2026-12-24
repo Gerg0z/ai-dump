@@ -1115,7 +1115,7 @@ function spokenOpt(heard, it){   // index of the option that was said, or -1; th
   return best;
 }
 function listen(it, btn, answer, auto, quiet = 0){   // auto: started by the app, not by a tap; quiet: silent stretches so far in this question
-  const x = tx(), note = $("wheard"), lang = it.dir ? it.lang : course().from, say1 = m => { note.textContent = m; note.hidden = !m; };
+  const x = tx(), note = $("wheard"), lang = it.dir ? it.lang : course().from, say1 = m => { note.textContent = m; note.hidden = !m; if (m) note.scrollIntoView({block:"nearest"}); };   // scrolls only if the message does not fit on the screen
   micOn = true;
   if (window.speechSynthesis) speechSynthesis.cancel();
   const r = rec = new SR(); let last = [], err = "", timer;
