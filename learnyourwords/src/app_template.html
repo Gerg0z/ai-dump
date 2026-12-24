@@ -1024,7 +1024,8 @@ function pickDue(){   // review: choose one level or all of them
   $("v-words").querySelector("[data-due]").focus({preventScroll:true});
 }
 function startDue(lvls){
-  const list = shuffle(dueKeys(CL(), lvls)).slice(0,10).map(k => { const [lang,lvl,w] = k.split("|"); return {lang, lvl, p:B.vocab[lang][lvl].find(p=>p[0]===w)}; }).filter(z => z.p);
+  const due = shuffle(dueKeys(CL(), lvls)), bad = new Set(S.wmiss);   // missed words get into the next round first, in mixed order
+  const list = shuffle([...due.filter(k => bad.has(k)), ...due.filter(k => !bad.has(k))].slice(0,10)).map(k => { const [lang,lvl,w] = k.split("|"); return {lang, lvl, p:B.vocab[lang][lvl].find(p=>p[0]===w)}; }).filter(z => z.p);
   if (!list.length) return renderWordsHome();
   startWords(list, true); wr.due = lvls;
 }

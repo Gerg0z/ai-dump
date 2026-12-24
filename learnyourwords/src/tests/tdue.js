@@ -26,5 +26,13 @@ const { chromium } = require('playwright');
       localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from:'hu',to:'fr'}], course:0, wok:keys, wbox:{[keys[0]]:[1,day+off], [keys[1]]:[1,day+off], [keys[2]]:[4,day+16], 'es|A|la madre':[1,day+1]}}); }, {keys:keys.slice(0,3), ui, off});
     await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200); const t = await p.textContent('#nextrv').catch(() => 'missing');
     if (!want.test(t) || await p.$('#wdue')) errs.push('next review line: ' + t); await p.evaluate(() => document.querySelector('#v-words').scrollTop = 0); await p.screenshot({path:`next-${ui}.png`}); await p.context().close(); }
+  // 60 words due, 3 of them missed: the missed ones are always in the next round of 10
+  { const V = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab.fr.A, W = V.slice(0,60), miss = [W[7], W[31], W[52]];
+    await Promise.all([1,2,3].map(async () => { const p = await (await b.newContext({viewport:{width:360,height:740}})).newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(e.message));
+      await p.addInitScript(({W, miss}) => { localStorage.tudtad2 = JSON.stringify({pcv:1, courses:[{from:'hu',to:'fr'}], course:0, wok:W, wmiss:miss, wbox:Object.fromEntries(W.map(k => [k,[1,1]]))}); }, {W:W.map(w => 'fr|A|'+w[0]), miss:miss.map(w => 'fr|A|'+w[0])});
+      await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200); await p.click('#wdue'); await p.click('[data-due="ABCD"]'); const seen = [];
+      while (!(await p.$('.done'))) { if (await p.$('#tform')) await p.click('#tno'); else await p.click('#v-words .opt >> nth=0'); seen.push(await p.textContent('.qcard .word'), await p.textContent('.opt.ok span')); await p.click('#wnext'); }
+      if (seen.length !== 20) errs.push('review round length ' + seen.length/2);
+      for (const w of miss) if (!seen.includes(w[0])) errs.push('missed word not in the next review: ' + w[0]); await p.context().close(); })); }
   console.log('errors', errs); await b.close();
 })();
