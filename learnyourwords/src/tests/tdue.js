@@ -33,6 +33,7 @@ const { chromium } = require('playwright');
       await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200); await p.click('#wdue'); await p.click('[data-due="ABCD"]'); const seen = [];
       while (!(await p.$('.done'))) { if (await p.$('#tform')) await p.click('#tno'); else await p.click('#v-words .opt >> nth=0'); seen.push(await p.textContent('.qcard .word'), await p.textContent('.opt.ok span')); await p.click('#wnext'); }
       if (seen.length !== 20) errs.push('review round length ' + seen.length/2);
+      const wrong = await p.$$eval('.recap .n', a => a.length), again = await p.textContent('#wagain'); if (!again.endsWith(` (${50 + wrong})`)) errs.push(`left to review: ${again}, expected ${50 + wrong}`); await p.screenshot({path:'again.png'});
       for (const w of miss) if (!seen.includes(w[0])) errs.push('missed word not in the next review: ' + w[0]); await p.context().close(); })); }
   // words that sound the same are never options for each other
   { const V = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab, bare = z => z.replace(/\(.*?\)/g, '').trim().toLowerCase(); let twins = 0, shown = 0;

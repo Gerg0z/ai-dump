@@ -1146,7 +1146,7 @@ function renderWordsDone(){
   $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
     ${xpBox(wr)}
     ${wr.newW ? `<p>${x.newWords(wr.newW)}</p>` : ""}${miss?"":`<p>${x.perfectRound}</p>`}
-    <button class="btn" id="wagain">${x.again}</button><button class="btn ghost" id="whome">${x.otherLevel}</button>
+    <button class="btn" id="wagain">${x.again}${wr.due ? ` (${dueKeys(CL(), wr.due).length})` : ""}</button><button class="btn ghost" id="whome">${x.otherLevel}</button>
     ${miss?`<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${miss}</div>`:""}</div>`;   // buttons first: a long list must not push them under the tab bar
   if (wr.due && !dueKeys(CL(), wr.due).length && $("wagain")) $("wagain").remove();
   if ($("wagain")) $("wagain").onclick = wr.due ? () => startDue(wr.due) : () => startWords(); $("whome").onclick = () => { pathSel = null; renderWordsHome(); };
