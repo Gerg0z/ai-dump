@@ -1057,7 +1057,7 @@ function startWords(list, review=false){
 }
 const LATIN = new Set(["en","de","es","fr","it","pt"]);
 // typed answers: articles, "to", accents, case and punctuation don't count
-const normW = s => String(s).replace(/\(.*?\)/g, " ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss")
+const normW = s => String(s).replace(/\(.*?\)/g, " ").replace(/[’‘ʼ`´]/g, "'").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss")
   .replace(/^\s*(der|die|das|el|la|los|las|le|les|il|lo|i|gli|o|a|os|as|the|to|un|une|una|uno)\s+|^\s*l'/, "").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
 // one slip (wrong, missing, extra or swapped letter) is a typo in words of 5+ letters; the last letter must be right because it often carries gender or ending
 const nearW = (a, b) => { if (a === b || b.length < 5 || a.at(-1) !== b.at(-1)) return false; let i = 0; while (a[i] === b[i]) i++;
