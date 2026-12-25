@@ -231,7 +231,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .rtag{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;background:rgba(0,0,0,.22);padding:5px 11px;border-radius:999px}
 .rmid{display:grid;place-items:center;align-content:center;gap:6px;text-align:center;min-height:0}
 .rpic{font-size:min(34vw,150px);line-height:1.1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))}
-.rword{font-size:clamp(30px,9vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1;border:0;background:none;color:#fff;cursor:pointer;padding:4px 8px;border-radius:12px}
+.rword{font-size:min(clamp(30px,9vw,44px),calc((min(100vw,520px) - 88px)/var(--n,1)));font-weight:800;letter-spacing:-.02em;line-height:1.1;border:0;background:none;color:#fff;cursor:pointer;padding:4px 8px;border-radius:12px}
 .rword small{display:block;font-size:14px;font-weight:600;opacity:.8;letter-spacing:0}
 .rmean{font-size:20px;font-weight:700;background:rgba(255,255,255,.95);color:#1b1726;padding:6px 14px;border-radius:999px}
 .rfact{font-size:clamp(20px,5.6vw,26px);font-weight:800;line-height:1.3;text-align:left;text-wrap:pretty;padding-right:52px}
@@ -239,7 +239,8 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .rlist button{display:flex;justify-content:space-between;gap:10px;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:7px 12px;font-size:15px;font-weight:700;cursor:pointer}
 .rlist button span{opacity:.75;font-weight:600;font-size:13px;white-space:nowrap}
 .rq{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.rq button{border:2px solid transparent;background:rgba(255,255,255,.95);color:#1b1726;border-radius:14px;padding:11px 10px;font-weight:800;font-size:16px;cursor:pointer}
+.rq button{border:2px solid transparent;background:rgba(255,255,255,.95);color:#1b1726;border-radius:14px;padding:11px 8px;font-weight:800;font-size:clamp(12px,calc((min(100vw,520px) - 114px)/2/var(--n,1)),16px);min-width:0;overflow-wrap:anywhere;cursor:pointer}
+@media (max-height:780px){.side{grid-auto-flow:column}.rv{padding-bottom:70px}}   /* short phones: like and copy side by side, under the answers */
 .rq button.ok{border-color:#3ce08f;background:#dcfce7}.rq button.bad{border-color:#ff6b8b;background:#ffe4e6}
 .rv .side{right:12px;bottom:16px}
 .icon.say svg{width:24px;height:24px}
@@ -1320,7 +1321,7 @@ function guessHtml(sl){
   const x = tx(), l = sl.cat, pk = polled[sl.key];
   if (!sl.opts) sl.opts = shuffle([sl.c, ...shuffle(concepts().filter(o => o !== sl.c && o.w[l] && o.pos===sl.c.pos)).slice(0,3)]);
   return `<div class="rq ${pk!=null?"":"a2"}">${sl.opts.map((o,k)=>{ let c = ""; if (pk != null) { if (o===sl.c) c = "ok"; else if (k===pk) c = "bad"; }
-    return `<button class="${c}" data-g="${sl.key}" data-k="${k}" dir="auto" ${pk!=null?"disabled":""}>${esc(o.w[l])}</button>`; }).join("")}</div>
+    return `<button class="${c}" data-g="${sl.key}" data-k="${k}" style="--n:${wordEm(o.w[l])}" dir="auto" ${pk!=null?"disabled":""}>${esc(o.w[l])}</button>`; }).join("")}</div>
     ${pk!=null ? `<span class="rmean">${esc(sl.c.w[l])} = ${esc(meanOf(sl.c, l))}</span>` : ""}`;
 }
 function slideHtml(sl){
@@ -1329,7 +1330,7 @@ function slideHtml(sl){
   if (sl.kind==="fact") { tag = `💡 ${x.dyk} · ${catName(sl.cat)}`;
     mid = `<span class="bgglyph" aria-hidden="true">${esc(B.cats[sl.cat].g)}</span><p class="rfact a2" style="--d:.3s">${esc(loc(sl.f.t))}</p>`; }
   else if (sl.kind==="word") { tag = `${x.newWord} · ${catName(l)}`; sayBtn = `<button class="icon say" data-say="${esc(sl.c.w[l])}" data-l="${l}" aria-label="${x.listen}">${sayI}</button>`;
-    mid = `<span class="rpic a1" aria-hidden="true">${sl.c.pic}</span><button class="rword a2" data-say="${esc(sl.c.w[l])}" data-l="${l}" dir="auto">${esc(sl.c.w[l])}<small>🔊 ${x.listen}</small></button><span class="rmean a3">${esc(meanOf(sl.c, l))}</span>`; }
+    mid = `<span class="rpic a1" aria-hidden="true">${sl.c.pic}</span><button class="rword a2" style="--n:${wordEm(sl.c.w[l])}" data-say="${esc(sl.c.w[l])}" data-l="${l}" dir="auto">${esc(sl.c.w[l])}<small>🔊 ${x.listen}</small></button><span class="rmean a3">${esc(meanOf(sl.c, l))}</span>`; }
   else if (sl.kind==="guess") { tag = `🤔 ${x.howSay(l)}`;
     mid = `<span class="rpic sm a1" aria-hidden="true">${sl.c.pic}</span><div id="g-${esc(sl.key)}" style="display:grid;gap:10px;justify-items:center;width:100%">${guessHtml(sl)}</div>`; }
   else { tag = `🌍 ${x.oneWord}`;
