@@ -1,5 +1,6 @@
 // App language: English by default, changeable in Profile → Settings, independent of the course.
 const { chromium } = require('playwright');
+const src = require('fs').readFileSync('/home/user/tudtad2/index.html', 'utf8');
 (async () => {
   const b = await chromium.launch(), errs = [], out = [];
   const p = await b.newPage({viewport:{width:390,height:844}}); p.on('pageerror', e => errs.push(e.message));
@@ -39,5 +40,11 @@ const { chromium } = require('playwright');
   for (const w of [360, 375, 390]) for (const q of ['Was heißt das auf Portugiesisch?', 'How do you say it in Portuguese?', 'Hogy mondod portugálul?']) { await p.setViewportSize({width:w, height:740});
     const h = await p.evaluate(q => { const c = document.querySelector('#v-words .cat'), one = document.createElement('span'); c.firstChild.textContent = q; document.querySelector('#wscore').textContent = '1350 Pkt.'; one.className = 'cat'; one.textContent = 'x'; c.after(one); const r = c.offsetHeight / one.offsetHeight; one.remove(); return r; }, q);
     if (h > 1.5) errs.push(`question line wraps at ${w}: ${q}`); }
+  for (const w of [320, 375, 430, 768]) { await p.setViewportSize({width:w, height:740});   // no word of any language, or its meaning, may leave the question card
+    const bad = await p.evaluate(async src => { const wordEm = eval('(' + src + ')'), V = (await (await fetch('bank.json')).json()).vocab, el = document.querySelector('#v-words .word'), out = [];
+      const all = [...new Set(Object.values(V).flatMap(l => Object.values(l).flat()).flatMap(z => [z[0], z[1], z[4], z[5]]))].filter(z => z.split(/[\s-]+/).some(t => t.length > 9));
+      for (const t of all) { el.textContent = t; el.style.setProperty('--n', wordEm(t)); if (el.scrollWidth > el.clientWidth) out.push(t); } return [all.length, out.length, ...out.slice(0, 5)]; }, src.match(/const wordEm = (.*?);   \/\//)[1]);
+    if (await p.evaluate(() => { const m = document.querySelector('#v-words .meta'); m.firstChild.textContent = 'Portugiesisch · C1'; return m.scrollWidth > m.clientWidth || m.offsetHeight > 26; })) errs.push('language and level do not fit next to the dots at ' + w);
+    if (bad[0] < 1000 || bad[1]) errs.push(`words leave the card at ${w}: ${bad.join(' | ')}`); }
   console.log(out.join('\n')); console.log('errors', errs); await b.close();
 })();

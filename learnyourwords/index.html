@@ -44,7 +44,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 main{overflow:hidden;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;padding:4px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:4px 0 10px}
-.dots{display:flex;gap:5px}
+.meta:has(.dots) span{white-space:nowrap}.dots{display:flex;gap:5px;min-width:0}
 @media (max-width:430px){.qn{display:none}}   /* phones: the dots already count, and the points must not wrap onto a new line after an answer */
 .dots i{width:16px;height:5px;border-radius:3px;background:var(--line)}
 .dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--acc)}
@@ -58,7 +58,7 @@ main{overflow:hidden;position:relative}
 .q{font-size:clamp(19px,5vw,24px);font-weight:800;line-height:1.2;letter-spacing:-.02em;text-wrap:balance;margin:0}
 .subj{font-size:clamp(20px,5.6vw,26px);font-weight:700;line-height:1.2;margin:2px 0 0;text-wrap:balance}
 .subj.flag{font-size:72px;line-height:1}
-.word{font-size:clamp(28px,8vw,40px);font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
+.word{font-size:min(clamp(28px,8vw,40px),calc((min(100vw,520px) - 72px)/var(--n,1)));font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
 .timer{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:-2px 0 10px}
 .timer i{display:block;height:100%;background:var(--acc);border-radius:3px;transform-origin:left}
 .opts{display:grid;gap:8px;margin-top:12px}
@@ -1177,6 +1177,7 @@ function listen(it, btn, answer, auto, quiet = 0, echo = ""){   // auto: started
     if (denied) q.say(q.auto ? "" : tx().sayNo); else if (net) q.say(tx().sayNet); else if (!off) q.say(tx().sayNone); };
   try { r.start(); } catch(_) { err = "service"; r.onend(); }
 }
+const wordEm = s => Math.max(...s.split(/[\s-]+/).map(w => [...w].reduce((n, c) => n + (/[\u3000-\u9fff]/.test(c) ? 1 : /[mwMW]/.test(c) ? .95 : /[\u0400-\u04ff]/.test(c) ? .72 : .6), 0)));   // rough width of the longest word, in em: long ones get a smaller font instead of leaving the card
 function renderWords(){
   if (!micOn) stopRec(); else if (rec) rec.q = null;   // open, but ignored until the next question
   const x = tx(), n = wr.ans.length;
@@ -1185,7 +1186,7 @@ function renderWords(){
   const hear = it.hear && picked===null;
   const dots = wr.items.map((_,k)=>`<i class="${k<n?(wr.gain[k]>0?"ok":"bad"):(k===i?"now":"")}"></i>`).join("");
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
-    <div class="qcard"><span class="cat">${hear?x.hearQ:it.dir?x.howSay(it.lang):x.meaning(course().from)}<span class="qn"> · ${i+1}/${wr.items.length}</span> · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${hear?`<button class="hear" id="whear" data-say="${esc(it.ask)}" data-l="${it.lang}" aria-label="${x.listen}">🔊</button>`:esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${hear ? "" : esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
+    <div class="qcard"><span class="cat">${hear?x.hearQ:it.dir?x.howSay(it.lang):x.meaning(course().from)}<span class="qn"> · ${i+1}/${wr.items.length}</span> · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto" style="--n:${wordEm(it.ask)}">${hear?`<button class="hear" id="whear" data-say="${esc(it.ask)}" data-l="${it.lang}" aria-label="${x.listen}">🔊</button>`:esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${hear ? "" : esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
     `${it.typed && (it.typo || wr.gain[i]===0) ? `<p class="typed">${it.typo ? x.typo : x.youTyped} <s>${esc(it.typed)}</s>${it.meant && !it.typo ? ` = ${esc(it.meant)}` : ""}</p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=it.typed!==undefined&&!wr.gain[i]?"":x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
