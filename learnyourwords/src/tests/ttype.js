@@ -39,5 +39,14 @@ for (const [w,hu] of B.vocab.es.A) m[hu] = w;
           if (nu) { if (!ok || note) errs.push('same meaning not accepted: ' + note); if (await q.textContent('.opt.ok span') === 'sutil') got.same = 1; } else { got.other = 1; if (ok || !note.endsWith(`la abuela = ${other[1]}`)) errs.push('no meaning for another word: ' + note); await q.screenshot({path:'other.png'}); } }
         await q.click('#wnext'); } }
     if (!got.other || !got.same) errs.push('other-word cases not reached ' + JSON.stringify(got)); }
+  { const T = {'die Tür':'Tuer', 'der Käse':'der kaese', 'das Öl':'Oel', 'das Mädchen':'Maedchen', 'grün':'grun'}, W = Object.keys(T).filter(w => B.vocab.de.A.some(z => z[0] === w)), left = new Set(W);   // German without umlauts: ae, oe, ue, and still plain a, o, u
+    const q = await (await b.newContext({viewport:{width:375,height:740}})).newPage(); q.on('pageerror', e => errs.push(e.message));
+    await q.addInitScript(W => { localStorage.tudtad2 = JSON.stringify({pcv:1, courses:[{from:'hu',to:'de'}], course:0, wok:W, wbox:Object.fromEntries(W.map(k => [k,[1,1]]))}); }, W.map(w => 'de|A|' + w));
+    const say = Object.fromEntries(W.map(w => [B.vocab.de.A.find(z => z[0] === w)[1], w]));
+    for (let r = 0; r < 25 && left.size; r++) { await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('#wdue'); await q.click('#wdue'); await q.click('[data-due="ABCD"]');
+      while (!(await q.$('.done'))) { if (!(await q.$('#tform'))) await q.click('#v-words .opt >> nth=0'); else { const w = say[await q.textContent('.qcard .word')]; await q.fill('#tin', T[w]); await q.keyboard.press('Enter'); left.delete(w);
+          if (await q.$('.typed') || !/Correct/.test(await q.textContent('.opt.ok'))) errs.push(`${T[w]} not accepted for ${w}`); }
+        await q.click('#wnext'); } }
+    if (W.length < 3 || left.size) errs.push('umlaut cases not reached: ' + W + ' / ' + [...left]); }
   if (!seen.typo || !seen.end) errs.push('typo cases not reached'); console.log(res.join('\n')); console.log('errors', errs); await b.close();
 })();

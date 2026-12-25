@@ -1197,8 +1197,8 @@ function renderWords(){
   if ($("tform")) {
     const inp = $("tin"); if (!micOn) inp.focus({preventScroll:true});   // no keyboard popping up while talking
     $("tform").onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return inp.focus();
-      const n = normW(v), w = normW(it.opts[it.a]), hits = Object.values(B.vocab[it.lang]).flat().filter(p => normW(p[0]) === n), same = hits.some(p => p[1] === it.ask);   // same: another word with exactly this meaning is right too
-      it.typed = v; it.typo = isTypo(n, w, it.lang); it.meant = [...new Set(hits.map(p => p[1]))].slice(0, 2).join(" / "); answer(n === w || same || it.typo ? it.a : -1, $("tform")); };
+      const n = normW(v), w = normW(it.opts[it.a]), hits = Object.values(B.vocab[it.lang]).flat().filter(p => normW(p[0]) === n), same = hits.some(p => p[1] === it.ask) || it.lang === "de" && n === normW(it.opts[it.a].replace(/[äöü]/gi, c => ({ä:"ae",ö:"oe",ü:"ue"})[c.toLowerCase()]));   // same: another word with exactly this meaning is right too, and so is "Tuer" for "Tür"
+      it.typed = v; it.typo = !same && isTypo(n, w, it.lang); it.meant = [...new Set(hits.map(p => p[1]))].slice(0, 2).join(" / "); answer(n === w || same || it.typo ? it.a : -1, $("tform")); };
     $("tno").onclick = () => { it.typed = ""; answer(-1, $("tform")); };
   }
   if ($("wnext")) { $("wnext").onclick=()=>{wr.shown=false;wr.t0=performance.now();renderWords();}; $("wnext").focus({preventScroll:true}); }

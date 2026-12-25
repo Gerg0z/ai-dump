@@ -41,6 +41,7 @@ const { chromium } = require('playwright');
     if (!heard) errs.push('no listening question');
     const s1 = await st(p); if (s1.streak !== 7 || s1.frz !== 2) errs.push(`7-day freeze not earned ${s1.streak}/${s1.frz}`);
     // match pairs, with one deliberate mistake
+    await p.waitForTimeout(500);
     await p.screenshot({path:`f-${scheme}-card.png`}); const wok = s1.wok.length; await p.click('#umatch');
     const pairs = await p.evaluate(async () => Object.fromEntries((await (await fetch('bank.json')).json()).vocab.es.A.map(x => [x[0], x[1]])));
     for (let board=0; board<2; board++) {
