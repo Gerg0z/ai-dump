@@ -57,6 +57,12 @@ const { chromium } = require('playwright');
     { const J = Object.values(B.ja).flat(), kana = w => w.replace(/\(.*?\)/g, '').trim(), src2 = cut('const KANJI = ', '\nconst KANJI_RE'), map = src2.match(/"([^"]+)"\.split/)[1].split(',').map(z => z.split(' ')); if (map.length < 40) errs.push('kanji list too short');   // phones write hiragana words in kanji or katakana
       for (const [k, h] of [...map, ['イチゴ','いちご'], ['リンゴ','りんご']]) { const w = J.find(z => kana(z[0]) === h); if (!w) { errs.push('not a listed word: ' + h); continue; }
         const o = [J.find(z => z[4] === 'red')[0], w[0], J.find(z => z[4] === 'mother')[0]]; if (spokenOpt(k, {lang:'ja', dir:1, a:1, opts:o}) !== 1) errs.push(`ja: ${k} is not taken for ${h}`); if (spokenOpt(k, {lang:'ja', dir:1, a:0, opts:[o[0], o[2]]}) !== -1) errs.push(`ja: ${k} matches something else`); } }
+    const normW = new Function(cut('const normW', '\n// one slip') + '\nreturn normW;')();
+    for (const to in B) for (const dir of [0, 1]) { const f = dir ? 0 : 1; let n = 0;   // a listed word that contains a shorter one is never taken for the shorter one
+      const W = Object.values(B[to]).flat().map(w => ({o:w[f], b:bare(w[f]).toLowerCase()})), cjk = dir && /ja|zh/.test(to);
+      for (const s of W) for (const l of W) { if (l.b.length <= s.b.length || normW(l.b) === normW(s.b) || !(cjk ? l.b.includes(s.b) : ` ${l.b} `.includes(` ${s.b} `))) continue; if (n++ > 400) break;
+        const k = spokenOpt(l.b, {lang:to, dir, a:0, opts:[s.o]}); if (k !== -1) errs.push(`${to} ${dir}: "${l.b}" is taken for "${s.o}"`);
+        if (spokenOpt(l.b, {lang:to, dir, a:1, opts:[s.o, l.o]}) !== 1) errs.push(`${to} ${dir}: "${l.b}" not recognised next to "${s.o}"`); } }
     for (const to in B) { const N = B[to].A.filter(w => w[3] === 'num'), at = e => N.find(w => w[4] === e);
       for (const dir of [0, 1]) { const f = dir ? 0 : 1;
         for (const [h, e] of [['1','one'],['2','two'],['٢','two'],['２','two'],['20','twenty'],['100','hundred'],['1.000','thousand'],['1000','thousand']])
