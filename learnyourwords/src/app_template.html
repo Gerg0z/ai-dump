@@ -1124,7 +1124,7 @@ function renderWords(){
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
     <div class="qcard"><span class="cat">${hear?x.hearQ:it.dir?x.howSay(it.lang):x.meaning(course().from)}<span class="qn"> · ${i+1}/${wr.items.length}</span> · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${hear?`<button class="hear" id="whear" data-say="${esc(it.ask)}" data-l="${it.lang}" aria-label="${x.listen}">🔊</button>`:esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${hear ? "" : esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
-    `${it.typed && (it.typo || wr.gain[i]===0) ? `<p class="typed">${it.typo ? x.typo : x.youTyped} <s>${esc(it.typed)}</s></p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=it.typed!==undefined&&!wr.gain[i]?"":x.right;}else if(k===picked){c="bad";m=x.wrong;}}
+    `${it.typed && (it.typo || wr.gain[i]===0) ? `<p class="typed">${it.typo ? x.typo : x.youTyped} <s>${esc(it.typed)}</s>${it.meant && !it.typo ? ` = ${esc(it.meant)}` : ""}</p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=it.typed!==undefined&&!wr.gain[i]?"":x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
     ${picked!==null?`<button class="btn" id="wnext">${i<wr.items.length-1?x.next:x.result}</button>`:""}${hear?`<button class="btn ghost" id="wnohear">${x.noHear}</button>`:""}${SR && !hear && picked===null?`<button class="btn ghost" id="wsay" aria-pressed="false">${x.sayIt}</button><p class="note" id="wheard" role="status" hidden></p>`:""}
     <button class="btn ghost" id="wquit">${x.quit}</button>`;
@@ -1144,7 +1144,8 @@ function renderWords(){
   if ($("tform")) {
     const inp = $("tin"); if (!micOn) inp.focus({preventScroll:true});   // no keyboard popping up while talking
     $("tform").onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return inp.focus();
-      const n = normW(v), w = normW(it.opts[it.a]); it.typed = v; it.typo = isTypo(n, w, it.lang); answer(n === w || it.typo ? it.a : -1, $("tform")); };
+      const n = normW(v), w = normW(it.opts[it.a]), hits = Object.values(B.vocab[it.lang]).flat().filter(p => normW(p[0]) === n), same = hits.some(p => p[1] === it.ask);   // same: another word with exactly this meaning is right too
+      it.typed = v; it.typo = isTypo(n, w, it.lang); it.meant = [...new Set(hits.map(p => p[1]))].slice(0, 2).join(" / "); answer(n === w || same || it.typo ? it.a : -1, $("tform")); };
     $("tno").onclick = () => { it.typed = ""; answer(-1, $("tform")); };
   }
   if ($("wnext")) { $("wnext").onclick=()=>{wr.shown=false;wr.t0=performance.now();renderWords();}; $("wnext").focus({preventScroll:true}); }
