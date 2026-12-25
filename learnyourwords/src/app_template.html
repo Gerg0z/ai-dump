@@ -934,7 +934,7 @@ function goalHtml(){   // daily goal (Profile → Settings): right answers, quiz
   return `<div class="goal"><div><b>${n >= g ? x.goalDone : x.goalT}</b><span>${x.goalN(Math.min(n,g), g)}</span><div class="bar"><i style="width:${Math.min(100, n/g*100)}%"></i></div></div><span class="flame">🔥 ${S.streak}</span></div>`;
 }
 const foreignOf = i => { const q = B.q[i]; return q[1]==="mean" ? q[2] : q[4][0]; };
-document.addEventListener("click", e => { const sy = e.target.closest("#v-quiz [data-say], #v-words [data-say]"); if (sy) { speechOk = true; say(sy.dataset.say, sy.dataset.l); } });
+document.addEventListener("click", e => { const sy = e.target.closest("#v-quiz [data-say], #v-words [data-say]"); if (sy) sayTap(sy); });
 
 // ---------- vocabulary ----------
 const WL = {en:"English", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano", pt:"Português", ru:"Русский", zh:"中文", ja:"日本語", ar:"العربية"};
@@ -1244,10 +1244,12 @@ function voiceCss(){
   const n = document.getElementById("novoice"); if (n) try { n.hidden = !window.speechSynthesis || !off.includes(CL()); } catch(_) {}
 }
 if (window.speechSynthesis) { speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", voiceCss); setTimeout(voiceCss, 0); }
-function say(text, lang){
+let tapped = "";
+function sayTap(b){ const t = b.dataset.say, slow = tapped === t; tapped = slow ? "" : t; speechOk = true; say(t, b.dataset.l, slow ? .5 : .9); }   // a second tap on the same word plays it slowly
+function say(text, lang, rate = .9){
   const v = voiceFor(lang);
   if (!S.snd || !v || !text) return;
-  const u = new SpeechSynthesisUtterance(text.replace(/\s*\(.*?\)\s*/g, " ").trim()); u.voice = v; u.lang = v.lang; u.rate = .9;
+  const u = new SpeechSynthesisUtterance(text.replace(/\s*\(.*?\)\s*/g, " ").trim()); u.voice = v; u.lang = v.lang; u.rate = rate;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 document.addEventListener("pointerdown", () => { if (!speechOk && window.speechSynthesis) { speechOk = true; speechSynthesis.speak(new SpeechSynthesisUtterance("")); } }, {once:true});
@@ -1332,7 +1334,7 @@ function setLike(k, on){
 }
 $("feed").addEventListener("click", e => {
   const lk = e.target.closest("[data-like]"), cp = e.target.closest("[data-copy]"), st = e.target.closest("[data-dbl]"), gb = e.target.closest("[data-g]"), sy = e.target.closest("[data-say]");
-  if (sy) { speechOk = true; say(sy.dataset.say, sy.dataset.l); }
+  if (sy) sayTap(sy);
   if (lk) setLike(lk.dataset.like, !S.likes.includes(lk.dataset.like));
   if (st && !lk && !cp && !gb && !sy) { const k = st.dataset.dbl, now = Date.now();   // double-tap to like, like Instagram
     if (lastTap.k === k && now - lastTap.t < 350) { setLike(k, true); const h = st.querySelector(".heartpop"); h.classList.remove("go"); void h.offsetWidth; h.classList.add("go"); lastTap = {k:"", t:0}; }
