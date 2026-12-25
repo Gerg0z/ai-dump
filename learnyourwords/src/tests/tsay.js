@@ -54,6 +54,9 @@ const { chromium } = require('playwright');
   { const p = await open('es', 'en', 'light', false); if (await p.$('#wsay')) errs.push('button shown without speech recognition'); await p.context().close(); }
   { const src = require('fs').readFileSync('/home/user/tudtad2/index.html', 'utf8'), cut = (a, z) => { const i = src.indexOf(a); return src.slice(i, src.indexOf(z, i)); };   // recognisers write numbers as digits
     const spokenOpt = new Function('B', cut('const normW', '\n// one slip') + '\n' + cut('const NUMS', '\nfunction listen') + '\nreturn spokenOpt;')({vocab:B});
+    { const J = Object.values(B.ja).flat(), kana = w => w.replace(/\(.*?\)/g, '').trim(), src2 = cut('const KANJI = ', '\nconst KANJI_RE'), map = src2.match(/"([^"]+)"\.split/)[1].split(',').map(z => z.split(' ')); if (map.length < 40) errs.push('kanji list too short');   // phones write hiragana words in kanji or katakana
+      for (const [k, h] of [...map, ['イチゴ','いちご'], ['リンゴ','りんご']]) { const w = J.find(z => kana(z[0]) === h); if (!w) { errs.push('not a listed word: ' + h); continue; }
+        const o = [J.find(z => z[4] === 'red')[0], w[0], J.find(z => z[4] === 'mother')[0]]; if (spokenOpt(k, {lang:'ja', dir:1, a:1, opts:o}) !== 1) errs.push(`ja: ${k} is not taken for ${h}`); if (spokenOpt(k, {lang:'ja', dir:1, a:0, opts:[o[0], o[2]]}) !== -1) errs.push(`ja: ${k} matches something else`); } }
     for (const to in B) { const N = B[to].A.filter(w => w[3] === 'num'), at = e => N.find(w => w[4] === e);
       for (const dir of [0, 1]) { const f = dir ? 0 : 1;
         for (const [h, e] of [['1','one'],['2','two'],['٢','two'],['２','two'],['20','twenty'],['100','hundred'],['1.000','thousand'],['1000','thousand']])

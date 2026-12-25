@@ -1123,7 +1123,15 @@ function micOff(){ micOn = false; if (rec) { const r = rec; r.stop(); return set
 document.addEventListener("visibilitychange", () => { if (document.hidden && micOn) micOff(); });
 function stopRec(){ if (rec) { const r = rec; rec = null; try { r.abort(); } catch(_) {} } }
 const NUMS = {1:"one", 2:"two", 3:"three", 4:"four", 5:"five", 6:"six", 7:"seven", 8:"eight", 9:"nine", 10:"ten", 20:"twenty", 100:"hundred", 1000:"thousand"};
-function spokenOpt(heard, it){   // index of the option that was said, or -1; the longest match wins, so "ice cream" is not taken for "ice"
+// Japanese words listed in hiragana that phones may write in kanji
+const KANJI = Object.fromEntries("叔父 おじ,伯父 おじ,叔母 おば,伯母 おば,従兄弟 いとこ,従姉妹 いとこ,箪笥 たんす,鞄 かばん,玩具 おもちゃ,林檎 りんご,葡萄 ぶどう,苺 いちご,桜ん坊 さくらんぼ,じゃが芋 じゃがいも,大蒜 にんにく,胡瓜 きゅうり,鼠 ねずみ,兎 うさぎ,良く よく,上げる あげる,貰う もらう,一杯 いっぱい,綺麗 きれい,有難う ありがとう,有り難う ありがとう,下さい ください,今日は こんにちは,済みません すみません,何時 いつ,何故 なぜ,又は または,未だ まだ,蝋燭 ろうそく,茸 きのこ,梯子 はしご,籠 かご,お釣り おつり,臍 へそ,酷い ひどい,煩い うるさい,閃き ひらめき,躓く つまずく,諺 ことわざ,呟く つぶやく,螺子 ねじ,鋸 のこぎり,仄めかす ほのめかす".split(",").map(z => z.split(" ")));
+const KANJI_RE = new RegExp(Object.keys(KANJI).join("|"), "g"), hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+function spokenOpt(heard, it){
+  if (it.lang !== "ja" || !it.dir) return optIn(heard, it);
+  const h = heard.trim(), k = KANJI[h] && !it.opts.some(o => o.startsWith(h)) ? -1 : optIn(heard, it); if (k >= 0) return k;   // 叔母 (aunt) must not be taken for 母 (mother)
+  return optIn(hira(heard.replace(KANJI_RE, c => KANJI[c])), {...it, opts:it.opts.map(hira)});
+}
+function optIn(heard, it){   // index of the option that was said, or -1; the longest match wins, so "ice cream" is not taken for "ice"
   const num = NUMS[heard.normalize("NFKC").trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/^1[ .,]000$/, "1000")];   // numbers often come back as digits: "dos" -> "2"
   if (num) return it.opts.findIndex(o => B.vocab[it.lang].A.some(p => p[4] === num && p[it.dir ? 0 : 1] === o));
   const h = normW(heard), flat = h.replace(/ /g, ""), spaced = !/[\u3040-\u30ff\u4e00-\u9fff]/.test(h); let best = -1, len = 0;
