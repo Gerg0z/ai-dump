@@ -22,20 +22,24 @@ function cleanRoom(v, depth = 0) {
 
 const Net = {
   code:'', rev:0, stop:null, onRoom:null, onLink:null,
-  async load() {
-    const script = m => new Promise((ok, no) => {
+  got:{},
+  script(m) {
+    return this.got[m] || (this.got[m] = new Promise((ok, no) => {
       const s = document.createElement('script');
       s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`;
-      s.onload = ok; s.onerror = () => { s.remove(); no(new Error('offline')); };
+      s.onload = ok; s.onerror = () => { s.remove(); delete this.got[m]; no(new Error('offline')); };
       document.head.appendChild(s);
-    });
-    if (!window.firebase) await script('app');
-    if (!firebase.firestore) await script('firestore');
+    }));
+  },
+  async load(auth) {
+    await this.script('app');
+    await Promise.all([this.script('firestore'), auth && this.script('auth')]);
+    const q = new URLSearchParams(location.search), emu = q.has('test') && q.get('emu');
     if (!firebase.apps.length) {
       firebase.initializeApp(FBC);
-      const q = new URLSearchParams(location.search);
-      if (q.has('test') && q.has('emu')) firebase.firestore().useEmulator('127.0.0.1', +q.get('emu'));
+      if (emu) firebase.firestore().useEmulator('127.0.0.1', +emu);
     }
+    if (auth && emu && !this.emuAuth) { this.emuAuth = true; firebase.auth().useEmulator('http://127.0.0.1:' + q.get('emua'), {disableWarnings:true}); }
   },
   doc: code => firebase.firestore().collection('darts').doc(code),
   pack: (r, data) => ({r, j:JSON.stringify(data), t:firebase.firestore.FieldValue.serverTimestamp()}),

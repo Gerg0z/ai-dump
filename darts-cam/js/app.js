@@ -12,7 +12,15 @@ if (!CFG.v2) { CFG.v2 = 1; CFG.voice = true; }
 if (!CFG.lang) CFG.lang = /^hu/i.test(navigator.language || '') ? 'hu' : 'en';
 // names nobody typed are shown as a hint only
 CFG.names = (CFG.names || []).map(n => /^Player \d+$/.test(n) ? '' : n || '');
-const saveCfg = () => SV('cfg', CFG);
+// the settings that belong to a person and not to this phone; they go along with the account
+const MINE = ['names', 'last', 'players', 'voice', 'lang', 'lines', 'onName', 'stWho', 'stPer'];
+const mineCfg = () => JSON.stringify(MINE.map(k => CFG[k]));
+let cfgSeen = mineCfg();
+const saveCfg = () => {
+  const now = mineCfg();
+  if (now !== cfgSeen) { cfgSeen = now; CFG.ct = Date.now(); Cloud.touchCfg(); }
+  SV('cfg', CFG);
+};
 
 /* ---------- calibration state ---------- */
 const DEFAULT_CAL = CAL_B.map(([x, y]) => [0.5 + x / 170 * 0.22, 0.5 + y / 170 * 0.38]);
@@ -36,6 +44,7 @@ function saveG() {
   games = games.slice(0, 40);
   SV('games', games);
   keepStats();
+  Cloud.touch(G.id, G.over != null);
   if (G.online && Net.code === G.online.code && !applying) Net.push(gameRoom());
 }
 // finished games are kept apart in a small form for the statistics, so clearing the list
@@ -853,7 +862,7 @@ $('streset').addEventListener('click', () => {
   const b = $('streset');
   if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again: deletes everyone’s statistics'; return; }
   delete b.dataset.sure; b.textContent = 'Reset statistics';
-  arch = []; SV('stats', arch); games.forEach(g => { g.log = []; }); SV('games', games); renderStats();
+  arch = []; SV('stats', arch); games.forEach(g => { g.log = []; }); SV('games', games); Cloud.cleared('rst'); renderStats();
 });
 
 function renderSet() {
@@ -1119,6 +1128,118 @@ $('suform').addEventListener('submit', e => {
   else { newGame(pending); pending = null; show('game'); }
 });
 
+/* ---------- account ---------- */
+const inPlay = id => G && G.id === id && (screen === 'game' || screen === 'cal');
+const isGame = g => g && typeof g === 'object' && Object.prototype.hasOwnProperty.call(MODES, g.mode) && Array.isArray(g.names) && g.names.length > 0 && g.names.every(n => typeof n === 'string') && Array.isArray(g.log);
+const saveAll = () => { arch = arch.sort((a, b) => a.t - b.t).slice(-400); games = games.sort((a, b) => b.updated - a.updated).slice(0, 40); SV('stats', arch); SV('games', games); };
+const CloudApp = {
+  getCfg() { const o = {ct:CFG.ct || 0}; MINE.forEach(k => { if (CFG[k] !== undefined) o[k] = CFG[k]; }); return o; },
+  setCfg(o) {
+    MINE.forEach(k => { if (o[k] !== undefined && (CFG[k] === undefined || typeof o[k] === typeof CFG[k])) CFG[k] = o[k]; });
+    CFG.names = (Array.isArray(CFG.names) ? CFG.names : []).map(n => String(n || '').slice(0, 20));
+    CFG.ct = o.ct || 0; cfgSeen = mineCfg(); SV('cfg', CFG);
+  },
+  ids: () => [...new Set(games.map(g => g.id).concat(arch.map(a => a.id)))],
+  // this phone joins an account; `other` holds the unsaved games when it belonged to a different one
+  link(other) {
+    if (other) { games = games.filter(g => other[g.id] || inPlay(g.id)); arch = arch.filter(a => other[a.id]); saveAll(); }
+    const first = ((Cloud.user.displayName || '').trim().split(/\s+/)[0] || '').slice(0, 20);
+    if (first && !CFG.names[0]) { CFG.names[0] = first; CFG.ct = Date.now(); cfgSeen = mineCfg(); SV('cfg', CFG); }
+    return this.ids();
+  },
+  // one game the way it is sent: '' when it was thrown away, null when there is nothing to send
+  game(id) {
+    const g = games.find(g => g.id === id), a = arch.find(a => a.id === id);
+    if (g) return g.over == null && (g.online || !g.log.length && !g.turn.length) ? null : {j:JSON.stringify(g), t:g.updated || g.created};
+    return a ? {j:JSON.stringify(a), t:a.t} : {j:'', t:Date.now()};
+  },
+  // games from the account; returns the ones that replaced what this phone had
+  merge(news, clr, rst) {
+    const took = [];
+    news.forEach(({id, t, g, gone}) => {
+      const mine = games.find(x => x.id === id), old = arch.find(x => x.id === id), have = Math.max(mine ? mine.updated || 0 : 0, old ? old.t || 0 : 0);
+      if (inPlay(id) || have >= t || (!have && (Cloud.st.d || {})[id] >= t)) return;   // (the last: thrown away here, not sent yet)
+      if (gone) { games = games.filter(x => x.id !== id); arch = arch.filter(x => x.id !== id); took.push(id); return; }
+      if (!isGame(g) || g.id !== id) return;
+      took.push(id);
+      if (t <= rst) g.log = [];
+      games = games.filter(x => x.id !== id); arch = arch.filter(x => x.id !== id);
+      if (G && G.id === id) { G = null; U = []; }
+      const full = g.st && typeof g.st === 'object' && Array.isArray(g.turn);
+      if (full) g.updated = t;
+      if (full && (g.over == null || t > clr)) games.push(g);
+      if (g.over != null && g.log.length) arch.push(full ? slim(g) : g);
+    });
+    if (took.length) saveAll();
+    return took;
+  },
+  wipe(clr, rst) {
+    games = games.filter(g => g.over == null || g.updated > clr);
+    games.forEach(g => { if (g.updated <= rst && !inPlay(g.id)) g.log = []; });
+    arch = arch.filter(a => a.t > rst);
+    saveAll();
+  },
+  empty() {
+    games = []; arch = []; G = null; U = []; saveAll();
+    Object.assign(CFG, {names:[], last:{}, players:2, lines:{}, onName:'', stWho:'', ct:0});
+    cfgSeen = mineCfg(); SV('cfg', CFG);
+    if (screen === 'game' || screen === 'cal') show('home');
+  },
+  error(t) { $('acmsg').textContent = t; $('acmsg').hidden = false; $('acct').hidden = false; paintAcct(); },
+  paint: () => paintAcct(),
+};
+const CLOUDSAY = {busy:'Saving…', wait:'Connecting…', offline:'Not connected. Your games are kept on this phone and saved later.', rules:'Saving isn’t switched on in the database yet. Your games are kept on this phone.', off:''};
+let shownSync = 0;
+function paintAcct() {
+  const u = Cloud.user, name = u ? u.displayName || u.email || 'Player' : '';
+  $('acin').hidden = !!u; $('acout').hidden = !u;
+  $('acctb').classList.toggle('in', !!u);
+  $('acctb').setAttribute('aria-label', u ? 'Your account' : 'Sign in');
+  $('acctl').textContent = u ? name.charAt(0).toUpperCase() : ''; $('acctb').querySelector('svg').style.display = u ? 'none' : '';
+  $('acctb').classList.toggle('warn', !!u && ['offline', 'rules'].includes(Cloud.state));
+  $('acli').querySelector('b').textContent = u ? name : 'Sign in';
+  $('acli').querySelector('small').textContent = u ? (Cloud.state === 'ok' ? 'Your progress is saved' : CLOUDSAY[Cloud.state] || '') : 'Keep your games and statistics safe';
+  if (u) {
+    $('acname').textContent = name; $('acmail').textContent = u.displayName ? u.email || '' : ''; $('acav').textContent = name.charAt(0).toUpperCase();
+    $('acstate').textContent = Cloud.state === 'ok' ? 'Everything is saved' : CLOUDSAY[Cloud.state] || '';
+    $('acstate').className = 'acstate ' + Cloud.state;
+    const n = arch.length; $('account').textContent = `${n} finished game${n === 1 ? '' : 's'} in your statistics`;
+  }
+  // show what came in from another device
+  if (Cloud.state === 'ok' && Cloud.last !== shownSync) {
+    shownSync = Cloud.last;
+    if (screen === 'home') renderHome(); else if (screen === 'hist') renderHist(); else if (screen === 'stats') renderStats();
+    else if (screen === 'set' && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) renderSet();
+  }
+}
+function openAcct() {
+  $('acmsg').hidden = true; $('acct').hidden = false;
+  ['acdel', 'acbye'].forEach(id => { delete $(id).dataset.sure; }); $('acdel').textContent = 'Delete my saved data'; $('acbye').textContent = 'Sign out';
+  paintAcct();
+  if (Cloud.user) { Cloud.sync(); return; }
+  $('acgo').disabled = true;
+  Cloud.load().then(() => { $('acgo').disabled = false; }, () => { CloudApp.error('No connection. Check your internet and try again.'); });
+}
+document.querySelectorAll('[data-acct]').forEach(b => b.addEventListener('click', openAcct));
+document.querySelectorAll('[data-acx]').forEach(b => b.addEventListener('click', () => { $('acct').hidden = true; }));
+$('acgo').addEventListener('click', () => { $('acmsg').hidden = true; Cloud.signIn(); });
+$('acbye').addEventListener('click', async () => {
+  const b = $('acbye'), sure = !!b.dataset.sure;
+  b.disabled = true;
+  try {
+    if (await Cloud.signOut(sure)) { $('acct').hidden = true; toast('Signed out', 'ok'); if (screen !== 'game') show(screen); }
+    else { b.dataset.sure = '1'; b.textContent = 'Sign out anyway'; CloudApp.error('Your last games aren’t saved in your account yet. If you sign out now, they are lost.'); }
+  } finally { b.disabled = false; }
+});
+$('acdel').addEventListener('click', async () => {
+  const b = $('acdel');
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete it for good'; return; }
+  b.disabled = true;
+  try { await Cloud.erase(); $('acct').hidden = true; toast('Saved data deleted', 'ok'); }
+  catch (e) { CloudApp.error('Couldn’t delete it. Check your internet and try again.'); }
+  b.disabled = false;
+});
+
 /* ---------- online ----------
    A room is first a lobby {ph:'lobby', host, mode, opts, seats:[{d: phone id, n: name}]}
    and then a game {ph:'game', seats, G}. Every phone scores its own player's darts and
@@ -1291,7 +1412,7 @@ function resumeGame(g) {
   if (G.online) joinLive(G.online.code); else Net.close();
 }
 $('rgo').addEventListener('click', () => resumeGame(games.find(g => g.id === $('resume').dataset.id)));
-$('rdrop').addEventListener('click', () => { games = games.filter(g => g.id !== $('resume').dataset.id); SV('games', games); renderHome(); });
+$('rdrop').addEventListener('click', () => { Cloud.touch($('resume').dataset.id, true); games = games.filter(g => g.id !== $('resume').dataset.id); SV('games', games); renderHome(); });
 $('histlist').addEventListener('click', e => {
   const b = e.target.closest('.hrow');
   if (!b) return;
@@ -1300,7 +1421,7 @@ $('histlist').addEventListener('click', e => {
 });
 $('histclear').addEventListener('click', () => {
   const b = $('histclear');
-  if (b.dataset.sure) { games = games.filter(g => g.over == null); SV('games', games); delete b.dataset.sure; b.textContent = 'Clear finished games'; renderHist(); }
+  if (b.dataset.sure) { games = games.filter(g => g.over == null); SV('games', games); Cloud.cleared('clr'); delete b.dataset.sure; b.textContent = 'Clear finished games'; renderHist(); }
   else { b.dataset.sure = '1'; b.textContent = 'Tap again to clear'; }
 });
 
@@ -1351,11 +1472,13 @@ $('cam').addEventListener('change', () => { CFG.cam = $('cam').value; saveCfg();
 $('setcal').addEventListener('click', () => { calReturn = 'set'; show('cal'); });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!$('online').hidden) leaveRoom(); $('setup').hidden = true; $('pick').hidden = true; }
+  if (e.key === 'Escape') { $('acct').hidden = true; if (!$('online').hidden) leaveRoom(); $('setup').hidden = true; $('pick').hidden = true; }
   if ((e.ctrlKey || e.metaKey) && e.key === 'z' && screen === 'game') { e.preventDefault(); undo(); }
 });
 
 show('home');
+Cloud.start(CloudApp);
+paintAcct();
 draw();
 { const j = roomCode(new URLSearchParams(location.search).get('join')); if (j) { history.replaceState(null, '', location.pathname); openOnline(j); } }
 if (!TEST) { loop(); finder(); }
@@ -1363,7 +1486,7 @@ if (!TEST) { loop(); finder(); }
 if (TEST) window.__dc = {grid:(x, y) => ap(Hb2i, x, y), 
   use, show, findOnce, Cam, setZoom, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); rebuild(); },
-  addDart, Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
+  addDart, Cloud, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   state: () => G, cal: () => cal, calOk: () => calOk,
 };

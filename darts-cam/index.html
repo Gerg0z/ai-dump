@@ -500,6 +500,22 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 .sumw{overflow-x:auto}
 #round{text-align:right}
 @media (orientation:landscape) and (max-height:640px){#sb.many{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* account */
+#acctb{position:relative}
+#acctb.in{background:#0d8052;color:#fff;font:700 18px var(--fun)}
+#acctb.warn::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#ffc53d;border:2px solid var(--bg)}
+.goog{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:16px 0 12px;background:#fff;color:#1f1f1f;box-shadow:0 5px 0 #b9bdd6}
+.goog svg{width:22px;height:22px;flex:none}
+.acwho{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:center}
+.acwho i{width:58px;height:58px;border-radius:50%;background:#0d8052;color:#fff;display:grid;place-items:center;font:700 27px var(--fun)}
+.acwho b{display:block;font:600 22px var(--fun)}
+.acwho span{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.card .acstate{margin:16px 0 4px;font-weight:600;color:var(--ink)}
+.card .acstate.ok{color:#5be39a}.card .acstate.offline,.card .acstate.rules{color:#ffd257}
+#acdel{width:100%}
+#acout .btns{margin:18px 0 16px}
+#acin p+p{margin-top:8px}
 </style>
 </head>
 <body>
@@ -507,6 +523,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 <header id="top">
   <h1 class="brand"><img src="art/face.webp" alt="" width="160" height="160"><span>Darts<em>cam</em></span></h1>
   <span class="sp"></span>
+  <button type="button" class="ib" id="acctb" data-acct aria-label="Sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><span id="acctl"></span></button>
   <button type="button" class="ib" data-go="guide" aria-label="How to set up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></button>
 </header>
 
@@ -528,6 +545,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   </div>
   <p class="eyebrow">Set up</p>
   <div class="list">
+    <button type="button" class="li" id="acli" data-acct><i><svg viewBox="0 0 24 24" fill="none" stroke="#35d07f" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></i><span><b>Sign in</b><small></small></span></button>
     <button type="button" class="li" data-go="guide"><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3z"/><path d="M12 6v14"/></svg></i><span><b>How to set up</b><small>Phone on the left of the board, light, tips</small></span></button>
     <button type="button" class="li" data-go="set"><i><svg viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i><span><b>Settings</b><small>Voice, camera and detection</small></span></button>
   </div>
@@ -713,6 +731,28 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   </form>
 </div>
 
+<!-- account -->
+<div id="acct" class="ov" hidden>
+  <div class="card" role="dialog" aria-label="Your account">
+    <p id="acmsg" class="onmsg" role="status" hidden></p>
+    <div id="acin">
+      <div class="suhead"><h2>Save your progress</h2><img src="art/face.webp" alt=""></div>
+      <p>Sign in and your games, statistics, player names and settings are kept in your account. Change phones or clear your browser and they’re still there.</p>
+      <p>Games you already played on this phone are added too.</p>
+      <button type="button" id="acgo" class="goog"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Sign in with Google</button>
+      <div class="btns"><button type="button" data-acx>Not now</button></div>
+    </div>
+    <div id="acout" hidden>
+      <div class="acwho"><i id="acav"></i><div><b id="acname"></b><span id="acmail"></span></div></div>
+      <p id="acstate" class="acstate" role="status"></p>
+      <p id="account"></p>
+      <div class="btns"><button type="button" class="pri" data-acx>Done</button><button type="button" id="acbye">Sign out</button></div>
+      <p class="note">Signing out takes your games off this phone. They stay in your account.</p>
+      <button type="button" class="ghost" id="acdel">Delete my saved data</button>
+    </div>
+  </div>
+</div>
+
 <!-- online -->
 <div id="online" class="ov" hidden>
   <form class="card" id="onform">
@@ -781,6 +821,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 <script src="js/modes.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/online.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

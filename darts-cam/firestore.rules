@@ -1,4 +1,4 @@
-// Darts cam online games. Paste this block into the project's Firestore rules, inside
+// Darts cam: online games, and progress saved in an account. Paste both blocks into the project's Firestore rules, inside
 //   match /databases/{database}/documents { … }
 // next to the blocks that are already there (do not replace them).
 match /darts/{code} {
@@ -10,4 +10,20 @@ match /darts/{code} {
   allow get: if true;       // the room code is the key; rooms cannot be listed
   allow create: if code.matches('^[A-HJ-NP-Z2-9]{6}$') && ok() && request.resource.data.r == 1;
   allow update: if ok() && request.resource.data.r == resource.data.r + 1;
+}
+
+// games, statistics and settings of a signed-in player: only for that player
+match /dartsave/{uid} {
+  function mine() { return request.auth != null && request.auth.uid == uid; }
+  function fine() {
+    let d = request.resource.data;
+    return d.keys().hasOnly(['j', 't', 's']) && d.keys().hasAll(['j', 't', 's'])
+      && d.j is string && d.j.size() < 900000 && d.t is int && d.s == request.time;
+  }
+  allow read, delete: if mine();
+  allow create, update: if mine() && fine();
+  match /games/{id} {
+    allow read, delete: if mine();
+    allow create, update: if mine() && fine() && id.matches('^[a-z0-9]{6,30}$');
+  }
 }

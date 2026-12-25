@@ -81,6 +81,15 @@ end of the dart is the tip in your view, and show what the camera picks up in re
 scores its own player. The project's Firestore rules need the block in `firestore.rules`, added next to the
 existing ones. To try it locally, run the Firestore emulator and open `index.html?test&emu=PORT`.
 
+## Account
+
+`js/cloud.js` signs in with Google (Firebase Auth) and keeps games, statistics and personal settings in Firestore
+under `dartsave/{uid}`, readable only by that player (see `firestore.rules`). Everything also stays on the phone:
+changes are remembered and sent when there is a connection, and when two devices have the same game the newer one
+wins. Camera and calibration settings stay on each phone. When the app runs from the home screen it goes to Google
+and back instead of using a pop-up; for that the page's address must be listed under the web client's
+"Authorised redirect URIs" in the Google Cloud console.
+
 ## Matches
 
 `matchWinner()` in `js/modes.js` decides when a match is over. "First to" ends at that number, "best of" ends when
