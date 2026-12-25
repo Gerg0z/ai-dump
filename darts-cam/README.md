@@ -4,13 +4,13 @@ A free web app that watches your dartboard through a phone camera and scores
 each dart automatically. No install: open it in the phone's browser.
 
 **Games**
-- **X01**: 301 / 501 / 701, double-out or any finish, 1–5 legs, checkout suggestions, averages.
+- **X01**: 301 / 501 / 701, double-out or any finish, first to / best of any number of legs or sets (a set is first to 3 legs), checkout suggestions, averages.
 - **Cricket**: 15–20 and bull, with an optional round limit.
 - **Training**: checkout practice (random finishes), Around the World, 121 Checkout.
 - **Party**: Shanghai, Halve-It.
 
 During a game it checks the board again whenever it's empty, so a bumped phone is
-followed automatically. Up to 4 players, unfinished games can be continued from the home screen or
+followed automatically. Up to 12 players, unfinished games can be continued from the home screen or
 **My games**, and a caller announces each turn's score and what is left on a checkout (English or Hungarian, by a recorded announcer or one of the phone's voices, see Settings); the route is shown under every player's score.
 Everything also works without the camera: tap **+ Dart**.
 
@@ -80,6 +80,12 @@ end of the dart is the tip in your view, and show what the camera picks up in re
 `js/online.js` keeps one Firestore document per room (`darts/{CODE}`), shared by a six-character code. Each phone
 scores its own player. The project's Firestore rules need the block in `firestore.rules`, added next to the
 existing ones. To try it locally, run the Firestore emulator and open `index.html?test&emu=PORT`.
+
+## Matches
+
+`matchWinner()` in `js/modes.js` decides when a match is over. "First to" ends at that number, "best of" ends when
+nobody can catch the leader any more; if everything is played and the leaders are level it is a draw.
+Players take turns at starting legs, and at starting sets. `node test/match.js` checks all of this.
 
 ## Announcer voice
 

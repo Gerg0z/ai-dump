@@ -458,6 +458,48 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   .hoot .hint .co{height:30px;font-size:16px}
   .tot b{font-size:24px}
 }
+
+/* match length and players */
+.match>span,.plh span{font-size:13px;font-weight:600;color:var(--mute)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:8px;margin-top:6px;align-items:stretch}
+.mrow>div:not(.step){display:grid}
+.mrow .seg{flex-direction:column;flex-wrap:nowrap}
+.mrow .seg button{flex:1;min-height:52px;width:100%}
+.step{display:grid;grid-template-rows:38px 1fr 38px;background:#ff7a2f;border-radius:20px;overflow:hidden;box-shadow:0 5px 0 #b04a10}
+.step button{background:none;box-shadow:none;border-radius:0;min-height:0;padding:0;font-size:24px;color:#2a1000;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.step button:active:not(:disabled){transform:none;background:rgba(255,255,255,.3)}
+.step input{width:100%;min-height:0;border:0;background:none;padding:0;text-align:center;font:700 34px/1 var(--fun);color:#2a1000}
+.card .match p{margin-top:12px;color:var(--ink);font-size:14px}
+.plh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.plh b{font:600 16px var(--fun)}
+.pl{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:6px;background:var(--bg2);border-radius:16px;padding:5px 4px 5px 7px;min-height:52px}
+.pl i{width:36px;height:36px;border-radius:50%;background:var(--pc);display:grid;place-items:center;font:700 17px var(--fun);color:#fff;overflow:hidden}
+.pl.bot i{background:#ffe9b8}.pl.bot img{width:165%;max-width:none;margin-top:8%}
+.pl b{font:600 16px var(--fun)}
+.pl input[type=text]{min-height:42px;padding:0 4px;border:0;background:none}
+.pl input::placeholder{color:var(--dim)}
+.pl button{width:36px;min-height:42px;padding:0;background:none;box-shadow:none;color:var(--mute);font-size:22px}
+#padd{width:100%;margin-top:10px;background:var(--card2)}
+@media(max-width:359px){.names{grid-template-columns:1fr}}
+
+/* more than four players: one big card, the rest small in throwing order */
+#sb.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sb.many .pc{order:var(--o)}
+#sb.many .pc.on{grid-column:1/-1}
+#sb.many .pc:not(.on){grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:7px 12px 7px 8px;border-radius:16px}
+#sb.many .pc:not(.on) .av{width:28px;height:28px;font-size:14px;box-shadow:none}
+#sb.many .pc:not(.on) .sc{font-size:22px}
+#sb.many .pc:not(.on) .st{display:none}
+#sb.many .pc:not(.on) .nm{display:block;font-size:14px;line-height:1.25}
+#sb.many .pc:not(.on) .nm span{display:block;padding:0;background:none;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+#sb.many .ctab{grid-column:1/-1}
+.ctab thead th span{display:block;max-width:84px;margin:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sb.many .ctab{font-size:0}#sb.many .ctab table{font-size:18px}
+#sb.many .ctab{padding-left:0}
+#sb.many .ctab tr>:first-child{position:sticky;left:0;background:#26235c;z-index:1;padding-left:14px;min-width:78px}
+.sumw{overflow-x:auto}
+#round{text-align:right}
+@media (orientation:landscape) and (max-height:640px){#sb.many{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -665,13 +707,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
     <div class="g2" id="suopts"></div>
     <label for="subot" id="subotw">Computer opponent<select id="subot"><option value="">Off</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
     <div id="botcard" hidden><img id="botimg" alt="" width="480" height="415"><div><b id="botname"></b><span id="subotn"></span><div class="lvbar" aria-hidden="true"><i id="lvfill"></i></div></div></div>
-    <label for="np" id="npw">Players<select id="np"></select></label>
-    <div class="names">
-      <label for="p1">Player 1<input id="p1" type="text" maxlength="20" autocomplete="off"></label>
-      <label for="p2">Player 2<input id="p2" type="text" maxlength="20" autocomplete="off"></label>
-      <label for="p3">Player 3<input id="p3" type="text" maxlength="20" autocomplete="off"></label>
-      <label for="p4">Player 4<input id="p4" type="text" maxlength="20" autocomplete="off"></label>
-    </div>
+    <div id="npw"><div class="plh"><span>Players</span><b id="npn"></b></div><div class="names" id="names"></div><button type="button" id="padd">+ Add player</button></div>
     <label class="chk" for="sucam"><input id="sucam" type="checkbox" checked>Score with the camera</label>
     <div class="btns"><button type="submit" class="pri">Start</button><button type="button" id="sux">Cancel</button></div>
   </form>
@@ -722,7 +758,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   <div class="card win"><img class="face" id="lface" src="art/hero.webp" alt="" width="480" height="415">
     <h2 id="lt"></h2>
     <p id="ls"></p>
-    <p>Pull your darts, then start the next leg.</p>
+    <p id="lnext"></p>
     <div class="btns"><button id="nl" type="button" class="pri">Next leg</button><button id="wu" type="button">Undo last dart</button></div>
   </div>
 </div>

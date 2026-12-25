@@ -14,7 +14,7 @@ function cleanRoom(v, depth = 0) {
   if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
   if (typeof v === 'boolean' || v == null) return v == null ? null : v;
   if (depth > 9) return null;
-  if (Array.isArray(v)) return v.slice(0, 3000).map(x => cleanRoom(x, depth + 1));
+  if (Array.isArray(v)) return v.slice(0, 4000).map(x => cleanRoom(x, depth + 1));
   const o = {};
   for (const k of Object.keys(v)) if (/^\w{1,30}$/.test(k) && k !== '__proto__') o[k] = cleanRoom(v[k], depth + 1);
   return o;

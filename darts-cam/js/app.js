@@ -6,10 +6,12 @@ const LS = k => { try { return JSON.parse(localStorage.getItem('dcam-' + k)); } 
 const SV = (k, v) => { try { localStorage.setItem('dcam-' + k, JSON.stringify(v)); } catch (e) {} };
 
 const CFG = Object.assign({sens:5, tip:'auto', dbg:false, voice:true, cam:'', zoom:1, players:2,
-  names:['Player 1', 'Player 2', 'Player 3', 'Player 4'], last:{}}, LS('cfg') || {});
+  names:[], last:{}}, LS('cfg') || {});
 // the caller is on by default from this version on, in the phone's language when it is Hungarian
 if (!CFG.v2) { CFG.v2 = 1; CFG.voice = true; }
 if (!CFG.lang) CFG.lang = /^hu/i.test(navigator.language || '') ? 'hu' : 'en';
+// names nobody typed are shown as a hint only
+CFG.names = (CFG.names || []).map(n => /^Player \d+$/.test(n) ? '' : n || '');
 const saveCfg = () => SV('cfg', CFG);
 
 /* ---------- calibration state ---------- */
@@ -102,8 +104,8 @@ function endTurn() {
   const called = G.called; G.called = false;
   const fin = own('checkout', {name:who, score:fs});
   if ((r.winner != null || r.leg != null) && (r.winner ?? r.leg) !== G.bot && !(r.winner < 0)) confetti(140);
-  if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(fin || SAY.win(who)); }
-  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(fin || SAY.leg(who)); }
+  if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(r.winner < 0 ? SAY.draw() : (r.winner === G.cur && fin) || SAY.win(G.names[r.winner])); }
+  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(fin || (r.set ? SAY.set(who) : SAY.leg(who))); }
   else {
     // on to the next player who is still in the game
     let left = G.names.length;
@@ -124,8 +126,9 @@ function nextLeg() {
   push();
   G.starter = (G.starter + 1) % G.names.length;
   G.cur = G.starter; G.round = 1; G.leg = null; G.turn = [];
+  const set = !!G.st.end;
   M().newLeg(G);
-  G.msg = `New leg: ${G.names[G.cur]} throws first`;
+  G.msg = `New ${set ? 'set' : 'leg'}: ${G.cur === G.bot ? botName() : G.names[G.cur]} throws first`;
   D.reset();
   saveG(); render();
 }
@@ -150,6 +153,7 @@ const SAY = {
   bust: () => HU() ? 'Besokallt, nincs pont' : 'Bust. No score',
   win: who => HU() ? `Game shot! ${who} nyert` : `Game shot! ${who} wins`,
   leg: who => HU() ? `Game shot! ${who} nyerte a leget` : `Game shot! ${who} wins the leg`,
+  set: who => HU() ? `Game shot! ${who} nyerte a szettet` : `Game shot! ${who} wins the set`,
   draw: () => HU() ? 'Vége, döntetlen' : 'Game over. It is a draw',
   over: who => HU() ? `Vége, ${who} nyert` : `Game over. ${who} wins`,
   throws: who => HU() ? `${who} dob` : `${who} to throw`,
@@ -220,7 +224,7 @@ const Clips = {
   RULES: [
     [/^[\s.,!]+/, () => []],
     [/^one hundred and eighty\b/i, () => ['t180']],
-    [/^game shot! .+? wins the leg\b/i, () => ['leg']],
+    [/^game shot! .+? wins the leg\b/i, () => ['leg']], [/^game shot! .+? wins the set\b/i, () => ['set']],
     [/^game shot! .+? wins\b(?=\W*$)/i, () => ['match']],
     [/^game over\. it is a draw/i, () => ['draw']],
     [/^game over\. .+ wins\b(?=\W*$)/i, () => ['match']],
@@ -869,8 +873,11 @@ function render() {
   const won = i => i === G.bot ? botName() : G.names[i];
   $('gtitle').textContent = gameTitle(G);
   $('sb').innerHTML = md.board(G, e);
+  // a big crowd: whoever throws gets the big card, the others wait in throwing order
+  $('sb').classList.toggle('many', G.names.length > 4);
+  { const t = $('sb').querySelector('.ctab'), on = t && t.querySelector('th.on'); if (on) t.scrollLeft = on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2; }
   $('who').textContent = G.over != null ? 'Game over' : (G.names.length > 1 ? (G.cur === G.bot ? botName() : G.names[G.cur]) + ' to throw' : G.names[0]);
-  $('round').textContent = `Round ${G.round}`;
+  $('round').textContent = (G.mode === 'x01' && (matchOf(G.st).n > 1 || matchOf(G.st).by === 'sets') ? matchText(matchOf(G.st)) + ' · ' : '') + `Round ${G.round}`;
   const plan = md.plan && G.over == null && G.leg == null ? md.plan(G, e) : [];
   $('chips').innerHTML = [0, 1, 2].map(i => {
     const d = G.turn[i];
@@ -901,9 +908,11 @@ function render() {
   paintCam();
   $('legov').hidden = G.leg == null;
   if (G.leg != null) {
-    $('lt').textContent = `${won(G.leg)} wins the leg!`;
+    const set = G.st.end, sets = matchOf(G.st).by === 'sets', list = k => G.names.map((n, i) => `${won(i)} ${G.st.p[i][k]}`).join(', ');
+    $('lt').textContent = `${won(G.leg)} wins the ${set ? 'set' : 'leg'}!`;
+    $('nl').textContent = set ? 'Next set' : 'Next leg'; $('lnext').textContent = `Pull your darts, then start the next ${set ? 'set' : 'leg'}.`;
     $('lface').src = `art/${G.leg === G.bot ? 'l' + (botLevel(G.lvl) || 4) : 'hero'}.webp`;
-    $('ls').textContent = 'Legs: ' + G.names.map((n, i) => `${n} ${G.st.p[i].legs}`).join(', ');
+    $('ls').textContent = `${matchText(matchOf(G.st))}. ` + (sets ? `Sets: ${list('sets')}` + (set ? '' : `. Legs: ${list('legs')}`) : `Legs: ${list('legs')}`);
   }
   $('overov').hidden = G.over == null;
   if (G.over != null) {
@@ -1011,12 +1020,41 @@ function openSetup(group) {
   paintSetup();
   $('setup').hidden = false;
 }
+// the choices of a game, used for games here and online
+function paintOpts(box, id, pre) {
+  const md = MODES[id], sel = o => `<select id="${pre}${o.id}" aria-label="${esc(o.label)}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>`;
+  const m = md.opts.filter(o => o.match);
+  box.innerHTML = md.opts.filter(o => !o.match).map(o => `<label for="${pre}${o.id}">${esc(o.label)}${sel(o)}</label>`).join('') +
+    (m.length ? `<div class="match" role="group" aria-label="Match length"><span>Match</span><div class="mrow"><div>${sel(m[0])}</div>` +
+      `<div class="step"><button type="button" data-s="1" aria-label="One more">+</button><input id="${pre}n" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="How many"><button type="button" data-s="-1" aria-label="One less">−</button></div>` +
+      `<div>${sel(m[2])}</div></div><p id="${pre}say"></p></div>` : '');
+  md.opts.forEach(o => { $(pre + o.id).value = CFG.last[id + '.' + o.id] || (o.id === 'n' && CFG.last[id + '.legs']) || o.def; if (!o.num) segify($(pre + o.id)); });
+  if (!m.length) return;
+  const n = $(pre + 'n'), say = () => {
+    const by = $(pre + 'by').value, best = $(pre + 'first').value === 'best', k = matchN(n.value);
+    $(pre + 'say').textContent = matchText({n:k, by, first:$(pre + 'first').value}) + '.' + (by === 'sets' ? ` Win ${SETLEGS} legs to win a set.` : '') + (best && k % 2 === 0 ? ' An even number can end in a draw.' : '');
+  };
+  const add = d => { n.value = matchN(matchN(n.value) + d); say(); };
+  box.querySelectorAll('.step button').forEach(b => {
+    // hold the button to run through the numbers
+    let t = 0, held = false; const stop = () => clearTimeout(t);
+    b.addEventListener('pointerdown', () => { held = false; const go = w => { t = setTimeout(() => { held = true; add(+b.dataset.s); go(Math.max(45, w * .8)); }, w); }; stop(); go(420); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+    b.addEventListener('click', () => { stop(); if (!held) add(+b.dataset.s); held = false; });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  n.addEventListener('focus', () => n.select());
+  n.addEventListener('input', () => { n.value = n.value.replace(/\D/g, ''); say(); });
+  n.addEventListener('change', () => add(0));
+  $(pre + 'first').addEventListener('change', say); $(pre + 'by').addEventListener('change', say);
+  say();
+}
+const readOpts = (id, pre) => { const out = {}; MODES[id].opts.forEach(o => { out[o.id] = CFG.last[id + '.' + o.id] = o.num ? String(matchN($(pre + o.id).value)) : $(pre + o.id).value; }); return out; };
 function paintSetup() {
   const id = $('sumode').value, md = MODES[id];
   $('sudesc').textContent = md.desc;
   $('suart').src = `art/${id}.svg`;
-  $('suopts').innerHTML = md.opts.map(o => `<label for="o-${o.id}">${esc(o.label)}<select id="o-${o.id}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('');
-  md.opts.forEach(o => { $('o-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; segify($('o-' + o.id)); });
+  paintOpts($('suopts'), id, 'o-');
   $('subotw').hidden = !md.bot;
   $('subot').value = botLevel(CFG.last.bot); segify($('subot'));
   paintPlayers();
@@ -1032,25 +1070,43 @@ function paintPlayers() {
     $('lvfill').style.width = L * 10 + '%';
   }
   const md = MODES[$('sumode').value], max = md.bot && $('subot').value ? md.max - 1 : md.max;
-  const opts = []; for (let n = md.min; n <= max; n++) opts.push(`<option>${n}</option>`);
-  $('np').innerHTML = opts.join('');
-  $('np').value = String(Math.min(max, Math.max(md.min, CFG.players)));
-  $('npw').hidden = md.max === 1;
-  segify($('np'));
-  [1, 2, 3, 4].forEach(i => { $('p' + i).value = CFG.names[i - 1]; });
+  suP = Math.min(max, Math.max(md.min, CFG.players));
+  $('npw').hidden = false;
   showNames();
 }
-function showNames() { const n = +$('np').value; [1, 2, 3, 4].forEach(i => { $('p' + i).parentNode.hidden = i > n; }); }
+// the players: names stay remembered when somebody is taken out
+let suP = 2;
+const suMax = () => { const md = MODES[$('sumode').value]; return md.max - (md.bot && $('subot').value ? 1 : 0); };
+function showNames(focus) {
+  const md = MODES[$('sumode').value], max = suMax(), bot = md.bot && $('subot').value ? 1 : 0;
+  $('npn').textContent = md.max > 1 ? `${suP + bot} / ${md.max}` : '';
+  $('names').innerHTML = Array.from({length:suP}, (_, i) => `<div class="pl" style="--pc:${PCOL[i]}"><i>${esc((CFG.names[i] || '').trim().charAt(0).toUpperCase() || String(i + 1))}</i><input id="p${i + 1}" type="text" maxlength="20" autocomplete="off" enterkeyhint="next" placeholder="Player ${i + 1}" aria-label="Name of player ${i + 1}" value="${esc(CFG.names[i] || '')}">${suP > md.min ? `<button type="button" data-x="${i}" aria-label="Remove player ${i + 1}">×</button>` : ''}</div>`).join('') +
+    (bot ? `<div class="pl bot"><i><img src="art/l${$('subot').value}.webp" alt=""></i><b>${BOT_NAME[$('subot').value]}</b></div>` : '');
+  $('padd').hidden = suP >= max;
+  if (focus) $('p' + suP).focus();
+}
+const setP = n => { suP = n; if (MODES[$('sumode').value].max > 1) CFG.players = n; };
+$('names').addEventListener('input', e => {
+  const i = +e.target.id.slice(1) - 1; CFG.names[i] = e.target.value;
+  e.target.previousElementSibling.textContent = e.target.value.trim().charAt(0).toUpperCase() || String(i + 1);
+});
+$('names').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); const nx = $('p' + (+e.target.id.slice(1) + 1)); if (nx) nx.focus(); else e.target.blur(); });
+$('names').addEventListener('click', e => {
+  const b = e.target.closest('[data-x]'); if (!b) return;
+  while (CFG.names.length < suP) CFG.names.push('');
+  const [n] = CFG.names.splice(+b.dataset.x, 1);
+  if (n) CFG.names.splice(suP - 1, 0, n);      // back in this place if a player is added again
+  setP(suP - 1); showNames();
+});
+$('padd').addEventListener('click', () => { if (suP < suMax()) { setP(suP + 1); showNames(true); } });
 $('sumode').addEventListener('change', paintSetup);
-$('np').addEventListener('change', () => { if (MODES[$('sumode').value].max > 1) CFG.players = +$('np').value; showNames(); });
 $('subot').addEventListener('change', () => { if ($('subot').value) CFG.players = 1; paintPlayers(); });
 $('sux').addEventListener('click', () => { $('setup').hidden = true; });
 $('suform').addEventListener('submit', e => {
   e.preventDefault();
-  const mode = $('sumode').value, md = MODES[mode], n = +$('np').value, opts = {};
-  md.opts.forEach(o => { opts[o.id] = $('o-' + o.id).value; CFG.last[mode + '.' + o.id] = opts[o.id]; });
-  const names = [1, 2, 3, 4].slice(0, n).map(i => $('p' + i).value.trim() || 'Player ' + i);
-  names.forEach((nm, i) => { CFG.names[i] = nm; });
+  const mode = $('sumode').value, md = MODES[mode], n = suP, opts = readOpts(mode, 'o-');
+  const names = Array.from({length:n}, (_, i) => (CFG.names[i] = (CFG.names[i] || '').trim()) || 'Player ' + (i + 1));
+  CFG.names = Array.from(CFG.names, x => x || '').slice(0, 24);
   CFG.last[suGroup] = mode; CFG.last.cam = $('sucam').checked; CFG.players = Math.max(CFG.players, 1);
   if (md.max > 1) CFG.players = n;
   const lvl = md.bot ? $('subot').value : '';
@@ -1070,9 +1126,13 @@ $('suform').addEventListener('submit', e => {
 if (!CFG.did) { CFG.did = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36)).join('').slice(0, 14); saveCfg(); }
 let applying = false, lobby = null, linkT = 0, joining = false;
 const ONLINE = ['x01', 'cricket', 'killer', 'shanghai', 'halveit', 'bobs', 'hiscore', 'atw'];
-const gameRoom = () => ({ph:'game', seats:G.names.map((n, i) => ({d:G.online.seats[i], n})), G:Object.assign({}, G, {cam:null, online:null})});
+// a room has a size limit, so in a very long match the older turns are sent with less detail:
+// first without the places of the darts, then with only what the turn scored
+const thinLog = log => log.length < 600 ? log : log.map((v, i) => !v.d || i > log.length - 100 ? v
+  : Object.assign({}, v, {d:log.length > 1800 && i < log.length - 400 ? [] : v.d.map(d => d.slice(0, 2))}));
+const gameRoom = () => ({ph:'game', seats:G.names.map((n, i) => ({d:G.online.seats[i], n})), G:Object.assign({}, G, {cam:null, online:null, log:thinLog(G.log)})});
 const inviteUrl = code => location.origin + location.pathname.replace(/index\.html$/, '') + '?join=' + code;
-const goodSeats = s => Array.isArray(s) && s.length > 0 && s.length <= 4 && s.every(x => x && typeof x.d === 'string' && typeof x.n === 'string');
+const goodSeats = s => Array.isArray(s) && s.length > 0 && s.length <= MAXP && s.every(x => x && typeof x.d === 'string' && typeof x.n === 'string');
 const goodMode = m => typeof m === 'string' && ONLINE.includes(m);
 
 function onPaint(view, msg) {
@@ -1082,20 +1142,19 @@ function onPaint(view, msg) {
 function onOpts() {
   const id = $('onmode').value, md = MODES[id];
   $('ondesc').textContent = md.desc;
-  $('onopts').innerHTML = md.opts.map(o => `<label for="on-${o.id}">${esc(o.label)}<select id="on-${o.id}">${o.ch.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`).join('');
-  md.opts.forEach(o => { $('on-' + o.id).value = CFG.last[id + '.' + o.id] || o.def; segify($('on-' + o.id)); });
+  paintOpts($('onopts'), id, 'on-');
 }
 function openOnline(code) {
   if (!$('onmode').options.length) $('onmode').innerHTML = ONLINE.map(id => `<option value="${id}">${esc(MODES[id].name)}</option>`).join('');
   $('onmode').value = CFG.last.online || 'x01';
-  $('onname').value = CFG.onName || (/^Player \d$/.test(CFG.names[0]) ? '' : CFG.names[0]);
+  $('onname').value = CFG.onName || CFG.names[0] || '';
   $('oncode').value = code || '';
   $('oncam').checked = CFG.last.cam !== false;
   onOpts(); onPaint('start');
   $('online').hidden = false;
 }
 const netWhy = e => e && e.message === 'noroom' ? 'No game with that code. Check it with your mate.'
-  : e && e.message === 'full' ? 'That game already has four players.'
+  : e && e.message === 'full' ? 'That game is full: twelve players is the most.'
   : e && e.message === 'started' ? 'That game has already started. If you were in it, join with the same name as before.'
   : e && e.message === 'closed' ? 'That game was closed by the player who made it.'
   : e && e.message === 'taken' ? 'Somebody in that game already has this name. Pick another one.'
@@ -1115,8 +1174,7 @@ async function netDo(fn) {
   netBusy = false;
 }
 const createRoom = () => { const n = onName(); if (n) netDo(async () => {
-  const mode = $('onmode').value, opts = {};
-  MODES[mode].opts.forEach(o => { opts[o.id] = $('on-' + o.id).value; CFG.last[mode + '.' + o.id] = opts[o.id]; });
+  const mode = $('onmode').value, opts = readOpts(mode, 'on-');
   CFG.last.online = mode; saveCfg();
   await joinLive(await Net.create({ph:'lobby', host:CFG.did, mode, opts, seats:[{d:CFG.did, n}]}));
 }); };
@@ -1130,7 +1188,7 @@ const joinRoom = () => { const n = onName(); if (n) netDo(async () => {
     const same = d.seats.find(s => sameName(s.n, n));
     if (d.ph === 'game') { if (!same) throw new Error('started'); same.d = CFG.did; return d; }   // new phone or cleared browser
     if (same) throw new Error('taken');
-    if (d.seats.length >= 4) throw new Error('full');
+    if (d.seats.length >= MAXP) throw new Error('full');
     d.seats.push({d:CFG.did, n}); return d;
   });
   await joinLive(code);
@@ -1176,7 +1234,7 @@ function callRemote(was) {
   if (was.id !== G.id) { speak(SAY.throws(G.names[G.cur])); return; }
   if (G.log.length <= was.log.length) return;
   const v = G.log[G.log.length - 1], who = G.names[v.p];
-  if (G.over != null || G.leg != null) { speak(G.over < 0 ? SAY.draw() : (v.w && own('checkout', {name:who, score:v.r})) || (G.over != null ? SAY.win(G.names[G.over]) : SAY.leg(who))); return; }
+  if (G.over != null || G.leg != null) { speak(G.over < 0 ? SAY.draw() : (v.w && own('checkout', {name:who, score:v.r})) || (G.over != null ? SAY.win(G.names[G.over]) : G.st.end ? SAY.set(who) : SAY.leg(who))); return; }
   if (G.mode === 'x01') {
     if (v.r === 180) toast('180!', 'acc');
     speak([v.b ? own('bust', {name:who, score:0}) || SAY.bust() : SAY.total(v.r), SAY.require(G.names[G.cur], G.st.p[G.cur].score, G.st.dout)].join('. '));
@@ -1186,7 +1244,7 @@ function paintLobby() {
   const mine = lobby.host === CFG.did, n = lobby.seats.length, md = MODES[lobby.mode];
   onPaint('room');
   $('oncodeb').textContent = Net.code;
-  $('onwhat').textContent = md.name + md.opts.map(o => { const c = o.ch.find(c => c[0] === lobby.opts[o.id]); return c ? ` · ${o.label.toLowerCase()}: ${c[1].toLowerCase()}` : ''; }).join('');
+  $('onwhat').textContent = md.name + (md.opts.some(o => o.match) ? ' · ' + matchText(lobby.opts).toLowerCase() : '') + md.opts.filter(o => !o.match).map(o => { const c = o.ch.find(c => c[0] === lobby.opts[o.id]); return c ? ` · ${o.label.toLowerCase()}: ${c[1].toLowerCase()}` : ''; }).join('');
   $('onseats').innerHTML = lobby.seats.map((s, i) => `<li style="--pc:${PCOL[i]}"><i>${esc(s.n.charAt(0).toUpperCase())}</i>${esc(s.n)}${s.d === CFG.did ? '<small>you</small>' : ''}</li>`).join('');
   $('ongo').hidden = !mine; $('ongo').disabled = n < 2;
   $('onwait').textContent = n < 2 ? 'Send the code or the link to your mates.' : mine ? `${n} players are in. Start when everyone has joined.` : `Waiting for ${(lobby.seats.find(s => s.d === lobby.host) || lobby.seats[0]).n} to start the game.`;

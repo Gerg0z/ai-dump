@@ -77,9 +77,10 @@ function aimPlan(left, k, dout) {
 // checkout route under a player's score, when it can be finished in three darts
 const route = left => { const c = left <= 170 && left > 1 ? checkout(left, 3) : null; return c ? `<span class="route">${c.map(x => `<i>${x}</i>`).join('')}</span>` : ''; };
 // one player card: colour avatar, name and details, big score on the right
-const PCOL = ['#dc2f40', '#1f6fd6', '#0d8052', '#b06400'];
+const PCOL = ['#dc2f40', '#1f6fd6', '#0d8052', '#b06400', '#a83fc4', '#0b7a8c', '#c22f7d', '#5a7013', '#8a5a2b', '#6a5be0', '#56657d', '#c2441a'];
+const MAXP = 12;
 const card = (G, i, big, sub, tag) =>
-  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}" style="--pc:${PCOL[i % 4]}">${i === G.bot ? `<div class="av bot"><img src="art/l${botLevel(G.lvl) || 4}.webp" alt=""></div>` : `<div class="av">${esc((G.names[i] || '?').trim().charAt(0).toUpperCase() || '?')}</div>`}` +
+  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}" style="--pc:${PCOL[i % PCOL.length]};--o:${(i - G.cur + G.names.length) % G.names.length}">${i === G.bot ? `<div class="av bot"><img src="art/l${botLevel(G.lvl) || 4}.webp" alt=""></div>` : `<div class="av">${esc((G.names[i] || '?').trim().charAt(0).toUpperCase() || '?')}</div>`}` +
   `<div><div class="nm">${esc(i === G.bot ? BOT_NAME[botLevel(G.lvl) || 4] : G.names[i])}${tag ? `<span>${tag}</span>` : ''}</div><div class="st">${sub}</div></div><div class="sc">${big}</div></div>`;
 
 // index of the highest score, or -1 for a tie
@@ -113,37 +114,70 @@ function rndFinish(range) {
   for (;;) { const s = a + Math.floor(Math.random() * (b - a + 1)); if (checkout(s, 3)) return s; }
 }
 
+/* X01 matches: first to / best of any number of legs or sets; a set goes to the first with
+   three legs. Older saved games only know "legs to win". */
+const SETLEGS = 3, MAXN = 999;
+const matchN = v => Math.max(1, Math.min(MAXN, Math.floor(+v) || 1));
+const matchOf = s => s.n ? s : {n:s.legsTo || 1, by:'legs', first:'first'};
+const matchText = o => { const n = matchN(o.n || o.legs), u = o.by === 'sets' ? 'set' : 'leg'; return `${o.first === 'best' ? 'Best of' : 'First to'} ${n} ${u}${n > 1 ? 's' : ''}`; };
+// the match after a leg: the winner's number, -1 for a draw, null when it goes on. A "best of"
+// ends as soon as nobody can catch the leader any more, or when all of it is played
+function matchWinner(won, m) {
+  const top = Math.max(...won), i = won.indexOf(top);
+  if (m.first !== 'best') return top >= m.n ? i : null;
+  const left = m.n - won.reduce((a, b) => a + b, 0), second = Math.max(0, ...won.filter((_, j) => j !== i));
+  if (top - second > left) return i;
+  return left <= 0 ? (won.filter(v => v === top).length > 1 ? -1 : i) : null;
+}
+
 const MODES = {
   x01: {
-    name:'X01', group:'main', min:1, max:4, bot:true,
+    name:'X01', group:'main', min:1, max:MAXP, bot:true,
     desc:'301, 501 or 701. Count down to exactly zero.',
     opts:[
       {id:'start', label:'Start score', ch:[['301','301'],['501','501'],['701','701']], def:'501'},
       {id:'out', label:'Finish', ch:[['double','On a double'],['single','Any dart']], def:'double'},
-      {id:'legs', label:'Legs to win', ch:[['1','1'],['2','2'],['3','3'],['5','5']], def:'1'},
+      {id:'first', label:'Match', ch:[['first','First to'],['best','Best of']], def:'first', match:true},
+      {id:'n', label:'How many', num:true, def:'1', match:true},
+      {id:'by', label:'Legs or sets', ch:[['legs','Legs'],['sets','Sets']], def:'legs', match:true},
     ],
     title: G => String(G.st.start),
-    init: (o, names) => ({start:+o.start, dout:o.out === 'double', legsTo:+o.legs, p:names.map(() => ({score:+o.start, legs:0, thrown:0, pts:0, last:null}))}),
+    init: (o, names) => ({start:+o.start, dout:o.out === 'double', n:matchN(o.n || o.legs), by:o.by === 'sets' ? 'sets' : 'legs', first:o.first === 'best' ? 'best' : 'first', ss:0, p:names.map(() => ({score:+o.start, legs:0, sets:0, thrown:0, pts:0, last:null}))}),
     preview: (G, d) => x01Eval(G.st.p[G.cur].score, G.st.dout, d),
     commit(G, d) {
       const s = G.st, p = s.p[G.cur], e = x01Eval(p.score, s.dout, d), t = sumV(d);
       p.thrown += e.win ? e.at + 1 : Math.max(3, d.length);
       if (!e.bust) { p.pts += p.score - e.left; p.score = e.left; }
       p.last = e.bust ? 'bust' : String(t);
-      if (e.win) { p.legs++; return p.legs >= s.legsTo ? {winner:G.cur} : {leg:G.cur}; }
+      if (e.win) {
+        const m = matchOf(s), sets = m.by === 'sets';
+        p.legs++; s.end = null;
+        if (sets && p.legs >= SETLEGS) { p.sets++; s.end = s.p.map(q => q.legs); s.p.forEach(q => { q.legs = 0; }); }
+        const w = matchWinner(s.p.map(q => sets ? q.sets : q.legs), m);
+        return w != null ? {winner:w} : {leg:G.cur, set:!!s.end};
+      }
       return {say:e.bust ? 'Bust' : t === 180 ? 'One hundred and eighty' : String(t)};
     },
-    newLeg(G) { G.st.p.forEach(p => { p.score = G.st.start; p.last = null; }); },
+    // everyone takes turns at starting a leg, and at starting a set
+    newLeg(G) {
+      const s = G.st;
+      if (s.end) { s.ss = ((s.ss || 0) + 1) % G.names.length; G.cur = G.starter = s.ss; s.end = null; }
+      s.p.forEach(p => { p.score = s.start; p.last = null; });
+    },
     next: G => { const l = G.st.p[G.cur].score; return l <= 170 && checkout(l, 3) ? `${G.names[G.cur]}, you require ${l}` : `${G.names[G.cur]} to throw`; },
     board: (G, pv) => G.st.p.map((p, i) => card(G, i, i === G.cur && G.over == null ? pv.left : p.score,
-      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score), G.st.legsTo > 1 ? `Legs ${p.legs}` : '')).join(''),
+      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score), matchOf(G.st).by === 'sets' ? `Sets ${p.sets} · Legs ${p.legs}` : matchOf(G.st).n > 1 ? `Legs ${p.legs}` : '')).join(''),
     hint: (G, pv) => !pv.done ? coHint(pv.left, 3 - G.turn.length) : '',
     plan: (G, pv) => pv.done || pv.bust ? [] : aimPlan(pv.left, 3 - G.turn.length, G.st.dout),
-    result: G => G.st.p.map((p, i) => `${i === G.bot ? BOT_NAME[botLevel(G.lvl) || 4] : G.names[i]}: avg ${avg3(p.pts, p.thrown)}`).join(' · '),
+    result(G) {
+      const m = matchOf(G.st), who = i => i === G.bot ? BOT_NAME[botLevel(G.lvl) || 4] : G.names[i], k = m.by === 'sets' ? 'sets' : 'legs';
+      if (m.n > 1 || k === 'sets') return (k === 'sets' ? 'Sets: ' : 'Legs: ') + G.st.p.map((p, i) => `${who(i)} ${p[k]}`).join(', ');
+      return G.names.length > 4 ? '' : G.st.p.map((p, i) => `${who(i)}: avg ${avg3(p.pts, p.thrown)}`).join(' · ');
+    },
   },
 
   cricket: {
-    name:'Cricket', group:'main', min:1, max:4,
+    name:'Cricket', group:'main', min:1, max:MAXP,
     desc:'Close 15 to 20 and the bull with three marks each. Extra hits score points while an opponent still has the number open.',
     opts:[{id:'rounds', label:'Round limit', ch:[['0','None'],['15','15 rounds'],['20','20 rounds']], def:'0'}],
     title: () => 'Cricket',
@@ -161,7 +195,7 @@ const MODES = {
     board(G, pv) {
       const ps = pv.ps, mk = m => m <= 0 ? '' : m === 1 ? '/' : m === 2 ? '✕' : '⊗';
       const on = i => i === G.cur && G.over == null ? ' class="on"' : '';
-      return `<div class="ctab"><table><thead><tr><th></th>${ps.map((p, i) => `<th${on(i)}>${esc(G.names[i])}</th>`).join('')}</tr></thead><tbody>` +
+      return `<div class="ctab"><table><thead><tr><th></th>${ps.map((p, i) => `<th${on(i)}><span>${esc(G.names[i])}</span></th>`).join('')}</tr></thead><tbody>` +
         CN.map(n => `<tr><th>${n === 25 ? 'Bull' : n}</th>${ps.map((p, i) => `<td${on(i)}>${mk(p.marks[n])}</td>`).join('')}</tr>`).join('') +
         `<tr class="pts"><th>Points</th>${ps.map((p, i) => `<td${on(i)}>${p.pts}</td>`).join('')}</tr></tbody></table></div>`;
     },
@@ -173,7 +207,7 @@ const MODES = {
   },
 
   atw: {
-    name:'Around the World', group:'training', min:1, max:4,
+    name:'Around the World', group:'training', min:1, max:MAXP,
     desc:'Hit 1 to 20 in order, then the bull. Single, double or treble all count.',
     opts:[],
     title: () => 'Around the World',
@@ -242,7 +276,7 @@ const MODES = {
   },
 
   bobs: {
-    name:'Bob’s 27', group:'training', min:1, max:4,
+    name:'Bob’s 27', group:'training', min:1, max:MAXP,
     desc:'Three darts at each double, D1 to D20 and then the bull. You start on 27: every hit adds the double, three misses take it away. Drop to zero and you are out.',
     opts:[],
     title: () => 'Bob’s 27',
@@ -270,7 +304,7 @@ const MODES = {
   },
 
   hiscore: {
-    name:'High score', group:'training', min:1, max:4,
+    name:'High score', group:'training', min:1, max:MAXP,
     desc:'Score as much as you can in a set number of turns. Good for grooving the treble 20.',
     opts:[{id:'rounds', label:'Turns', ch:[['5','5'],['8','8'],['10','10']], def:'8'}],
     title: () => 'High score',
@@ -285,7 +319,7 @@ const MODES = {
   },
 
   killer: {
-    name:'Killer', group:'party', min:2, max:4,
+    name:'Killer', group:'party', min:2, max:MAXP,
     desc:'Everyone gets a number. Hit your own to become a killer, then hit the others’ numbers to take their lives. Last one standing wins.',
     opts:[{id:'hit', label:'What counts', ch:[['double','Doubles only'],['any','Any part of the number']], def:'double'},
       {id:'lives', label:'Lives', ch:[['3','3'],['5','5']], def:'3'}],
@@ -319,7 +353,7 @@ const MODES = {
   },
 
   shanghai: {
-    name:'Shanghai', group:'party', min:1, max:4,
+    name:'Shanghai', group:'party', min:1, max:MAXP,
     desc:'Round 1 only 1s score, round 2 only 2s, and so on. A single, double and treble of the number in one turn wins on the spot.',
     opts:[{id:'rounds', label:'Rounds', ch:[['7','7'],['10','10'],['20','20']], def:'7'}],
     title: () => 'Shanghai',
@@ -341,7 +375,7 @@ const MODES = {
   },
 
   halveit: {
-    name:'Halve-It', group:'party', min:1, max:4,
+    name:'Halve-It', group:'party', min:1, max:MAXP,
     desc:'9 rounds, each with its own target. Hit it to score; miss with all three darts and your score is halved.',
     opts:[],
     title: () => 'Halve-It',

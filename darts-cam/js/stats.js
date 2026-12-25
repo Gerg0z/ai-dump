@@ -102,6 +102,9 @@ function statsHTML(S) {
 // the table shown when a game ends
 function gameSummary(g) {
   const ss = g.names.map((n, i) => playerStats(n, [Object.assign({}, g, {bot:-1, names:g.names.map((x, j) => j === i ? n : '\u0000' + j)})]));
+  if (g.names.length > 3) return `<div class="sumw"><table class="sumtab"><thead><tr><th></th><th>Average</th><th>First 9</th><th>Finish</th><th>Best turn</th></tr></thead><tbody>` +
+    ss.map((s, i) => [s, i]).sort((a, b) => (b[1] === g.over) - (a[1] === g.over) || b[0].pts / (b[0].darts || 1) - a[0].pts / (a[0].darts || 1))
+      .map(([s, i]) => `<tr><th>${esc(i === g.bot ? BOT_NAME[botLevel(g.lvl) || 4] : g.names[i])}</th><td>${avg3(s.pts, s.darts)}</td><td>${avg3(s.f9p, s.f9d)}</td><td>${s.hi || '–'}</td><td>${s.top}</td></tr>`).join('') + '</tbody></table></div>';
   const row = (l, f) => `<tr><th>${l}</th>${ss.map(s => `<td>${f(s)}</td>`).join('')}</tr>`;
   return `<table class="sumtab"><thead><tr><th></th>${g.names.map((n, i) => `<th>${esc(i === g.bot ? BOT_NAME[botLevel(g.lvl) || 4] : n)}</th>`).join('')}</tr></thead><tbody>` +
     row('Average', s => avg3(s.pts, s.darts)) + row('First 9', s => avg3(s.f9p, s.f9d)) + row('Checkout', s => s.att ? `${s.hit}/${s.att}` : '–') +
