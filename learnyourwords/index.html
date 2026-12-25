@@ -1128,14 +1128,16 @@ const KANJI = Object.fromEntries("叔父 おじ,伯父 おじ,叔母 おば,伯�
 const KANJI_RE = new RegExp(Object.keys(KANJI).join("|"), "g"), hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 function spokenOpt(heard, it){
   if (it.lang !== "ja" || !it.dir) return optIn(heard, it);
-  const h = heard.trim(), k = KANJI[h] && !it.opts.some(o => o.startsWith(h)) ? -1 : optIn(heard, it); if (k >= 0) return k;   // 叔母 (aunt) must not be taken for 母 (mother)
+  const h = heard.trim(), k = KANJI[h] && !it.opts.some(o => o.startsWith(h)) ? -1 : optIn(heard, it); if (k >= 0 || listed(heard, it)) return k;   // 叔母 (aunt) must not be taken for 母 (mother)
   return optIn(hira(heard.replace(KANJI_RE, c => KANJI[c])), {...it, opts:it.opts.map(hira)});
 }
+const listed = (heard, it) => { const f = s => normW(s).replace(/ /g, ""), h = f(heard); return Object.values(B.vocab[it.lang]).flat().some(p => f(p[it.dir ? 0 : 1]) === h); };   // is it a word from the list at all?
 function optIn(heard, it){   // index of the option that was said, or -1; the longest match wins, so "ice cream" is not taken for "ice"
   const num = NUMS[heard.normalize("NFKC").trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/^1[ .,]000$/, "1000")];   // numbers often come back as digits: "dos" -> "2"
   if (num) return it.opts.findIndex(o => B.vocab[it.lang].A.some(p => p[4] === num && p[it.dir ? 0 : 1] === o));
   const h = normW(heard), flat = h.replace(/ /g, ""), spaced = !/[\u3040-\u30ff\u4e00-\u9fff]/.test(h); let best = -1, len = 0;
   it.opts.forEach((o, k) => { const w = normW(o); if (w && (flat === w.replace(/ /g, "") || (spaced ? ` ${h} `.includes(` ${w} `) : h.includes(w))) && (w.length > len || (w.length === len && k === it.a))) { best = k; len = w.length; } });
+  if (best >= 0 && normW(it.opts[best]).replace(/ /g, "") !== flat && listed(heard, it)) return -1;   // "ice cream" when only "ice" is an option: another word, so ask again
   return best;
 }
 // One recogniser stays open for the whole round: phones play a chime whenever the microphone goes on or off, and a page can't mute that.
