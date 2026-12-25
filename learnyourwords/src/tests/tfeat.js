@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
     const s2 = await st(p); if (Object.keys(s2.mbest).length !== 1 || s2.wok.length !== wok) errs.push('match state wrong'); if (s2.xp <= s1.xp) errs.push('match gave no XP');
     await p.click('#mhome');
     // daily goal
-    await p.click('nav button[data-t="me"]'); await p.screenshot({path:`f-${scheme}-me.png`, fullPage:true}); await p.selectOption('#goalsel', '50'); await p.click('nav button[data-t="words"]');
+    await p.click('nav button[data-t="me"]'); await p.screenshot({path:`f-${scheme}-me.png`, fullPage:true}); { const w = await p.textContent('.stats div:nth-child(4) b'), n = (await st(p)).wok.length, all = await p.evaluate(async () => Object.values((await (await fetch('bank.json')).json()).vocab.es).flat().length); if (w !== `${n} / ${all.toLocaleString('en')}`) errs.push(`words learned: ${w}, expected ${n} of ${all}`); } await p.selectOption('#goalsel', '50'); await p.click('nav button[data-t="words"]');
     if (!/\/50/.test(await p.textContent('.goal'))) errs.push('goal not applied');
     await p.reload(); await p.waitForTimeout(1200); if (!/\/50/.test(await p.textContent('.goal'))) errs.push('goal not saved');
     await p.context().close();
