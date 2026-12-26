@@ -516,6 +516,17 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 #acdel{width:100%}
 #acout .btns{margin:18px 0 16px}
 #acin p+p{margin-top:8px}
+
+/* throwing for the bull */
+.bulling .tot,.byhand .chips,.byhand .acts{display:none}
+.bulling .chips{grid-template-columns:1fr}
+.bulling .turn{display:flex;flex-direction:column}
+.bulling .acts{order:5}.bulling #bullp{order:6}.byhand #bullp{order:4}
+#bullp:empty{display:none}
+#bullp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#bullp p{grid-column:1/-1;margin:0;color:var(--mute);font-size:14px;text-align:center}
+#bullp button{background:var(--pc);color:#fff;overflow:hidden;text-overflow:ellipsis}
+.bulling:not(.byhand) #bullp button{min-height:42px;background:var(--card2)}
 </style>
 </head>
 <body>
@@ -605,6 +616,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
       <div class="turn">
         <div class="row"><b id="who"></b><span id="round" style="color:var(--mute)"></span></div>
         <div class="chips" id="chips"></div>
+        <div id="bullp" role="group" aria-label="Who was closest?"></div>
         <div class="tot"><span>This turn</span><b id="tt">0</b></div>
         <div class="hoot" id="hoot"><img id="hootface" src="art/hero.webp" alt="" width="480" height="415"><div class="hint" id="hint" aria-live="polite"></div></div>
         <div class="msg" id="msg" aria-live="polite"></div>
@@ -726,6 +738,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
     <label for="subot" id="subotw">Computer opponent<select id="subot"><option value="">Off</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
     <div id="botcard" hidden><img id="botimg" alt="" width="480" height="415"><div><b id="botname"></b><span id="subotn"></span><div class="lvbar" aria-hidden="true"><i id="lvfill"></i></div></div></div>
     <div id="npw"><div class="plh"><span>Players</span><b id="npn"></b></div><div class="names" id="names"></div><button type="button" id="padd">+ Add player</button></div>
+    <label for="sufirst" id="sufirstw">Who starts<select id="sufirst"><option value="list">First on the list</option><option value="bull">Throw for the bull</option></select></label>
     <label class="chk" for="sucam"><input id="sucam" type="checkbox" checked>Score with the camera</label>
     <div class="btns"><button type="submit" class="pri">Start</button><button type="button" id="sux">Cancel</button></div>
   </form>

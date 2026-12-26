@@ -60,6 +60,13 @@ Locally: `npx serve .` in the repository and open `http://localhost:3000/darts-c
 - **Grid lock**: after the board is found, the scoring grid is locked onto the colours of the
   segments, to about a millimetre.
 
+### Single or double?
+
+A phone lens bends the picture slightly, so a perfectly straight grid can be 2 mm off at the double ring, which
+is only 8 mm wide. While the board is empty, the app therefore measures where the red and green bands really are,
+all the way round, and corrects every dart by that (`measureRings` and `unbend` in `js/vision.js`).
+`node test/bench.js 7 3 d` throws only at the double ring through such a lens; `d0` does the same without the correction.
+
 ## Limits
 
 One camera can't always see the point of the dart, so darts on or near a wire are
@@ -94,6 +101,10 @@ and back instead of using a pop-up; for that the page's address must be listed u
 
 `matchWinner()` in `js/modes.js` decides when a match is over. "First to" ends at that number, "best of" ends when
 nobody can catch the leader any more; if everything is played and the leaders are level it is a draw.
+**Who starts** can be the first player on the list, or a **throw for the bull**: everyone throws one dart and
+the closest to the middle starts. The camera measures the distance in mm; anyone level with the closest
+(within 2 mm) throws again. Without the camera, tap whoever was closest. Not available in online games.
+
 Players take turns at starting legs, and at starting sets. `node test/match.js` checks all of this.
 
 ## Announcer voice

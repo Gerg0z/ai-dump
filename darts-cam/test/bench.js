@@ -1,13 +1,14 @@
 // Darts cam test bench: realistic synthetic camera + real-footage replay.
-// usage: node test/bench.js [seed] [scenarios]   (needs playwright)
+// usage: node test/bench.js [seed] [scenarios] [d]   (needs playwright)
+// d: every dart near the double ring, through a lens that bends the picture (d0: without the correction for that)
 // Renders a dartboard seen from the left with sensor noise, shimmer, flicker, colour casts,
 // 3D darts and a hand pulling them, runs calibration + detection, and reports accuracy.
 const {chromium}=require('playwright');
-const SEED=+(process.argv[2]||1), NS=+(process.argv[3]||6);
+const SEED=+(process.argv[2]||1), NS=+(process.argv[3]||6), DBL=/^d/.test(process.argv[4]||''), OFF=process.argv[4]==='d0';
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html')+'?test');await p.waitForTimeout(300);
-const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
+const out=await p.evaluate(async([SEED,NS,DBL,OFF])=>{if(OFF)measureRings=()=>null;window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
   let seed=SEED*7919+13;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const rr=(a,b)=>a+(b-a)*rnd();
   const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});
   // board texture with number ring and logo-ish marks, 2 px/mm
@@ -48,12 +49,17 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
     // sensor noise + exposure flicker
     const im=x.getImageData(0,0,W,H),d=im.data,fl=1+rr(-C.flick,C.flick),ns=C.noise;
     for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*ns;d[i]=d[i]*fl+n;d[i+1]=d[i+1]*fl+n;d[i+2]=d[i+2]*fl+n;}
+    if(C.k1){   // the lens: straight lines bend, more towards the edge of the picture
+      const o=new Uint8ClampedArray(d);
+      for(let y=1;y<H-1;y++)for(let q=280;q<1000;q++){const u=(q-640)/360,v=(y-360)/360,m=1+C.k1*(u*u+v*v),X=640+u*m*360+C.k2*u*v*360,Y=360+v*m*360+C.k2*v*v*360;if(X<0||Y<0||X>=W-1||Y>=H-1)continue;
+        const x0=X|0,y0=Y|0,fx=X-x0,fy=Y-y0,j=(y*W+q)*4,i=(y0*W+x0)*4;for(let c=0;c<3;c++)d[j+c]=(o[i+c]*(1-fx)+o[i+4+c]*fx)*(1-fy)+(o[i+W*4+c]*(1-fx)+o[i+W*4+4+c]*fx)*fy;}}
     x.putImageData(im,0,0);};
   const DC=window.__dc;const P=(r,a)=>{a=a*Math.PI/180;return[r*Math.sin(a),-r*Math.cos(a)]};
   const res=[];let tot=0,ok=0,missed=0,falseD=0,near=0;const log=[];
   for(let sc=0;sc<NS;sc++){
     cam({yaw:rr(25,55)*Math.PI/180,pitch:rr(-12,12)*Math.PI/180,roll:rr(-6,6)*Math.PI/180,dist:rr(650,1100),f:rr(900,1300),cx:640+rr(-30,30),cy:360+rr(-25,25),
       jit:rr(0.2,0.8),noise:rr(4,14),flick:rr(0,0.04),vig:rr(0,0.35),cast:[rr(.8,1.15),rr(.85,1.05),rr(.6,1.1)],wall:[rr(40,200),rr(40,180),rr(30,160)].map(Math.round)});
+    C.k1=DBL?rr(.03,.08)*(rnd()<.5?-1:1):0;C.k2=DBL?rr(-.03,.03):0;
     // scale focal so the board fills ~70-90% of the square
     // like a player following the on-screen advice: the whole board inside the square, filling most of it
     const fit=()=>{let m=0;for(let a=0;a<360;a+=5){const[u,v]=tf(...P(185,a));m=Math.max(m,Math.abs(u-640),Math.abs(v-360));}return m;};
@@ -73,7 +79,7 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
     let sok=0,stot=0,sfalse=0;const bad=[];
     for(let turn=0;turn<4;turn++){const darts=[];
       for(let k=0;k<3;k++){
-        const r=Math.sqrt(rnd())*168,a=rnd()*360,[X,Y]=P(r,a),[n,m]=scoreAt(X,Y);
+        const r=DBL?rr(154,176):Math.sqrt(rnd())*168,a=rnd()*360,[X,Y]=P(r,a),[n,m]=scoreAt(X,Y);
         const th=rr(-0.35,0.35),tilt=rr(0.08,0.4);const v=[Math.sin(th)*0.3,-tilt,1],vn=Math.hypot(...v);
         const dt={X,Y,dx:v[0]/vn,dy:v[1]/vn,dz:v[2]/vn,col:['#e23','#23e','#fd2','#2c4','#eee','#111'][Math.floor(rnd()*6)],fw:rr(0.6,1.1)};
         const before=DC.state().turn.length;window.__sd=[];window.__ext=[];
@@ -84,6 +90,7 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
         const got=t.length>before?t[t.length-1]:null;
         if(t.length>before+1){sfalse+=t.length-before-1;falseD+=t.length-before-1;}
         if(got){const t0=tf(X,Y),t1=tf(X+dt.dx*100,Y+dt.dy*100,dt.dz*100),tl=[t1[0]-t0[0],t1[1]-t0[1]],tn=Math.hypot(...tl)||1,gv=[got.ix*720+280-t0[0],got.iy*720-t0[1]];const aa=(gv[0]*tl[0]+gv[1]*tl[1])/tn;if(Math.abs(aa)>15)res.push('EXT a'+aa.toFixed(0)+' darts '+darts.map(q=>tf(q.X,q.Y)).map(q=>[(q[0]-280)/1.5,q[1]/1.5].map(v=>v.toFixed(0)).join(',')).join(' ')+' prev '+(window.__pt||[]).map(q=>tf(q.X,q.Y)).map(q=>[(q[0]-280)/1.5,q[1]/1.5].map(v=>v.toFixed(0)).join(',')).join(' ')+' k'+k+' turn'+turn+' sts '+sts.join('/')+' '+window.__ext.slice(-30).join(' ')+' true '+[(t0[0]-280)/720*480,t0[1]/720*480].map(v=>v.toFixed(1))+' dir '+[tl[0]/tn,tl[1]/tn].map(v=>v.toFixed(2)));if(window.__gdbg&&Math.abs(aa)>(window.__athr||3.5)){const o=document.createElement('canvas');o.width=o.height=240;const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(cv,t0[0]-40,t0[1]-40,80,80,0,0,240,240);const dot=(px,py,c)=>{ox.fillStyle=c;ox.fillRect((px-t0[0]+40)*3-2,(py-t0[1]+40)*3-2,5,5);};dot(t0[0],t0[1],'#0f0');dot(got.ix*720+280,got.iy*720,'#f00');window.__shots.push(o.toDataURL());}(window.__aa=window.__aa||[]).push([(gv[0]*tl[0]+gv[1]*tl[1])/tn,(gv[0]*-tl[1]+gv[1]*tl[0])/tn,tn]);}
+        if(got&&DBL){const[gx,gy]=[got.x,got.y];(window.__rad=window.__rad||[]).push([Math.hypot(gx,gy)-r,r]);}
         if(!got){missed++;bad.push('{'+window.__sd.join(' ')+'}'+lab(n,m)+'->none['+[...new Set(sts)].join('/')+' r'+r.toFixed(0)+' t'+t.length+']');}
         else if(got.l===lab(n,m)){ok++;sok++;}
         else {const[gx,gy]=ap(homog(DC.cal(),CAL_B),got.ix,got.iy);const e=Math.hypot(gx-X,gy-Y);if(e<8)near++;const t0=tf(X,Y),t1=tf(X+dt.dx*100,Y+dt.dy*100,dt.dz*100),tl=[t1[0]-t0[0],t1[1]-t0[1]],tn=Math.hypot(...tl)||1,gv=[got.ix*720+280-t0[0],got.iy*720-t0[1]];
@@ -101,6 +108,6 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
     res.push(`sc${sc} yaw ${(C.yaw*57.3).toFixed(0)} pitch ${(C.pitch*57.3).toFixed(0)} noise ${C.noise.toFixed(0)} jit ${C.jit.toFixed(1)} | cal ${calErr.toFixed(1)}px${calErr>10?window.__dbg:''} "${g.slice(0,34)}" | ${sok}/${stot} false ${sfalse} | ${bad.join(' ')}`);
     DC.show('home');
   }
-  window.__S=window.__shots;return res.join('\n')+'\n'+log.join('\n')+'\nAXIS '+(()=>{const A=window.__aa||[];const m=f=>A.reduce((s,v)=>s+f(v),0)/A.length;return 'vals '+A.map(v=>v[0].toFixed(0)).sort((a,b)=>a-b).join(',')+' a mean '+m(v=>v[0]).toFixed(2)+' sd '+Math.sqrt(m(v=>v[0]*v[0])-m(v=>v[0])**2).toFixed(2)+' p mean '+m(v=>v[1]).toFixed(2)+' sd '+Math.sqrt(m(v=>v[1]*v[1])-m(v=>v[1])**2).toFixed(2)+' n '+A.length})()+`\nTOTAL ${ok}/${tot} exact (${(ok/tot*100).toFixed(0)}%), ${near} near-miss <8mm, ${missed} missed, ${falseD} false`;
-},[SEED,NS]);
+  window.__S=window.__shots;return res.join('\n')+'\n'+log.join('\n')+'\nAXIS '+(()=>{const A=window.__aa||[];const m=f=>A.reduce((s,v)=>s+f(v),0)/A.length;return 'vals '+A.map(v=>v[0].toFixed(0)).sort((a,b)=>a-b).join(',')+' a mean '+m(v=>v[0]).toFixed(2)+' sd '+Math.sqrt(m(v=>v[0]*v[0])-m(v=>v[0])**2).toFixed(2)+' p mean '+m(v=>v[1]).toFixed(2)+' sd '+Math.sqrt(m(v=>v[1]*v[1])-m(v=>v[1])**2).toFixed(2)+' n '+A.length})()+(window.__rad?(()=>{const R=window.__rad.map(q=>q[0]).filter(v=>Math.abs(v)<12),m=R.reduce((a,b)=>a+b,0)/R.length;return `\nradial error mean ${m.toFixed(2)} sd ${Math.sqrt(R.reduce((a,b)=>a+(b-m)**2,0)/R.length).toFixed(2)} mm, n ${R.length}`})():'')+`\nTOTAL ${ok}/${tot} exact (${(ok/tot*100).toFixed(0)}%), ${near} near-miss <8mm, ${missed} missed, ${falseD} false`;
+},[SEED,NS,DBL,OFF]);
 console.log(out);const shots=await p.evaluate(()=>window.__S||[]);shots.forEach((u,i)=>require('fs').writeFileSync(require('path').join(require('os').tmpdir(),'dcam-shot'+i+'.jpg'),Buffer.from(u.split(',')[1],'base64')));console.log('errs',errs.slice(0,5));await b.close();})();

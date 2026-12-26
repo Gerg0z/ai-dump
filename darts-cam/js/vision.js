@@ -153,6 +153,71 @@ function lockGrid(px, W, pts) {
   return {pts:[0, 2, 4, 6].map(i => [best[i], best[i+1]]), fit:fb, first};
 }
 
+/* Where the rings really are. A lens bends the picture a little, and the grid (made of straight
+   lines) can't follow that: at the double ring it may be a couple of millimetres off, on a ring
+   that is only eight wide. So the middle of the red and green band is measured all the way round,
+   and a dart's distance from the bull is corrected by what was found at its place.
+   Returns {d, t}: for the double and the treble ring five numbers, the shift in mm as
+   a + b cos + c sin + d cos 2 + e sin 2 of the angle. Null when the rings can't be seen well. */
+const ringWave = a => { a *= Math.PI / 180; return [1, Math.cos(a), Math.sin(a), Math.cos(2 * a), Math.sin(2 * a)]; };
+function measureRings(px, W, H) {
+  const at = (r, a, k) => {
+    const [u, v] = ap(H, ...P(r, a)), x = u * W - .5, y = v * W - .5;
+    if (!(x >= 0 && y >= 0 && x < W - 1 && y < W - 1)) return NaN;
+    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, j = (y0 * W + x0) * 4, e = W * 4;
+    const m = j => k ? px[j+1] - (px[j] + px[j+2]) / 2 : px[j] - (px[j+1] + px[j+2]) / 2;   // how green, how red
+    return (m(j) * (1 - fx) + m(j + 4) * fx) * (1 - fy) + (m(j + e) * (1 - fx) + m(j + e + 4) * fx) * fy;
+  };
+  const ring = mid => {
+    const pts = [];
+    for (let k = 0; k < 20; k++) {
+      const got = [];
+      for (const da of [-6, -4, -2, 0, 2, 4, 6]) {
+        const v = []; for (let i = 0; i <= 52; i++) v.push(at(mid - 13 + i / 2, k * 18 + da, k % 2));
+        if (v.some(Number.isNaN)) continue;
+        // the band is the strongest stretch of colour, 6 mm long, close to where it should be
+        let c = -1, top = -1e9;
+        for (let i = 10; i <= 42; i++) { let t = 0; for (let j = -4; j <= 4; j++) t += v[i + j]; if (t > top) { top = t; c = i; } }
+        top /= 9;
+        const side = d => {              // where the colour has dropped halfway to what is next to it
+          let lo = 1e9; for (let i = c + d * 6; i !== c + d * 16 && i >= 0 && i <= 52; i += d) lo = Math.min(lo, v[i]);
+          if (!(top - lo > 14)) return NaN;
+          const h = (top + lo) / 2; let i = c; while (i > 0 && i < 52 && v[i] > h) i += d;
+          return v[i] > h ? NaN : i - d * (h - v[i]) / ((v[i - d] - v[i]) || 1);
+        };
+        const a = side(-1), b = side(1), w = (b - a) / 2;
+        if (w > 4.5 && w < 13.5) got.push((a + b) / 4 - 13);
+      }
+      if (got.length > 3) { got.sort((a, b) => a - b); pts.push([k * 18, got[got.length >> 1]]); }
+    }
+    // enough of the ring, and no big part of it missing
+    if (pts.length < 11 || [0, 90, 180, 270].some(q => pts.filter(p => (p[0] - q + 360) % 360 < 90).length < 2)) return null;
+    let f = null, sd = 0;
+    for (let it = 0; it < 6; it++) {
+      const A = Array.from({length:5}, () => new Array(5).fill(0)), b = new Array(5).fill(0);
+      for (const [a, s] of pts) {
+        const w = ringWave(a), e = f ? s - w.reduce((t, x, i) => t + x * f[i], 0) : 0, g = 1 / (1 + (e / 0.7) ** 2);
+        for (let i = 0; i < 5; i++) { b[i] += g * w[i] * s; for (let j = 0; j < 5; j++) A[i][j] += g * w[i] * w[j]; }
+      }
+      for (let i = 1; i < 5; i++) A[i][i] += 0.4;
+      f = solve(A, b); if (!f) return null;
+    }
+    const e = pts.map(([a, s]) => Math.abs(s - ringWave(a).reduce((t, x, i) => t + x * f[i], 0))).sort((a, b) => a - b);
+    sd = e[e.length >> 1];
+    return sd < 1 && f.every(Number.isFinite) && Math.abs(f[0]) + Math.hypot(f[1], f[2]) + Math.hypot(f[3], f[4]) < 7 ? f : null;
+  };
+  const d = ring(166), t = ring(103);
+  return d && t ? {d, t} : null;
+}
+// a place on the board, with the rings put where they were seen
+function unbend(x, y, rings) {
+  const r = Math.hypot(x, y);
+  if (!rings || r <= RAD.obull) return [x, y];
+  const w = ringWave(Math.atan2(x, -y) * 180 / Math.PI), sh = f => w.reduce((s, v, i) => s + v * f[i], 0), t = sh(rings.t), d = sh(rings.d);
+  const s = r < 103 ? t * (r - RAD.obull) / (103 - RAD.obull) : r < 166 ? t + (d - t) * (r - 103) / 63 : d, q = Math.max(RAD.obull + .1, r - s) / r;
+  return [x * q, y * q];
+}
+
 // grey-world white balance: channel gains so a warm (or cold) light doesn't hide the red and green rings
 function balance(px) {
   let r = 0, g = 0, b = 0;

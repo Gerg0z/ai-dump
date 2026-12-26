@@ -130,6 +130,28 @@ function matchWinner(won, m) {
   return left <= 0 ? (won.filter(v => v === top).length > 1 ? -1 : i) : null;
 }
 
+/* Throwing for the bull: one dart each, the closest starts the game. While it goes on the game
+   has G.bull = {q: who throws, in order, i: whose go it is, mm: {player: distance}}. */
+const bullMm = d => !d ? 200 : d.mm != null && d.x != null ? d.mm : d.n === 25 ? (d.m === 2 ? 3 : 11) : !d.m ? 200 : d.m === 3 ? 103 : d.m === 2 ? 166 : 60;
+const bullZone = mm => mm <= RAD.bull ? 0 : mm <= RAD.obull ? 1 : 2;
+// the closest, or everyone who is level with the closest (the camera can't split 2 mm)
+function bullBest(q, mm) {
+  const c = q.slice().sort((a, b) => mm[a] - mm[b])[0];
+  return q.filter(p => p === c || (bullZone(mm[p]) === bullZone(mm[c]) && mm[p] - mm[c] < 2) || (mm[p] >= 200 && mm[c] >= 200));
+}
+const BULLOFF = {
+  preview: (G, d) => ({done:d.length > 0}),
+  board(G, pv) {
+    const b = G.bull, mm = Object.assign({}, b.mm); if (pv.done && b.q[b.i] === G.cur) mm[G.cur] = bullMm(G.turn[0]);
+    const seen = b.q.filter(p => mm[p] != null), top = seen.length ? bullBest(seen, mm) : [];
+    return G.names.map((n, i) => {
+      const v = mm[i], out = !b.q.includes(i);
+      return card(G, i, v == null ? '–' : v >= 200 ? 'Miss' : v < 10 ? v.toFixed(1) : Math.round(v),
+        out ? 'Not closest' : v == null ? 'One dart at the bull' : v >= 200 ? 'Off the board' : 'mm from the middle', top.includes(i) ? 'Closest' : '');
+    }).join('');
+  },
+};
+
 const MODES = {
   x01: {
     name:'X01', group:'main', min:1, max:MAXP, bot:true,
