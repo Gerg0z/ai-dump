@@ -30,5 +30,17 @@ const { chromium } = require('playwright');
   // party block still works
   await p.click('details.more summary'); await p.fill('#pcode','ab'); await p.click('#pjoin'); console.log('party err', await p.textContent('#perr'));
   await p.reload(); await p.waitForTimeout(1200); console.log('after reload head', await p.textContent('.phead span'));
+  { const V = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab.es.A, tops = [...new Set(V.map(w => w[3]))];   // opening the app: the whole topic card is on screen, on short phones too, wherever you are on the path
+    for (const [w, h] of [[320,560],[375,553],[375,667],[390,740],[390,844]]) for (const n of [0, 1, 4, 9]) { const q = await (await b.newContext({viewport:{width:w, height:h}})).newPage();
+      await q.addInitScript(wok => { localStorage.tudtad2 = JSON.stringify({ui:'de', pcv:1, courses:[{from:'hu',to:'es'}], course:0, wok}); }, V.filter(z => tops.slice(0, n).includes(z[3])).map(z => 'es|A|' + z[0]));
+      await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('#pbub:not([hidden])'); await q.waitForTimeout(400);
+      const r = await q.evaluate(() => { const c = document.querySelector('#pbub').getBoundingClientRect(), t = document.querySelector('header').getBoundingClientRect().bottom, m = document.querySelector('nav').getBoundingClientRect().top, u = document.querySelector('.pbtn.on').getBoundingClientRect(); return [c.top - t, m - c.bottom, u.top - t, m - u.bottom].map(Math.round); });
+      if (Math.min(...r) < 0) errs.push(`${w}x${h}, ${n} topics done: card or stop off screen ${r}`); if (w === 375 && h === 553 && n < 2) await q.screenshot({path:`short${n}.png`}); await q.context().close(); } }
+  { const q = await (await b.newContext({viewport:{width:375, height:480}})).newPage();   // a new question always starts at the top, even if "Next" had to be scrolled to
+    await q.addInitScript(() => { localStorage.tudtad2 = JSON.stringify({pcv:1, courses:[{from:'hu',to:'es'}], course:0}); });
+    await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('#pbub:not([hidden])'); await q.click('#ugo'); let far = 0;
+    for (let k = 0; k < 10; k++) { const y = await q.evaluate(() => document.querySelector('.qcard').getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom); if (y < 0) errs.push(`question ${k+1} hidden under the header (${Math.round(y)})`);
+      await q.click('#v-words .opt >> nth=3'); await q.$eval('#v-words', e => { e.scrollTop = 999; }); far = Math.max(far, await q.$eval('#v-words', e => e.scrollTop)); await q.click('#wnext'); }
+    if (far < 20) errs.push('the test never scrolled'); await q.context().close(); }
   console.log('errors', errs); await b.close();
 })();

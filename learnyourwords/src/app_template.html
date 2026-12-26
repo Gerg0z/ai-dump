@@ -1004,7 +1004,9 @@ function renderWordsHome(keep){
   if ($("wdue")) $("wdue").onclick = pickDue;
   if ($("v-words").hidden) return;
   const sel = $("path").querySelector(`[data-u="${pathSel}"]`);
-  if (sel && !nDue) { if (!keep) sel.scrollIntoView({block:"center"}); openBub(pathSel, false); }   // with reviews due, the card waits for a tap so it never covers them
+  if (sel && !nDue) { if (!keep) sel.scrollIntoView({block:"center"}); openBub(pathSel, false);
+    const h = $("pbub").offsetHeight + 24, r = sel.getBoundingClientRect(), need = h - (document.querySelector("nav").getBoundingClientRect().top - r.bottom);
+    if (!keep && need > 0 && h > r.top - document.querySelector("header").getBoundingClientRect().bottom) { $("v-words").scrollTop += need; openBub(pathSel, false); } }   // short phones: centred, the card fits on neither side, so make room below   // with reviews due, the card waits for a tap so it never covers them
 }
 // spaced review: a right answer on a due (or new) word moves it up a box; a wrong one sends it back to box 1
 const BOX_DAYS = [1, 3, 7, 16, 35];
@@ -1054,7 +1056,7 @@ function startWords(list, review=false){
   S.wseen = [...S.wseen, ...list.map(({lang,lvl,p}) => `${lang}|${lvl}|${p[0]}`)].slice(-4000); save();
   const items = list.map(z => wordItem(z, micOn ? 1 : Math.random()<.5 ? 0 : 1));
   const u = !review && wSel.top ? {lvl:wSel.lvl, top:wSel.top} : null, wasDone = u && (([a,n]) => a===n)(unitProg(wSel.lang, u, new Set(S.wok)));
-  wr = {items, review, ans:[], gain:[], pts:0, shown:false, t0:performance.now(), u, wasDone}; renderWords();
+  wr = {items, review, ans:[], gain:[], pts:0, shown:false, t0:performance.now(), u, wasDone}; renderWords(); $("v-words").scrollTop = 0;
 }
 const LATIN = new Set(["en","de","es","fr","it","pt"]);
 // typed answers: articles, "to", accents, case and punctuation don't count
@@ -1160,7 +1162,8 @@ function renderWords(){
       it.typed = v; it.typo = !same && isTypo(n, w, it.lang); it.meant = [...new Set(hits.map(p => p[1]))].slice(0, 2).join(" / "); answer(n === w || same || it.typo ? it.a : -1, $("tform")); };
     $("tno").onclick = () => { it.typed = ""; answer(-1, $("tform")); };
   }
-  if ($("wnext")) { $("wnext").onclick=()=>{wr.shown=false;wr.t0=performance.now();renderWords();}; $("wnext").focus({preventScroll:true}); }
+  if ($("wnext")) { $("wnext").onclick=()=>{wr.shown=false;wr.t0=performance.now();renderWords();$("v-words").scrollTop=0;};   // short phones: reaching this button may have scrolled the question away
+  $("wnext").focus({preventScroll:true}); }
   $("wquit").onclick = () => { if (wr.ans.length && wr.ans.length < wr.items.length && !confirm(x.quitQ)) return; renderWordsHome(); };   // learned words are already saved; only the round's XP is lost
 }
 function finishWords(){
@@ -1193,7 +1196,7 @@ function renderWordsDone(){
 function startMatch(){
   const seen = new Set(), ps = [];
   for (const p of shuffle(wpool(wSel.lang, wSel.lvl, wSel.top))) if (ps.length < 10 && !seen.has(p[0]) && !seen.has("=" + p[1])) { seen.add(p[0]).add("=" + p[1]); ps.push(p); }   // no two tiles may look the same
-  wr = {match:true, ps, at:0, bad:0, t0:performance.now()}; renderMatch();
+  wr = {match:true, ps, at:0, bad:0, t0:performance.now()}; renderMatch(); $("v-words").scrollTop = 0;
 }
 function renderMatch(){
   const x = tx(), L = wSel.lang, ps = wr.ps.slice(wr.at, wr.at + 5), n = wr.ps.length;
