@@ -42,7 +42,10 @@ const { chromium } = require('playwright');
     const s1 = await st(p); if (s1.streak !== 7 || s1.frz !== 2) errs.push(`7-day freeze not earned ${s1.streak}/${s1.frz}`);
     // match pairs, with one deliberate mistake
     await p.waitForTimeout(500);
-    await p.screenshot({path:`f-${scheme}-card.png`}); const wok = s1.wok.length; await p.click('#umatch');
+    await p.screenshot({path:`f-${scheme}-card.png`}); const wok = s1.wok.length; { const low = await p.evaluate(() => { document.querySelector('.wlist').open = true; const h = Math.min(...[...document.querySelectorAll('.wlist li button')].map(e => e.offsetHeight)); document.querySelector('.wlist').open = false; return h; }); if (low < 34) errs.push('word list buttons too low to tap: ' + low); }   // words in the list are easy to hit
+    { const c = await p.evaluate(() => { const L = r => r.map(v => (v /= 255) <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((a, v, i) => a + v*[.2126,.7152,.0722][i], 0), nums = z => z.match(/[\d.]+/g).slice(0,3).map(Number); const d = document.createElement('div'); d.className = 'qcard'; d.innerHTML = '<span class="cat">a<span class="score">b</span></span>'; document.body.append(d);
+        const bg = getComputedStyle(d).backgroundImage.match(/rgb\([^)]+\)/g).map(z => L(nums(z))), fg = ['.cat','.score'].map(q => L(nums(getComputedStyle(d.querySelector(q)).color))); d.remove(); return Math.min(...fg.flatMap(f => bg.map(b => (f+.05)/(b+.05)))); }); if (!(c >= 4.5)) errs.push('question card contrast ' + c.toFixed(2)); }
+    await p.click('#umatch');
     const pairs = await p.evaluate(async () => Object.fromEntries((await (await fetch('bank.json')).json()).vocab.es.A.map(x => [x[0], x[1]])));
     let mixed; for (let board=0; board<2; board++) {
       const L = await p.$$eval('.mt[data-f="0"]', a => a.map(e => [e.dataset.m, e.textContent])), R = await p.$$eval('.mt[data-f="1"]', a => Object.fromEntries(a.map(e => [e.dataset.m, e.textContent])));

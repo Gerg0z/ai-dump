@@ -80,7 +80,7 @@ main{overflow:hidden;position:relative}
 .lvup{font-weight:800;color:var(--acc);font-size:18px;animation:bump .6s 2}
 .recap{width:100%;display:grid;gap:6px;margin-top:12px;text-align:left}
 .recap div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;font-size:14px;padding:9px 12px;background:var(--card);border-radius:12px}
-.rsay{all:unset;font-weight:800;cursor:pointer}.rsay:focus-visible{outline:2px solid var(--acc);border-radius:4px}
+.rsay{all:unset;font-weight:800;cursor:pointer;padding:8px 0}.rsay:focus-visible{outline:2px solid var(--acc);border-radius:4px}
 .recap em{font-style:normal;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .y{color:var(--ok);font-weight:800}.n{color:var(--bad);font-weight:800}
 h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
@@ -147,7 +147,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .wlist{margin-top:6px;text-align:left}.wlist summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);text-align:center;padding:6px}
 .wlist ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow-y:auto}
 .wlist li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;padding:6px 8px;border-radius:10px;background:var(--bg)}
-.wlist li button{border:0;background:none;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:0;text-align:left}.wlist li span{color:var(--mute);text-align:right}
+.wlist li button{border:0;background:none;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:8px 0;margin:-8px 0;text-align:left}.wlist li span{color:var(--mute);text-align:right}
 .wlist li.ok button::before{content:"✓ ";color:var(--ok)}
 .wlist li button::after,.rsay::after{content:" 🔈";font-size:11px;opacity:.55}
 .tform{display:grid;gap:8px;margin-top:12px}.tform label{font-weight:700;font-size:14px;color:var(--mute)}.tform .btn{margin-top:0}.tform .pin{font-size:20px;padding:14px}
@@ -208,8 +208,8 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 @media (prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite alternate;transform-origin:center}@keyframes fl{to{transform:translateY(-6px) rotate(-2deg)}}}
 /* fun theme */
 .logo span{background:linear-gradient(90deg,#ff3d8b,#8b5cf6,#22b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.qcard{background:linear-gradient(135deg,#ff5fa2,#8b5cf6 55%,#22b8ff);color:#fff;box-shadow:0 8px 24px -10px #8b5cf6}
-.qcard .cat{color:rgba(255,255,255,.9)}.qcard .score{color:#ffe45c}
+.qcard{background:linear-gradient(135deg,#c21f68,#6d3ddc 55%,#0a6fb5);color:#fff;box-shadow:0 8px 24px -10px #8b5cf6}
+.qcard .cat{color:#fff}.qcard .score{color:#ffed94}   /* deep enough for the text to read well at both ends */
 .opts{counter-reset:o}
 .opt{justify-content:flex-start;border-width:2px 2px 4px;border-radius:16px}
 .opt::before{counter-increment:o;content:counter(o,upper-alpha);flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:#ff3d8b}
