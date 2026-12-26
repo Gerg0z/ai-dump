@@ -42,17 +42,24 @@ const { chromium } = require('playwright');
     const s1 = await st(p); if (s1.streak !== 7 || s1.frz !== 2) errs.push(`7-day freeze not earned ${s1.streak}/${s1.frz}`);
     // match pairs, with one deliberate mistake
     await p.waitForTimeout(500);
-    await p.screenshot({path:`f-${scheme}-card.png`}); const wok = s1.wok.length; await p.click('#umatch');
+    await p.screenshot({path:`f-${scheme}-card.png`}); const wok = s1.wok.length; { const low = await p.evaluate(() => { document.querySelector('.wlist').open = true; const h = Math.min(...[...document.querySelectorAll('.wlist li button')].map(e => e.offsetHeight)); document.querySelector('.wlist').open = false; return h; }); if (low < 34) errs.push('word list buttons too low to tap: ' + low); }   // words in the list are easy to hit
+    { const c = await p.evaluate(() => { const L = r => r.map(v => (v /= 255) <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((a, v, i) => a + v*[.2126,.7152,.0722][i], 0), nums = z => z.match(/[\d.]+/g).slice(0,3).map(Number); const d = document.createElement('div'); d.className = 'qcard'; d.innerHTML = '<span class="cat">a<span class="score">b</span></span>'; document.body.append(d);
+        const bg = getComputedStyle(d).backgroundImage.match(/rgb\([^)]+\)/g).map(z => L(nums(z))), fg = ['.cat','.score'].map(q => L(nums(getComputedStyle(d.querySelector(q)).color))); d.remove(); return Math.min(...fg.flatMap(f => bg.map(b => (f+.05)/(b+.05)))); }); if (!(c >= 4.5)) errs.push('question card contrast ' + c.toFixed(2)); }
+    { const c = await p.evaluate(() => { const cv = document.createElement('canvas').getContext('2d'), L = v => { cv.clearRect(0,0,1,1); cv.fillStyle = v; cv.fillRect(0,0,1,1); return [...cv.getImageData(0,0,1,1).data].slice(0,3).map(z => (z /= 255) <= .03928 ? z/12.92 : ((z+.055)/1.055)**2.4).reduce((a, z, i) => a + z*[.2126,.7152,.0722][i], 0); };
+        const d = document.createElement('i'); document.body.append(d); const [g, k, t] = ['gold','card','accbg'].map(n => { d.style.color = `var(--${n})`; return L(getComputedStyle(d).color); }); d.remove(); return Math.min(...[k, t].map(z => (Math.max(g,z)+.05)/(Math.min(g,z)+.05))); }); if (!(c >= 4.5)) errs.push('orange number contrast ' + c.toFixed(2)); }
+    await p.click('#umatch');
     const pairs = await p.evaluate(async () => Object.fromEntries((await (await fetch('bank.json')).json()).vocab.es.A.map(x => [x[0], x[1]])));
-    for (let board=0; board<2; board++) {
+    let mixed; for (let board=0; board<2; board++) {
       const L = await p.$$eval('.mt[data-f="0"]', a => a.map(e => [e.dataset.m, e.textContent])), R = await p.$$eval('.mt[data-f="1"]', a => Object.fromEntries(a.map(e => [e.dataset.m, e.textContent])));
       for (const [m, w] of L) if (pairs[w] !== R[m]) errs.push('bad pair ' + w);
-      if (!board) { await p.click(`.mt[data-f="0"][data-m="0"]`); await p.click(`.mt[data-f="1"][data-m="1"]`); if (await p.$('.mt:disabled')) errs.push('wrong pair accepted'); }
+      if (!board) mixed = L.find(z => z[0] === '0')[1]; if (!board) { await p.click(`.mt[data-f="0"][data-m="0"]`); await p.click(`.mt[data-f="1"][data-m="1"]`); if (await p.$('.mt:disabled')) errs.push('wrong pair accepted'); }
       for (const [m] of L) { await p.click(`.mt[data-f="0"][data-m="${m}"]`); if (board===0 && m==='2') await p.screenshot({path:`f-${scheme}-match.png`}); await p.click(`.mt[data-f="1"][data-m="${m}"]`); }
       await p.waitForTimeout(600);
     }
     if (!(await p.$('#magain'))) errs.push('match did not finish'); await p.waitForTimeout(1500); await p.screenshot({path:`f-${scheme}-mdone.png`});
     const s2 = await st(p); if (Object.keys(s2.mbest).length !== 1 || s2.wok.length !== wok) errs.push('match state wrong'); if (s2.xp <= s1.xp) errs.push('match gave no XP');
+    if (!s2.wmiss.includes('es|A|' + mixed) || s2.wmiss.length > s1.wmiss.length + 1) errs.push('mixed-up word not in the review: ' + mixed); const rec = await p.$$eval('.recap .rsay', a => a.map(e => e.textContent)); if (rec.join() !== mixed) errs.push(`result lists ${rec}, expected ${mixed}`);
+    { const o = await p.$eval('.recap .rsay', e => { const r = e.closest('div'), n = r.querySelector('.n').getBoundingClientRect(), w = e.getBoundingClientRect(); return [Math.abs(n.top + n.height/2 - w.top - w.height/2), r.offsetHeight, e.offsetHeight]; }); if (o[0] > 4 || o[1] > 44 || o[2] < 34) errs.push('missed-word row: ✗ offset, row height, tap height ' + o.map(Math.round)); }
     await p.click('#mhome');
     // daily goal
     await p.click('nav button[data-t="me"]'); await p.screenshot({path:`f-${scheme}-me.png`, fullPage:true}); { const w = await p.textContent('.stats div:nth-child(4) b'), n = (await st(p)).wok.length, all = await p.evaluate(async () => Object.values((await (await fetch('bank.json')).json()).vocab.es).flat().length); if (w !== `${n} / ${all.toLocaleString('en')}`) errs.push(`words learned: ${w}, expected ${n} of ${all}`); } await p.selectOption('#goalsel', '50'); await p.click('nav button[data-t="words"]');

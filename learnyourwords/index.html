@@ -22,7 +22,7 @@
    COLOUR white ground, ink, cobalt accent, category colours inside illustrations and chips only; green/red = right/wrong; gold = points
    TYPE Plus Jakarta Sans, weight carries hierarchy
    LAYOUT one-screen app in a 520px column: header (level, language), view, bottom tabs; same on phone and laptop */
-:root{color-scheme:light dark;--bg:light-dark(#fffbf7,#110f17);--ink:light-dark(#111216,#f2f3f5);--mute:light-dark(#5f626b,#9a9ea8);--line:light-dark(#e6e7ea,#26282d);--card:light-dark(#f8f4ff,#1b1726);--acc:light-dark(#7c3aed,#b49bff);--accbg:light-dark(#f3ecff,#271d45);--ok:light-dark(#0aa35a,#3ce08f);--bad:light-dark(#ef2b5b,#ff6b8b);--okbg:light-dark(#e6f6ee,#12301f);--badbg:light-dark(#fdeaea,#3a1616);--gold:light-dark(#e07b00,#ffc93c);--pop:light-dark(#ff3d8b,#ff7ab6)}
+:root{color-scheme:light dark;--bg:light-dark(#fffbf7,#110f17);--ink:light-dark(#111216,#f2f3f5);--mute:light-dark(#5f626b,#9a9ea8);--line:light-dark(#e6e7ea,#26282d);--card:light-dark(#f8f4ff,#1b1726);--acc:light-dark(#7c3aed,#b49bff);--accbg:light-dark(#f3ecff,#271d45);--ok:light-dark(#0aa35a,#3ce08f);--bad:light-dark(#ef2b5b,#ff6b8b);--okbg:light-dark(#e6f6ee,#12301f);--badbg:light-dark(#fdeaea,#3a1616);--gold:light-dark(#ab5200,#ffc93c);--pop:light-dark(#ff3d8b,#ff7ab6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
@@ -44,7 +44,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 main{overflow:hidden;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;padding:4px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:4px 0 10px}
-.dots{display:flex;gap:5px}
+.meta:has(.dots) span{white-space:nowrap}.dots{display:flex;gap:5px;min-width:0}
 @media (max-width:430px){.qn{display:none}}   /* phones: the dots already count, and the points must not wrap onto a new line after an answer */
 .dots i{width:16px;height:5px;border-radius:3px;background:var(--line)}
 .dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--acc)}
@@ -58,7 +58,7 @@ main{overflow:hidden;position:relative}
 .q{font-size:clamp(19px,5vw,24px);font-weight:800;line-height:1.2;letter-spacing:-.02em;text-wrap:balance;margin:0}
 .subj{font-size:clamp(20px,5.6vw,26px);font-weight:700;line-height:1.2;margin:2px 0 0;text-wrap:balance}
 .subj.flag{font-size:72px;line-height:1}
-.word{font-size:clamp(28px,8vw,40px);font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
+.word{font-size:min(clamp(28px,8vw,40px),calc((min(100vw,520px) - 72px)/var(--n,1)));font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
 .timer{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:-2px 0 10px}
 .timer i{display:block;height:100%;background:var(--acc);border-radius:3px;transform-origin:left}
 .opts{display:grid;gap:8px;margin-top:12px}
@@ -90,7 +90,7 @@ main{overflow:hidden;position:relative}
 .lvup{font-weight:800;color:var(--acc);font-size:18px;animation:bump .6s 2}
 .recap{width:100%;display:grid;gap:6px;margin-top:12px;text-align:left}
 .recap div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;font-size:14px;padding:9px 12px;background:var(--card);border-radius:12px}
-.rsay{all:unset;font-weight:800;cursor:pointer}.rsay:focus-visible{outline:2px solid var(--acc);border-radius:4px}
+.rsay{all:unset;font-weight:800;cursor:pointer;padding:8px 0;margin:-8px 0}.rsay:focus-visible{outline:2px solid var(--acc);border-radius:4px}
 .recap em{font-style:normal;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .y{color:var(--ok);font-weight:800}.n{color:var(--bad);font-weight:800}
 h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
@@ -157,7 +157,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .wlist{margin-top:6px;text-align:left}.wlist summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc);text-align:center;padding:6px}
 .wlist ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow-y:auto}
 .wlist li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;padding:6px 8px;border-radius:10px;background:var(--bg)}
-.wlist li button{border:0;background:none;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:0;text-align:left}.wlist li span{color:var(--mute);text-align:right}
+.wlist li button{border:0;background:none;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:8px 0;margin:-8px 0;text-align:left}.wlist li span{color:var(--mute);text-align:right}
 .wlist li.ok button::before{content:"✓ ";color:var(--ok)}
 .wlist li button::after,.rsay::after{content:" 🔈";font-size:11px;opacity:.55}
 .tform{display:grid;gap:8px;margin-top:12px}.tform label{font-weight:700;font-size:14px;color:var(--mute)}.tform .btn{margin-top:0}.tform .pin{font-size:20px;padding:14px}
@@ -170,6 +170,10 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 @keyframes bubIn{from{opacity:0;transform:scale(.9)}}
 @keyframes pulse{50%{transform:scale(1.07)}}@keyframes bob{50%{transform:translate(-50%,-4px)}}
 @media (prefers-reduced-motion:reduce){.pbtn.cur,.ptag,.pbtn.tap,.pbtn.tap::after,.pbub:not([hidden]){animation:none}}
+.streakbox{width:100%;background:var(--card);border-radius:20px;padding:10px 12px 14px;display:grid;justify-items:center}.streakbox .fl{font-size:56px;line-height:1.15}.streakbox strong{font-size:20px;font-weight:800;color:var(--gold)}
+.streakbox div{display:flex;gap:8px;margin-top:8px}.streakbox i{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);display:grid;justify-items:center;gap:2px}.streakbox b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--line);color:var(--bg)}.streakbox .on b{background:var(--ok)}.streakbox .fz b{background:var(--accbg)}
+@media (prefers-reduced-motion:no-preference){.streakbox .fl{animation:tapPop .5s}}
+@media (max-height:700px){.streakbox .fl{font-size:34px}}   /* small phones: the next-round button stays in view */
 .unitdone{background:linear-gradient(135deg,#ffc93c,#ff8a3d);color:#3a2200;font-weight:800;font-size:18px;text-align:center;margin-bottom:10px}
 /* 3D buttons: a solid "edge" below that collapses when pressed */
 .btn,.catb,.opt,.choice,.tchip,.crsb,.sayb{--edge:rgba(0,0,0,.22);box-shadow:0 5px 0 var(--edge),0 9px 18px -8px rgba(40,10,90,.35);transition:transform .08s,box-shadow .08s,border-color .15s,background-color .15s}
@@ -218,8 +222,8 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 @media (prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite alternate;transform-origin:center}@keyframes fl{to{transform:translateY(-6px) rotate(-2deg)}}}
 /* fun theme */
 .logo span{background:linear-gradient(90deg,#ff3d8b,#8b5cf6,#22b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.qcard{background:linear-gradient(135deg,#ff5fa2,#8b5cf6 55%,#22b8ff);color:#fff;box-shadow:0 8px 24px -10px #8b5cf6}
-.qcard .cat{color:rgba(255,255,255,.9)}.qcard .score{color:#ffe45c}
+.qcard{background:linear-gradient(135deg,#c21f68,#6d3ddc 55%,#0a6fb5);color:#fff;box-shadow:0 8px 24px -10px #8b5cf6}
+.qcard .cat{color:#fff}.qcard .score{color:#ffed94}   /* deep enough for the text to read well at both ends */
 .opts{counter-reset:o}
 .opt{justify-content:flex-start;border-width:2px 2px 4px;border-radius:16px}
 .opt::before{counter-increment:o;content:counter(o,upper-alpha);flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:#ff3d8b}
@@ -241,7 +245,7 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .rtag{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;background:rgba(0,0,0,.22);padding:5px 11px;border-radius:999px}
 .rmid{display:grid;place-items:center;align-content:center;gap:6px;text-align:center;min-height:0}
 .rpic{font-size:min(34vw,150px);line-height:1.1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))}
-.rword{font-size:clamp(30px,9vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1;border:0;background:none;color:#fff;cursor:pointer;padding:4px 8px;border-radius:12px}
+.rword{font-size:min(clamp(30px,9vw,44px),calc((min(100vw,520px) - 88px)/var(--n,1)));font-weight:800;letter-spacing:-.02em;line-height:1.1;border:0;background:none;color:#fff;cursor:pointer;padding:4px 8px;border-radius:12px}
 .rword small{display:block;font-size:14px;font-weight:600;opacity:.8;letter-spacing:0}
 .rmean{font-size:20px;font-weight:700;background:rgba(255,255,255,.95);color:#1b1726;padding:6px 14px;border-radius:999px}
 .rfact{font-size:clamp(20px,5.6vw,26px);font-weight:800;line-height:1.3;text-align:left;text-wrap:pretty;padding-right:52px}
@@ -249,7 +253,8 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 .rlist button{display:flex;justify-content:space-between;gap:10px;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:7px 12px;font-size:15px;font-weight:700;cursor:pointer}
 .rlist button span{opacity:.75;font-weight:600;font-size:13px;white-space:nowrap}
 .rq{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.rq button{border:2px solid transparent;background:rgba(255,255,255,.95);color:#1b1726;border-radius:14px;padding:11px 10px;font-weight:800;font-size:16px;cursor:pointer}
+.rq button{border:2px solid transparent;background:rgba(255,255,255,.95);color:#1b1726;border-radius:14px;padding:11px 8px;font-weight:800;font-size:clamp(12px,calc((min(100vw,520px) - 114px)/2/var(--n,1)),16px);min-width:0;overflow-wrap:anywhere;cursor:pointer}
+@media (max-height:780px){.side{grid-auto-flow:column}.rv{padding-bottom:70px}}   /* short phones: like and copy side by side, under the answers */
 .rq button.ok{border-color:#3ce08f;background:#dcfce7}.rq button.bad{border-color:#ff6b8b;background:#ffe4e6}
 .rv .side{right:12px;bottom:16px}
 .icon.say svg{width:24px;height:24px}
@@ -333,6 +338,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const pad = n => String(n).padStart(2,"0");
 const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const now = new Date(), TODAY = dkey(now);
+const ago = i => dkey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
 const yd = new Date(now); yd.setDate(now.getDate()-1); const YEST = dkey(yd);
 const dayNo = Math.round(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
 const rng = seed => { seed = (Math.abs(Math.floor(seed)) % 2147483646) + 1; return () => { seed = seed*16807 % 2147483647; return (seed-1)/2147483646; }; };
@@ -450,14 +456,14 @@ const LOCALE = {hu:"hu-HU", en:"en-GB", de:"de-DE"};
 let C = null, S, uid = null, db = null, user = null;
 const LS = "tudtad2";
 const PC0 = ["wok", "wbox", "wmiss", "wseen"];   // per-course fields (also PC below)
-const fresh = () => ({wok:[], wbox:{}, xp:0, streak:0, last:null, lang:"hu", ui:"en", daily:null, likes:[], friends:[], done:{}, seen:"", seenV:0, miss:[], missV:0, wmiss:[], wseen:[], courses:[], course:0, nick:"", goal:20, frz:1, mbest:{}, wlang:"en", snd:true, vib:true,
+const fresh = () => ({wok:[], wbox:{}, xp:0, streak:0, last:null, lang:"hu", ui:"en", daily:null, likes:[], friends:[], done:{}, seen:"", seenV:0, miss:[], missV:0, wmiss:[], wseen:[], courses:[], course:0, nick:"", goal:20, frz:1, fdays:[], mbest:{}, wlang:"en", snd:true, vib:true,
   out:{}, res:{}, paid:{}, stats:{correct:0, words:0, levels:{}, langs:{}, cats:{}, duelWins:0}, t:{}});
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(LS) || "{}")); } catch(_) { S = fresh(); }
 let frzUsed = 0;
 function keepStreak(){   // missed days use up streak freezes (max 2 held); without enough of them the streak ends
   if (!S.last || S.last === TODAY || S.last === YEST) return;
   const gap = Math.round((new Date(TODAY) - new Date(S.last)) / 864e5) - 1;
-  if (S.streak && gap > 0 && gap <= S.frz) { S.frz -= gap; S.last = YEST; frzUsed = gap; } else S.streak = 0;
+  if (S.streak && gap > 0 && gap <= S.frz) { S.frz -= gap; S.last = YEST; frzUsed = gap; for (let i = gap; i; i--) S.fdays.push(ago(i)); S.fdays = S.fdays.slice(-7); } else S.streak = 0;
 }
 const norm = () => {                         // fill fields added after older saves
   const f = fresh(); for (const k in f) if (S[k] === undefined || S[k] === null && k !== "daily" && k !== "last") S[k] = f[k];
@@ -702,13 +708,19 @@ function answer(k, btn){
   save(r.kind==="duel"); hud(); renderRound(); speechOk = true; say(foreignOf(i), B.q[i][0]);
   const sc = $("score"); if (sc && ok) sc.classList.add("bump");
 }
-function bumpStreak(){ if (S.last !== TODAY){ S.streak = (S.last===YEST ? S.streak : 0) + 1; S.last = TODAY;
-  if (S.streak % 7 === 0 && S.frz < 2) { S.frz++; setTimeout(() => toast(tx().frzGot), 700); } } }
+function bumpStreak(){ const first = S.last !== TODAY; if (first){ S.streak = (S.last===YEST ? S.streak : 0) + 1; S.last = TODAY;
+  if (S.streak % 7 === 0 && S.frz < 2) { S.frz++; setTimeout(() => toast(tx().frzGot), 700); } } return first; }
+function streakBox(r){   // after the first round of the day: the streak and the last seven days (❄️ = saved by a streak freeze)
+  if (!r.first) return ""; let left = S.streak, days = "";
+  for (let i = 0; i < 7; i++) { const k = ago(i), f = S.fdays.includes(k), on = !f && left-- > 0; days = `<i class="${f ? "fz" : on ? "on" : ""}"><b>${f ? "❄️" : on ? "✓" : ""}</b>${new Date(k + "T12:00").toLocaleDateString(S.ui, {weekday:"narrow"})}</i>` + days; }
+  setTimeout(() => { const h = document.querySelector(".streakbox"); if (h) boom(h); }, 300);
+  return `<div class="streakbox"><span class="fl" aria-hidden="true">🔥</span><strong>${tx().streak(S.streak)}</strong><div aria-hidden="true">${days}</div></div>`;
+}
 function finishRound(){
   const r = round, t = T(), correct = r.gain.filter(g=>g>0).length, total = r.ids.length;
   r.oldXp = S.xp; r.oldLv = level(S.xp);
   let xp = 0;
-  bumpStreak();
+  r.first = bumpStreak();
   if (r.kind==="practice") { xp = Math.round(r.pts/20) + 10 + (correct===total?10:0); t.catRounds++; if (r.cat!=="miss") S.stats.cats[r.cat] = 1; }
   if (r.kind==="party") xp = Math.round(r.pts/20) + 10;
   if (r.kind==="duel") { xp = Math.round(r.pts/20) + 10; t.duels++; const d = (r.role==="out" ? S.out : S.res)[r.duelId]; d.fin = 1; d.t = Date.now(); }
@@ -728,7 +740,7 @@ function renderDone(){
   const r = round, x = tx(), total = r.ids.length, score = r.gain.filter(g=>g>0).length;
   const recap = r.ids.map((i,k)=>{ const ok = r.gain[k]>0, q = B.q[i]; return `<div><span class="${ok?"y":"n"}">${ok?"✓":"✗"}</span><span>${esc(qText(i))}${q[2]?` <i dir="auto">${esc(qloc(i, q[2]))}</i>`:""} <b dir="auto">${esc(qloc(i, q[4][0]))}</b></span><em>${r.gain[k]||""}</em></div>`; }).join("");
   const nx = new Date(now); nx.setHours(24,0,0,0); const left = nx - Date.now();
-  $("v-quiz").innerHTML = `<div class="done"><div class="big">${score}<small>/${total}</small></div>
+  $("v-quiz").innerHTML = `<div class="done">${streakBox(r)}<div class="big">${score}<small>/${total}</small></div>
     <p>${x.grades[Math.round(score/total*5)]} · <span class="score">${r.pts} ${x.pts}</span></p>
     ${r.kind==="daily" ? `<p>${x.streak(S.streak)}</p>` : ""}
     ${r.kind==="duel" ? `<div class="vs" id="vs" style="width:100%"></div><p id="dstat">${duelStatus(r.duelId, r.role)}</p>` : ""}
@@ -1056,7 +1068,9 @@ function renderWordsHome(keep){
   if ($("wdue")) $("wdue").onclick = pickDue;
   if ($("v-words").hidden) return;
   const sel = $("path").querySelector(`[data-u="${pathSel}"]`);
-  if (sel && !nDue) { if (!keep) sel.scrollIntoView({block:"center"}); openBub(pathSel, false); }   // with reviews due, the card waits for a tap so it never covers them
+  if (sel && !nDue) { if (!keep) sel.scrollIntoView({block:"center"}); openBub(pathSel, false);
+    const h = $("pbub").offsetHeight + 24, r = sel.getBoundingClientRect(), need = h - (document.querySelector("nav").getBoundingClientRect().top - r.bottom);
+    if (!keep && need > 0 && h > r.top - document.querySelector("header").getBoundingClientRect().bottom) { $("v-words").scrollTop += need; openBub(pathSel, false); } }   // short phones: centred, the card fits on neither side, so make room below   // with reviews due, the card waits for a tap so it never covers them
 }
 // spaced review: a right answer on a due (or new) word moves it up a box; a wrong one sends it back to box 1
 const BOX_DAYS = [1, 3, 7, 16, 35];
@@ -1106,7 +1120,7 @@ function startWords(list, review=false){
   S.wseen = [...S.wseen, ...list.map(({lang,lvl,p}) => `${lang}|${lvl}|${p[0]}`)].slice(-4000); save();
   const items = list.map(z => wordItem(z, micOn ? 1 : Math.random()<.5 ? 0 : 1));
   const u = !review && wSel.top ? {lvl:wSel.lvl, top:wSel.top} : null, wasDone = u && (([a,n]) => a===n)(unitProg(wSel.lang, u, new Set(S.wok)));
-  wr = {items, review, ans:[], gain:[], pts:0, shown:false, t0:performance.now(), u, wasDone}; renderWords();
+  wr = {items, review, ans:[], gain:[], pts:0, shown:false, t0:performance.now(), u, wasDone}; renderWords(); $("v-words").scrollTop = 0;
 }
 const LATIN = new Set(["en","de","es","fr","it","pt"]);
 // typed answers: articles, "to", accents, case and punctuation don't count
@@ -1177,6 +1191,7 @@ function listen(it, btn, answer, auto, quiet = 0, echo = ""){   // auto: started
     if (denied) q.say(q.auto ? "" : tx().sayNo); else if (net) q.say(tx().sayNet); else if (!off) q.say(tx().sayNone); };
   try { r.start(); } catch(_) { err = "service"; r.onend(); }
 }
+const wordEm = s => Math.max(...s.split(/[\s-]+/).map(w => [...w].reduce((n, c) => n + (/[\u3000-\u9fff]/.test(c) ? 1 : /[mwMW]/.test(c) ? .95 : /[\u0400-\u04ff]/.test(c) ? .72 : .6), 0)));   // rough width of the longest word, in em: long ones get a smaller font instead of leaving the card
 function renderWords(){
   if (!micOn) stopRec(); else if (rec) rec.q = null;   // open, but ignored until the next question
   const x = tx(), n = wr.ans.length;
@@ -1185,7 +1200,7 @@ function renderWords(){
   const hear = it.hear && picked===null;
   const dots = wr.items.map((_,k)=>`<i class="${k<n?(wr.gain[k]>0?"ok":"bad"):(k===i?"now":"")}"></i>`).join("");
   $("v-words").innerHTML = `<div class="meta"><span>${x.langN[it.lang]} · ${x.lv[it.lvl][0]}</span><span class="dots">${dots}</span></div>
-    <div class="qcard"><span class="cat">${hear?x.hearQ:it.dir?x.howSay(it.lang):x.meaning(course().from)}<span class="qn"> · ${i+1}/${wr.items.length}</span> · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto">${hear?`<button class="hear" id="whear" data-say="${esc(it.ask)}" data-l="${it.lang}" aria-label="${x.listen}">🔊</button>`:esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${hear ? "" : esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
+    <div class="qcard"><span class="cat">${hear?x.hearQ:it.dir?x.howSay(it.lang):x.meaning(course().from)}<span class="qn"> · ${i+1}/${wr.items.length}</span> · <span class="score" id="wscore">${wr.pts} ${x.pts}</span></span><p class="word" dir="auto" style="--n:${wordEm(it.ask)}">${hear?`<button class="hear" id="whear" data-say="${esc(it.ask)}" data-l="${it.lang}" aria-label="${x.listen}">🔊</button>`:esc(it.ask)}</p><button class="sayb" data-say="${esc(it.dir ? it.opts[it.a] : it.ask)}" data-l="${it.lang}" ${picked===null?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':""}>🔊 ${hear ? "" : esc(it.dir ? it.opts[it.a] : it.ask)}</button></div>
     ${it.type && picked===null ? `<form class="tform" id="tform"><label for="tin">${x.typeIt}</label><input id="tin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${it.lang}" dir="auto"><button class="btn acc" type="submit">${x.check}</button><button class="btn ghost" type="button" id="tno">${x.dunno}</button></form>` :
     `${it.typed && (it.typo || wr.gain[i]===0) ? `<p class="typed">${it.typo ? x.typo : x.youTyped} <s>${esc(it.typed)}</s>${it.meant && !it.typo ? ` = ${esc(it.meant)}` : ""}</p>` : ""}<div class="opts${it.typed!==undefined?" one":""}">${it.opts.map((o,k)=>{if (it.typed!==undefined && k!==it.a) return "";let c="",m="";if(picked!==null){if(k===it.a){c="ok";m=it.typed!==undefined&&!wr.gain[i]?"":x.right;}else if(k===picked){c="bad";m=x.wrong;}}
       return `<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span dir="auto">${esc(o)}</span><span class="mark">${m}</span></button>`;}).join("")}</div>`}
@@ -1211,12 +1226,13 @@ function renderWords(){
       it.typed = v; it.typo = !same && isTypo(n, w, it.lang); it.meant = [...new Set(hits.map(p => p[1]))].slice(0, 2).join(" / "); answer(n === w || same || it.typo ? it.a : -1, $("tform")); };
     $("tno").onclick = () => { it.typed = ""; answer(-1, $("tform")); };
   }
-  if ($("wnext")) { $("wnext").onclick=()=>{wr.shown=false;wr.t0=performance.now();renderWords();}; $("wnext").focus({preventScroll:true}); }
+  if ($("wnext")) { $("wnext").onclick=()=>{wr.shown=false;wr.t0=performance.now();renderWords();$("v-words").scrollTop=0;};   // short phones: reaching this button may have scrolled the question away
+  $("wnext").focus({preventScroll:true}); }
   $("wquit").onclick = () => { if (wr.ans.length && wr.ans.length < wr.items.length && !confirm(x.quitQ)) return; renderWordsHome(); };   // learned words are already saved; only the round's XP is lost
 }
 function finishWords(){
   const t = T(), score = wr.gain.filter(g=>g>0).length, n = wr.items.length, key = wSel.lang+wSel.lvl;
-  wr.oldXp = S.xp; wr.oldLv = level(S.xp); bumpStreak();
+  wr.oldXp = S.xp; wr.oldLv = level(S.xp); wr.first = bumpStreak();
   const xp = Math.round(wr.pts/20) + 10 + (score===n?10:0);
   if (!wr.review) { S.stats.levels[key] = Math.max(S.stats.levels[key]||0, score);
     if (wSel.lang==="de") t.deRounds = 1; if (wSel.lang==="en") t.enRounds = 1;
@@ -1229,7 +1245,7 @@ function renderWordsDone(){
   stopRec();
   const x = tx(), score = wr.gain.filter(g=>g>0).length;
   const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.dir?it.ask:it.opts[it.a])} = <button class="rsay" data-say="${esc(it.dir?it.opts[it.a]:it.ask)}" data-l="${it.lang}" dir="auto">${esc(it.dir?it.opts[it.a]:it.ask)}</button></span><em></em></div>`).join("");
-  $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
+  $("v-words").innerHTML = `<div class="done">${streakBox(wr)}${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
     ${xpBox(wr)}
     ${wr.newW ? `<p>${x.newWords(wr.newW)}</p>` : ""}${miss?"":`<p>${x.perfectRound}</p>`}
     <button class="btn" id="wagain">${x.again}${wr.due ? ` (${dueKeys(CL(), wr.due).length})` : ""}</button><button class="btn ghost" id="whome">${x.otherLevel}</button>
@@ -1244,7 +1260,7 @@ function renderWordsDone(){
 function startMatch(){
   const seen = new Set(), ps = [];
   for (const p of shuffle(wpool(wSel.lang, wSel.lvl, wSel.top))) if (ps.length < 10 && !seen.has(p[0]) && !seen.has("=" + p[1])) { seen.add(p[0]).add("=" + p[1]); ps.push(p); }   // no two tiles may look the same
-  wr = {match:true, ps, at:0, bad:0, t0:performance.now()}; renderMatch();
+  wr = {match:true, ps, at:0, bad:0, miss:new Set(), t0:performance.now()}; renderMatch(); $("v-words").scrollTop = 0;
 }
 function renderMatch(){
   const x = tx(), L = wSel.lang, ps = wr.ps.slice(wr.at, wr.at + 5), n = wr.ps.length;
@@ -1258,7 +1274,8 @@ function renderMatch(){
     const old = sel; if (old) old.setAttribute("aria-pressed", "false");
     if (!old || old.dataset.f === b.dataset.f) { sel = old === b ? null : b; if (sel) b.setAttribute("aria-pressed", "true"); return; }
     sel = null;
-    if (old.dataset.m !== b.dataset.m) { wr.bad++; sfx("bad"); [old, b].forEach(e => { e.classList.remove("bad"); void e.offsetWidth; e.classList.add("bad"); }); $("sr").textContent = x.wrong; return; }
+    if (old.dataset.m !== b.dataset.m) { const p = ps[(old.dataset.f === "0" ? old : b).dataset.m], key = `${L}|${wSel.lvl}|${p[0]}`;   // the mixed-up word comes back in the review, like any missed word
+      wr.miss.add(p); S.wmiss = [key, ...S.wmiss.filter(z => z !== key)].slice(0, 300); save(); badge(); wr.bad++; sfx("bad"); [old, b].forEach(e => { e.classList.remove("bad"); void e.offsetWidth; e.classList.add("bad"); }); $("sr").textContent = x.wrong; return; }
     [old, b].forEach(e => { e.disabled = true; }); sfx("ok"); $("sr").textContent = x.right; T().vocab++; S.stats.words++; save();
     $("mcnt").textContent = `${wr.at + ps.length - --left}/${n}`;
     if (!left) { wr.at += ps.length; const w = wr, next = wr.at < n ? renderMatch : finishMatch; if (next === finishMatch) w.secs = Math.max(1, Math.round((performance.now() - w.t0) / 1000)); setTimeout(() => { if (wr === w) next(); }, 450); }
@@ -1266,11 +1283,12 @@ function renderMatch(){
 }
 function finishMatch(){
   const x = tx(), k = `${wSel.lang}|${wSel.lvl}|${wSel.top}`, best = S.mbest[k], xp = 10 + (wr.bad ? 0 : 5);
-  wr.oldXp = S.xp; wr.oldLv = level(S.xp); bumpStreak(); S.xp += xp; wr.xp = xp + check(); wr.newLv = level(S.xp);
+  wr.oldXp = S.xp; wr.oldLv = level(S.xp); wr.first = bumpStreak(); S.xp += xp; wr.xp = xp + check(); wr.newLv = level(S.xp);
   if (!best || wr.secs < best) S.mbest[k] = wr.secs;
   save(true); hud(); sfx(wr.newLv > wr.oldLv ? "level" : "done");
-  $("v-words").innerHTML = `<div class="done"><div class="big">${wr.secs}<small> ${x.sec}</small></div><p>${best && wr.secs >= best ? x.bestT(best) : x.newBest}</p>${xpBox(wr)}${wr.bad ? "" : `<p>${x.perfectRound}</p>`}
-    <button class="btn" id="magain">${x.again}</button><button class="btn ghost" id="mhome">${x.otherLevel}</button></div>`;
+  $("v-words").innerHTML = `<div class="done">${streakBox(wr)}<div class="big">${wr.secs}<small> ${x.sec}</small></div><p>${best && wr.secs >= best ? x.bestT(best) : x.newBest}</p>${xpBox(wr)}${wr.bad ? "" : `<p>${x.perfectRound}</p>`}
+    <button class="btn" id="magain">${x.again}</button><button class="btn ghost" id="mhome">${x.otherLevel}</button>
+    ${wr.miss.size ? `<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${[...wr.miss].map(p => `<div><span class="n">✗</span><span>${esc(p[1])} = <button class="rsay" data-say="${esc(p[0])}" data-l="${wSel.lang}" dir="auto">${esc(p[0])}</button></span><em></em></div>`).join("")}</div>` : ""}</div>`;
   $("magain").onclick = startMatch; $("mhome").onclick = () => renderWordsHome(); $("magain").focus({preventScroll:true});
 }
 
@@ -1331,7 +1349,7 @@ function guessHtml(sl){
   const x = tx(), l = sl.cat, pk = polled[sl.key];
   if (!sl.opts) sl.opts = shuffle([sl.c, ...shuffle(concepts().filter(o => o !== sl.c && o.w[l] && o.pos===sl.c.pos)).slice(0,3)]);
   return `<div class="rq ${pk!=null?"":"a2"}">${sl.opts.map((o,k)=>{ let c = ""; if (pk != null) { if (o===sl.c) c = "ok"; else if (k===pk) c = "bad"; }
-    return `<button class="${c}" data-g="${sl.key}" data-k="${k}" dir="auto" ${pk!=null?"disabled":""}>${esc(o.w[l])}</button>`; }).join("")}</div>
+    return `<button class="${c}" data-g="${sl.key}" data-k="${k}" style="--n:${wordEm(o.w[l])}" dir="auto" ${pk!=null?"disabled":""}>${esc(o.w[l])}</button>`; }).join("")}</div>
     ${pk!=null ? `<span class="rmean">${esc(sl.c.w[l])} = ${esc(meanOf(sl.c, l))}</span>` : ""}`;
 }
 function slideHtml(sl){
@@ -1340,7 +1358,7 @@ function slideHtml(sl){
   if (sl.kind==="fact") { tag = `💡 ${x.dyk} · ${catName(sl.cat)}`;
     mid = `<span class="bgglyph" aria-hidden="true">${esc(B.cats[sl.cat].g)}</span><p class="rfact a2" style="--d:.3s">${esc(loc(sl.f.t))}</p>`; }
   else if (sl.kind==="word") { tag = `${x.newWord} · ${catName(l)}`; sayBtn = `<button class="icon say" data-say="${esc(sl.c.w[l])}" data-l="${l}" aria-label="${x.listen}">${sayI}</button>`;
-    mid = `<span class="rpic a1" aria-hidden="true">${sl.c.pic}</span><button class="rword a2" data-say="${esc(sl.c.w[l])}" data-l="${l}" dir="auto">${esc(sl.c.w[l])}<small>🔊 ${x.listen}</small></button><span class="rmean a3">${esc(meanOf(sl.c, l))}</span>`; }
+    mid = `<span class="rpic a1" aria-hidden="true">${sl.c.pic}</span><button class="rword a2" style="--n:${wordEm(sl.c.w[l])}" data-say="${esc(sl.c.w[l])}" data-l="${l}" dir="auto">${esc(sl.c.w[l])}<small>🔊 ${x.listen}</small></button><span class="rmean a3">${esc(meanOf(sl.c, l))}</span>`; }
   else if (sl.kind==="guess") { tag = `🤔 ${x.howSay(l)}`;
     mid = `<span class="rpic sm a1" aria-hidden="true">${sl.c.pic}</span><div id="g-${esc(sl.key)}" style="display:grid;gap:10px;justify-items:center;width:100%">${guessHtml(sl)}</div>`; }
   else { tag = `🌍 ${x.oneWord}`;
@@ -1467,7 +1485,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t
 $("crsBtn").onclick = () => { if (B) openCourses("list"); };
 addEventListener("keydown", e=>{
   const v = ["quiz","words"].find(x=>!$("v-"+x).hidden);
-  if (v && /^[1-4a-d]$/i.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) { const btn=$("v-"+v).querySelectorAll(".opt:not(:disabled)")[("1234".indexOf(e.key)+1 || "abcd".indexOf(e.key.toLowerCase())+1)-1]; if(btn) btn.click(); }
+  if (v && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-4a-d]$/i.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) { const btn=$("v-"+v).querySelectorAll(".opt:not(:disabled)")[("1234".indexOf(e.key)+1 || "abcd".indexOf(e.key.toLowerCase())+1)-1]; if(btn) btn.click(); }
   if (e.key==="Escape" && $("pbub") && !$("pbub").hidden && !$("v-words").hidden) $("v-words").click();   // Esc closes the topic card
   if (!$("v-feed").hidden && (e.key==="ArrowDown"||e.key==="ArrowUp")) { e.preventDefault(); const f=$("feed"); f.scrollBy({top:(e.key==="ArrowDown"?1:-1)*f.clientHeight,behavior:"smooth"}); }
 });

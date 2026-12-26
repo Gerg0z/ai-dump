@@ -40,5 +40,20 @@ async function setCourse(p, from, to){
     for (const [a, m] of w) if (!all.some(z => z[0] === a && z[from === 'en' ? 4 : 5] === m)) errs.push(`${from}->${to}: ${a} = ${m}`);
     await q.locator('.reel:has(.rword)').first().scrollIntoViewIfNeeded(); await q.waitForTimeout(1500); await q.screenshot({path:`r_${from}.png`});
     await q.locator('.reel:has([data-g])').first().scrollIntoViewIfNeeded(); await q.waitForTimeout(1500); await q.locator('.reel.play [data-g]').first().click().catch(() => {}); await q.waitForTimeout(500); await q.screenshot({path:`r_${from}_g.png`}); await q.context().close(); }
+  { const src = require('fs').readFileSync('/home/user/tudtad2/index.html', 'utf8').match(/const wordEm = (.*?);   \/\//)[1];   // no word of any language leaves its button or card on small phones
+    const q = await (await b.newContext({viewport:{width:320,height:640}})).newPage(); await q.addInitScript(() => { localStorage.tudtad2 = JSON.stringify({pcv:1, courses:[{from:'hu',to:'de'}], course:0}); });
+    await q.goto('http://localhost:8765/index.html'); await q.waitForTimeout(1000); await q.click('nav button[data-t="feed"]'); await q.waitForTimeout(500);
+    for (let i = 0; i < 12 && !(await q.$('.rword') && await q.$('.rq button')); i++) { await q.evaluate(() => { const f = document.querySelector('#feed'); f.scrollTop = f.scrollHeight; }); await q.waitForTimeout(250); }
+    for (const w of [320, 375, 430]) { await q.setViewportSize({width:w, height:640}); const bad = await q.evaluate(async src => { const wordEm = eval('(' + src + ')'), V = (await (await fetch('bank.json')).json()).vocab, out = [];
+        const all = [...new Set(Object.values(V).flatMap(l => Object.values(l).flat()).map(z => z[0]))].filter(z => z.split(/[\s-]+/).some(t => t.length > 7)); if (all.length < 1000) out.push('too few words');
+        for (const [sel, boxSel] of [['.rq button', null], ['.rword', '.rv']]) { const el = document.querySelector(sel); if (!el) { out.push('no ' + sel); continue; } const box = boxSel ? el.closest(boxSel) : el, tn = [...el.childNodes].find(n => n.nodeType === 3), rg = document.createRange();
+          for (const t of all) { el.style.setProperty('--n', wordEm(t)); tn.textContent = t; rg.selectNodeContents(tn); const r = rg.getBoundingClientRect(), c = box.getBoundingClientRect(); if (r.right > c.right - 1 || r.left < c.left + 1) out.push(sel + ' ' + t); } }
+        return out.slice(0, 6); }, src); if (bad.length) errs.push(w + ': ' + bad.join(' | ')); }
+    for (const [w, h] of [[320,560],[375,553],[375,667],[390,700],[390,780],[390,790],[430,932]]) { await q.setViewportSize({width:w, height:h});   // like and copy never cover an answer, before or after answering
+      for (const done of [0, 1]) { const hit = await q.evaluate(done => { const r = document.querySelector('.reel:has(.rq)'), box = e => e.getBoundingClientRect(); r.scrollIntoView(); r.querySelectorAll('.rq button').forEach(e => { e.textContent = 'der Kugelschreiber'; e.style.setProperty('--n', 9); });
+          r.querySelector('.rmean')?.remove(); if (done) r.querySelector('.rq').insertAdjacentHTML('afterend', '<span class="rmean">der Kugelschreiber = golyóstoll</span>');
+          const cover = [...r.querySelectorAll('.side button')].some(s => [...r.querySelectorAll('.rq button,.rmean')].some(o => { const a = box(s), c = box(o); return a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom; })), pic = box(r.querySelector('.rpic')), tag = box(r.querySelector('.rtag')); return [cover && 'covered', pic.top < tag.bottom - 8 && 'picture under the title'].filter(Boolean).join(); }, done);
+        if (hit) errs.push(`${w}x${h} ${done}: ${hit}`); } }
+    await q.context().close(); }
   console.log('errors', errs); await b.close();
 })();
