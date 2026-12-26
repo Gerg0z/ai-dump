@@ -160,6 +160,10 @@ h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
 @keyframes bubIn{from{opacity:0;transform:scale(.9)}}
 @keyframes pulse{50%{transform:scale(1.07)}}@keyframes bob{50%{transform:translate(-50%,-4px)}}
 @media (prefers-reduced-motion:reduce){.pbtn.cur,.ptag,.pbtn.tap,.pbtn.tap::after,.pbub:not([hidden]){animation:none}}
+.streakbox{width:100%;background:var(--card);border-radius:20px;padding:10px 12px 14px;display:grid;justify-items:center}.streakbox .fl{font-size:56px;line-height:1.15}.streakbox strong{font-size:20px;font-weight:800;color:var(--gold)}
+.streakbox div{display:flex;gap:8px;margin-top:8px}.streakbox i{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);display:grid;justify-items:center;gap:2px}.streakbox b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--line);color:var(--bg)}.streakbox .on b{background:var(--ok)}.streakbox .fz b{background:var(--accbg)}
+@media (prefers-reduced-motion:no-preference){.streakbox .fl{animation:tapPop .5s}}
+@media (max-height:700px){.streakbox .fl{font-size:34px}}   /* small phones: the next-round button stays in view */
 .unitdone{background:linear-gradient(135deg,#ffc93c,#ff8a3d);color:#3a2200;font-weight:800;font-size:18px;text-align:center;margin-bottom:10px}
 /* 3D buttons: a solid "edge" below that collapses when pressed */
 .btn,.catb,.opt,.choice,.tchip,.crsb,.sayb{--edge:rgba(0,0,0,.22);box-shadow:0 5px 0 var(--edge),0 9px 18px -8px rgba(40,10,90,.35);transition:transform .08s,box-shadow .08s,border-color .15s,background-color .15s}
@@ -322,6 +326,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const pad = n => String(n).padStart(2,"0");
 const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const now = new Date(), TODAY = dkey(now);
+const ago = i => dkey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
 const yd = new Date(now); yd.setDate(now.getDate()-1); const YEST = dkey(yd);
 const dayNo = Math.round(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
 const rng = seed => { seed = (Math.abs(Math.floor(seed)) % 2147483646) + 1; return () => { seed = seed*16807 % 2147483647; return (seed-1)/2147483646; }; };
@@ -439,14 +444,14 @@ const LOCALE = {hu:"hu-HU", en:"en-GB", de:"de-DE"};
 let C = null, S, uid = null, db = null, user = null;
 const LS = "tudtad2";
 const PC0 = ["wok", "wbox", "wmiss", "wseen"];   // per-course fields (also PC below)
-const fresh = () => ({wok:[], wbox:{}, xp:0, streak:0, last:null, lang:"hu", ui:"en", daily:null, likes:[], friends:[], done:{}, seen:"", seenV:0, miss:[], missV:0, wmiss:[], wseen:[], courses:[], course:0, nick:"", goal:20, frz:1, mbest:{}, wlang:"en", snd:true, vib:true,
+const fresh = () => ({wok:[], wbox:{}, xp:0, streak:0, last:null, lang:"hu", ui:"en", daily:null, likes:[], friends:[], done:{}, seen:"", seenV:0, miss:[], missV:0, wmiss:[], wseen:[], courses:[], course:0, nick:"", goal:20, frz:1, fdays:[], mbest:{}, wlang:"en", snd:true, vib:true,
   out:{}, res:{}, paid:{}, stats:{correct:0, words:0, levels:{}, langs:{}, cats:{}, duelWins:0}, t:{}});
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(LS) || "{}")); } catch(_) { S = fresh(); }
 let frzUsed = 0;
 function keepStreak(){   // missed days use up streak freezes (max 2 held); without enough of them the streak ends
   if (!S.last || S.last === TODAY || S.last === YEST) return;
   const gap = Math.round((new Date(TODAY) - new Date(S.last)) / 864e5) - 1;
-  if (S.streak && gap > 0 && gap <= S.frz) { S.frz -= gap; S.last = YEST; frzUsed = gap; } else S.streak = 0;
+  if (S.streak && gap > 0 && gap <= S.frz) { S.frz -= gap; S.last = YEST; frzUsed = gap; for (let i = gap; i; i--) S.fdays.push(ago(i)); S.fdays = S.fdays.slice(-7); } else S.streak = 0;
 }
 const norm = () => {                         // fill fields added after older saves
   const f = fresh(); for (const k in f) if (S[k] === undefined || S[k] === null && k !== "daily" && k !== "last") S[k] = f[k];
@@ -650,13 +655,19 @@ function answer(k, btn){
   save(r.kind==="duel"); hud(); renderRound(); speechOk = true; say(foreignOf(i), B.q[i][0]);
   const sc = $("score"); if (sc && ok) sc.classList.add("bump");
 }
-function bumpStreak(){ if (S.last !== TODAY){ S.streak = (S.last===YEST ? S.streak : 0) + 1; S.last = TODAY;
-  if (S.streak % 7 === 0 && S.frz < 2) { S.frz++; setTimeout(() => toast(tx().frzGot), 700); } } }
+function bumpStreak(){ const first = S.last !== TODAY; if (first){ S.streak = (S.last===YEST ? S.streak : 0) + 1; S.last = TODAY;
+  if (S.streak % 7 === 0 && S.frz < 2) { S.frz++; setTimeout(() => toast(tx().frzGot), 700); } } return first; }
+function streakBox(r){   // after the first round of the day: the streak and the last seven days (❄️ = saved by a streak freeze)
+  if (!r.first) return ""; let left = S.streak, days = "";
+  for (let i = 0; i < 7; i++) { const k = ago(i), f = S.fdays.includes(k), on = !f && left-- > 0; days = `<i class="${f ? "fz" : on ? "on" : ""}"><b>${f ? "❄️" : on ? "✓" : ""}</b>${new Date(k + "T12:00").toLocaleDateString(S.ui, {weekday:"narrow"})}</i>` + days; }
+  setTimeout(() => { const h = document.querySelector(".streakbox"); if (h) boom(h); }, 300);
+  return `<div class="streakbox"><span class="fl" aria-hidden="true">🔥</span><strong>${tx().streak(S.streak)}</strong><div aria-hidden="true">${days}</div></div>`;
+}
 function finishRound(){
   const r = round, t = T(), correct = r.gain.filter(g=>g>0).length, total = r.ids.length;
   r.oldXp = S.xp; r.oldLv = level(S.xp);
   let xp = 0;
-  bumpStreak();
+  r.first = bumpStreak();
   if (r.kind==="practice") { xp = Math.round(r.pts/20) + 10 + (correct===total?10:0); t.catRounds++; if (r.cat!=="miss") S.stats.cats[r.cat] = 1; }
   if (r.kind==="party") xp = Math.round(r.pts/20) + 10;
   if (r.kind==="duel") { xp = Math.round(r.pts/20) + 10; t.duels++; const d = (r.role==="out" ? S.out : S.res)[r.duelId]; d.fin = 1; d.t = Date.now(); }
@@ -676,7 +687,7 @@ function renderDone(){
   const r = round, x = tx(), total = r.ids.length, score = r.gain.filter(g=>g>0).length;
   const recap = r.ids.map((i,k)=>{ const ok = r.gain[k]>0, q = B.q[i]; return `<div><span class="${ok?"y":"n"}">${ok?"✓":"✗"}</span><span>${esc(qText(i))}${q[2]?` <i dir="auto">${esc(qloc(i, q[2]))}</i>`:""} <b dir="auto">${esc(qloc(i, q[4][0]))}</b></span><em>${r.gain[k]||""}</em></div>`; }).join("");
   const nx = new Date(now); nx.setHours(24,0,0,0); const left = nx - Date.now();
-  $("v-quiz").innerHTML = `<div class="done"><div class="big">${score}<small>/${total}</small></div>
+  $("v-quiz").innerHTML = `<div class="done">${streakBox(r)}<div class="big">${score}<small>/${total}</small></div>
     <p>${x.grades[Math.round(score/total*5)]} · <span class="score">${r.pts} ${x.pts}</span></p>
     ${r.kind==="daily" ? `<p>${x.streak(S.streak)}</p>` : ""}
     ${r.kind==="duel" ? `<div class="vs" id="vs" style="width:100%"></div><p id="dstat">${duelStatus(r.duelId, r.role)}</p>` : ""}
@@ -1168,7 +1179,7 @@ function renderWords(){
 }
 function finishWords(){
   const t = T(), score = wr.gain.filter(g=>g>0).length, n = wr.items.length, key = wSel.lang+wSel.lvl;
-  wr.oldXp = S.xp; wr.oldLv = level(S.xp); bumpStreak();
+  wr.oldXp = S.xp; wr.oldLv = level(S.xp); wr.first = bumpStreak();
   const xp = Math.round(wr.pts/20) + 10 + (score===n?10:0);
   if (!wr.review) { S.stats.levels[key] = Math.max(S.stats.levels[key]||0, score);
     if (wSel.lang==="de") t.deRounds = 1; if (wSel.lang==="en") t.enRounds = 1;
@@ -1181,7 +1192,7 @@ function renderWordsDone(){
   stopRec();
   const x = tx(), score = wr.gain.filter(g=>g>0).length;
   const miss = wr.items.filter((it,i)=>!(wr.gain[i]>0)).map(it=>`<div><span class="n">✗</span><span>${esc(it.dir?it.ask:it.opts[it.a])} = <button class="rsay" data-say="${esc(it.dir?it.opts[it.a]:it.ask)}" data-l="${it.lang}" dir="auto">${esc(it.dir?it.opts[it.a]:it.ask)}</button></span><em></em></div>`).join("");
-  $("v-words").innerHTML = `<div class="done">${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
+  $("v-words").innerHTML = `<div class="done">${streakBox(wr)}${wr.unitDone ? `<div class="hero unitdone">${x.unitDoneT(esc(topName(wr.u.top)))}</div>` : ""}<div class="big">${score}<small>/${wr.items.length}</small></div><p><span class="score">${wr.pts} ${x.pts}</span></p>
     ${xpBox(wr)}
     ${wr.newW ? `<p>${x.newWords(wr.newW)}</p>` : ""}${miss?"":`<p>${x.perfectRound}</p>`}
     <button class="btn" id="wagain">${x.again}${wr.due ? ` (${dueKeys(CL(), wr.due).length})` : ""}</button><button class="btn ghost" id="whome">${x.otherLevel}</button>
@@ -1219,10 +1230,10 @@ function renderMatch(){
 }
 function finishMatch(){
   const x = tx(), k = `${wSel.lang}|${wSel.lvl}|${wSel.top}`, best = S.mbest[k], xp = 10 + (wr.bad ? 0 : 5);
-  wr.oldXp = S.xp; wr.oldLv = level(S.xp); bumpStreak(); S.xp += xp; wr.xp = xp + check(); wr.newLv = level(S.xp);
+  wr.oldXp = S.xp; wr.oldLv = level(S.xp); wr.first = bumpStreak(); S.xp += xp; wr.xp = xp + check(); wr.newLv = level(S.xp);
   if (!best || wr.secs < best) S.mbest[k] = wr.secs;
   save(true); hud(); sfx(wr.newLv > wr.oldLv ? "level" : "done");
-  $("v-words").innerHTML = `<div class="done"><div class="big">${wr.secs}<small> ${x.sec}</small></div><p>${best && wr.secs >= best ? x.bestT(best) : x.newBest}</p>${xpBox(wr)}${wr.bad ? "" : `<p>${x.perfectRound}</p>`}
+  $("v-words").innerHTML = `<div class="done">${streakBox(wr)}<div class="big">${wr.secs}<small> ${x.sec}</small></div><p>${best && wr.secs >= best ? x.bestT(best) : x.newBest}</p>${xpBox(wr)}${wr.bad ? "" : `<p>${x.perfectRound}</p>`}
     <button class="btn" id="magain">${x.again}</button><button class="btn ghost" id="mhome">${x.otherLevel}</button>
     ${wr.miss.size ? `<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${[...wr.miss].map(p => `<div><span class="n">✗</span><span>${esc(p[1])} = <button class="rsay" data-say="${esc(p[0])}" data-l="${wSel.lang}" dir="auto">${esc(p[0])}</button></span><em></em></div>`).join("")}</div>` : ""}</div>`;
   $("magain").onclick = startMatch; $("mhome").onclick = () => renderWordsHome(); $("magain").focus({preventScroll:true});
