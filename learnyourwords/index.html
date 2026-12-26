@@ -630,7 +630,7 @@ const isFlagQ = i => B.q[i][1] === "flag";
 const playable = i => FLAGS_OK || !isFlagQ(i);
 const optOrder = i => shuffle([0,1,2,3], rng(i*7919+13));            // same option order on every device
 const qText = i => { const q=B.q[i]; return q[3] ? loc(q[3]) : loc(B.tpl[q[1]]); };
-const qloc = (i, v) => Array.isArray(v) ? v[B.q[i][0]===S.lang ? 0 : LI()] : v;   // English UI + English question: show the Hungarian meaning
+const qloc = (i, v) => Array.isArray(v) ? v[["hu","en","de"].indexOf([(S.courses[S.course] || {}).from, S.ui, "hu", "en"].find(l => l && l !== B.q[i][0]))] : v;   // meanings follow the course's base language, not the app language; never the language being asked (a guest may learn another one)
 const BIG = ["en","de","es","fr","it","pt","ru","zh","ja","ar"];
 let POOL = {};                                                        // cat -> question indexes
 function buildPools(){

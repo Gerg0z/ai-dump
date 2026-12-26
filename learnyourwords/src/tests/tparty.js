@@ -1,5 +1,5 @@
 // party play on the website: two players, one code, a full round (PeerJS replaced by a local stand-in)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'), V = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab;
 const stub = () => { window.Peer = class { constructor(id) { this.id = id || 'p' + Math.random().toString(36).slice(2); this.h = {}; this.c = {}; this.ch = new BroadcastChannel('peer'); this.ch.onmessage = ({data:m}) => { if (m.to !== this.id) return;
       if (m.k === 'hi') { const c = this.mk(m.from); this.fire('connection', c); this.ch.postMessage({to:m.from, from:this.id, k:'ok'}); } else { const c = this.c[m.from]; if (c) c.fire({ok:'open', d:'data', bye:'close'}[m.k], m.d); } }; setTimeout(() => this.fire('open', this.id), 20); }
     on(e, f) { (this.h[e] = this.h[e] || []).push(f); } fire(e, d) { (this.h[e] || []).forEach(f => f(d)); }
@@ -8,8 +8,8 @@ const stub = () => { window.Peer = class { constructor(id) { this.id = id || 'p'
     destroy() { Object.keys(this.c).forEach(to => this.ch.postMessage({to, from:this.id, k:'bye'})); this.ch.close(); } }; };
 (async () => {
   const b = await chromium.launch(), errs = [];
-  await Promise.all([['hu','dark'],['de','light']].map(async ([ui, cs]) => { const ctx = await b.newContext({viewport:{width:375, height:740}, colorScheme:cs, serviceWorkers:'block'}); await ctx.addInitScript(stub);
-    await ctx.addInitScript(ui => { if (!localStorage.tudtad2) { localStorage.lyw_guest = '1'; localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from:'hu',to:'es'}], course:0}); } }, ui);
+  await Promise.all([['hu','dark','hu','es'],['de','light','hu','es'],['en','light','hu','es'],['hu','dark','en','de']].map(async ([ui, cs, from, to]) => { const ctx = await b.newContext({viewport:{width:375, height:740}, colorScheme:cs, serviceWorkers:'block'}); await ctx.addInitScript(stub);
+    await ctx.addInitScript(({ui, from, to}) => { if (!localStorage.tudtad2) { localStorage.lyw_guest = '1'; localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from,to}], course:0}); } }, {ui, from, to}); const kind = `${ui} app, ${from}-${to}`, own = new Set(Object.values(V[to]).flat().map(w => w[{hu:1, en:4, de:5}[from]]));
     const open = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(ui + ': ' + e.message)); await p.goto('http://localhost:8777/'); await p.waitForSelector('.pbtn'); await p.$eval('details.more', e => { e.open = true; }); return p; };
     const A = await open(), B = await open();
     await A.fill('#pnick', 'Anna'); await A.click('#pnew'); await A.waitForSelector('.pcode'); const code = await A.textContent('.pcode');
@@ -19,7 +19,8 @@ const stub = () => { window.Peer = class { constructor(id) { this.id = id || 'p'
     await Promise.all([play(A), play(B)]); await A.waitForTimeout(1800);
     for (const [n, p] of [['host', A], ['guest', B]]) { const r = await p.evaluate(() => ({s:document.querySelectorAll('#v-quiz .streakbox .on').length, rows:[...document.querySelectorAll('#v-quiz .prow2')].map(e => e.textContent), wide:document.querySelector('#v-quiz').scrollWidth > document.querySelector('#v-quiz').clientWidth}));
       if (r.s !== 1 || r.wide || r.rows.length !== 2 || !r.rows.every(t => t.includes('✓')) || !/Anna/.test(r.rows) || !/Bence/.test(r.rows)) errs.push(`${ui} ${n}: ${JSON.stringify(r)}`); }
-    await A.screenshot({path:`party-${ui}-done.png`});
+    for (const t of await A.$$eval('#v-quiz .recap > div > span:nth-child(2)', a => a.map(e => [e.querySelector('i').textContent, e.querySelector('b').textContent]))) if (!t.some(w => own.has(w))) errs.push(`${kind}: meaning is not in the course's base language: ${t}`);
+    await A.screenshot({path:`party-${ui}-${to}-done.png`});
     await A.click('#home'); await A.waitForSelector('#pstart'); await A.click('#pleave'); await B.click('#home'); await B.waitForSelector('#pleave'); await B.screenshot({path:`party-${ui}-gone.png`}); await B.click('#pleave'); await B.waitForTimeout(300); if (!(await B.isVisible('#path')) || await B.isVisible('.pcode')) errs.push(ui + ': could not leave');
   }));
   console.log('errors', errs); await b.close();
