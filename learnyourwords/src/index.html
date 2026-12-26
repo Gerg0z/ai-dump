@@ -641,7 +641,7 @@ let round = null, timerRaf = 0;
 function startRound(kind, ids, extra={}){
   round = Object.assign({kind, ids, ans:[], gain:[], pts:0, shown:false, t0:performance.now()}, extra);
   if (kind==="daily") { const d=S.daily; round.ans=d.ans; round.gain=d.gain; round.pts=d.gain.reduce((a,b)=>a+b,0); }
-  renderRound();
+  renderRound(); $("v-quiz").scrollTop = 0;
 }
 function renderRound(){
   cancelAnimationFrame(timerRaf);
@@ -664,7 +664,7 @@ function renderRound(){
     ${picked!==null?`<div class="fact"><b>${r.fun || (picked<0?x.timeout:ok?x.great:x.almost)}</b>${q[5]?esc(loc(q[5])):`<span dir="auto">${esc(subj)} = ${esc(qloc(i, q[4][0]))}</span>`}</div><button class="btn" id="qnext">${qi<total-1?x.next:x.result}</button>`:""}
     ${r.kind!=="daily" && picked===null ? `<button class="btn ghost" id="qquit">${x.quit}</button>` : ""}`;
   $("v-quiz").querySelectorAll(".opt:not(:disabled)").forEach(b=>b.onclick=()=>answer(+b.dataset.k, b));
-  if ($("qnext")) { $("qnext").onclick=()=>{ r.shown=false; r.t0=performance.now(); renderRound(); }; $("qnext").focus({preventScroll:true}); }
+  if ($("qnext")) { $("qnext").onclick=()=>{ r.shown=false; r.t0=performance.now(); renderRound(); $("v-quiz").scrollTop=0; }; $("qnext").focus({preventScroll:true}); }
   if ($("qquit")) $("qquit").onclick = () => { if (r.kind==="party") return leaveParty(); if (r.kind==="duel") { while (r.ans.length < total) { r.ans.push(-1); r.gain.push(0); } finishRound(); renderRound(); } else { round=null; renderHome(); } };
   if (r.kind==="duel") paintVs(); if (r.kind==="party") paintParty();
   if ((r.kind==="duel" || r.kind==="party") && picked===null) tickTimer();

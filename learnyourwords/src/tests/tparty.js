@@ -1,0 +1,26 @@
+// party play on the website: two players, one code, a full round (PeerJS replaced by a local stand-in)
+const { chromium } = require('playwright');
+const stub = () => { window.Peer = class { constructor(id) { this.id = id || 'p' + Math.random().toString(36).slice(2); this.h = {}; this.c = {}; this.ch = new BroadcastChannel('peer'); this.ch.onmessage = ({data:m}) => { if (m.to !== this.id) return;
+      if (m.k === 'hi') { const c = this.mk(m.from); this.fire('connection', c); this.ch.postMessage({to:m.from, from:this.id, k:'ok'}); } else { const c = this.c[m.from]; if (c) c.fire({ok:'open', d:'data', bye:'close'}[m.k], m.d); } }; setTimeout(() => this.fire('open', this.id), 20); }
+    on(e, f) { (this.h[e] = this.h[e] || []).push(f); } fire(e, d) { (this.h[e] || []).forEach(f => f(d)); }
+    mk(peer) { const h = {}, me = this; return this.c[peer] = {peer, on:(e, f) => (h[e] = h[e] || []).push(f), fire:(e, d) => (h[e] || []).forEach(f => f(d)), send:d => me.ch.postMessage({to:peer, from:me.id, k:'d', d:JSON.parse(JSON.stringify(d))}), close(){}}; }
+    connect(id) { const c = this.mk(id); setTimeout(() => this.ch.postMessage({to:id, from:this.id, k:'hi'}), 20); return c; }
+    destroy() { Object.keys(this.c).forEach(to => this.ch.postMessage({to, from:this.id, k:'bye'})); this.ch.close(); } }; };
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  await Promise.all([['hu','dark'],['de','light']].map(async ([ui, cs]) => { const ctx = await b.newContext({viewport:{width:375, height:740}, colorScheme:cs, serviceWorkers:'block'}); await ctx.addInitScript(stub);
+    await ctx.addInitScript(ui => { if (!localStorage.tudtad2) { localStorage.lyw_guest = '1'; localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from:'hu',to:'es'}], course:0}); } }, ui);
+    const open = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(ui + ': ' + e.message)); await p.goto('http://localhost:8777/'); await p.waitForSelector('.pbtn'); await p.$eval('details.more', e => { e.open = true; }); return p; };
+    const A = await open(), B = await open();
+    await A.fill('#pnick', 'Anna'); await A.click('#pnew'); await A.waitForSelector('.pcode'); const code = await A.textContent('.pcode');
+    await B.fill('#pnick', 'Bence'); await B.fill('#pcode', code); await B.click('#pjoin'); await B.waitForSelector('.pcode'); await A.waitForFunction(() => document.querySelectorAll('.prow2').length === 2);
+    await A.screenshot({path:`party-${ui}-lobby.png`}); await A.click('#pstart');
+    const play = async p => { for (let k = 0; k < 12 && !(await p.$('.done')); k++) { await p.waitForSelector('#v-quiz .opt:not(:disabled), #v-quiz .done'); if (await p.$('#v-quiz .done')) break; await p.click('#v-quiz .opt >> nth=0'); if (!k) await p.screenshot({path:`party-${ui}-q.png`}); await p.waitForSelector('#qnext'); await p.click('#qnext'); const y = await p.$eval('#v-quiz', e => e.scrollTop); if (y) errs.push(`${ui}: step ${k+2} opens scrolled by ${y}`); } await p.waitForSelector('#v-quiz .done'); };
+    await Promise.all([play(A), play(B)]); await A.waitForTimeout(1800);
+    for (const [n, p] of [['host', A], ['guest', B]]) { const r = await p.evaluate(() => ({s:document.querySelectorAll('#v-quiz .streakbox .on').length, rows:[...document.querySelectorAll('#v-quiz .prow2')].map(e => e.textContent), wide:document.querySelector('#v-quiz').scrollWidth > document.querySelector('#v-quiz').clientWidth}));
+      if (r.s !== 1 || r.wide || r.rows.length !== 2 || !r.rows.every(t => t.includes('✓')) || !/Anna/.test(r.rows) || !/Bence/.test(r.rows)) errs.push(`${ui} ${n}: ${JSON.stringify(r)}`); }
+    await A.screenshot({path:`party-${ui}-done.png`});
+    await A.click('#home'); await A.waitForSelector('#pstart'); await A.click('#pleave'); await B.click('#home'); await B.waitForSelector('#pleave'); await B.screenshot({path:`party-${ui}-gone.png`}); await B.click('#pleave'); await B.waitForTimeout(300); if (!(await B.isVisible('#path')) || await B.isVisible('.pcode')) errs.push(ui + ': could not leave');
+  }));
+  console.log('errors', errs); await b.close();
+})();
