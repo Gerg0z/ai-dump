@@ -44,15 +44,16 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(500);
     await p.screenshot({path:`f-${scheme}-card.png`}); const wok = s1.wok.length; await p.click('#umatch');
     const pairs = await p.evaluate(async () => Object.fromEntries((await (await fetch('bank.json')).json()).vocab.es.A.map(x => [x[0], x[1]])));
-    for (let board=0; board<2; board++) {
+    let mixed; for (let board=0; board<2; board++) {
       const L = await p.$$eval('.mt[data-f="0"]', a => a.map(e => [e.dataset.m, e.textContent])), R = await p.$$eval('.mt[data-f="1"]', a => Object.fromEntries(a.map(e => [e.dataset.m, e.textContent])));
       for (const [m, w] of L) if (pairs[w] !== R[m]) errs.push('bad pair ' + w);
-      if (!board) { await p.click(`.mt[data-f="0"][data-m="0"]`); await p.click(`.mt[data-f="1"][data-m="1"]`); if (await p.$('.mt:disabled')) errs.push('wrong pair accepted'); }
+      if (!board) mixed = L.find(z => z[0] === '0')[1]; if (!board) { await p.click(`.mt[data-f="0"][data-m="0"]`); await p.click(`.mt[data-f="1"][data-m="1"]`); if (await p.$('.mt:disabled')) errs.push('wrong pair accepted'); }
       for (const [m] of L) { await p.click(`.mt[data-f="0"][data-m="${m}"]`); if (board===0 && m==='2') await p.screenshot({path:`f-${scheme}-match.png`}); await p.click(`.mt[data-f="1"][data-m="${m}"]`); }
       await p.waitForTimeout(600);
     }
     if (!(await p.$('#magain'))) errs.push('match did not finish'); await p.waitForTimeout(1500); await p.screenshot({path:`f-${scheme}-mdone.png`});
     const s2 = await st(p); if (Object.keys(s2.mbest).length !== 1 || s2.wok.length !== wok) errs.push('match state wrong'); if (s2.xp <= s1.xp) errs.push('match gave no XP');
+    if (!s2.wmiss.includes('es|A|' + mixed) || s2.wmiss.length > s1.wmiss.length + 1) errs.push('mixed-up word not in the review: ' + mixed); const rec = await p.$$eval('.recap .rsay', a => a.map(e => e.textContent)); if (rec.join() !== mixed) errs.push(`result lists ${rec}, expected ${mixed}`);
     await p.click('#mhome');
     // daily goal
     await p.click('nav button[data-t="me"]'); await p.screenshot({path:`f-${scheme}-me.png`, fullPage:true}); { const w = await p.textContent('.stats div:nth-child(4) b'), n = (await st(p)).wok.length, all = await p.evaluate(async () => Object.values((await (await fetch('bank.json')).json()).vocab.es).flat().length); if (w !== `${n} / ${all.toLocaleString('en')}`) errs.push(`words learned: ${w}, expected ${n} of ${all}`); } await p.selectOption('#goalsel', '50'); await p.click('nav button[data-t="words"]');

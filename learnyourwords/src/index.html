@@ -1237,7 +1237,7 @@ function renderWordsDone(){
 function startMatch(){
   const seen = new Set(), ps = [];
   for (const p of shuffle(wpool(wSel.lang, wSel.lvl, wSel.top))) if (ps.length < 10 && !seen.has(p[0]) && !seen.has("=" + p[1])) { seen.add(p[0]).add("=" + p[1]); ps.push(p); }   // no two tiles may look the same
-  wr = {match:true, ps, at:0, bad:0, t0:performance.now()}; renderMatch(); $("v-words").scrollTop = 0;
+  wr = {match:true, ps, at:0, bad:0, miss:new Set(), t0:performance.now()}; renderMatch(); $("v-words").scrollTop = 0;
 }
 function renderMatch(){
   const x = tx(), L = wSel.lang, ps = wr.ps.slice(wr.at, wr.at + 5), n = wr.ps.length;
@@ -1251,7 +1251,8 @@ function renderMatch(){
     const old = sel; if (old) old.setAttribute("aria-pressed", "false");
     if (!old || old.dataset.f === b.dataset.f) { sel = old === b ? null : b; if (sel) b.setAttribute("aria-pressed", "true"); return; }
     sel = null;
-    if (old.dataset.m !== b.dataset.m) { wr.bad++; sfx("bad"); [old, b].forEach(e => { e.classList.remove("bad"); void e.offsetWidth; e.classList.add("bad"); }); $("sr").textContent = x.wrong; return; }
+    if (old.dataset.m !== b.dataset.m) { const p = ps[(old.dataset.f === "0" ? old : b).dataset.m], key = `${L}|${wSel.lvl}|${p[0]}`;   // the mixed-up word comes back in the review, like any missed word
+      wr.miss.add(p); S.wmiss = [key, ...S.wmiss.filter(z => z !== key)].slice(0, 300); save(); badge(); wr.bad++; sfx("bad"); [old, b].forEach(e => { e.classList.remove("bad"); void e.offsetWidth; e.classList.add("bad"); }); $("sr").textContent = x.wrong; return; }
     [old, b].forEach(e => { e.disabled = true; }); sfx("ok"); $("sr").textContent = x.right; T().vocab++; S.stats.words++; save();
     $("mcnt").textContent = `${wr.at + ps.length - --left}/${n}`;
     if (!left) { wr.at += ps.length; const w = wr, next = wr.at < n ? renderMatch : finishMatch; if (next === finishMatch) w.secs = Math.max(1, Math.round((performance.now() - w.t0) / 1000)); setTimeout(() => { if (wr === w) next(); }, 450); }
@@ -1263,7 +1264,8 @@ function finishMatch(){
   if (!best || wr.secs < best) S.mbest[k] = wr.secs;
   save(true); hud(); sfx(wr.newLv > wr.oldLv ? "level" : "done");
   $("v-words").innerHTML = `<div class="done"><div class="big">${wr.secs}<small> ${x.sec}</small></div><p>${best && wr.secs >= best ? x.bestT(best) : x.newBest}</p>${xpBox(wr)}${wr.bad ? "" : `<p>${x.perfectRound}</p>`}
-    <button class="btn" id="magain">${x.again}</button><button class="btn ghost" id="mhome">${x.otherLevel}</button></div>`;
+    <button class="btn" id="magain">${x.again}</button><button class="btn ghost" id="mhome">${x.otherLevel}</button>
+    ${wr.miss.size ? `<div class="recap"><p style="margin:0;font-weight:700">${x.review}</p>${[...wr.miss].map(p => `<div><span class="n">✗</span><span>${esc(p[1])} = <button class="rsay" data-say="${esc(p[0])}" data-l="${wSel.lang}" dir="auto">${esc(p[0])}</button></span><em></em></div>`).join("")}</div>` : ""}</div>`;
   $("magain").onclick = startMatch; $("mhome").onclick = () => renderWordsHome(); $("magain").focus({preventScroll:true});
 }
 
