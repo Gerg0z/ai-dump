@@ -1,0 +1,82 @@
+@font-face{font-family:Bricolage;src:url(/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#e4eae8,#0e1c1f);--panel:light-dark(#f7faf9,#172a2e);--ink:light-dark(#12282b,#e6efed);--soft:light-dark(#4b6265,#9db4b5);
+--line:light-dark(#c3d0ce,#2d454a);--edge:light-dark(#758b8c,#6d8789);--hot:light-dark(#b81f49,#ff8aa3);--onhot:light-dark(#fff,#2b0812);--pick:light-dark(#12343a,#d5e6e3);--onpick:light-dark(#fff,#0e1c1f)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Bricolage,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p,ul,fieldset{margin:0;padding:0;border:0}h1{font-size:1.35rem;font-weight:700;letter-spacing:-.02em}h2{font-size:1.15rem;font-weight:650}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.err{color:var(--hot);font-weight:550}.err:empty,#cost:empty{display:none}
+select,textarea,input[type=password]{width:100%;background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;min-height:46px}
+textarea{resize:vertical;display:block}::placeholder{color:var(--soft);opacity:1}
+.go{width:100%;min-height:52px;border:0;border-radius:8px;background:var(--hot);color:var(--onhot);font-weight:700;font-size:1.08rem}
+.go:disabled{opacity:.55;cursor:default}
+.plain,#unpic{background:none;border:1px solid var(--edge);border-radius:8px;min-height:44px;padding:8px 14px;color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+
+#gate{max-width:320px;margin:18vh auto 0;padding:0 20px;display:grid;gap:12px}#gate img{border-radius:16px}#gate h1{font-size:2rem;margin-bottom:12px}
+#app{max-width:1240px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 48px;display:grid;gap:20px}
+#app>*{min-width:0}
+header{display:flex;gap:10px;align-items:center}header img{border-radius:7px}
+
+#stage{position:relative;overflow:hidden;border-radius:12px;background:#0b1719;aspect-ratio:var(--ar,16/9);max-height:62vh;max-width:100%;margin:0 auto;width:min(100%,calc(62vh*var(--arn,1.778)))}
+#stage>*,.cam,.cam>*{position:absolute;inset:0;width:100%;height:100%}
+.cam svg{overflow:visible}.cam img,#poster{object-fit:cover}#player{object-fit:contain;background:#0b1719}
+#over{display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;background:#0b1719b8;color:#fff;text-align:center}
+#over p{font-size:1.1rem;font-weight:600;max-width:44ch}#over progress{width:200px;accent-color:#ff8aa3}
+#caption{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-top:10px;min-height:54px}
+#caption p{color:var(--soft);flex:1 1 200px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#acts{display:flex;flex-wrap:wrap;gap:8px}
+
+#make{display:grid;gap:14px;align-content:start}#make>label,legend{font-weight:600}#make>label+textarea{margin-top:-8px}
+.pic{display:flex;gap:10px;align-items:stretch}
+#drop{flex:1;border:1.5px dashed var(--edge);border-radius:10px;padding:14px 16px;cursor:pointer;display:grid;gap:2px;position:relative}
+#drop.over{border-style:solid;border-color:var(--hot);background:var(--panel)}#drop span{color:var(--soft);font-size:.95rem}
+#drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}#drop:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+legend{padding:0 0 8px}#moves{display:flex;flex-wrap:wrap;gap:8px}
+#moves label{position:relative}#moves input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#moves span{display:flex;align-items:center;min-height:42px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+#moves input:checked+span{background:var(--pick);color:var(--onpick);border-color:var(--pick)}#moves input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:12px}.set label{font-weight:600;font-size:.95rem;display:grid;gap:4px;min-width:0}.set select{font-weight:400;font-size:1rem}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:20px;height:20px;accent-color:var(--hot)}
+#cost{color:var(--soft);text-align:center}
+
+#shelf{border-top:1px solid var(--line);padding-top:20px}#none{color:var(--soft);padding-top:6px}
+#list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding-top:14px}
+#list button{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.thumb{display:grid;place-items:center;position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#12343a;color:#fff;font-weight:600}
+.thumb img,.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.thumb b{position:relative;background:#0b1719cc;padding:4px 10px;border-radius:6px}
+#list [aria-current=true] .thumb{outline:3px solid var(--hot);outline-offset:2px}
+.cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;padding-top:6px;overflow-wrap:anywhere}
+
+@media(min-width:900px){#app{grid-template-columns:minmax(0,1fr) 380px;column-gap:32px;grid-template-rows:auto auto 1fr}header{grid-column:1/-1}#view{grid-column:1}#make{grid-column:2;grid-row:2/4}#shelf{grid-column:1}}
+
+@media(max-width:899px) and (min-height:640px){#view{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:max(8px,env(safe-area-inset-top))}#stage{max-height:32vh;width:min(100%,calc(32vh*var(--arn,1.778)))}}
+
+/* Free previews of each move, played on the scene or on the person's picture. */
+.cam{transform-origin:50% 60%}
+@media(prefers-reduced-motion:no-preference){
+.cam,.cam>*{animation:5s cubic-bezier(.4,0,.5,1) infinite both}
+[data-move=push] .cam{animation-name:push}[data-move=pull] .cam{animation-name:push;animation-direction:reverse}
+[data-move=crash] .cam{animation-name:crash;animation-duration:3.2s}
+[data-move=vertigo] .far,[data-move=vertigo] #photo{animation-name:swell}[data-move=vertigo] .near{animation-name:shrinkaway}
+[data-move=orbit] .far{animation-name:left}[data-move=orbit] .near{animation-name:right}[data-move=orbit] #photo{animation-name:swing}
+[data-move=track] .far{animation-name:left1}[data-move=track] .mid{animation-name:left2}[data-move=track] .near{animation-name:left3}[data-move=track] #photo{animation-name:slide}
+[data-move=rise] .cam{animation-name:rise}[data-move=rise] .near{animation-name:drop}
+[data-move=tilt] .cam{animation-name:tilt}
+[data-move=whip] .cam{animation-name:whip;animation-duration:3s}
+[data-move=roll] .cam{animation-name:roll}
+[data-move=hand] .cam{animation-name:hand;animation-timing-function:ease-in-out}
+}
+@keyframes push{0%,8%{transform:none}92%,to{transform:scale(1.6)}}
+@keyframes crash{0%,40%{transform:none}52%,to{transform:scale(2.3)}}
+@keyframes swell{0%,8%{transform:none}92%,to{transform:scale(1.7)}}@keyframes shrinkaway{0%,8%{transform:none}92%,to{transform:translateY(22%)}}
+@keyframes left{0%{transform:scale(1.2) translateX(9%)}to{transform:scale(1.2) translateX(-9%)}}@keyframes right{0%{transform:translateX(-14%)}to{transform:translateX(14%)}}
+@keyframes swing{0%{transform:perspective(900px) scale(1.35) rotateY(-14deg)}to{transform:perspective(900px) scale(1.35) rotateY(14deg)}}
+@keyframes left1{0%{transform:translateX(3%)}to{transform:translateX(-3%)}}@keyframes left2{0%{transform:translateX(14%)}to{transform:translateX(-14%)}}@keyframes left3{0%{transform:translateX(38%)}to{transform:translateX(-38%)}}
+@keyframes slide{0%{transform:scale(1.35) translateX(12%)}to{transform:scale(1.35) translateX(-12%)}}
+@keyframes rise{0%,8%{transform:scale(1.5) translateY(-12%)}92%,to{transform:scale(1.08) translateY(3%)}}@keyframes drop{0%,8%{transform:none}92%,to{transform:translateY(45%)}}
+@keyframes tilt{0%,10%{transform:scale(1.5) translateY(-14%)}90%,to{transform:scale(1.5) translateY(16%)}}
+@keyframes whip{0%,25%{transform:scale(1.5) translateX(16%)}32%{filter:blur(9px)}40%,to{transform:scale(1.5) translateX(0);filter:none}}
+@keyframes roll{0%,5%{transform:scale(1.25) rotate(-5deg)}95%,to{transform:scale(1.55) rotate(11deg)}}
+@keyframes hand{0%,to{transform:scale(1.1)}18%{transform:scale(1.12) translate(1.2%,-.9%) rotate(.5deg)}37%{transform:scale(1.1) translate(-1%,.7%) rotate(-.6deg)}58%{transform:scale(1.13) translate(.7%,1.2%) rotate(.3deg)}80%{transform:scale(1.11) translate(-1.3%,-.6%) rotate(-.3deg)}}

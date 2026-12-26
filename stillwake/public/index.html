@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stillwake</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e4eae8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1c1f">
+<meta name="apple-mobile-web-app-title" content="Stillwake">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<form id="gate" hidden>
+  <img src="/icon.svg" alt="" width="72" height="72">
+  <h1>Stillwake</h1>
+  <label for="pass">Passcode</label>
+  <input id="pass" type="password" autocomplete="current-password" required>
+  <button class="go">Open</button>
+  <p class="err" role="alert"></p>
+</form>
+
+<main id="app" hidden>
+  <header><img src="/icon.svg" alt="" width="32" height="32"><h1>Stillwake</h1></header>
+
+  <section id="view" aria-label="Preview">
+    <div id="stage">
+      <div id="preview" aria-hidden="true">
+        <div class="cam">
+          <svg class="far" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect x="-200" y="-200" width="720" height="600" fill="#f3b9a7"/><rect x="-200" y="-200" width="720" height="250" fill="#8fb9bd"/><rect x="-200" y="50" width="720" height="26" fill="#d6c3b5"/><circle cx="226" cy="84" r="20" fill="#fff0dc"/><path d="M-200 112l70-22 60 14 80-30 70 26 60-18 70 24 80-20 90 18 140-14v80h-720z" fill="#7c9ba3"/></svg>
+          <svg class="mid" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect x="-200" y="118" width="720" height="300" fill="#2f6f78"/><path d="M-200 128h720M-200 140h720" stroke="#5b979c" stroke-width="2" stroke-dasharray="34 22"/><path d="M118 132q42-24 86 0z" fill="#1c3f45"/><path d="M152 118l4-54h10l4 54z" fill="#f7efe4"/><path d="M154.300 88h13.400l1 12h-15.400z" fill="#c2244f"/><path d="M155 64v-9h12v9z" fill="#ffe08a"/><path d="M153 55l8-8 8 8z" fill="#c2244f"/></svg>
+          <svg class="near" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><path d="M-200 168q50-18 110-6t120 2 100 6 110-10 120 4 160-4v260h-720z" fill="#12343a"/><path d="M40 166l-4-30M46 166l3-24M282 164l5-32M275 164l-5-22M-60 162l4-30M400 164l-5-30" stroke="#12343a" stroke-width="3" stroke-linecap="round"/></svg>
+          <img id="photo" alt="" hidden>
+        </div>
+      </div>
+      <img id="poster" alt="" hidden>
+      <video id="player" controls playsinline loop hidden></video>
+      <div id="over" role="status" hidden><p></p><progress max="100"></progress></div>
+    </div>
+    <div id="caption"><p></p><div id="acts"></div></div>
+  </section>
+
+  <form id="make">
+    <div class="pic">
+      <label id="drop"><input id="file" type="file" accept="image/*"><b>Add a picture</b><span>It becomes the first frame. Or skip it and just describe the shot.</span></label>
+      <button type="button" id="unpic" hidden>Remove picture</button>
+    </div>
+    <label for="prompt">What happens</label>
+    <textarea id="prompt" rows="3" maxlength="2500" placeholder="Fog slides past the lighthouse as its lamp turns on"></textarea>
+    <fieldset><legend>Camera move</legend><div id="moves"></div></fieldset>
+    <div class="set">
+      <label>Model<select id="model"></select></label>
+      <label>Length<select id="duration"></select></label>
+      <label>Quality<select id="resolution"></select></label>
+      <label>Shape<select id="ratio"></select></label>
+    </div>
+    <label class="check" id="soundrow"><input type="checkbox" id="audio">With sound</label>
+    <button class="go" id="go">Make video</button>
+    <p id="cost"></p>
+    <p class="err" role="alert"></p>
+  </form>
+
+  <section id="shelf"><h2>Your videos</h2><p id="none">Finished videos are kept here.</p><ul id="list"></ul></section>
+</main>
+</body>
+</html>
