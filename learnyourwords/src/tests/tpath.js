@@ -42,5 +42,11 @@ const { chromium } = require('playwright');
     for (let k = 0; k < 10; k++) { const y = await q.evaluate(() => document.querySelector('.qcard').getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom); if (y < 0) errs.push(`question ${k+1} hidden under the header (${Math.round(y)})`);
       await q.click('#v-words .opt >> nth=3'); await q.$eval('#v-words', e => { e.scrollTop = 999; }); far = Math.max(far, await q.$eval('#v-words', e => e.scrollTop)); await q.click('#wnext'); }
     if (far < 20) errs.push('the test never scrolled'); await q.context().close(); }
+  { const q = await (await b.newContext({viewport:{width:1000, height:800}})).newPage();   // keyboard: 1-4 and A-D answer, copying (Ctrl/Cmd+C) does not
+    await q.addInitScript(() => { localStorage.tudtad2 = JSON.stringify({pcv:1, courses:[{from:'hu',to:'es'}], course:0}); });
+    await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('#pbub:not([hidden])'); await q.click('#ugo');
+    for (const k of ['Control+c', 'Meta+c', 'Control+a', 'Alt+d']) { await q.keyboard.press(k); if (await q.$('#wnext')) { errs.push(k + ' counted as an answer'); await q.click('#wnext'); } }
+    for (const k of ['c', '2', 'D']) { await q.keyboard.press(k); if (!(await q.$('#wnext'))) errs.push('key ' + k + ' does not answer'); else await q.keyboard.press('Enter'); if (await q.$('#wnext')) errs.push('Enter does not go on'); }
+    await q.context().close(); }
   console.log('errors', errs); await b.close();
 })();
