@@ -97,6 +97,15 @@ wins. Camera and calibration settings stay on each phone. When the app runs from
 and back instead of using a pop-up; for that the page's address must be listed under the web client's
 "Authorised redirect URIs" in the Google Cloud console.
 
+## Profile and friends
+
+`js/friends.js`. A signed-in player has a profile: name, picture (cut to 192 × 192 on the phone), averages, darts
+thrown and 180s. The numbers come from the saved games under the names the player picked as their own
+(`profileSums` in `js/stats.js`). Only the last 400 games are kept in full; of older ones the totals stay
+(`dcam-old`), so the counters keep growing. Friends find each other by an 8-character code, both have to agree,
+and only then can they see each other's profile and send invitations to online games. Invitations show up while
+the app is open. The database needs the `dartspro`, `dartscode`, `dartsfr` and `dartsinv` blocks of `firestore.rules`.
+
 ## Matches
 
 `matchWinner()` in `js/modes.js` decides when a match is over. "First to" ends at that number, "best of" ends when

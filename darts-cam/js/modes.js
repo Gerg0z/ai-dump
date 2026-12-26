@@ -79,8 +79,11 @@ const route = left => { const c = left <= 170 && left > 1 ? checkout(left, 3) : 
 // one player card: colour avatar, name and details, big score on the right
 const PCOL = ['#dc2f40', '#1f6fd6', '#0d8052', '#b06400', '#a83fc4', '#0b7a8c', '#c22f7d', '#5a7013', '#8a5a2b', '#6a5be0', '#56657d', '#c2441a'];
 const MAXP = 12;
+// a player's own picture, if there is one (set by the app)
+let faceOf = () => '';
+const letter = n => { const p = faceOf(n); return p ? `<img src="${p}" alt="">` : esc((n || '?').trim().charAt(0).toUpperCase() || '?'); };
 const card = (G, i, big, sub, tag) =>
-  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}" style="--pc:${PCOL[i % PCOL.length]};--o:${(i - G.cur + G.names.length) % G.names.length}">${i === G.bot ? `<div class="av bot"><img src="art/l${botLevel(G.lvl) || 4}.webp" alt=""></div>` : `<div class="av">${esc((G.names[i] || '?').trim().charAt(0).toUpperCase() || '?')}</div>`}` +
+  `<div class="pc${i === G.cur && G.over == null ? ' on' : ''}" style="--pc:${PCOL[i % PCOL.length]};--o:${(i - G.cur + G.names.length) % G.names.length}">${i === G.bot ? `<div class="av bot"><img src="art/l${botLevel(G.lvl) || 4}.webp" alt=""></div>` : `<div class="av">${letter(G.names[i])}</div>`}` +
   `<div><div class="nm">${esc(i === G.bot ? BOT_NAME[botLevel(G.lvl) || 4] : G.names[i])}${tag ? `<span>${tag}</span>` : ''}</div><div class="st">${sub}</div></div><div class="sc">${big}</div></div>`;
 
 // index of the highest score, or -1 for a tie

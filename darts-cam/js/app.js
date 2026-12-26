@@ -13,7 +13,7 @@ if (!CFG.lang) CFG.lang = /^hu/i.test(navigator.language || '') ? 'hu' : 'en';
 // names nobody typed are shown as a hint only
 CFG.names = (CFG.names || []).map(n => /^Player \d+$/.test(n) ? '' : n || '');
 // the settings that belong to a person and not to this phone; they go along with the account
-const MINE = ['names', 'last', 'players', 'voice', 'lang', 'lines', 'onName', 'stWho', 'stPer'];
+const MINE = ['names', 'last', 'players', 'voice', 'lang', 'lines', 'onName', 'stWho', 'stPer', 'me', 'mine', 'pic'];
 const mineCfg = () => JSON.stringify(MINE.map(k => CFG[k]));
 let cfgSeen = mineCfg();
 const saveCfg = () => {
@@ -59,9 +59,18 @@ function keepStats() {
   if (G.over == null) { if (i < 0) return; arch.splice(i, 1); }   // the last dart was undone
   else if (!(G.log || []).length) return;
   else if (i < 0) arch.push(slim(G)); else arch[i] = slim(G);
-  arch = arch.slice(-400);
+  trimArch();
   SV('stats', arch);
 }
+// only the last 400 games are kept in full; of older ones each player's totals stay, for the profile
+let old = LS('old') || {};
+function trimArch() {
+  if (arch.length <= 400) return;
+  arch.sort((a, b) => a.t - b.t);
+  arch.slice(0, -400).forEach(g => { old[g.id] = tiny(g); });
+  arch = arch.slice(-400); SV('old', old);
+}
+const keepOld = f => { old = Object.fromEntries(Object.entries(old).filter(([id, g]) => f(id, g))); SV('old', old); };
 const push = () => { U.push(JSON.stringify(G)); if (U.length > 200) U.shift(); };
 
 function newGame(p) {
@@ -835,6 +844,7 @@ function show(s) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === s));
   if (s === 'cal') { $('calview').appendChild(view); paintZoom(); Cam.start().then(calBanner); calBanner(); }
   if (s === 'game') { $('gameview').appendChild(view); rebuild(); if (G && G.cam) Cam.start(); }
+  paintInv();
   if (s === 'home') renderHome();
   if (s === 'hist') renderHist();
   if (s === 'stats') renderStats();
@@ -870,8 +880,9 @@ function renderHist() {
 
 // statistics: finished games from the archive, and the ones still being played
 let trendNow = [];
+const allGames = () => arch.filter(a => !games.some(g => g.id === a.id)).concat(games.filter(g => (g.log || []).length).map(slim)).sort((a, b) => a.t - b.t);
 function renderStats() {
-  const all = arch.filter(a => !games.some(g => g.id === a.id)).concat(games.filter(g => (g.log || []).length).map(slim)).sort((a, b) => a.t - b.t);
+  const all = allGames();
   const count = {}, shownAs = {};
   all.forEach(g => g.names.forEach((n, i) => { if (i === g.bot) return; const k = n.trim().toLowerCase(), c = g.log.filter(v => v.p === i).length; if (c) { count[k] = (count[k] || 0) + c; shownAs[k] = n; } }));
   const ps = Object.keys(count).sort((a, b) => count[b] - count[a]);
@@ -904,7 +915,7 @@ $('streset').addEventListener('click', () => {
   const b = $('streset');
   if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again: deletes everyone’s statistics'; return; }
   delete b.dataset.sure; b.textContent = 'Reset statistics';
-  arch = []; SV('stats', arch); games.forEach(g => { g.log = []; }); SV('games', games); Cloud.cleared('rst'); renderStats();
+  arch = []; SV('stats', arch); keepOld(() => false); games.forEach(g => { g.log = []; }); SV('games', games); Cloud.cleared('rst'); renderStats();
 });
 
 function renderSet() {
@@ -1186,7 +1197,7 @@ $('suform').addEventListener('submit', e => {
 /* ---------- account ---------- */
 const inPlay = id => G && G.id === id && (screen === 'game' || screen === 'cal');
 const isGame = g => g && typeof g === 'object' && Object.prototype.hasOwnProperty.call(MODES, g.mode) && Array.isArray(g.names) && g.names.length > 0 && g.names.every(n => typeof n === 'string') && Array.isArray(g.log);
-const saveAll = () => { arch = arch.sort((a, b) => a.t - b.t).slice(-400); games = games.sort((a, b) => b.updated - a.updated).slice(0, 40); SV('stats', arch); SV('games', games); };
+const saveAll = () => { arch.sort((a, b) => a.t - b.t); trimArch(); games = games.sort((a, b) => b.updated - a.updated).slice(0, 40); SV('stats', arch); SV('games', games); };
 const CloudApp = {
   getCfg() { const o = {ct:CFG.ct || 0}; MINE.forEach(k => { if (CFG[k] !== undefined) o[k] = CFG[k]; }); return o; },
   setCfg(o) {
@@ -1197,7 +1208,7 @@ const CloudApp = {
   ids: () => [...new Set(games.map(g => g.id).concat(arch.map(a => a.id)))],
   // this phone joins an account; `other` holds the unsaved games when it belonged to a different one
   link(other) {
-    if (other) { games = games.filter(g => other[g.id] || inPlay(g.id)); arch = arch.filter(a => other[a.id]); saveAll(); }
+    if (other) { games = games.filter(g => other[g.id] || inPlay(g.id)); arch = arch.filter(a => other[a.id]); keepOld(() => false); saveAll(); }
     const first = ((Cloud.user.displayName || '').trim().split(/\s+/)[0] || '').slice(0, 20);
     if (first && !CFG.names[0]) { CFG.names[0] = first; CFG.ct = Date.now(); cfgSeen = mineCfg(); SV('cfg', CFG); }
     return this.ids();
@@ -1214,7 +1225,7 @@ const CloudApp = {
     news.forEach(({id, t, g, gone}) => {
       const mine = games.find(x => x.id === id), old = arch.find(x => x.id === id), have = Math.max(mine ? mine.updated || 0 : 0, old ? old.t || 0 : 0);
       if (inPlay(id) || have >= t || (!have && (Cloud.st.d || {})[id] >= t)) return;   // (the last: thrown away here, not sent yet)
-      if (gone) { games = games.filter(x => x.id !== id); arch = arch.filter(x => x.id !== id); took.push(id); return; }
+      if (gone) { games = games.filter(x => x.id !== id); arch = arch.filter(x => x.id !== id); keepOld(k => k !== id); took.push(id); return; }
       if (!isGame(g) || g.id !== id) return;
       took.push(id);
       if (t <= rst) g.log = [];
@@ -1231,18 +1242,164 @@ const CloudApp = {
   wipe(clr, rst) {
     games = games.filter(g => g.over == null || g.updated > clr);
     games.forEach(g => { if (g.updated <= rst && !inPlay(g.id)) g.log = []; });
-    arch = arch.filter(a => a.t > rst);
+    arch = arch.filter(a => a.t > rst); keepOld((id, g) => g.t > rst);
     saveAll();
   },
   empty() {
-    games = []; arch = []; G = null; U = []; saveAll();
+    games = []; arch = []; keepOld(() => false); G = null; U = []; saveAll();
     Object.assign(CFG, {names:[], last:{}, players:2, lines:{}, onName:'', stWho:'', ct:0});
+    delete CFG.me; delete CFG.mine; delete CFG.pic;
     cfgSeen = mineCfg(); SV('cfg', CFG);
     if (screen === 'game' || screen === 'cal') show('home');
   },
   error(t) { $('acmsg').textContent = t; $('acmsg').hidden = false; $('acct').hidden = false; paintAcct(); },
-  paint: () => paintAcct(),
+  paint() {
+    if (!Cloud.user) { if (Pals.uid) Pals.stop(); }
+    else if (Cloud.state === 'ok') {
+      if (!CFG.me) {                       // the first time: who is this player?
+        CFG.me = CFG.names[0] || ((Cloud.user.displayName || '').trim().split(/\s+/)[0] || 'Player').slice(0, 20);
+        CFG.mine = [...new Set([CFG.me, CFG.onName].filter(Boolean))]; saveCfg();
+      }
+      if (Pals.uid !== Cloud.user.uid || Pals.state === 'offline') Pals.start(Cloud.user.uid);
+      else if (Pals.state === 'ok') Pals.publish().catch(() => {});
+    }
+    paintAcct();
+  },
 };
+/* ---------- profile and friends ---------- */
+let acTab = 'me', acOpen = '', palMsg = '', playWith = null, sentTo = {}, seenInv = 0;
+const myNames = () => Array.isArray(CFG.mine) && CFG.mine.length ? CFG.mine.map(String) : [CFG.me || ''];
+const mySums = done => {
+  const l = allGames().filter(g => !done || g.over != null), have = new Set(l.map(g => g.id));
+  return profileSums(myNames(), l.map(tiny).concat(Object.entries(old).filter(([id]) => !have.has(id)).map(([, g]) => g)));
+};
+const tellPals = () => { if (Pals.state === 'ok') Pals.publish().catch(() => {}); };   // a new name or picture: right away
+const palDo = async (fn, b) => {
+  if (b) b.disabled = true;
+  try { palMsg = await fn() || ''; }
+  catch (e) { palMsg = e && e.code === 'permission-denied' ? 'That isn’t allowed any more. Maybe they removed the request.' : e && !e.code && e.message !== 'timeout' ? e.message : 'No connection. Check your internet and try again.'; }
+  if (b) b.disabled = false;
+  paintPals();
+};
+Pals.app = {
+  // what friends get to see: name, picture and the numbers of finished games
+  profile: () => ({n:cleanRoom(CFG.me || '').slice(0, 20), p:goodPic(CFG.pic), j:JSON.stringify(mySums(true))}),
+  pals() { paintPals(); paintInv(); if (lobby) paintLobbyPals(); },
+};
+faceOf = n => {
+  if (!n || !Cloud.user) return '';
+  if (CFG.pic && myNames().some(m => m && sameName(m, n))) return goodPic(CFG.pic);
+  const f = Pals.friends().find(f => f.pic && sameName(f.name, n));
+  return f ? f.pic : '';
+};
+const avatar = (name, pic) => pic ? `<i><img src="${pic}" alt=""></i>` : `<i>${esc((name || '?').charAt(0).toUpperCase())}</i>`;
+function paintProfile() {
+  $('acav').innerHTML = goodPic(CFG.pic) ? `<img src="${goodPic(CFG.pic)}" alt="">` : esc((CFG.me || '?').charAt(0).toUpperCase());
+  $('acpicx').hidden = !CFG.pic;
+  if (document.activeElement !== $('acname')) $('acname').value = CFG.me || '';
+  $('acnums').innerHTML = profileHTML(mySums());
+  // which names in the saved games are this player
+  const all = {}; allGames().concat(Object.values(old).map(g => ({names:g.n, bot:-1}))).forEach(g => g.names.forEach((n, i) => { if (n && i !== g.bot) all[n.trim().toLowerCase()] = n.trim(); }));
+  const names = Object.values(all), mine = myNames();
+  $('acasw').hidden = names.length < 2;
+  $('acas').innerHTML = names.map(n => `<button type="button" data-n="${esc(n)}" aria-pressed="${mine.some(m => sameName(m, n))}">${esc(n)}</button>`).join('');
+}
+function paintPals() {
+  const ask = Pals.list.filter(f => !f.ok && !f.mine).length;
+  $('acn').textContent = ask || ''; $('acn').hidden = !ask; $('frn').textContent = ask || ''; $('frn').hidden = !ask;
+  if ($('acct').hidden || !Cloud.user) return;
+  $('acme').hidden = acTab !== 'me'; $('acfr').hidden = acTab !== 'friends';
+  document.querySelectorAll('#actabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === acTab); b.setAttribute('aria-selected', b.dataset.t === acTab); });
+  const why = Pals.state === 'rules' || Cloud.state === 'rules' ? 'Friends aren’t switched on in the database yet.' : Pals.state === 'ok' ? '' : Pals.state === 'offline' || Cloud.state === 'offline' ? 'Not connected. Check your internet.' : 'Connecting…';
+  if (palMsg.startsWith('Request sent') && !Pals.list.some(f => !f.ok && f.mine)) palMsg = '';
+  $('frmsg').textContent = why || palMsg; $('frmsg').hidden = !(why || palMsg);
+  $('frbox').hidden = !!why;
+  $('frcode').textContent = Pals.code.replace(/^(....)/, '$1 ');
+  const who = f => Object.assign({name:'…', pic:'', st:null}, f, Pals.pro[f.uid]);
+  const inn = Pals.list.filter(f => !f.ok && !f.mine).map(who), out = Pals.list.filter(f => !f.ok && f.mine).map(who), fr = Pals.friends();
+  $('frlist').innerHTML =
+    (inn.length ? '<p class="onh">Wants to be your friend</p>' + inn.map(f => `<div class="fr">${avatar(f.name, f.pic)}<b>${esc(f.name)}</b><button type="button" class="pri" data-yes="${esc(f.uid)}">Accept</button><button type="button" data-no="${esc(f.uid)}">Decline</button></div>`).join('') : '') +
+    '<p class="onh">Your friends</p>' + (fr.length ? fr.map(f => `<div class="fr"><button type="button" class="frb" data-open="${esc(f.uid)}" aria-expanded="${acOpen === f.uid}">${avatar(f.name, f.pic)}<span><b>${esc(f.name)}</b><small>${f.st ? (f.st.darts ? `Average ${avg3(f.st.pts, f.st.darts)}` : 'No X01 games yet') : ''}</small></span></button><button type="button" class="pri" data-play="${esc(f.uid)}">Play</button></div>` +
+      (acOpen === f.uid && f.st ? `<div class="frd">${profileHTML(f.st)}<button type="button" class="ghost" data-no="${esc(f.uid)}">Remove friend</button></div>` : '')).join('') : '<p>Nobody yet. Send your code to a mate, or type in theirs.</p>') +
+    (out.length ? '<p class="onh">Waiting for an answer</p>' + out.map(f => `<div class="fr">${avatar(f.name, f.pic)}<b>${esc(f.name)}</b><button type="button" data-no="${esc(f.uid)}">Cancel</button></div>`).join('') : '');
+}
+// an invitation shows up on every screen except in the middle of a game
+function paintInv() {
+  const v = Pals.inv.find(v => Date.now() - v.t < INVITE_MS && v.c !== Net.code && Pals.list.some(f => f.uid === v.from && f.ok));
+  const on = !!v && screen !== 'game' && screen !== 'cal' && !lobby;
+  $('invb').hidden = !on;
+  if (!on) return;
+  const f = Pals.pro[v.from] || {name:'A friend', pic:''};
+  $('invt').innerHTML = `${avatar(f.name, f.pic)}<span><b>${esc(f.name)} wants to play</b><small>${esc(v.g)}</small></span>`;
+  $('invgo').dataset.from = $('invx').dataset.from = v.from; $('invgo').dataset.c = v.c;
+  if (v.t !== seenInv) { seenInv = v.t; try { navigator.vibrate?.([60, 60, 60]); } catch (e) {} }
+}
+$('invx').addEventListener('click', e => Pals.drop(e.currentTarget.dataset.from));
+$('invgo').addEventListener('click', e => {
+  const {from, c} = e.currentTarget.dataset;
+  Pals.drop(from); $('acct').hidden = true; $('setup').hidden = true;
+  openOnline(c); joinRoom();
+});
+const roomText = l => { const md = MODES[l.mode]; return md.name + (md.opts.some(o => o.match) ? ' · ' + matchText(l.opts).toLowerCase() : ''); };
+function sendInvite(id) {
+  const c = Net.code; if (!lobby || !c) return;
+  sentTo[id] = 'busy'; paintLobbyPals();
+  Pals.invite(id, c, roomText(lobby)).then(() => { sentTo[id] = c; if (Net.code !== c) Pals.withdraw(id); }, () => { sentTo[id] = 'no'; }).then(() => { if (lobby) paintLobbyPals(); });
+}
+const endInvites = () => { Object.keys(sentTo).forEach(id => { if (sentTo[id] !== 'no' && Pals.uid) Pals.withdraw(id); }); sentTo = {}; playWith = null; };
+function paintLobbyPals() {
+  const fr = Pals.state === 'ok' ? Pals.friends().filter(f => !lobby.seats.some(s => sameName(s.n, f.name))) : [];
+  $('onfrw').hidden = !fr.length;
+  $('onfr').innerHTML = fr.map(f => { const s = sentTo[f.uid]; return `<div class="fr">${avatar(f.name, f.pic)}<b>${esc(f.name)}</b><button type="button" data-inv="${esc(f.uid)}"${s && s !== 'no' ? ' disabled' : ''}>${!s ? 'Invite' : s === 'no' ? 'Try again' : s === 'busy' ? 'Sending…' : 'Invited'}</button></div>`; }).join('');
+}
+$('onfr').addEventListener('click', e => { const b = e.target.closest('[data-inv]'); if (b) sendInvite(b.dataset.inv); });
+$('actabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; acTab = b.dataset.t; palMsg = ''; $('acmsg').hidden = true; if (acTab === 'friends') { if (Pals.state === 'ok') Pals.refresh(); else if (Pals.state === 'rules') Pals.start(Cloud.user.uid); } paintPals(); });
+$('acname').addEventListener('change', () => {
+  const n = $('acname').value.trim().slice(0, 20);
+  if (!n) { $('acname').value = CFG.me || ''; return; }
+  CFG.mine = [n, ...myNames().filter(m => m && !sameName(m, n))]; CFG.me = n; saveCfg(); tellPals(); paintAcct();
+});
+$('acname').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('acas').addEventListener('click', e => {
+  const b = e.target.closest('[data-n]'); if (!b) return;
+  const n = b.dataset.n, on = b.getAttribute('aria-pressed') === 'true';
+  CFG.mine = on ? myNames().filter(m => !sameName(m, n)) : myNames().concat(n);
+  if (!CFG.mine.length) CFG.mine = [CFG.me];
+  saveCfg(); paintProfile();
+});
+// the picture is cut to a small square on the phone; the original is never sent
+$('acfile').addEventListener('change', async () => {
+  const f = $('acfile').files[0]; $('acfile').value = '';
+  if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  try {
+    await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+    const c = document.createElement('canvas'), x = c.getContext('2d'), q = Math.min(im.naturalWidth, im.naturalHeight); c.width = c.height = 192;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 192, 192); x.imageSmoothingQuality = 'high';
+    x.drawImage(im, (im.naturalWidth - q) / 2, (im.naturalHeight - q) / 2, q, q, 0, 0, 192, 192);
+    const p = goodPic(c.toDataURL('image/jpeg', .82)); if (!p) throw 0;
+    CFG.pic = p; saveCfg(); tellPals(); $('acmsg').hidden = true; paintAcct();
+  } catch (e) { CloudApp.error('That picture can’t be opened. Try a photo or a screenshot.'); }
+  URL.revokeObjectURL(url);
+});
+$('acpicx').addEventListener('click', () => { CFG.pic = ''; saveCfg(); tellPals(); paintAcct(); });
+$('fradd').addEventListener('submit', e => { e.preventDefault(); palDo(async () => { const t = await Pals.add($('frin').value); $('frin').value = ''; try { sessionStorage.removeItem('dcam-fr'); } catch (e) {} return t; }, $('frgo')); });
+$('frshare').addEventListener('click', async () => {
+  const url = location.origin + location.pathname.replace(/index\.html$/, '') + '?friend=' + Pals.code;
+  try { if (navigator.share) { await navigator.share({title:'Darts cam', text:`Add me on Darts cam. My friend code: ${Pals.code}`, url}); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); palMsg = 'Link copied. Send it to a friend.'; } catch (e) { palMsg = url; }
+  paintPals();
+});
+$('frlist').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.yes) palDo(() => Pals.accept(d.yes).then(() => 'You’re friends now.'), b);
+  else if (d.open) { acOpen = acOpen === d.open ? '' : d.open; paintPals(); }
+  else if (d.no) {
+    if (Pals.list.some(f => f.uid === d.no && f.ok) && !d.sure) { d.sure = '1'; b.textContent = 'Tap again to remove'; return; }
+    palDo(() => Pals.remove(d.no).then(() => ''), b);
+  }
+  else if (d.play) { const f = Pals.friends().find(f => f.uid === d.play); if (!f) return; $('acct').hidden = true; openOnline(); playWith = f.uid; $('onmsg').textContent = `Pick a game. ${f.name} gets an invite as soon as you make it.`; $('onmsg').hidden = false; }
+});
 const CLOUDSAY = {busy:'Saving…', wait:'Connecting…', offline:'Not connected. Your games are kept on this phone and saved later.', rules:'Saving isn’t switched on in the database yet. Your games are kept on this phone.', off:''};
 let shownSync = 0;
 function paintAcct() {
@@ -1250,15 +1407,15 @@ function paintAcct() {
   $('acin').hidden = !!u; $('acout').hidden = !u;
   $('acctb').classList.toggle('in', !!u);
   $('acctb').setAttribute('aria-label', u ? 'Your account' : 'Sign in');
-  $('acctl').textContent = u ? name.charAt(0).toUpperCase() : ''; $('acctb').querySelector('svg').style.display = u ? 'none' : '';
+  $('acctl').innerHTML = !u ? '' : goodPic(CFG.pic) ? `<img src="${goodPic(CFG.pic)}" alt="">` : esc((CFG.me || name).charAt(0).toUpperCase()); $('acctb').querySelector('svg').style.display = u ? 'none' : '';
   $('acctb').classList.toggle('warn', !!u && ['offline', 'rules'].includes(Cloud.state));
-  $('acli').querySelector('b').textContent = u ? name : 'Sign in';
+  $('acli').querySelector('b').textContent = u ? CFG.me || name : 'Sign in';
   $('acli').querySelector('small').textContent = u ? (Cloud.state === 'ok' ? 'Your progress is saved' : CLOUDSAY[Cloud.state] || '') : 'Keep your games and statistics safe';
   if (u) {
-    $('acname').textContent = name; $('acmail').textContent = u.displayName ? u.email || '' : ''; $('acav').textContent = name.charAt(0).toUpperCase();
+    $('acmail').textContent = u.email || name;
+    if (!$('acct').hidden) { paintProfile(); paintPals(); }
     $('acstate').textContent = Cloud.state === 'ok' ? 'Everything is saved' : CLOUDSAY[Cloud.state] || '';
     $('acstate').className = 'acstate ' + Cloud.state;
-    const n = arch.length; $('account').textContent = `${n} finished game${n === 1 ? '' : 's'} in your statistics`;
   }
   // show what came in from another device
   if (Cloud.state === 'ok' && Cloud.last !== shownSync) {
@@ -1267,15 +1424,18 @@ function paintAcct() {
     else if (screen === 'set' && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) renderSet();
   }
 }
-function openAcct() {
+function openAcct(tab) {
+  acTab = tab === 'friends' ? 'friends' : 'me'; acOpen = ''; palMsg = '';
+  try { $('frin').value = sessionStorage.getItem('dcam-fr') || ''; } catch (e) {}
+  $('acinfr').hidden = acTab !== 'friends';
   $('acmsg').hidden = true; $('acct').hidden = false;
   ['acdel', 'acbye'].forEach(id => { delete $(id).dataset.sure; }); $('acdel').textContent = 'Delete my saved data'; $('acbye').textContent = 'Sign out';
   paintAcct();
-  if (Cloud.user) { Cloud.sync(); return; }
+  if (Cloud.user) { Cloud.sync(); if (Pals.state === 'ok') { if (acTab === 'friends') Pals.refresh(); } else if (Pals.state === 'rules') Pals.start(Cloud.user.uid); return; }
   $('acgo').disabled = true;
   Cloud.load().then(() => { $('acgo').disabled = false; }, () => { CloudApp.error('No connection. Check your internet and try again.'); });
 }
-document.querySelectorAll('[data-acct]').forEach(b => b.addEventListener('click', openAcct));
+document.querySelectorAll('[data-acct]').forEach(b => b.addEventListener('click', () => openAcct(b.dataset.acct)));
 document.querySelectorAll('[data-acx]').forEach(b => b.addEventListener('click', () => { $('acct').hidden = true; }));
 $('acgo').addEventListener('click', () => { $('acmsg').hidden = true; Cloud.signIn(); });
 $('acbye').addEventListener('click', async () => {
@@ -1321,9 +1481,10 @@ function onOpts() {
   paintOpts($('onopts'), id, 'on-');
 }
 function openOnline(code) {
+  playWith = null; if (Pals.state === 'ok') Pals.refresh();
   if (!$('onmode').options.length) $('onmode').innerHTML = ONLINE.map(id => `<option value="${id}">${esc(MODES[id].name)}</option>`).join('');
   $('onmode').value = CFG.last.online || 'x01';
-  $('onname').value = CFG.onName || CFG.names[0] || '';
+  $('onname').value = CFG.onName || CFG.me || CFG.names[0] || '';
   $('oncode').value = code || '';
   $('oncam').checked = CFG.last.cam !== false;
   onOpts(); onPaint('start');
@@ -1339,6 +1500,7 @@ const netWhy = e => e && e.message === 'noroom' ? 'No game with that code. Check
 function onName() {
   const n = $('onname').value.trim();
   if (!n) { onPaint('start', 'Type your name first.'); $('onname').focus(); return ''; }
+  if (CFG.me && !myNames().some(m => sameName(m, n))) CFG.mine = myNames().concat(n);      // counts for the profile too
   CFG.onName = n; CFG.last.cam = $('oncam').checked; saveCfg();
   return cleanRoom(n);
 }
@@ -1401,7 +1563,7 @@ function onRoom(d) {
   $('pick').hidden = true;
   if (!first) callRemote(was);
   if (first || lobby) {
-    lobby = null; $('online').hidden = true;
+    lobby = null; endInvites(); $('online').hidden = true;
     if (screen !== 'game') { if (G.cam) { calReturn = 'game'; show('cal'); } else show('game'); }
   }
 }
@@ -1421,11 +1583,13 @@ function paintLobby() {
   onPaint('room');
   $('oncodeb').textContent = Net.code;
   $('onwhat').textContent = md.name + (md.opts.some(o => o.match) ? ' · ' + matchText(lobby.opts).toLowerCase() : '') + md.opts.filter(o => !o.match).map(o => { const c = o.ch.find(c => c[0] === lobby.opts[o.id]); return c ? ` · ${o.label.toLowerCase()}: ${c[1].toLowerCase()}` : ''; }).join('');
-  $('onseats').innerHTML = lobby.seats.map((s, i) => `<li style="--pc:${PCOL[i]}"><i>${esc(s.n.charAt(0).toUpperCase())}</i>${esc(s.n)}${s.d === CFG.did ? '<small>you</small>' : ''}</li>`).join('');
+  $('onseats').innerHTML = lobby.seats.map((s, i) => `<li style="--pc:${PCOL[i]}"><i>${letter(s.n)}</i>${esc(s.n)}${s.d === CFG.did ? '<small>you</small>' : ''}</li>`).join('');
+  paintLobbyPals(); if (playWith) { const id = playWith; playWith = null; sendInvite(id); }
   $('ongo').hidden = !mine; $('ongo').disabled = n < 2;
   $('onwait').textContent = n < 2 ? 'Send the code or the link to your mates.' : mine ? `${n} players are in. Start when everyone has joined.` : `Waiting for ${(lobby.seats.find(s => s.d === lobby.host) || lobby.seats[0]).n} to start the game.`;
 }
 function leaveRoom() {
+  endInvites();
   if (lobby) {
     const code = Net.code, me = CFG.did;
     lobby = null; Net.close();
@@ -1435,7 +1599,7 @@ function leaveRoom() {
 }
 $('ongo').addEventListener('click', () => {
   if (!lobby || lobby.seats.length < 2) return;
-  const l = lobby; lobby = null;
+  const l = lobby; lobby = null; endInvites();
   newGame({mode:l.mode, opts:l.opts, names:l.seats.map(s => s.n), cam:CFG.last.cam !== false, online:{code:Net.code, seats:l.seats.map(s => s.d)}});
   $('online').hidden = true;
   if (G.cam) { calReturn = 'game'; show('cal'); } else show('game');
@@ -1538,12 +1702,13 @@ Cloud.start(CloudApp);
 paintAcct();
 draw();
 { const j = roomCode(new URLSearchParams(location.search).get('join')); if (j) { history.replaceState(null, '', location.pathname); openOnline(j); } }
+{ const j = friendCode(new URLSearchParams(location.search).get('friend')); if (j.length === 8) { try { sessionStorage.setItem('dcam-fr', j); } catch (e) {} if (!TEST) history.replaceState(null, '', location.pathname); openAcct('friends'); } }
 if (!TEST) { loop(); finder(); }
 
 if (TEST) window.__dc = {grid:(x, y) => ap(Hb2i, x, y), 
   use, show, findOnce, Cam, setZoom, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); findRings(); rebuild(); }, rings:v => { if (v !== undefined) rings = v; return rings; }, findRings,
-  addDart, Cloud, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
+  addDart, Cloud, Pals, mySums, arch:v => { arch = v; trimArch(); saveAll(); }, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   state: () => G, cal: () => cal, calOk: () => calOk,
 };

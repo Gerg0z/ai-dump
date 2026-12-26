@@ -517,6 +517,43 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 #acout .btns{margin:18px 0 16px}
 #acin p+p{margin-top:8px}
 
+/* profile and friends */
+#acctl img,.av:not(.bot) img,.fr i img,#invt i img,.onseats i img,#acav img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+#acctl{display:grid;place-items:center;border-radius:50%}#acctl:has(img){width:100%;height:100%}
+.pc .av:has(img){overflow:hidden;border:2px solid rgba(255,255,255,.9);box-shadow:none}
+#acctb{overflow:visible}
+#actabs{margin:6px 0 18px}
+#actabs em,.li em{font:700 13px var(--fun);background:#ff4d5e;color:#fff;border-radius:99px;padding:2px 8px}
+#acout .acwho{grid-template-columns:92px minmax(0,1fr);align-items:start}
+#acout .acwho label:not(.acpic){margin:0}
+.acpic{display:grid;justify-items:center;gap:6px;cursor:pointer;margin:0;position:relative}
+.acpic i{width:84px;height:84px;font-size:36px}
+.acpic span{color:#9fd0ff;font-size:13px;text-align:center}
+.acpic input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.acpic:focus-within i{outline:3px solid #9fd0ff;outline-offset:2px}
+#acpicx{min-height:36px;padding:0}
+#acnums{margin-top:16px}
+#acct .tiles,.frd .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+#acct .tile{background:var(--card2)}
+#acct .tile.big{background:#ffd23f;color:#2a1c00}#acct .tile.big span,#acct .tile.big small{color:#5c4300}
+#acct .tile.big+.tile.big{background:#ff7a2f}#acct .tile.big+.tile.big span,#acct .tile.big+.tile.big small{color:#3d1700}
+#acas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#acas button{min-height:42px;padding:0 14px;box-shadow:none;background:var(--bg2);color:var(--mute)}
+#acas button[aria-pressed=true]{background:#0d8052;color:#fff}
+#acfr .onmsg{margin-bottom:12px}
+#frbox{display:grid;gap:14px}#frbox[hidden]{display:none}#acfr .btns{margin-top:14px}
+#frlist,#onfr{display:grid;gap:10px}
+.fr{display:flex;align-items:center;gap:10px}
+.fr>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+.fr i,#invt i{flex:none;width:46px;height:46px;border-radius:50%;background:#1f6fe0;color:#fff;display:grid;place-items:center;font:700 20px var(--fun);overflow:hidden}
+.fr button{min-height:44px;padding:0 14px}
+.fr .frb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;box-shadow:none;padding:0;text-align:left;min-height:52px}
+.frb span,#invt span{min-width:0}.frb b,.frb small,#invt b,#invt small{display:block;overflow:hidden;text-overflow:ellipsis}.frb small,#invt small{color:var(--mute);font:500 14px Inter,sans-serif}
+#onseats i{overflow:hidden}
+#invb{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));width:min(500px,calc(100% - 20px));background:#2c56d8;border-radius:22px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#invb[hidden]{display:none}
+#invt{grid-column:1/-1;display:flex;align-items:center;gap:12px}#invt b{font:600 19px var(--fun)}#invt small{color:#dfe8ff}#invt i{background:#0d8052}
+
 /* throwing for the bull */
 .bulling .tot,.byhand .chips,.byhand .acts{display:none}
 .bulling .chips{grid-template-columns:1fr}
@@ -557,6 +594,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   <p class="eyebrow">Set up</p>
   <div class="list">
     <button type="button" class="li" id="acli" data-acct><i><svg viewBox="0 0 24 24" fill="none" stroke="#35d07f" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></i><span><b>Sign in</b><small></small></span></button>
+    <button type="button" class="li" data-acct="friends"><i><svg viewBox="0 0 24 24" fill="none" stroke="#4db1ff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5a3.500 3.500 0 0 1 0 6.500M18 14.800c2 .7 3.200 2.500 3.500 5.200"/></svg></i><span><b>Friends</b><small>Add your mates and invite them to a game</small></span><em id="frn" hidden></em></button>
     <button type="button" class="li" data-go="guide"><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3z"/><path d="M12 6v14"/></svg></i><span><b>How to set up</b><small>Phone on the left of the board, light, tips</small></span></button>
     <button type="button" class="li" data-go="set"><i><svg viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i><span><b>Settings</b><small>Voice, camera and detection</small></span></button>
   </div>
@@ -751,20 +789,40 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
     <div id="acin">
       <div class="suhead"><h2>Save your progress</h2><img src="art/face.webp" alt=""></div>
       <p>Sign in and your games, statistics, player names and settings are kept in your account. Change phones or clear your browser and they’re still there.</p>
+      <p id="acinfr" hidden><b>To add friends, sign in first.</b> Then you can swap friend codes and invite each other to online games.</p>
       <p>Games you already played on this phone are added too.</p>
       <button type="button" id="acgo" class="goog"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Sign in with Google</button>
       <div class="btns"><button type="button" data-acx>Not now</button></div>
     </div>
     <div id="acout" hidden>
-      <div class="acwho"><i id="acav"></i><div><b id="acname"></b><span id="acmail"></span></div></div>
-      <p id="acstate" class="acstate" role="status"></p>
-      <p id="account"></p>
-      <div class="btns"><button type="button" class="pri" data-acx>Done</button><button type="button" id="acbye">Sign out</button></div>
-      <p class="note">Signing out takes your games off this phone. They stay in your account.</p>
-      <button type="button" class="ghost" id="acdel">Delete my saved data</button>
+      <div class="seg" id="actabs" role="tablist"><button type="button" role="tab" data-t="me">Profile</button><button type="button" role="tab" data-t="friends">Friends <em id="acn" hidden></em></button></div>
+      <div id="acme">
+        <div class="acwho"><label class="acpic" for="acfile"><i id="acav"></i><span>Change picture</span><input type="file" id="acfile" accept="image/*"></label>
+          <div><label for="acname">Your name<input id="acname" type="text" maxlength="20" autocomplete="nickname"></label><span id="acmail"></span><button type="button" class="ghost" id="acpicx" hidden>Remove picture</button></div></div>
+        <div id="acnums"></div>
+        <div id="acasw"><p class="onh">Which players are you?</p><p>Games under these names count for your profile.</p><div id="acas"></div></div>
+        <p id="acstate" class="acstate" role="status"></p>
+        <div class="btns"><button type="button" class="pri" data-acx>Done</button><button type="button" id="acbye">Sign out</button></div>
+        <p class="note">Signing out takes your games off this phone. They stay in your account.</p>
+        <button type="button" class="ghost" id="acdel">Delete my saved data</button>
+      </div>
+      <div id="acfr" hidden>
+        <p id="frmsg" class="onmsg" role="status" hidden></p>
+        <div id="frbox">
+          <div class="oncodeb"><span>Your friend code</span><b id="frcode"></b></div>
+          <button type="button" id="frshare">Send my code</button>
+          <form id="fradd" class="onjoin"><input id="frin" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="A friend’s code" aria-label="A friend’s code"><button type="submit" class="pri" id="frgo">Add</button></form>
+          <div id="frlist"></div>
+          <p class="note">Friends see your name, your picture and the numbers on your profile.</p>
+        </div>
+        <div class="btns"><button type="button" data-acx>Done</button></div>
+      </div>
     </div>
   </div>
 </div>
+
+<!-- a friend wants to play -->
+<div id="invb" role="alert" hidden><div id="invt"></div><button type="button" class="pri" id="invgo">Join</button><button type="button" id="invx">Not now</button></div>
 
 <!-- online -->
 <div id="online" class="ov" hidden>
@@ -787,7 +845,8 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
       <p id="onwhat"></p>
       <ul id="onseats" class="onseats"></ul>
       <p id="onwait" role="status"></p>
-      <button type="button" id="oninvite">Invite</button>
+      <div id="onfrw" hidden><p class="onh">Invite friends</p><div id="onfr"></div></div>
+      <button type="button" id="oninvite">Send a link</button>
       <div class="btns"><button type="button" id="ongo" class="pri">Start</button><button type="button" id="onleave">Leave</button></div>
     </div>
   </form>
@@ -835,6 +894,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 <script src="js/stats.js"></script>
 <script src="js/online.js"></script>
 <script src="js/cloud.js"></script>
+<script src="js/friends.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

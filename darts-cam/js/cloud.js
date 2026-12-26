@@ -152,6 +152,7 @@ const Cloud = {
   async signOut(anyway) {
     if (!anyway) { await this.sync(); if (this.state !== 'ok' || this.dirty()) return false; }
     clearTimeout(this.timer);
+    Pals.stop();
     this.st = {}; this.keep(); this.app.empty();
     await firebase.auth().signOut();
     return true;
@@ -160,6 +161,7 @@ const Cloud = {
     const uid = this.user.uid, me = firebase.firestore().collection('dartsave').doc(uid);
     if (this.run) await this.run;
     clearTimeout(this.timer);
+    await Pals.erase(uid);
     await this.clear(me.collection('games')); await this.net(me.delete());
     this.st = {}; this.keep();
     await firebase.auth().signOut();
