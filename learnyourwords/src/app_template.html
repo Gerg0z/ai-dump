@@ -12,7 +12,7 @@
    COLOUR white ground, ink, cobalt accent, category colours inside illustrations and chips only; green/red = right/wrong; gold = points
    TYPE Plus Jakarta Sans, weight carries hierarchy
    LAYOUT one-screen app in a 520px column: header (level, language), view, bottom tabs; same on phone and laptop */
-:root{color-scheme:light dark;--bg:light-dark(#fffbf7,#110f17);--ink:light-dark(#111216,#f2f3f5);--mute:light-dark(#5f626b,#9a9ea8);--line:light-dark(#e6e7ea,#26282d);--card:light-dark(#f8f4ff,#1b1726);--acc:light-dark(#7c3aed,#b49bff);--accbg:light-dark(#f3ecff,#271d45);--ok:light-dark(#0aa35a,#3ce08f);--bad:light-dark(#ef2b5b,#ff6b8b);--okbg:light-dark(#e6f6ee,#12301f);--badbg:light-dark(#fdeaea,#3a1616);--gold:light-dark(#e07b00,#ffc93c);--pop:light-dark(#ff3d8b,#ff7ab6)}
+:root{color-scheme:light dark;--bg:light-dark(#fffbf7,#110f17);--ink:light-dark(#111216,#f2f3f5);--mute:light-dark(#5f626b,#9a9ea8);--line:light-dark(#e6e7ea,#26282d);--card:light-dark(#f8f4ff,#1b1726);--acc:light-dark(#7c3aed,#b49bff);--accbg:light-dark(#f3ecff,#271d45);--ok:light-dark(#0aa35a,#3ce08f);--bad:light-dark(#ef2b5b,#ff6b8b);--okbg:light-dark(#e6f6ee,#12301f);--badbg:light-dark(#fdeaea,#3a1616);--gold:light-dark(#ab5200,#ffc93c);--pop:light-dark(#ff3d8b,#ff7ab6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
@@ -80,7 +80,7 @@ main{overflow:hidden;position:relative}
 .lvup{font-weight:800;color:var(--acc);font-size:18px;animation:bump .6s 2}
 .recap{width:100%;display:grid;gap:6px;margin-top:12px;text-align:left}
 .recap div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;font-size:14px;padding:9px 12px;background:var(--card);border-radius:12px}
-.rsay{all:unset;font-weight:800;cursor:pointer;padding:8px 0}.rsay:focus-visible{outline:2px solid var(--acc);border-radius:4px}
+.rsay{all:unset;font-weight:800;cursor:pointer;padding:8px 0;margin:-8px 0}.rsay:focus-visible{outline:2px solid var(--acc);border-radius:4px}
 .recap em{font-style:normal;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .y{color:var(--ok);font-weight:800}.n{color:var(--bad);font-weight:800}
 h2.sec{font-size:17px;margin:18px 0 8px;letter-spacing:-.01em}
