@@ -595,7 +595,7 @@ const MS = [
  {id:"fr",goal:1,v:s=>s.friends.length,xp:40},
  {id:"lk",goal:10,v:s=>s.likes.length,xp:40},{id:"d1",goal:1,v:s=>s.stats.duelWins,xp:60},{id:"d10",goal:10,v:s=>s.stats.duelWins,xp:250},
 ].filter(m => !(WEB && ["d1","d10","fr"].includes(m.id)));
-function check(){                    // pays out finished challenges and missions once; only called when a round ends
+function check(){                    // pays out finished challenges and missions once: when a round ends, and in the feed
   const t = T(); let gained = 0; const msgs = [];
   todaysCh.forEach(c => { if (!t.claimed.includes(c.id) && c.v(t) >= c.goal) { t.claimed.push(c.id); S.xp += c.xp; gained += c.xp; msgs.push(tx().chDone(c.xp)); } });
   MS.forEach(m => { if (!S.done[m.id] && m.v(S) >= m.goal) { S.done[m.id] = TODAY; S.xp += m.xp; gained += m.xp; msgs.push(tx().msDone(m.xp)); } });
@@ -1384,7 +1384,7 @@ function renderFeed(){
   $("feed").innerHTML = ""; feedShown = 0;
   if (feedObs) feedObs.disconnect(); if (moreObs) moreObs.disconnect();
   feedObs = new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const k=e.target.dataset.key, t=T();
-    playReel(e.target); if (!t.seen.includes(k)) { t.seen.push(k); save(); } }), {root:$("feed"), threshold:.6});
+    playReel(e.target); if (!t.seen.includes(k)) { t.seen.push(k); if (check()) hud(); save(); } }), {root:$("feed"), threshold:.6});
   moreObs = new IntersectionObserver(es=>{ if (es.some(e=>e.isIntersecting)) moreFeed(); }, {root:$("feed"), rootMargin:"200% 0px"});
   moreFeed();
 }
@@ -1400,7 +1400,7 @@ function moreFeed(){
 function setLike(k, on){
   const t = T(), btn = $("feed").querySelector(`[data-like="${k}"]`);
   if (on === S.likes.includes(k)) return;
-  S.likes = on ? [...S.likes, k] : S.likes.filter(z=>z!==k); if (on) { t.likes++; sfx("tick"); }
+  S.likes = on ? [...S.likes, k] : S.likes.filter(z=>z!==k); if (on) { t.likes++; sfx("tick"); if (check()) hud(); }
   if (btn) { btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on); } save();
 }
 $("feed").addEventListener("click", e => {
