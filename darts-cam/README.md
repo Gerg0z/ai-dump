@@ -97,6 +97,13 @@ wins. Camera and calibration settings stay on each phone. When the app runs from
 and back instead of using a pop-up; for that the page's address must be listed under the web client's
 "Authorised redirect URIs" in the Google Cloud console.
 
+## Tests
+
+`node test/app/all.js [seed]` runs everything in about seven minutes: accounts, friends and online play against local
+Firebase emulators with the real `firestore.rules`, every screen, the camera on simulated boards, and a random
+player (`fuzz.js`) that taps through games on random screen sizes and reports anything broken. Without a seed, each run
+is different. It needs Node with Playwright, Java 21 and Python 3; the rest is downloaded the first time.
+
 ## Profile and friends
 
 `js/friends.js`. A signed-in player has a profile: name, picture (cut to 192 × 192 on the phone), averages, darts

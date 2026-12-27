@@ -1,0 +1,14 @@
+const {chromium,devices}=require('playwright');const fs=require('fs');const O=process.env.DC_TMP+'/';
+(async()=>{const b=await chromium.launch();const errs=[];const T=Date.now();
+const url='http://127.0.0.1:8123/darts-cam/index.html?test&emu=8098&emua=9198';
+const mk=async(nm,q='')=>{const c=await b.newContext({...devices['iPhone 13']});await c.route('**/firebasejs/**',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(O+'node_modules/firebase/'+r.request().url().split('/').pop())}));
+ await c.route('**/fonts.*',r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(nm+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push(nm+' c: '+m.text().slice(0,200))});await p.goto(url+q);return p};
+const ok=(n,v,x)=>console.log(v?'ok  ':'FAIL',n,v&&!x?'':JSON.stringify(x??''));
+const until=(p,f,a)=>p.waitForFunction(f,a,{timeout:9000}).then(()=>1,()=>0);
+const pals=p=>until(p,()=>window.__dc.Pals.state==='ok'&&!window.__dc.Cloud.dirty());
+const login=(p,sub,name)=>p.evaluate(async([sub,name])=>{const C=window.__dc.Cloud;await C.load();await C.withToken(JSON.stringify({sub,email:sub+'@example.com',email_verified:true,name}));},[sub+T,name]);
+const game=(p,names,me)=>p.evaluate(([names,me])=>{const D=window.__dc;D.newGame({mode:'x01',opts:{start:'501',out:'double',n:'1'},names,cam:false});
+ for(let i=0;i<3;i++)D.addDart(20,3);for(let i=0;i<3;i++)D.addDart(5,1);for(let i=0;i<3;i++)D.addDart(20,3);for(let i=0;i<3;i++)D.addDart(5,1);D.addDart(20,3);D.addDart(19,3);D.addDart(12,2);const o=D.state().over;D.show('home');return o},[names,me]);
+const A=await mk('A');await login(A,'zoe','Zoe');await until(A,()=>window.__dc.Pals.state==='rules');await A.click('.li[data-acct=friends]');await A.waitForTimeout(800);
+console.log('state',await A.evaluate(()=>[window.__dc.Pals.state,window.__dc.Cloud.state]),await A.textContent('#frmsg'),'box hidden',await A.isHidden('#frbox'));await A.click('#actabs [data-t=me]');ok('profile numbers still there',await A.isVisible('#acnums .tile'));
+await A.evaluate(()=>window.__dc.Cloud.erase());ok('erase works without friends',await A.evaluate(()=>!window.__dc.Cloud.user));console.log('errs',errs);await b.close()})();

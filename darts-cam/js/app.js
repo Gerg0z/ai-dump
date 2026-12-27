@@ -1710,6 +1710,6 @@ if (TEST) window.__dc = {grid:(x, y) => ap(Hb2i, x, y),
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); findRings(); rebuild(); }, rings:v => { if (v !== undefined) rings = v; return rings; }, findRings,
   addDart, Cloud, Pals, mySums, arch:v => { arch = v; trimArch(); saveAll(); }, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
-  state: () => G, cal: () => cal, calOk: () => calOk,
+  save: saveG, state: () => G, cal: () => cal, calOk: () => calOk,
 };
 }

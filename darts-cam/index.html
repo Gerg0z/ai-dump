@@ -204,9 +204,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .pagehead{margin:16px 2px 16px;font-size:30px;font-weight:900;letter-spacing:-.03em}
 .hrow{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:14px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;min-height:70px}
 .hrow:last-child{border-bottom:0}
+.hrow>span:first-child{min-width:0;overflow-wrap:anywhere}
 .hrow b{font-weight:700}
 .hrow small,.hrow .who{color:var(--mute);font-size:13px}
-.hres{text-align:right;white-space:nowrap;font-weight:600;font-size:14px}
+.hres{flex:none;text-align:right;white-space:nowrap;font-weight:600;font-size:14px}
 .hres.live::before{display:none}
 .empty{color:var(--mute);padding:28px 18px;margin:0;text-align:center}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 16px;display:grid;margin-bottom:14px}
@@ -519,7 +520,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 
 /* profile and friends */
 #acctl img,.av:not(.bot) img,.fr i img,#invt i img,.onseats i img,#acav img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
-#acctl{display:grid;place-items:center;border-radius:50%}#acctl:has(img){width:100%;height:100%}
+#acctl{display:grid;place-items:center;border-radius:50%}#acctl:empty{display:none}#acctl:has(img){width:100%;height:100%}
 .pc .av:has(img){overflow:hidden;border:2px solid rgba(255,255,255,.9);box-shadow:none}
 #acctb{overflow:visible}
 #actabs{margin:6px 0 18px}
