@@ -965,11 +965,13 @@ function openCourses(step, from){   // step: "list" | "from" | "to"
     el.querySelectorAll("[data-from]").forEach(b => b.onclick = () => openCourses("to", b.dataset.from));
   } else {
     const y = TX[from], have = S.courses.filter(c => c.from===from).map(c => c.to);
-    el.innerHTML = `<h2 class="sec" style="text-align:center">${y.learnQ}</h2>
+    el.innerHTML = `<button class="btn ghost small" id="crsBack" style="justify-self:start">← ${y.back}</button><h2 class="sec" style="text-align:center">${y.learnQ}</h2>
       <div class="grid2">${BIG.filter(l => l!==from && !have.includes(l)).map(l=>`<button class="choice" data-to="${l}"><b>${esc(WL[l])}</b><span>${esc(y.langN[l])}</span></button>`).join("")}</div>${close}`;
+    $("crsBack").onclick = () => openCourses("from");   // picked the wrong language: on the first open there is no other way out
     el.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { S.courses.push({from, to:b.dataset.to}); el.hidden = true; switchCourse(S.courses.length-1); });
   }
   if ($("crsX")) $("crsX").onclick = () => { el.hidden = true; };
+  el.scrollTop = 0;
 }
 
 // ---------- install as an app (website version) ----------

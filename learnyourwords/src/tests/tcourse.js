@@ -37,5 +37,10 @@ const { chromium } = require('playwright');
   // reload keeps it
   await p.reload(); await p.waitForTimeout(1500); s = await st();
   if (s.courses[0].p || !s.courses[1].p || !s.wok.includes('de|A|die Mutter')) errs.push('reload changed course stashes');
+  // first open: a wrong first tap on "which language do you speak" can be undone, and nothing is saved by it
+  for (const [cs, width, height] of [['light',375,553],['dark',320,568]]) { const q = await (await b.newContext({viewport:{width, height}, colorScheme:cs})).newPage(); q.setDefaultTimeout(8000); q.on('pageerror', e => errs.push(e.message));
+    await q.goto('http://localhost:8765/index.html'); await q.click('[data-from="de"]'); await q.waitForSelector('[data-to]'); await q.screenshot({path:`pick-${cs}.png`}); if ((await q.locator('#crsBack').boundingBox()).y > 150) errs.push('back button not in sight'); await q.click('#crsBack'); await q.click('[data-from="hu"]');
+    if (await q.$('[data-to="hu"]') || !(await q.$('[data-to="de"]')) || await q.$eval('#crs', e => e.scrollTop)) errs.push('language list wrong after going back'); await q.click('[data-to="es"]'); await q.waitForSelector('.pbtn');
+    const c = await q.evaluate(() => JSON.parse(localStorage.tudtad2).courses.map(c => c.from + c.to).join()); if (c !== 'hues') errs.push('courses after going back: ' + c); await q.close(); }
   console.log(out.join('\n')); console.log('errors', errs); await b.close();
 })();
