@@ -1320,7 +1320,7 @@ function concepts(){   // pictured words with their form in every language
   if (CONCEPTS) return CONCEPTS;
   const by = {};
   for (const l of BIG) for (const lvl of "ABCD") for (const p of B.vocab[l][lvl]) { const [w, m, pos] = p, hu = p[6] || m;   // p[6]: the Hungarian meaning, also in courses based on English or German
-    if (B.pics[hu]) (by[hu] = by[hu] || {hu, pic:B.pics[hu], pos, w:{}}).w[l] = w; }
+    if (B.pics[hu]) { const c = by[hu] = by[hu] || {hu, pic:B.pics[hu], pos, w:{}, key:{}}; c.w[l] = w; c.key[l] = `${l}|${lvl}|${w}`; } }
   return CONCEPTS = Object.values(by).filter(c => c.w.en && c.w.de);
 }
 const meanOf = (c, l) => S.lang==="hu" || S.lang===l ? c.hu : c.w[S.lang];   // English UI + English word: show Hungarian
@@ -1341,7 +1341,7 @@ function guessHtml(sl){
   if (!sl.opts) sl.opts = shuffle([sl.c, ...shuffle(concepts().filter(o => o !== sl.c && o.w[l] && o.pos===sl.c.pos)).slice(0,3)]);
   return `<div class="rq ${pk!=null?"":"a2"}">${sl.opts.map((o,k)=>{ let c = ""; if (pk != null) { if (o===sl.c) c = "ok"; else if (k===pk) c = "bad"; }
     return `<button class="${c}" data-g="${sl.key}" data-k="${k}" style="--n:${wordEm(o.w[l])}" dir="auto" ${pk!=null?"disabled":""}>${esc(o.w[l])}</button>`; }).join("")}</div>
-    ${pk!=null ? `<span class="rmean">${esc(sl.c.w[l])} = ${esc(meanOf(sl.c, l))}</span>` : ""}`;
+    ${pk!=null ? `<span class="rmean">${sl.opts[pk]===sl.c ? "" : "🔁 "}${esc(sl.c.w[l])} = ${esc(meanOf(sl.c, l))}</span>` : ""}`;
 }
 function slideHtml(sl){
   const x = tx(), on = S.likes.includes(sl.key), col = B.cats[sl.cat].c, l = sl.cat;
@@ -1403,6 +1403,7 @@ $("feed").addEventListener("click", e => {
     else lastTap = {k, t:now}; }
   if (gb && !gb.disabled) { const k = gb.dataset.g, sl = slides.find(s=>s.key===k), ok = sl.opts[+gb.dataset.k] === sl.c;
     polled[k] = +gb.dataset.k; sfx(ok ? "ok" : "bad"); if (ok) boom(gb);
+    else { const key = sl.c.key[sl.cat]; S.wmiss = [key, ...S.wmiss.filter(z => z !== key)].slice(0, 300); save(); badge(); }   // comes back in the review, like any missed word
     $("g-"+k).innerHTML = guessHtml(sl); speechOk = true; setTimeout(() => say(sl.c.w[sl.cat], sl.cat), 400); }
   if (cp) { const sl = slides.find(s=>s.key===cp.dataset.copy), txt = `${tx().dyk} ${slideText(sl)}`;
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(()=>toast(tx().copied),()=>toast(tx().copyFail)); }
