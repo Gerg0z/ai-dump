@@ -81,5 +81,13 @@ const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__wri
   if (!said || !(await p.isVisible('#gin0')) || await p.evaluate(() => window.__writes.length)) errs.push('unreadable save: asked for a language or overwrote it');
   await p.evaluate(() => { window.__broken = 0; }); await p.click('#gin0'); await p.waitForTimeout(1500);   // also: a saved course with 0 XP comes back
   if (!(await p.isHidden('#crs')) || !/FR/.test(await p.textContent('#crsBtn'))) errs.push('saved course with 0 XP not restored'); await p.close();
+  // 8) the app stayed open here while another device earned more XP: coming back loads that, never in the middle of a round, and does not save the older copy over it
+  p = await run(null, {...base, xp:100}, true); await p.addInitScript(() => { if (sessionStorage.other) window.__store = JSON.parse(sessionStorage.other); }); await p.waitForTimeout(1800);
+  const back = async () => { await p.evaluate(() => { window.__old = 1; window.__writes = []; document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(2200); return p.evaluate(() => !window.__old); };
+  if (await back()) errs.push('reloaded without newer progress');
+  await p.evaluate(j => { window.__store = {j, xp:900}; sessionStorage.other = JSON.stringify(window.__store); }, JSON.stringify({...base, xp:900}));
+  await p.evaluate(() => document.querySelector('#ugo').click()); if (await back()) errs.push('sync interrupted a round');
+  await p.click('#wquit'); await p.waitForSelector('.pbtn'); if (!(await back())) errs.push('newer progress from another device not loaded');
+  const x8 = await p.evaluate(() => [JSON.parse(localStorage.tudtad2).xp, window.__store.xp]); if (x8.join() !== '900,900') errs.push('after coming back: ' + x8); await p.close();
   console.log(out.join('\n')); console.log('errors', errs); await b.close(); srv.close();
 })();

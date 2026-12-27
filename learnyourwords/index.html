@@ -1516,7 +1516,11 @@ let fbUser = null, fbTimer = null, fbRead = false;   // fbRead: the saved copy w
 const fbLoad = () => window.firebase ? Promise.resolve() : ["app","auth","firestore"].reduce((p, m) => p.then(() => new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`; s.onload = ok; s.onerror = no; document.head.appendChild(s); })), Promise.resolve());
 const fbDoc = () => firebase.firestore().collection("users").doc(fbUser.uid);
-function fbPush(){ clearTimeout(fbTimer); fbTimer = setTimeout(() => { if (fbUser && fbRead) fbDoc().set({j: JSON.stringify(S), xp: S.xp, t: Date.now()}).catch(()=>{}); }, 1500); }
+const idle = () => !document.hidden && !party && !round && (!wr || !!$("v-words").querySelector(".done"));
+function fbPush(back){ clearTimeout(fbTimer); fbTimer = setTimeout(async () => { if (!fbUser || !fbRead) return;
+  const s = await fbDoc().get().catch(() => null);   // more XP saved from another device: never write this older copy over it; when coming back to the app, load it
+  if (s && s.exists && (s.data().xp||0) > S.xp) { if (back === true && idle()) location.reload(); return; }
+  if (fbUser) fbDoc().set({j: JSON.stringify(S), xp: S.xp, t: Date.now()}).catch(()=>{}); }, back === true ? 0 : 1500); }
 async function fbInit(){
   if (!WEB || !FB) return;
   try { localStorage.getItem("lyw_fb") && await fbLoad(); } catch(_) { return; }
@@ -1562,7 +1566,8 @@ const acctHtml = x => `<h2 class="sec">${x.acct}</h2>${fbUser
 
 // a home-screen app can stay open for days: coming back on a new day starts it again, so the streak, daily goal and due words are today's (never in the middle of a round)
 document.addEventListener("visibilitychange", () => {
-  if (WEB && !document.hidden && dkey(new Date()) !== TODAY && !party && !round && (!wr || $("v-words").querySelector(".done"))) location.reload();
+  if (!WEB || !idle()) return;
+  if (dkey(new Date()) !== TODAY) location.reload(); else if (fbUser) fbPush(true);
 });
 
 // ---------- boot ----------
