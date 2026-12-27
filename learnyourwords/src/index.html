@@ -1515,12 +1515,16 @@ async function fbInit(){
   if (!window.firebase || fbInit.on) return; fbInit.on = 1;
   if (!firebase.apps.length) firebase.initializeApp(FB);
   firebase.auth().onAuthStateChanged(async u => {
-    fbUser = u; try { u ? localStorage.setItem("lyw_fb", "1") : localStorage.removeItem("lyw_fb"); } catch(_) {}
+    fbUser = u; fbRead = false; try { u ? localStorage.setItem("lyw_fb", "1") : localStorage.removeItem("lyw_fb"); } catch(_) {}
     meProfile = u ? {name: u.displayName || u.email, avatarUrl: u.photoURL || ""} : null;
     if (u) {
       // shortcut: the copy with more XP wins (XP only grows), same rule as the claude.ai sync; upgrade to a field merge if people edit on two devices at once
-      const snap = await fbDoc().get().catch(() => null), r = snap && snap.exists ? snap.data() : null; fbRead = !!snap;
-      if (!snap && !S.courses.length) { alert(tx().gFail); firebase.auth().signOut(); return; }   // stay on the sign-in screen, so it can be tried again
+      const snap = await fbDoc().get().catch(() => null), r = snap && snap.exists ? snap.data() : null;
+      let own = null; try { own = localStorage.getItem("lyw_uid"); if (snap) localStorage.setItem("lyw_uid", u.uid); } catch(_) {}
+      const other = own && own !== u.uid;   // the progress on this device belongs to another account: never mix the two, start from this account's own copy
+      if (other && snap) { try { localStorage.setItem(LS, r && r.j || JSON.stringify({ui: S.ui})); } catch(_) {} return location.reload(); }
+      fbRead = !!snap;
+      if (!snap && (other || !S.courses.length)) { alert(tx().gFail); firebase.auth().signOut(); return; }   // stay on the sign-in screen, so it can be tried again
       if (r && ((r.xp||0) > S.xp || (!S.courses.length && r.j))) { S = Object.assign(fresh(), JSON.parse(r.j)); norm(); migratePC(); applyGloss(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch(_) {} loadSeen(); pruneMiss(); applyLang(); renderWordsHome(); renderFeed(); }
       else fbPush();
       if ($("gin0")) S.courses.length ? ($("crs").hidden = true) : openCourses("from");

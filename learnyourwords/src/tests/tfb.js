@@ -89,5 +89,17 @@ const FAKE = remote => `window.__store = ${JSON.stringify(remote)}; window.__wri
   await p.evaluate(() => document.querySelector('#ugo').click()); if (await back()) errs.push('sync interrupted a round');
   await p.click('#wquit'); await p.waitForSelector('.pbtn'); if (!(await back())) errs.push('newer progress from another device not loaded');
   const x8 = await p.evaluate(() => [JSON.parse(localStorage.tudtad2).xp, window.__store.xp]); if (x8.join() !== '900,900') errs.push('after coming back: ' + x8); await p.close();
+  // 9) another account on the same device gets its own progress (or a fresh start), and neither account's saved copy is overwritten
+  for (const [name, saved] of [['saved', {...base, xp:60, courses:[{from:"hu",to:"fr"}]}], ['new', null], ['unreadable', {...base, xp:60}]]) {
+    p = await run(null, {...base, xp:100}, true); await p.waitForTimeout(1800); p.on('dialog', d => d.accept());
+    if (await p.evaluate(() => window.__store.xp) !== 100) errs.push(name + ': first account not saved');
+    await p.click('nav button[data-t="me"]'); await p.click('#gout'); await p.waitForTimeout(200);
+    await p.addInitScript(() => { if (sessionStorage.two) { const t = JSON.parse(sessionStorage.two); window.__user = t.user; window.__store = t.store; localStorage.tudtad2 = sessionStorage.kept || localStorage.tudtad2; } });
+    await p.evaluate(([sv, bad]) => { const t = {user:{uid:"u2", email:"masik@example.com", displayName:"Masik"}, store: sv && {j:JSON.stringify(sv), xp:sv.xp}}; sessionStorage.two = JSON.stringify(t); window.__user = t.user; window.__store = t.store; window.__writes = []; window.__broken = bad;
+      const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'tudtad2' && this === localStorage) set.call(sessionStorage, 'kept', v); return set.call(this, k, v); }; }, [saved, name === 'unreadable']);   // 'kept': the harness reseeds localStorage on every load
+    await p.click('#gin'); await p.waitForTimeout(4500);
+    const r = await p.evaluate(() => ({s:JSON.parse(localStorage.tudtad2), store:window.__store, writes:window.__writes.length, uid:localStorage.lyw_uid, picker:!!document.querySelector('#crs [data-from]') && !document.querySelector('#crs').hidden}));
+    const good = name === 'saved' ? r.s.xp === 60 && r.s.courses[0].to === 'fr' && r.store.xp === 60 && r.uid === 'u2' : name === 'new' ? !r.s.xp && !r.s.courses.length && r.s.ui === 'hu' && r.picker && !(r.store && r.store.xp) && r.uid === 'u2' : r.s.xp === 100 && r.store.xp === 60 && !r.writes && r.uid === 'u1' && await p.isVisible('#gin');
+    if (!good) errs.push(`second account (${name}): ` + JSON.stringify({...r, s:{xp:r.s.xp, c:r.s.courses, ui:r.s.ui}}).slice(0, 400)); await p.close(); }
   console.log(out.join('\n')); console.log('errors', errs); await b.close(); srv.close();
 })();
