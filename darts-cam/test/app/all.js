@@ -27,7 +27,7 @@ const run=(name,file,args,max)=>new Promise(ok=>{const t=Date.now();let o='';con
  serve('web','python3',['-m','http.server','8123','--bind','127.0.0.1','--directory',path.resolve(APP,'..')]);
  await Promise.all([8099,8098,9198,8123].map(up));
  const S=+SEED,B='../bench.js',jobs=[['pals','pals.js',[],150],['bench','../bench.js',[SEED,'4'],280],['fuzz1','fuzz.js',[S,60],150],['acct','acct.js',[],150],['online','online.js',[],150],['fuzz2','fuzz.js',[S+1,60],150],['online_sets','online_s.js',[],150],
-  ['doubles',B,[SEED,'3','d'],280],['behind','../behind.js',[SEED,'4'],280],['fuzz3','fuzz.js',[S+2,60],150],['norules','norules.js',[],90],...['app','sets','bull','call','lines','botcam','up','clips'].map(f=>[f,f+'.js',[],120]),['match','../match.js',[],90]];
+  ['doubles',B,[SEED,'3','d'],280],['behind','../behind.js',[SEED,'4'],280],['fuzz3','fuzz.js',[S+2,60],150],['bullcam',B,[SEED,'4','b'],150],['norules','norules.js',[],90],...['app','sets','bull','call','lines','botcam','up','clips'].map(f=>[f,f+'.js',[],120]),['match','../match.js',[],90]];
  const res=[],n=Math.max(2,Math.min(3,os.cpus().length-1));let i=0;
  await Promise.all(Array.from({length:n},async()=>{while(i<jobs.length){const j=jobs[i++];res.push(await run(...j))}}));
  let bad=0;for(const r of res){const why=[];

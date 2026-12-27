@@ -1,14 +1,15 @@
 // Darts cam test bench: realistic synthetic camera + real-footage replay.
 // usage: node test/bench.js [seed] [scenarios] [d]   (needs playwright)
+// b: three players throw for the bull with the camera; who starts?
 // d: every dart near the double ring, through a lens that bends the picture (d0: without the correction for that)
 // Renders a dartboard seen from the left with sensor noise, shimmer, flicker, colour casts,
 // 3D darts and a hand pulling them, runs calibration + detection, and reports accuracy.
 const {chromium}=require('playwright');
-const SEED=+(process.argv[2]||1), NS=+(process.argv[3]||6), DBL=/^d/.test(process.argv[4]||''), OFF=process.argv[4]==='d0';
+const SEED=+(process.argv[2]||1), NS=+(process.argv[3]||6), DBL=/^d/.test(process.argv[4]||''), OFF=process.argv[4]==='d0', BULL=process.argv[4]==='b';
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html')+'?test');await p.waitForTimeout(300);
-const out=await p.evaluate(async([SEED,NS,DBL,OFF])=>{if(OFF)measureRings=()=>null;window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
+const out=await p.evaluate(async([SEED,NS,DBL,OFF,BULL])=>{if(OFF)measureRings=()=>null;window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
   let seed=SEED*7919+13;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const rr=(a,b)=>a+(b-a)*rnd();
   const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});
   // board texture with number ring and logo-ish marks, 2 px/mm
@@ -76,6 +77,24 @@ const out=await p.evaluate(async([SEED,NS,DBL,OFF])=>{if(OFF)measureRings=()=>nu
     document.getElementById('calplay').click();DC.newGame({mode:'x01',opts:{start:'701',out:'single',legs:'1'},names:['A','B'],cam:true});
     // a second or so of quiet board before the first dart, as when a game starts
     for(let k=0;k<14;k++){frame([]);DC.step();}
+    if(BULL){
+      DC.newGame({mode:'x01',opts:{start:'501',out:'double',n:'1'},names:['A','B','C'],cam:true,first:'bull'});for(let k=0;k<14;k++){frame([]);DC.step();}
+      const say=[],real={};let q=[0,1,2],go=0;
+      while(DC.state().bull&&go++<9){
+        const G=DC.state(),who=G.cur,rd=G.bull.i;q=G.bull.q.slice();const R=rr(2,70),A=rnd()*360,[X,Y]=P(R,A),dt={X,Y,dx:rr(-.1,.1),dy:-rr(.08,.35),dz:.95,col:['#e23','#23e','#fd2'][go%3],fw:rr(.6,1.1)};real[who]=R;
+        frame([dt],{wob:3});DC.step();for(let s=0;s<14;s++){frame([dt]);DC.step();}
+        const d=DC.state().turn[0];tot++;
+        if(DC.state().turn.length!==1||DC.state().cur!==who){missed++;say.push(`FAIL dart ${go}: turn ${DC.state().turn.length}, cur ${DC.state().cur}`);if(!d)DC.addDart(...scoreAt(X,Y),{x:X,y:Y,mm:R});}
+        else{const e=Math.abs(d.mm-R);if(e<5)ok++;else near++;say.push(`${'ABC'[who]} ${R.toFixed(0)}mm seen ${d.mm}`);}
+        // every other time the hand rests in the picture for a moment after pulling
+        const rest=go%2,hp=[tf(0,0)[0]+(rest?rr(-50,50):0),tf(0,0)[1]+(rest?rr(-50,50):0),rest?rr(90,130):110,0];for(let s=0;s<6;s++){frame([dt],{hand:hp});DC.step();}for(let s=0;s<(rest?9:4);s++){frame([],{hand:hp});DC.step();}for(let s=0;s<16;s++){frame([]);DC.step();}
+        const N=DC.state();if(N.turn.length||(N.bull&&N.cur===who&&N.bull.i===rd))say.push('FAIL pulling the dart did not move on');
+        if(N.turn.length)break;
+      }
+      const N=DC.state(),best=Math.min(...q.map(p=>real[p]));say.push(N.bull?'FAIL never ended':`${'ABC'[N.cur]} starts`);
+      if(!N.bull&&real[N.cur]>best+8)say.push('FAIL not the closest');
+      say.forEach(l=>{if(/^FAIL/.test(l))res.push(l+' (sc'+sc+')')});res.push('sc'+sc+' '+say.join(', '));DC.show('home');continue;
+    }
     let sok=0,stot=0,sfalse=0;const bad=[];
     for(let turn=0;turn<4;turn++){const darts=[];
       for(let k=0;k<3;k++){
@@ -109,5 +128,5 @@ const out=await p.evaluate(async([SEED,NS,DBL,OFF])=>{if(OFF)measureRings=()=>nu
     DC.show('home');
   }
   window.__S=window.__shots;return res.join('\n')+'\n'+log.join('\n')+'\nAXIS '+(()=>{const A=window.__aa||[];const m=f=>A.reduce((s,v)=>s+f(v),0)/A.length;return 'vals '+A.map(v=>v[0].toFixed(0)).sort((a,b)=>a-b).join(',')+' a mean '+m(v=>v[0]).toFixed(2)+' sd '+Math.sqrt(m(v=>v[0]*v[0])-m(v=>v[0])**2).toFixed(2)+' p mean '+m(v=>v[1]).toFixed(2)+' sd '+Math.sqrt(m(v=>v[1]*v[1])-m(v=>v[1])**2).toFixed(2)+' n '+A.length})()+(window.__rad?(()=>{const R=window.__rad.map(q=>q[0]).filter(v=>Math.abs(v)<12),m=R.reduce((a,b)=>a+b,0)/R.length;return `\nradial error mean ${m.toFixed(2)} sd ${Math.sqrt(R.reduce((a,b)=>a+(b-m)**2,0)/R.length).toFixed(2)} mm, n ${R.length}`})():'')+`\nTOTAL ${ok}/${tot} exact (${(ok/tot*100).toFixed(0)}%), ${near} near-miss <8mm, ${missed} missed, ${falseD} false`;
-},[SEED,NS,DBL,OFF]);
+},[SEED,NS,DBL,OFF,BULL]);
 console.log(out);const shots=await p.evaluate(()=>window.__S||[]);shots.forEach((u,i)=>require('fs').writeFileSync(require('path').join(require('os').tmpdir(),'dcam-shot'+i+'.jpg'),Buffer.from(u.split(',')[1],'base64')));console.log('errs',errs.slice(0,5));await b.close();})();

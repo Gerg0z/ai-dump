@@ -592,7 +592,7 @@ function boardCal(f, w, h) {
    opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
 function makeDetector(opt) {
   const PW = 480, STABLE = 4, MINPX = 25;
-  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, onBoardDarts = [], hidden = [], hiEmpty = null, hiEmptyA = null, lens = [], warm = 0, warmNeed = 8, movedSince = false;
+  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, emptyWas = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, onBoardDarts = [], hidden = [], hiEmpty = null, hiEmptyA = null, lens = [], warm = 0, warmNeed = 8, movedSince = false;
 
   function size(w, h) {
     PH = Math.round(PW * h / w); N = PW * PH;
@@ -623,7 +623,7 @@ function makeDetector(opt) {
   let blocked = false, before = null;
   // quick: the camera was steady already (a re-align, or the player asked for it), so a
   // short wait is enough before taking the new reference
-  function reset(quick) { blocked = false; ref = empty = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; before = null; hiRef = null; onBoardDarts = []; hidden = []; hiEmpty = null; warm = 0; warmNeed = quick ? 2 : 8; }
+  function reset(quick) { blocked = false; ref = empty = emptyWas = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; before = null; hiRef = null; onBoardDarts = []; hidden = []; hiEmpty = null; warm = 0; warmNeed = quick ? 2 : 8; }
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
@@ -1102,6 +1102,8 @@ function makeDetector(opt) {
     else if (stable > STABLE && stable % 20 === 1) drift(g);
   }
   function pulled(g) {
+    // the hand may still be in this picture: remember what the empty board looked like before
+    emptyWas = count(g, empty, null, true) > maskN * 0.01 ? {g:empty, hi:hiEmpty, A:hiEmptyA} : null;
     setRef(g); empty = g; onBoardDarts = []; hidden = []; before = null;
     opt.status('Darts pulled', 'ok'); opt.onTakeout();
   }
@@ -1133,6 +1135,16 @@ function makeDetector(opt) {
           dRef = count(g, ref, bin); solid = count(g, ref, null, true);
           if (s0 >= MINPX / 2 && solid < MINPX * 1.5 && solid < s0 * 0.6) { lastBin = bin.slice(); setRef(g); if (opt.boardEmpty()) empty = g; opt.status('Camera settled', 'ok'); return; }
         }
+      }
+    }
+    // the hand that pulled the darts is gone and the board looks like before again: compare with
+    // that from now on (a dart that came in at the same moment is still seen as a new one)
+    if (emptyWas) {
+      const w = emptyWas;
+      if (!opt.boardEmpty()) emptyWas = null;
+      else if (solid >= MINPX && count(g, w.g, null, true) < 0.4 * count(g, empty, null, true)) {
+        emptyWas = null; empty = w.g; setRef(w.g, w.hi || hiGrab()); if (w.hi) hiRefA = w.A;
+        return evaluate(g, recheck);
       }
     }
     lastBin = bin.slice();
