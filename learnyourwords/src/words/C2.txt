@@ -3,7 +3,7 @@ bőséges|abundant|reichlich|abundante|abondant|abbondante|abundante|обиль�
 kedvezőtlen|adverse|ungünstig|adverso|défavorable|sfavorevole|desfavorável|неблагоприятный|不利 (búlì)|不利 (furi)|غير موات
 önkényes|arbitrary|willkürlich|arbitrario|arbitraire|arbitrario|arbitrário|произвольный|任意 (rènyì)|恣意的 (shiiteki)|تعسفي
 összefüggő|coherent|zusammenhängend|coherente|cohérent|coerente|coerente|связный|连贯 (liánguàn)|一貫した (ikkan shita)|متماسك
-önelégült|complacent|selbstgefällig|complaciente (satisfecho)|suffisant|compiaciuto|complacente|самодовольный|自满 (zìmǎn)|自己満足の (jiko manzoku no)|متهاون
+önelégült|complacent|selbstgefällig|autocomplaciente|suffisant|compiaciuto|presunçoso|самодовольный|自满 (zìmǎn)|自己満足の (jiko manzoku no)|متهاون
 átfogó|comprehensive|umfassend|exhaustivo|exhaustif|esauriente|abrangente|всеобъемлющий|全面 (quánmiàn)|包括的 (hōkatsuteki)|شامل
 kortárs|contemporary|zeitgenössisch|contemporáneo|contemporain|contemporaneo|contemporâneo|современный|当代 (dāngdài)|現代の (gendai no)|معاصر
 vitatott|controversial|umstritten|polémico|controversé|controverso|polêmico|спорный|有争议 (yǒu zhēngyì)|物議を醸す (butsugi o kamosu)|مثير للجدل

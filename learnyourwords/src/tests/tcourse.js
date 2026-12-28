@@ -42,5 +42,12 @@ const { chromium } = require('playwright');
     await q.goto('http://localhost:8765/index.html'); await q.click('[data-from="de"]'); await q.waitForSelector('[data-to]'); await q.screenshot({path:`pick-${cs}.png`}); if ((await q.locator('#crsBack').boundingBox()).y > 150) errs.push('back button not in sight'); await q.click('#crsBack'); await q.click('[data-from="hu"]');
     if (await q.$('[data-to="hu"]') || !(await q.$('[data-to="de"]')) || await q.$eval('#crs', e => e.scrollTop)) errs.push('language list wrong after going back'); await q.click('[data-to="es"]'); await q.waitForSelector('.pbtn');
     const c = await q.evaluate(() => JSON.parse(localStorage.tudtad2).courses.map(c => c.from + c.to).join()); if (c !== 'hues') errs.push('courses after going back: ' + c); await q.close(); }
+  // corrected words keep the progress saved under their old spelling, in the active and in the resting courses, and every renamed word exists in the bank
+  { const V = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab, R = eval(require('fs').readFileSync('/home/user/tudtad2/index.html', 'utf8').match(/const RENAMED = (\[\[.*?\]\]);/)[1]);
+    for (const [a, z] of R) { const [l, v, w] = z.split('|'), has = w => V[l][v].some(p => p[0] === w); if (!has(w) || has(a.split('|')[2])) errs.push('renamed word: ' + z); }
+    const q = await (await b.newContext()).newPage(); q.on('pageerror', e => errs.push(e.message));
+    await q.addInitScript(o => { if (!localStorage.tudtad2) localStorage.tudtad2 = JSON.stringify({pcv:1, xp:7, courses:[{from:'hu',to:'es'},{from:'hu',to:'de',p:{wok:[o[2]], wbox:{[o[2]]:[2,1]}, wmiss:[], wseen:[]}}], course:0, wok:[o[0]], wbox:{[o[0]]:[3,99999]}, wmiss:[o[0]]}); }, R.map(r => r[0]));
+    await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('.pbtn'); const g = await q.evaluate(() => { const s = JSON.parse(localStorage.tudtad2); return [s.xp, s.wok, s.wbox, s.wmiss, s.courses[1].p.wok, s.courses[1].p.wbox]; }), want = [7, [R[0][1]], {[R[0][1]]:[3,99999]}, [R[0][1]], [R[2][1]], {[R[2][1]]:[2,1]}];
+    if (JSON.stringify(g) !== JSON.stringify(want)) errs.push('renamed progress: ' + JSON.stringify(g)); }
   console.log(out.join('\n')); console.log('errors', errs); await b.close();
 })();

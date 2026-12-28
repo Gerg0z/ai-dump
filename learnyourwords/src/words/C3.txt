@@ -12,7 +12,7 @@ törekvés|endeavour|das Bestreben|el empeño|l'effort|lo sforzo|o empenho|ст�
 ösztönző|incentive|der Anreiz|el incentivo|l'incitation|l'incentivo|o incentivo|стимул|激励 (jīlì)|動機付け (dōkizuke)|حافز
 feddhetetlenség|integrity|die Integrität|la integridad|l'intégrité|l'integrità|a integridade|честность (принципиальность)|正直 (zhèngzhí)|誠実さ (seijitsusa)|النزاهة
 felelősség|responsibility|die Verantwortung|la responsabilidad|la responsabilité|la responsabilità|a responsabilidade|ответственность|责任 (zérèn)|責任 (sekinin)|مسؤولية
-érdem|merit|der Verdienst|el mérito|le mérite|il merito|o mérito|заслуга|功劳 (gōngláo)|功績 (kōseki)|استحقاق
+érdem|merit|das Verdienst|el mérito|le mérite|il merito|o mérito|заслуга|功劳 (gōngláo)|功績 (kōseki)|استحقاق
 árnyalat|nuance|die Nuance|el matiz|la nuance|la sfumatura|a nuance|нюанс|细微差别 (xìwēi chābié)|ニュアンス (nyuansu)|فارق دقيق
 kimenetel|outcome|der Ausgang|el desenlace|l'issue|l'esito|o desfecho|исход|结局 (jiéjú)|結末 (ketsumatsu)|حصيلة
 paradoxon|paradox|das Paradoxon|la paradoja|le paradoxe|il paradosso|o paradoxo|парадокс|悖论 (bèilùn)|逆説 (gyakusetsu)|مفارقة
