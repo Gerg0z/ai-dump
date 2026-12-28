@@ -454,7 +454,7 @@ function keepStreak(){   // missed days use up streak freezes (max 2 held); with
   const gap = Math.round((new Date(TODAY) - new Date(S.last)) / 864e5) - 1;
   if (S.streak && gap > 0 && gap <= S.frz) { S.frz -= gap; S.last = YEST; frzUsed = gap; for (let i = gap; i; i--) S.fdays.push(ago(i)); S.fdays = S.fdays.slice(-7); } else S.streak = 0;
 }
-const RENAMED = [["es|C|complaciente (satisfecho)","es|C|autocomplaciente"],["pt|C|complacente","pt|C|presunçoso"],["de|C|der Verdienst","de|C|das Verdienst"],["pt|A|o sapo","pt|A|a rã"],["de|B|kontrollieren","de|B|steuern"],["zh|B|雇用 (gùyōng)","zh|B|雇用 (gùyòng)"],["zh|C|义务的 (yìwù de)","zh|C|强制的 (qiángzhì de)"],["zh|D|民粹主义 (mín cuì zhǔyì)","zh|D|民粹主义 (míncuì zhǔyì)"],["ar|C|متهاون","ar|C|راض عن نفسه"],["ru|B|мечта","ru|B|сон"],["ar|B|غزال","ar|B|أيل"],["zh|B|水槽 (shuǐcáo)","zh|B|洗手池 (xǐshǒuchí)"],["ja|B|流し (nagashi)","ja|B|洗面台 (senmendai)"]];   // corrected words keep their progress
+const RENAMED = [["es|C|complaciente (satisfecho)","es|C|autocomplaciente"],["pt|C|complacente","pt|C|presunçoso"],["de|C|der Verdienst","de|C|das Verdienst"],["pt|A|o sapo","pt|A|a rã"],["de|B|kontrollieren","de|B|steuern"],["zh|B|雇用 (gùyōng)","zh|B|雇用 (gùyòng)"],["zh|C|义务的 (yìwù de)","zh|C|强制的 (qiángzhì de)"],["zh|D|民粹主义 (mín cuì zhǔyì)","zh|D|民粹主义 (míncuì zhǔyì)"],["ar|C|متهاون","ar|C|راض عن نفسه"],["ru|B|мечта","ru|B|сон"],["ar|B|غزال","ar|B|أيل"],["zh|B|水槽 (shuǐcáo)","zh|B|洗手池 (xǐshǒuchí)"],["ja|B|流し (nagashi)","ja|B|洗面台 (senmendai)"],["pt|A|a equipa","pt|A|a equipe"],["pt|A|a paragem","pt|A|a parada"],["pt|A|o camião","pt|A|o caminhão"],["pt|A|a autoestrada","pt|A|a rodovia"],["pt|A|a câmara","pt|A|a câmera"],["pt|A|o fato de banho","pt|A|o maiô"],["pt|B|o utilizador","pt|B|o usuário"],["pt|B|o betão","pt|B|o concreto"],["pt|B|a câmara municipal","pt|B|a prefeitura"],["pt|B|a esquadra","pt|B|a delegacia"],["pt|B|o escadote","pt|B|a escada de mão"],["pt|B|o ferro de engomar","pt|B|o ferro de passar"],["pt|B|o parque de campismo","pt|B|o camping"],["pt|B|a cave","pt|B|o porão"],["pt|B|a tenda","pt|B|a barraca"],["pt|B|a ligadura","pt|B|a atadura"],["pt|B|a chave de fendas","pt|B|a chave de fenda"],["pt|B|o lavatório","pt|B|a pia"],["pt|B|o jardim zoológico","pt|B|o zoológico"],["pt|B|o colega de casa","pt|B|o colega de apartamento"],["pt|C|a cerimónia","pt|C|a cerimônia"],["pt|C|o realizador","pt|C|o cineasta"],["pt|C|o género","pt|C|o gênero"]];   // corrected words keep their progress
 const norm = () => {                         // fill fields added after older saves
   S = JSON.parse(RENAMED.reduce((s, [a, b]) => s.replaceAll(`"${a}"`, `"${b}"`), JSON.stringify(S)));
   const f = fresh(); for (const k in f) if (S[k] === undefined || S[k] === null && k !== "daily" && k !== "last") S[k] = f[k];
@@ -992,7 +992,7 @@ function goalHtml(){   // daily goal (Profile → Settings): right answers, quiz
   return `<div class="goal"><div><b>${n >= g ? x.goalDone : x.goalT}</b><span>${x.goalN(Math.min(n,g), g)}</span><div class="bar"><i style="width:${Math.min(100, n/g*100)}%"></i></div></div><span class="flame">🔥 ${S.streak}</span></div>`;
 }
 const foreignOf = i => { const q = B.q[i]; return q[1]==="mean" ? q[2] : q[4][0]; };
-document.addEventListener("click", e => { const sy = e.target.closest("#v-quiz [data-say], #v-words [data-say]"); if (sy) sayTap(sy); });
+document.addEventListener("click", e => { const sy = e.target.closest("#v-quiz [data-say], #v-words [data-say]"); if (sy) sayTap(sy); }, true);   // capture: the topic card stops clicks from bubbling, which kept its word list silent
 
 // ---------- vocabulary ----------
 const WL = {en:"English", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano", pt:"Português", ru:"Русский", zh:"中文", ja:"日本語", ar:"العربية"};
@@ -1290,7 +1290,7 @@ const heartI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const copyI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 let slides = [], feedCat = "all", feedShown = 0, feedObs, moreObs, lastTap = {k:"", t:0};
 const polled = {};
-const SPEECH = {en:"en-GB", de:"de-DE", es:"es-ES", fr:"fr-FR", it:"it-IT", pt:"pt-PT", ru:"ru-RU", zh:"zh-CN", ja:"ja-JP", ar:"ar-SA"};
+const SPEECH = {en:"en-GB", de:"de-DE", es:"es-ES", fr:"fr-FR", it:"it-IT", pt:"pt-BR", ru:"ru-RU", zh:"zh-CN", ja:"ja-JP", ar:"ar-SA"};
 const sayI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 let speechOk = false;   // browsers only allow speech after the first tap
 // Only natural-sounding voices: robotic default voices are worse than none.
@@ -1299,8 +1299,9 @@ function voiceFor(lang){
   if (!window.speechSynthesis) return null;
   const want = SPEECH[lang] || lang, vs = speechSynthesis.getVoices().filter(v => v.lang.replace("_","-").toLowerCase().startsWith(want.slice(0,2)));
   const good = vs.filter(v => GOOD_VOICE.test(v.name + " " + v.voiceURI));
-  if (good.length) return good.find(v => v.lang.replace("_","-") === want) || good[0];
-  return /Android/.test(navigator.userAgent) && vs.length ? vs[0] : null;   // Android's system voices are Google's neural ones
+  const best = a => a.find(v => v.lang.replace("_","-") === want) || a[0];   // Brazilian before European Portuguese
+  if (good.length) return best(good);
+  return /Android/.test(navigator.userAgent) && vs.length ? best(vs) : null;   // Android's system voices are Google's neural ones
 }
 function voiceCss(){
   const off = BIG.filter(l => !voiceFor(l)), st = document.getElementById("nosay") || document.head.appendChild(Object.assign(document.createElement("style"), {id:"nosay"}));
