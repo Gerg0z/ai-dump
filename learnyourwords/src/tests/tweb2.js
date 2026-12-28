@@ -13,5 +13,7 @@ const { chromium } = require('playwright');
   await p.click('#crs button:has-text("DE")').catch(()=>{}); await p.waitForTimeout(300); console.log('head after switch', await p.textContent('.phead b'));
   console.log('sw', await p.evaluate(() => navigator.serviceWorker.ready.then(r => !!r.active)));
   await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(1200); console.log('offline nodes', await p.$$eval('.pbtn', a=>a.length));
+  { const h = require('fs').readFileSync('/home/user/tudtad2/urgeneralquiz-web/index.html', 'utf8'), og = Object.fromEntries([...h.matchAll(/<meta property="og:(\w+)" content="([^"]+)">/g)].map(m => [m[1], m[2]]));   // shared links show a title, a text and a picture that is really shipped
+    if (!og.title || !og.description || !(og.image || '').startsWith(og.url || '?') || !require('fs').existsSync('/home/user/tudtad2/urgeneralquiz-web/' + og.image.slice(og.url.length))) errs.push('link preview: ' + JSON.stringify(og)); }
   console.log('errors', errs); await b.close();
 })();
