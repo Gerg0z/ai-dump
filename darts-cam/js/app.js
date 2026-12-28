@@ -3,7 +3,21 @@
 const $ = id => document.getElementById(id);
 const TEST = new URLSearchParams(location.search).has('test');
 const LS = k => { try { return JSON.parse(localStorage.getItem('dcam-' + k)); } catch (e) { return null; } };
-const SV = (k, v) => { try { localStorage.setItem('dcam-' + k, JSON.stringify(v)); } catch (e) {} };
+const SV = (k, v) => {
+  for (let n = 0; n < 15; n++) {
+    try { localStorage.setItem('dcam-' + k, JSON.stringify(k === 'stats' ? arch : v)); return; } catch (e) { if (!makeRoom()) return; }
+  }
+};
+// the browser gives the app only a few megabytes: when they are full, the oldest games make room and
+// only their totals stay, otherwise new games would quietly not be saved any more
+function makeRoom() {
+  try {
+    if (arch.length < 10) return false;
+    foldOld(Math.floor(arch.length * 0.85));
+    localStorage.setItem('dcam-stats', JSON.stringify(arch)); localStorage.setItem('dcam-old', JSON.stringify(old));
+    return true;
+  } catch (e) { return arch.length >= 10; }
+}
 
 const CFG = Object.assign({sens:5, tip:'auto', dbg:false, voice:true, cam:'', zoom:1, players:2,
   names:[], last:{}}, LS('cfg') || {});
@@ -66,9 +80,12 @@ function keepStats() {
 let old = LS('old') || {};
 function trimArch() {
   if (arch.length <= 400) return;
+  foldOld(400); SV('old', old);
+}
+function foldOld(keep) {
   arch.sort((a, b) => a.t - b.t);
-  arch.slice(0, -400).forEach(g => { old[g.id] = tiny(g); });
-  arch = arch.slice(-400); SV('old', old);
+  arch.slice(0, -keep).forEach(g => { old[g.id] = tiny(g); });
+  arch = arch.slice(-keep);
 }
 const keepOld = f => { old = Object.fromEntries(Object.entries(old).filter(([id, g]) => f(id, g))); SV('old', old); };
 const push = () => { U.push(JSON.stringify(G)); if (U.length > 200) U.shift(); };
@@ -1217,7 +1234,8 @@ const CloudApp = {
   game(id) {
     const g = games.find(g => g.id === id), a = arch.find(a => a.id === id);
     if (g) return g.over == null && (g.online || !g.log.length && !g.turn.length) ? null : {j:JSON.stringify(g), t:g.updated || g.created};
-    return a ? {j:JSON.stringify(a), t:a.t} : {j:'', t:Date.now()};
+    // (a game this phone only keeps the totals of was not thrown away)
+    return a ? {j:JSON.stringify(a), t:a.t} : old[id] ? null : {j:'', t:Date.now()};
   },
   // games from the account; returns the ones that replaced what this phone had
   merge(news, clr, rst) {
