@@ -1310,10 +1310,10 @@ function voiceCss(){
 }
 if (window.speechSynthesis) { speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", voiceCss); setTimeout(voiceCss, 0); }
 let tapped = "";
-function sayTap(b){ const t = b.dataset.say, slow = tapped === t; tapped = slow ? "" : t; speechOk = true; say(t, b.dataset.l, slow ? .5 : .9); }   // a second tap on the same word plays it slowly
-function say(text, lang, rate = .9){
+function sayTap(b){ const t = b.dataset.say, slow = tapped === t; tapped = slow ? "" : t; speechOk = true; say(t, b.dataset.l, slow ? .5 : .9, true); }   // a second tap on the same word plays it slowly
+function say(text, lang, rate = .9, asked = false){   // asked: tapped by the user, so it speaks even with the sound effects off
   const v = voiceFor(lang);
-  if (!S.snd || !v || !text) return;
+  if ((!S.snd && !asked) || !v || !text) return;
   const u = new SpeechSynthesisUtterance(text.replace(/\s*\(.*?\)\s*/g, " ").trim()); u.voice = v; u.lang = v.lang; u.rate = rate;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }

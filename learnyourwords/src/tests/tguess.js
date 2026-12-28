@@ -15,9 +15,10 @@ const { chromium } = require('playwright'), V = JSON.parse(require('fs').readFil
     if (!good && !bad || !bad) errs.push(to + ': no missed guess reached');
     const n = (await miss()).length; await p.click('nav button[data-t="words"]'); if (await p.textContent('#badge') !== String(n)) errs.push(to + ': badge does not show the missed words');
     await p.reload(); await p.waitForSelector('#wdue'); await p.click('#wdue'); await p.click('[data-due="ABCD"]'); if (await p.$$eval('.dots i', a => a.length) !== Math.min(n, 10)) errs.push(to + ': review round does not hold the missed words'); }));
+  // with the sound effects off (the Android case) a tapped word is still read out
   // Portuguese is read by the European voice, also on Android where the first listed voice may be the Brazilian one
   for (const [ua, tag] of [['Mozilla/5.0 (Linux; Android 14)', ''], ['Mozilla/5.0 (iPhone)', 'Google ']]) { const p = await (await b.newContext({userAgent:ua})).newPage(); p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(tag => { localStorage.tudtad2 = JSON.stringify({ui:'en', pcv:1, snd:true, courses:[{from:'en', to:'pt'}], course:0}); window.said = []; const v = l => ({lang:l, name:tag + l, voiceURI:tag + l});
+    await p.addInitScript(tag => { localStorage.tudtad2 = JSON.stringify({ui:'en', pcv:1, snd:!!tag, courses:[{from:'en', to:'pt'}], course:0}); window.said = []; const v = l => ({lang:l, name:tag + l, voiceURI:tag + l});
       speechSynthesis.getVoices = () => [v('pt_BR'), v('pt_PT')]; speechSynthesis.speak = u => said.push(u.voice.lang); window.SpeechSynthesisUtterance = function(t){ this.text = t; }; }, tag);
     await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('.pbtn'); await p.$eval('.pbtn', e => e.click()); await p.waitForSelector('.wlist', {state:'attached'}); await p.$eval('.wlist [data-say]', e => e.click()); await p.waitForTimeout(300);
     const got = await p.evaluate(() => said.join()); if (got !== 'pt_PT') errs.push(`Portuguese voice (${tag || 'Android'}): ${got}`); }
