@@ -79,7 +79,7 @@ belépni|to enter|eintreten|entrar|entrer|entrare|entrar|входить|进入 (
 kimenni|to go out|hinausgehen|salir (afuera)|sortir|uscire|sair|выходить|出去 (chūqù)|出る (deru)|يخرج
 követni|to follow|folgen|seguir|suivre|seguire|seguir|следовать|跟随 (gēnsuí)|ついて行く (tsuite iku)|يتبع
 vezetni (irányítani)|to lead|führen|dirigir (guiar)|diriger|guidare (dirigere)|liderar|руководить|领导 (lǐngdǎo)|導く (michibiku)|يقود (يرأس)
-irányítani|to control|kontrollieren|controlar|contrôler|controllare|controlar|контролировать|控制 (kòngzhì)|管理する (kanri suru)|يتحكم
+irányítani|to control|steuern|controlar|contrôler|controllare|controlar|контролировать|控制 (kòngzhì)|管理する (kanri suru)|يتحكم
 védeni|to protect|schützen|proteger|protéger|proteggere|proteger|защищать|保护 (bǎohù)|守る (mamoru)|يحمي
 támadni|to attack|angreifen|atacar|attaquer|attaccare|atacar|нападать|攻击 (gōngjī)|攻撃する (kōgeki suru)|يهاجم
 megölni|to kill|töten|matar|tuer|uccidere|matar|убивать|杀 (shā)|殺す (korosu)|يقتل

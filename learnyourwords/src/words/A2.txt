@@ -90,7 +90,7 @@ tigris|tiger|der Tiger|el tigre|le tigre|la tigre|o tigre|тигр|老虎 (lǎoh
 elefánt|elephant|der Elefant|el elefante|l'éléphant|l'elefante|o elefante|слон|大象 (dàxiàng)|象 (zō)|فيل
 majom|monkey|der Affe|el mono|le singe|la scimmia|o macaco|обезьяна|猴子 (hóuzi)|猿 (saru)|قرد
 kígyó|snake|die Schlange|la serpiente|le serpent|il serpente|a cobra|змея|蛇 (shé)|蛇 (hebi)|ثعبان
-béka|frog|der Frosch|la rana|la grenouille|la rana|o sapo|лягушка|青蛙 (qīngwā)|蛙 (kaeru)|ضفدع
+béka|frog|der Frosch|la rana|la grenouille|la rana|a rã|лягушка|青蛙 (qīngwā)|蛙 (kaeru)|ضفدع
 méh|bee|die Biene|la abeja|l'abeille|l'ape|a abelha|пчела|蜜蜂 (mìfēng)|蜂 (hachi)|نحلة
 pillangó|butterfly|der Schmetterling|la mariposa|le papillon|la farfalla|a borboleta|бабочка|蝴蝶 (húdié)|蝶 (chō)|فراشة
 hangya|ant|die Ameise|la hormiga|la fourmi|la formica|a formiga|муравей|蚂蚁 (mǎyǐ)|蟻 (ari)|نملة

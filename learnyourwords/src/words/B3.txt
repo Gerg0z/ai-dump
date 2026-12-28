@@ -57,7 +57,7 @@ lehetséges|possible|möglich|posible|possible|possibile|possível|возмож�
 lehetetlen|impossible|unmöglich|imposible|impossible|impossibile|impossível|невозможный|不可能 (bù kěnéng)|不可能 (fukanō)|مستحيل
 szükséges|necessary|notwendig|necesario|nécessaire|necessario|necessário|необходимый|必要 (bìyào)|必要 (hitsuyō)|ضروري
 szabad (nem foglalt)|free (available)|frei|libre|libre|libero|livre|свободный|空闲 (kòngxián)|空いている (aite iru)|حر
-foglalt|busy|beschäftigt|ocupado|occupé|occupato|ocupado|занятый|忙 (máng)|忙しい (isogashii)|مشغول
+elfoglalt|busy|beschäftigt|ocupado|occupé|occupato|ocupado|занятый|忙 (máng)|忙しい (isogashii)|مشغول
 ingyenes|free of charge|kostenlos|gratis|gratuit|gratuito|grátis|бесплатный|免费 (miǎnfèi)|無料 (muryō)|مجاني
 helyes|correct|richtig|correcto|correct|corretto|correto|правильный|正确 (zhèngquè)|正しい (tadashii)|صواب
 különböző|different|verschieden|diferente|différent|diverso|diferente|разный|不同 (bùtóng)|違う (chigau)|مختلف
