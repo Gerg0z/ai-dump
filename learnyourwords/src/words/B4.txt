@@ -80,7 +80,7 @@ sas|eagle|der Adler|el águila|l'aigle|l'aquila|a águia|орёл|鹰 (yīng)|�
 bagoly|owl|die Eule|el búho|le hibou|il gufo|a coruja|сова|猫头鹰 (māotóuyīng)|フクロウ (fukurō)|بومة
 kacsa|duck|die Ente|el pato|le canard|l'anatra|o pato|утка|鸭子 (yāzi)|アヒル (ahiru)|بطة
 liba|goose|die Gans|el ganso|l'oie|l'oca|o ganso|гусь|鹅 (é)|ガチョウ (gachō)|إوزة
-szarvas|deer|der Hirsch|el ciervo|le cerf|il cervo|o veado|олень|鹿 (lù)|鹿 (shika)|غزال
+szarvas|deer|der Hirsch|el ciervo|le cerf|il cervo|o veado|олень|鹿 (lù)|鹿 (shika)|أيل
 zsiráf|giraffe|die Giraffe|la jirafa|la girafe|la giraffa|a girafa|жираф|长颈鹿 (chángjǐnglù)|キリン (kirin)|زرافة
 teve|camel|das Kamel|el camello|le chameau|il cammello|o camelo|верблюд|骆驼 (luòtuo)|ラクダ (rakuda)|جمل
 mókus|squirrel|das Eichhörnchen|la ardilla|l'écureuil|lo scoiattolo|o esquilo|белка|松鼠 (sōngshǔ)|リス (risu)|سنجاب

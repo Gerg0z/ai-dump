@@ -88,7 +88,7 @@ tanács|advice|der Rat|el consejo|le conseil|il consiglio|o conselho|совет|
 ígéret|promise|das Versprechen|la promesa|la promesse|la promessa|a promessa|обещание|诺言 (nuòyán)|約束 (yakusoku)|وعد
 titok|secret|das Geheimnis|el secreto|le secret|il segreto|o segredo|секрет|秘密 (mìmì)|秘密 (himitsu)|سر
 emlék (gondolat)|memory|die Erinnerung|el recuerdo (memoria)|le souvenir (mémoire)|il ricordo|a memória|воспоминание|回忆 (huíyì)|思い出 (omoide)|ذكرى
-álom|dream|der Traum|el sueño|le rêve|il sogno|o sonho|мечта|梦 (mèng)|夢 (yume)|حلم
+álom|dream|der Traum|el sueño|le rêve|il sogno|o sonho|сон|梦 (mèng)|夢 (yume)|حلم
 élet|life|das Leben|la vida|la vie|la vita|a vida|жизнь|生命 (shēngmìng)|人生 (jinsei)|حياة
 halál|death|der Tod|la muerte|la mort|la morte|a morte|смерть|死亡 (sǐwáng)|死 (shi)|موت
 születésnap|birthday|der Geburtstag|el cumpleaños|l'anniversaire|il compleanno|o aniversário|день рождения|生日 (shēngrì)|誕生日 (tanjōbi)|عيد ميلاد

@@ -5,7 +5,7 @@ padlás|attic|der Dachboden|el desván|le grenier|la soffitta|o sótão|черд
 kerítés|fence|der Zaun|la valla|la clôture|la recinzione|a cerca|забор|篱笆 (líba)|フェンス (fensu)|السياج
 fiók|drawer|die Schublade|el cajón|le tiroir|il cassetto|a gaveta|ящик|抽屉 (chōuti)|引き出し (hikidashi)|الدرج
 csap|tap|der Wasserhahn|el grifo|le robinet|il rubinetto|a torneira|кран|水龙头 (shuǐlóngtóu)|蛇口 (jaguchi)|الصنبور
-mosdó|washbasin|das Waschbecken|el lavabo|le lavabo|il lavandino|o lavatório|раковина|水槽 (shuǐcáo)|流し (nagashi)|المغسلة
+mosdó|washbasin|das Waschbecken|el lavabo|le lavabo|il lavandino|o lavatório|раковина|洗手池 (xǐshǒuchí)|洗面台 (senmendai)|المغسلة
 zuhany|shower|die Dusche|la ducha|la douche|la doccia|o chuveiro|душ|淋浴 (línyù)|シャワー (shawā)|الدش
 fürdőkád|bathtub|die Badewanne|la bañera|la baignoire|la vasca da bagno|a banheira|ванна|浴缸 (yùgāng)|浴槽 (yokusō)|حوض الاستحمام
 lakótárs|flatmate|der Mitbewohner|el compañero de piso|le colocataire|il coinquilino|o colega de casa|сосед по квартире|室友 (shìyǒu)|ルームメイト (rūmumeito)|زميل السكن
