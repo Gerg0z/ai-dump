@@ -1,0 +1,24 @@
+// Every screen at seven phone sizes: nothing off the side, no cut-off button or match score.
+const {chromium}=require('playwright');const O=require('path').join(require('os').homedir(),'.cache/darts-cam-test/out');require('fs').mkdirSync(O,{recursive:true});let bad=0,seen=0;(async()=>{const b=await chromium.launch();
+const sizes=[[320,568],[360,740],[430,932],[568,320],[740,360],[932,430],[820,1180]];
+await Promise.all(sizes.map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h},hasTouch:true});p.on('pageerror',e=>{bad++;console.log('FAIL error',w,e.message)});await p.goto('file://'+require('path').resolve(__dirname,'../..')+'/index.html?test');
+ const chk=async k=>{await p.waitForTimeout(900);const r=await p.evaluate(()=>{const o=[],W=innerWidth;if(document.documentElement.scrollWidth>W+1)o.push('page wider '+document.documentElement.scrollWidth);
+  const scr=e=>{for(let a=e;a&&a!==document.body;a=a.parentElement){const s=getComputedStyle(a);if(/auto|scroll/.test(s.overflowX)&&a.scrollWidth>a.clientWidth)return true}return false};
+  const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width&&r.height&&s.visibility!=='hidden'&&+s.opacity>.1};
+  for(const e of document.querySelectorAll('button,h1,h2,h3,p,span,b,small,label,.sc,.nm,td,th,input')){if(!vis(e)||e.closest('[hidden]'))continue;const r=e.getBoundingClientRect(),t=(e.textContent||e.id).trim().slice(0,30);if(!t)continue;
+   if((r.right>W+1||r.left<-1)&&!scr(e))o.push('off side: '+t+' '+Math.round(r.left)+'-'+Math.round(r.right));
+   const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+   if(own&&e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).display!=='inline'&&(getComputedStyle(e).textOverflow!=='ellipsis'||e.matches('.nm span')))o.push('text too wide: '+t+' '+e.scrollWidth+'>'+e.clientWidth);
+   if(e.tagName==='BUTTON'&&own&&e.scrollHeight>e.clientHeight+3)o.push('text too tall: '+t);
+   if(e.tagName==='BUTTON'&&(r.height<30||r.width<24))o.push('tiny button: '+t+' '+Math.round(r.width)+'x'+Math.round(r.height));}
+  return [...new Set(o)].slice(0,8)});seen++;await p.screenshot({path:`${O}/w${w}_${k}.png`});r.forEach(l=>{bad++;console.log(`FAIL ${w}x${h} ${k}: ${l}`)});};
+ await p.evaluate(()=>{const D=window.__dc;D.CFG.voice=false;D.CFG.me='Maximilian';D.CFG.mine=['Maximilian'];for(let g=0;g<3;g++){D.newGame({mode:'x01',opts:{start:'301',out:'double',n:'1'},names:['Maximilian','Bartholomew'],cam:false});for(const[n,m]of[[20,3],[20,3],[20,3],[20,1],[5,1],[1,1],[20,3],[11,3],[14,2]])D.addDart(n,m);}
+  document.querySelectorAll('.ov,[role=dialog]').forEach(e=>{});});
+ await chk('over');
+ for(const s of ['home','hist','stats','set','cal']){await p.evaluate(s=>{document.getElementById('overov').hidden=true;try{window.__dc.show(s)}catch(e){console.log(e)}},s);await chk(s);}
+ await p.evaluate(()=>window.__dc.show('home'));
+ for(const m of ['x01','cricket','training','party']){const ok=await p.evaluate(m=>{const e=document.querySelector(`#s-home [data-g="${m}"],#s-home [data-group="${m}"]`);if(e){e.click();return 1}},m);if(!ok){bad++;console.log('FAIL no button',m);continue}await chk('setup_'+m);await p.keyboard.press('Escape');await p.evaluate(()=>{const c=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Cancel'&&b.offsetParent);c&&c.click()});await p.waitForTimeout(400);}
+ const N=['Maximilian','Bartholomew','Alexandra','Zoe','Christopher','Bence'];
+ for(const[m,o,n]of[['x01',{start:'701',out:'double',n:'5',by:'sets',first:'best'},2],['x01',{start:'701',out:'double',n:'5',by:'sets'},6],['cricket',{rounds:'0'},4],['ckt',{range:'high'},1],['c121',{},1],['atw',{},3],['hiscore',{rounds:'10'},3],['shanghai',{rounds:'20'},4],['killer',{hit:'any',lives:'3'},6]]){await p.evaluate(([m,o,N])=>{const D=window.__dc;D.newGame({mode:m,opts:o,names:N,cam:false});D.addDart(20,3);D.addDart(25,2)},[m,o,N.slice(0,n)]);await chk('g_'+m+n);}
+ await p.evaluate(()=>document.getElementById('add').click());await chk('pad');
+}));console.log(bad?'FAIL':'ok  ',`${seen} screens, ${bad} flaws`);await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,400));process.exit(1)});

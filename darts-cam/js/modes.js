@@ -192,7 +192,7 @@ const MODES = {
     },
     next: G => { const l = G.st.p[G.cur].score; return l <= topOut(G.st.dout) && checkout(l, 3, G.st.dout) ? `${G.names[G.cur]}, you require ${l}` : `${G.names[G.cur]} to throw`; },
     board: (G, pv) => G.st.p.map((p, i) => card(G, i, i === G.cur && G.over == null ? pv.left : p.score,
-      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score, G.st.dout), matchOf(G.st).by === 'sets' ? `Sets ${p.sets} · Legs ${p.legs}` : matchOf(G.st).n > 1 ? `Legs ${p.legs}` : '')).join(''),
+      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score, G.st.dout), matchOf(G.st).by === 'sets' ? `Sets\u00a0${p.sets}\u00a0· Legs\u00a0${p.legs}` : matchOf(G.st).n > 1 ? `Legs ${p.legs}` : '')).join(''),
     hint: (G, pv) => !pv.done ? coHint(pv.left, 3 - G.turn.length, G.st.dout) : '',
     plan: (G, pv) => pv.done || pv.bust ? [] : aimPlan(pv.left, 3 - G.turn.length, G.st.dout),
     result(G) {
