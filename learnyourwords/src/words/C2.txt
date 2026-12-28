@@ -6,12 +6,12 @@ kedvezőtlen|adverse|ungünstig|adverso|défavorable|sfavorevole|desfavorável|�
 önelégült|complacent|selbstgefällig|autocomplaciente|suffisant|compiaciuto|presunçoso|самодовольный|自满 (zìmǎn)|自己満足の (jiko manzoku no)|راض عن نفسه
 átfogó|comprehensive|umfassend|exhaustivo|exhaustif|esauriente|abrangente|всеобъемлющий|全面 (quánmiàn)|包括的 (hōkatsuteki)|شامل
 kortárs|contemporary|zeitgenössisch|contemporáneo|contemporain|contemporaneo|contemporâneo|современный|当代 (dāngdài)|現代の (gendai no)|معاصر
-vitatott|controversial|umstritten|polémico|controversé|controverso|polêmico|спорный|有争议 (yǒu zhēngyì)|物議を醸す (butsugi o kamosu)|مثير للجدل
+vitatott|controversial|umstritten|polémico|controversé|controverso|polémico|спорный|有争议 (yǒu zhēngyì)|物議を醸す (butsugi o kamosu)|مثير للجدل
 hihető|credible|glaubwürdig|creíble|crédible|credibile|credível|достоверный|可信 (kěxìn)|信頼できる (shinrai dekiru)|موثوق
-nehézkes|cumbersome|umständlich|engorroso|encombrant|ingombrante|incômodo|громоздкий|笨重 (bènzhòng)|厄介な (yakkai na)|مرهق
+nehézkes|cumbersome|umständlich|engorroso|encombrant|ingombrante|incómodo|громоздкий|笨重 (bènzhòng)|厄介な (yakkai na)|مرهق
 megfoghatatlan|elusive|schwer fassbar|esquivo|insaisissable|sfuggente|esquivo|неуловимый|难以捉摸 (nányǐ zhuōmō)|捉えにくい (toraenikui)|بعيد المنال
 megvalósítható|feasible|machbar|factible|faisable|fattibile|viável|осуществимый|可行 (kěxíng)|実行可能 (jikkō kanō)|ممكن التنفيذ
-takarékos|frugal|sparsam|ahorrativo|économe|parsimonioso|econômico (poupado)|бережливый|节俭 (jiéjiǎn)|倹約な (ken'yaku na)|مقتصد
+takarékos|frugal|sparsam|ahorrativo|économe|parsimonioso|económico (poupado)|бережливый|节俭 (jiéjiǎn)|倹約な (ken'yaku na)|مقتصد
 hiszékeny|gullible|leichtgläubig|crédulo|crédule|credulone|crédulo|доверчивый|轻信 (qīngxìn)|騙されやすい (damasareyasui)|ساذج
 pártatlan|impartial|unparteiisch|imparcial|impartial|imparziale|imparcial|беспристрастный|公正 (gōngzhèng)|公平な (kōhei na)|محايد
 közömbös|indifferent|gleichgültig|indiferente|indifférent|indifferente|indiferente|равнодушный|冷漠 (lěngmò)|無関心 (mukanshin)|غير مبال
@@ -26,7 +26,7 @@ körültekintő|prudent|umsichtig|prudente|prudent|prudente|prudente|благо�
 vonakodó|reluctant|widerwillig|reacio|réticent|riluttante|relutante|неохотный|不情愿 (bù qíngyuàn)|気が進まない (ki ga susumanai)|متردد
 strapabíró|robust|robust|robusto|robuste|robusto|robusto|прочный|坚固 (jiāngù)|頑丈 (ganjō)|متين
 szigorú|strict|streng|estricto|strict|severo|rigoroso|строгий|严格 (yángé)|厳しい (kibishii)|صارم
-árnyalt|subtle|subtil|sutil|subtil|sottile (sfumato)|sutil|тонкий (едва заметный)|微妙 (wēimiào)|微妙 (bimyō)|دقيق (خفي)
+árnyalt|subtle|subtil|sutil|subtil|sottile (sfumato)|subtil|тонкий (едва заметный)|微妙 (wēimiào)|微妙 (bimyō)|دقيق (خفي)
 fölösleges|superfluous|überflüssig|superfluo|superflu|superfluo|supérfluo|излишний|多余 (duōyú)|余計な (yokei na)|زائد عن الحاجة
 fárasztó|tedious|mühsam|tedioso|fastidieux|noioso (faticoso)|tedioso|утомительный|乏味 (fáwèi)|退屈な (taikutsu na)|ممل (مضجر)
 jelentéktelen|trivial|belanglos|trivial|insignifiant|irrilevante|trivial|пустяковый|琐碎 (suǒsuì)|些細な (sasai na)|تافه
@@ -44,7 +44,7 @@ nagyvonalú|generous|großzügig|generoso|généreux|generoso|generoso|щедр�
 hálás|grateful|dankbar|agradecido|reconnaissant|grato|grato|благодарный|感激 (gǎnjī)|感謝している (kansha shite iru)|ممتن
 hálátlan|ungrateful|undankbar|desagradecido|ingrat|ingrato|ingrato|неблагодарный|忘恩负义 (wàng'ēn fùyì)|恩知らず (onshirazu)|جاحد
 ravasz|cunning|listig|astuto|rusé|astuto|astuto|хитрый|狡猾 (jiǎohuá)|ずる賢い (zurugashikoi)|ماكر
-naiv|naive|naiv|ingenuo|naïf|ingenuo|ingênuo|наивный|天真 (tiānzhēn)|世間知らず (sekenshirazu)|ساذج (بريء)
+naiv|naive|naiv|ingenuo|naïf|ingenuo|ingénuo|наивный|天真 (tiānzhēn)|世間知らず (sekenshirazu)|ساذج (بريء)
 makacs|stubborn|stur|terco|têtu|testardo|teimoso|упрямый|固执 (gùzhí)|頑固 (ganko)|عنيد
 rugalmas|flexible|flexibel|flexible|flexible|flessibile|flexível|гибкий|灵活 (línghuó)|柔軟 (jūnan)|مرن
 tartós|durable|langlebig|duradero|durable|duraturo|durável|долговечный|耐用 (nàiyòng)|耐久性のある (taikyūsei no aru)|متين (دائم)

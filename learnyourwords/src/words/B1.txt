@@ -17,13 +17,13 @@ nyugta|receipt|die Quittung|el recibo|le reçu|la ricevuta|o recibo|чек|收�
 kedvezmény|discount|der Rabatt|el descuento|la réduction|lo sconto|o desconto|скидка|折扣 (zhékòu)|割引 (waribiki)|خصم
 adó|tax|die Steuer|el impuesto|l'impôt|la tassa|o imposto|налог|税 (shuì)|税金 (zeikin)|ضريبة
 kölcsön|loan|der Kredit|el préstamo|le prêt|il prestito|o empréstimo|кредит|贷款 (dàikuǎn)|ローン (rōn)|قرض
-megtakarítás|savings|die Ersparnisse|los ahorros|les économies|i risparmi|as economias|сбережения|存款 (cúnkuǎn)|貯金 (chokin)|مدخرات
+megtakarítás|savings|die Ersparnisse|los ahorros|les économies|i risparmi|as poupanças|сбережения|存款 (cúnkuǎn)|貯金 (chokin)|مدخرات
 egészség|health|die Gesundheit|la salud|la santé|la salute|a saúde|здоровье|健康 (jiànkāng)|健康 (kenkō)|صحة
 betegség|illness|die Krankheit|la enfermedad|la maladie|la malattia|a doença|болезнь|疾病 (jíbìng)|病気 (byōki)|مرض
 gyógyszer|medicine|das Medikament|el medicamento|le médicament|la medicina|o remédio|лекарство|药 (yào)|薬 (kusuri)|دواء
 fájdalom|pain|der Schmerz|el dolor|la douleur|il dolore|a dor|боль|疼痛 (téngtòng)|痛み (itami)|ألم
 láz|fever|das Fieber|la fiebre|la fièvre|la febbre|a febre|температура (жар)|发烧 (fāshāo)|熱 (netsu)|حمى
-megfázás|cold (illness)|die Erkältung|el resfriado|le rhume|il raffreddore|o resfriado|простуда|感冒 (gǎnmào)|風邪 (kaze)|زكام
+megfázás|cold (illness)|die Erkältung|el resfriado|le rhume|il raffreddore|a constipação|простуда|感冒 (gǎnmào)|風邪 (kaze)|زكام
 köhögés|cough|der Husten|la tos|la toux|la tosse|a tosse|кашель|咳嗽 (késou)|咳 (seki)|سعال
 baleset|accident|der Unfall|el accidente|l'accident|l'incidente|o acidente|авария|事故 (shìgù)|事故 (jiko)|حادث
 sérülés|injury|die Verletzung|la herida|la blessure|la ferita|o ferimento|травма|受伤 (shòushāng)|怪我 (kega)|إصابة
@@ -45,11 +45,11 @@ késés|delay|die Verspätung|el retraso|le retard|il ritardo|o atraso|заде�
 indulás|departure|die Abfahrt|la salida|le départ|la partenza|a partida|отправление|出发 (chūfā)|出発 (shuppatsu)|مغادرة
 érkezés|arrival|die Ankunft|la llegada|l'arrivée|l'arrivo|a chegada|прибытие|到达 (dàodá)|到着 (tōchaku)|وصول
 peron|platform|der Bahnsteig|el andén|le quai|il binario|a plataforma|платформа|站台 (zhàntái)|ホーム (hōmu)|رصيف
-átszállás|change (transfer)|das Umsteigen|el transbordo|la correspondance|il cambio|a baldeação|пересадка|换乘 (huànchéng)|乗り換え (norikae)|تغيير الخط
+átszállás|change (transfer)|das Umsteigen|el transbordo|la correspondance|il cambio|o transbordo|пересадка|换乘 (huànchéng)|乗り換え (norikae)|تغيير الخط
 idegenvezető|tour guide|der Reiseführer (Person)|el guía turístico|le guide touristique|la guida turistica|o guia turístico|экскурсовод|导游 (dǎoyóu)|ガイド (gaido)|مرشد سياحي
-látnivaló|sight|die Sehenswürdigkeit|el lugar de interés|le site touristique|l'attrazione|o ponto turístico|достопримечательность|景点 (jǐngdiǎn)|名所 (meisho)|معلم سياحي
+látnivaló|sight|die Sehenswürdigkeit|el lugar de interés|le site touristique|l'attrazione|a atração turística|достопримечательность|景点 (jǐngdiǎn)|名所 (meisho)|معلم سياحي
 emlék (tárgy)|souvenir|das Andenken|el recuerdo|le souvenir|il souvenir|a lembrança|сувенир|纪念品 (jìniànpǐn)|お土産 (omiyage)|تذكار
-szállás|accommodation|die Unterkunft|el alojamiento|l'hébergement|l'alloggio|a hospedagem|жильё|住宿 (zhùsù)|宿泊 (shukuhaku)|سكن
+szállás|accommodation|die Unterkunft|el alojamiento|l'hébergement|l'alloggio|o alojamento|жильё|住宿 (zhùsù)|宿泊 (shukuhaku)|سكن
 kilátás|view|die Aussicht|la vista|la vue|la vista|a vista|вид|景色 (jǐngsè)|景色 (keshiki)|منظر
 érzés|feeling|das Gefühl|el sentimiento|le sentiment|il sentimento|o sentimento|чувство|感觉 (gǎnjué)|気持ち (kimochi)|شعور
 öröm|joy|die Freude|la alegría|la joie|la gioia|a alegria|радость|快乐 (kuàilè)|喜び (yorokobi)|فرح
@@ -59,14 +59,14 @@ remény|hope|die Hoffnung|la esperanza|l'espoir|la speranza|a esperança|над�
 bizalom|trust|das Vertrauen|la confianza|la confiance|la fiducia|a confiança|доверие|信任 (xìnrèn)|信頼 (shinrai)|ثقة
 szerelem|love|die Liebe|el amor|l'amour|l'amore|o amor|любовь|爱情 (àiqíng)|恋愛 (ren'ai)|حب
 barátság|friendship|die Freundschaft|la amistad|l'amitié|l'amicizia|a amizade|дружба|友谊 (yǒuyì)|友情 (yūjō)|صداقة
-kapcsolat|relationship|die Beziehung|la relación|la relation|la relazione|o relacionamento|отношения|关系 (guānxi)|関係 (kankei)|علاقة
+kapcsolat|relationship|die Beziehung|la relación|la relation|la relazione|a relação|отношения|关系 (guānxi)|関係 (kankei)|علاقة
 magány|loneliness|die Einsamkeit|la soledad|la solitude|la solitudine|a solidão|одиночество|孤独 (gūdú)|孤独 (kodoku)|وحدة
 büszkeség|pride|der Stolz|el orgullo|la fierté|l'orgoglio|o orgulho|гордость|骄傲 (jiāo'ào)|誇り (hokori)|فخر
 szégyen|shame|die Scham|la vergüenza|la honte|la vergogna|a vergonha|стыд|羞耻 (xiūchǐ)|恥 (haji)|خجل
 irigység|envy|der Neid|la envidia|l'envie|l'invidia|a inveja|зависть|嫉妒 (jídù)|嫉妬 (shitto)|حسد
 meglepetés|surprise|die Überraschung|la sorpresa|la surprise|la sorpresa|a surpresa|сюрприз|惊喜 (jīngxǐ)|驚き (odoroki)|مفاجأة
 unalom|boredom|die Langeweile|el aburrimiento|l'ennui|la noia|o tédio|скука|无聊 (wúliáo)|退屈 (taikutsu)|ملل
-stressz|stress|der Stress|el estrés|le stress|lo stress|o estresse|стресс|压力 (yālì)|ストレス (sutoresu)|توتر
+stressz|stress|der Stress|el estrés|le stress|lo stress|o stress|стресс|压力 (yālì)|ストレス (sutoresu)|توتر
 siker|success|der Erfolg|el éxito|le succès|il successo|o sucesso|успех|成功 (chénggōng)|成功 (seikō)|نجاح
 kudarc|failure|der Misserfolg|el fracaso|l'échec|il fallimento|o fracasso|неудача|失败 (shībài)|失敗 (shippai)|فشل
 hiba|mistake|der Fehler|el error|l'erreur|l'errore|o erro|ошибка|错误 (cuòwù)|間違い (machigai)|خطأ

@@ -1,12 +1,12 @@
 # hu|en|de|es|fr|it|pt|ru|zh|ja|ar
 autó|car|das Auto|el coche|la voiture|la macchina|o carro|машина|汽车 (qìchē)|車 (kuruma)|سيارة
-busz|bus|der Bus|el autobús|le bus|l'autobus|o ônibus|автобус|公共汽车 (gōnggòng qìchē)|バス (basu)|حافلة
-vonat|train|der Zug|el tren|le train|il treno|o trem|поезд|火车 (huǒchē)|電車 (densha)|قطار
+busz|bus|der Bus|el autobús|le bus|l'autobus|o autocarro|автобус|公共汽车 (gōnggòng qìchē)|バス (basu)|حافلة
+vonat|train|der Zug|el tren|le train|il treno|o comboio|поезд|火车 (huǒchē)|電車 (densha)|قطار
 repülőgép|aeroplane|das Flugzeug|el avión|l'avion|l'aereo|o avião|самолёт|飞机 (fēijī)|飛行機 (hikōki)|طائرة
 hajó|ship|das Schiff|el barco|le bateau|la nave|o navio|корабль|船 (chuán)|船 (fune)|سفينة
 kerékpár|bicycle|das Fahrrad|la bicicleta|le vélo|la bicicletta|a bicicleta|велосипед|自行车 (zìxíngchē)|自転車 (jitensha)|دراجة
 taxi|taxi|das Taxi|el taxi|le taxi|il taxi|o táxi|такси|出租车 (chūzūchē)|タクシー (takushī)|سيارة أجرة
-metró|underground|die U-Bahn|el metro|le métro|la metropolitana|o metrô|метро|地铁 (dìtiě)|地下鉄 (chikatetsu)|مترو
+metró|underground|die U-Bahn|el metro|le métro|la metropolitana|o metro|метро|地铁 (dìtiě)|地下鉄 (chikatetsu)|مترو
 jegy|ticket|die Fahrkarte|el billete|le billet|il biglietto|o bilhete|билет|票 (piào)|切符 (kippu)|تذكرة
 útlevél|passport|der Reisepass|el pasaporte|le passeport|il passaporto|o passaporte|паспорт|护照 (hùzhào)|パスポート (pasupōto)|جواز سفر
 bőrönd|suitcase|der Koffer|la maleta|la valise|la valigia|a mala|чемодан|行李箱 (xínglixiāng)|スーツケース (sūtsukēsu)|حقيبة سفر
@@ -15,11 +15,11 @@ utazás|journey|die Reise|el viaje|le voyage|il viaggio|a viagem|путешес�
 ruha (női)|dress|das Kleid|el vestido|la robe|il vestito|o vestido|платье|连衣裙 (liányīqún)|ワンピース (wanpīsu)|فستان
 ruhák|clothes|die Kleidung|la ropa|les vêtements|i vestiti|a roupa|одежда|衣服 (yīfu)|服 (fuku)|ملابس
 ing|shirt|das Hemd|la camisa|la chemise|la camicia|a camisa|рубашка|衬衫 (chènshān)|シャツ (shatsu)|قميص
-póló|T-shirt|das T-Shirt|la camiseta|le tee-shirt|la maglietta|a camiseta|футболка|T恤 (T xù)|Tシャツ (tīshatsu)|تي شيرت
+póló|T-shirt|das T-Shirt|la camiseta|le tee-shirt|la maglietta|a T-shirt|футболка|T恤 (T xù)|Tシャツ (tīshatsu)|تي شيرت
 nadrág|trousers|die Hose|los pantalones|le pantalon|i pantaloni|as calças|брюки|裤子 (kùzi)|ズボン (zubon)|بنطلون
 szoknya|skirt|der Rock|la falda|la jupe|la gonna|a saia|юбка|裙子 (qúnzi)|スカート (sukāto)|تنورة
 kabát|coat|der Mantel|el abrigo|le manteau|il cappotto|o casaco|пальто|大衣 (dàyī)|コート (kōto)|معطف
-pulóver|jumper|der Pullover|el jersey|le pull|il maglione|a blusa de lã|свитер|毛衣 (máoyī)|セーター (sētā)|كنزة
+pulóver|jumper|der Pullover|el jersey|le pull|il maglione|a camisola|свитер|毛衣 (máoyī)|セーター (sētā)|كنزة
 cipő|shoe|der Schuh|el zapato|la chaussure|la scarpa|o sapato|туфля|鞋 (xié)|靴 (kutsu)|حذاء
 zokni|sock|die Socke|el calcetín|la chaussette|il calzino|a meia|носок|袜子 (wàzi)|靴下 (kutsushita)|جورب
 kalap|hat|der Hut|el sombrero|le chapeau|il cappello|o chapéu|шляпа|帽子 (màozi)|帽子 (bōshi)|قبعة
@@ -68,8 +68,8 @@ zöld|green|grün|verde|vert|verde|verde|зелёный|绿色 (lǜsè)|緑 (mid
 sárga|yellow|gelb|amarillo|jaune|giallo|amarelo|жёлтый|黄色 (huángsè)|黄色 (kiiro)|أصفر
 fekete|black|schwarz|negro|noir|nero|preto|чёрный|黑色 (hēisè)|黒 (kuro)|أسود
 fehér|white|weiß|blanco|blanc|bianco|branco|белый|白色 (báisè)|白 (shiro)|أبيض
-szürke|grey|grau|gris|gris|grigio|cinza|серый|灰色 (huīsè)|灰色 (haiiro)|رمادي
-barna|brown|braun|marrón|marron|marrone|marrom|коричневый|棕色 (zōngsè)|茶色 (chairo)|بني
+szürke|grey|grau|gris|gris|grigio|cinzento|серый|灰色 (huīsè)|灰色 (haiiro)|رمادي
+barna|brown|braun|marrón|marron|marrone|castanho|коричневый|棕色 (zōngsè)|茶色 (chairo)|بني
 rózsaszín|pink|rosa|rosa|rose|rosa|cor-de-rosa|розовый|粉色 (fěnsè)|ピンク (pinku)|وردي
 lila|purple|lila|morado|violet|viola|roxo|фиолетовый|紫色 (zǐsè)|紫 (murasaki)|بنفسجي
 narancssárga|orange (colour)|orange|naranja (color)|orange (couleur)|arancione|laranja (cor)|оранжевый|橙色 (chéngsè)|オレンジ色 (orenjiiro)|برتقالي

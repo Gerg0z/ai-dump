@@ -1,6 +1,6 @@
 # hu|en|de|es|fr|it|pt|ru|zh|ja|ar
-mulandó|ephemeral|vergänglich|efímero|éphémère|effimero|efêmero|мимолётный|短暂 (duǎnzàn)|儚い (hakanai)|زائل
-mindenütt jelenlévő|ubiquitous|allgegenwärtig|omnipresente|omniprésent|onnipresente|onipresente|вездесущий|无处不在 (wúchù bùzài)|遍在する (henzai suru)|منتشر في كل مكان
+mulandó|ephemeral|vergänglich|efímero|éphémère|effimero|efémero|мимолётный|短暂 (duǎnzàn)|儚い (hakanai)|زائل
+mindenütt jelenlévő|ubiquitous|allgegenwärtig|omnipresente|omniprésent|onnipresente|omnipresente|вездесущий|无处不在 (wúchù bùzài)|遍在する (henzai suru)|منتشر في كل مكان
 aprólékos|meticulous|akribisch|meticuloso|méticuleux|meticoloso|meticuloso|скрупулёзный|一丝不苟 (yīsī bùgǒu)|几帳面 (kichōmen)|دقيق جدا
 ékesszóló|eloquent|redegewandt|elocuente|éloquent|eloquente|eloquente|красноречивый|雄辩 (xióngbiàn)|雄弁 (yūben)|فصيح
 elkerülhetetlen|inevitable|unvermeidlich|inevitable|inévitable|inevitabile|inevitável|неизбежный|不可避免 (bùkě bìmiǎn)|避けられない (sakerarenai)|حتمي
@@ -53,18 +53,18 @@ lelkesedés|enthusiasm|die Begeisterung|el entusiasmo|l'enthousiasme|l'entusiasm
 gyengédség|tenderness|die Zärtlichkeit|la ternura|la tendresse|la tenerezza|a ternura|нежность|温柔 (wēnróu)|優しさ (yasashisa)|الحنان
 önbizalom|self-confidence|das Selbstvertrauen|la autoconfianza|la confiance en soi|la fiducia in sé stessi|a autoconfiança|уверенность в себе|自信 (zìxìn)|自信 (jishin)|الثقة بالنفس
 hirtelen felismerés|epiphany|die Erleuchtung|la epifanía|la révélation|l'illuminazione|a epifania|озарение|顿悟 (dùnwù)|ひらめき (hirameki)|الإلهام المفاجئ
-utólagos bölcsesség|hindsight|die Rückschau|la retrospectiva|le recul|il senno di poi|a retrospectiva|взгляд задним числом|事后之明 (shìhòu zhī míng)|後知恵 (atojie)|الإدراك المتأخر
+utólagos bölcsesség|hindsight|die Rückschau|la retrospectiva|le recul|il senno di poi|a retrospetiva|взгляд задним числом|事后之明 (shìhòu zhī míng)|後知恵 (atojie)|الإدراك المتأخر
 előérzet|premonition|die Vorahnung|el presentimiento|le pressentiment|il presentimento|o pressentimento|предчувствие|预感 (yùgǎn)|予感 (yokan)|الهاجس
 tévhit|misconception|der Irrglaube|el concepto erróneo|l'idée fausse|la convinzione errata|o equívoco|заблуждение|误解 (wùjiě)|誤解 (gokai)|المفهوم الخاطئ
 józan ész|common sense|der gesunde Menschenverstand|el sentido común|le bon sens|il buon senso|o bom senso|здравый смысл|常识 (chángshí)|常識 (jōshiki)|الحس السليم
-sejtés|conjecture|die Vermutung|la conjetura|la conjecture|la congettura|a conjectura|догадка|猜想 (cāixiǎng)|推測 (suisoku)|التخمين
+sejtés|conjecture|die Vermutung|la conjetura|la conjecture|la congettura|a conjetura|догадка|猜想 (cāixiǎng)|推測 (suisoku)|التخمين
 érvelés|reasoning|die Argumentation|el razonamiento|le raisonnement|il ragionamento|o raciocínio|рассуждение|推理 (tuīlǐ)|推論 (suiron)|الاستدلال
 ítélőképesség|judgement|das Urteilsvermögen|el criterio|le discernement|il giudizio|o discernimento|рассудительность|判断力 (pànduànlì)|判断力 (handanryoku)|حسن التقدير
 összefüggés|correlation|die Korrelation|la correlación|la corrélation|la correlazione|a correlação|корреляция|相关性 (xiāngguānxìng)|相関 (sōkan)|الارتباط
 okság|causality|die Kausalität|la causalidad|la causalité|la causalità|a causalidade|причинность|因果关系 (yīnguǒ guānxì)|因果関係 (inga kankei)|السببية
 absztrakció|abstraction|die Abstraktion|la abstracción|l'abstraction|l'astrazione|a abstração|абстракция|抽象 (chōuxiàng)|抽象 (chūshō)|التجريد
 ellentmondás|contradiction|der Widerspruch|la contradicción|la contradiction|la contraddizione|a contradição|противоречие|矛盾 (máodùn)|矛盾 (mujun)|التناقض
-közhely|cliché|das Klischee|el tópico|le cliché|il luogo comune|o clichê|клише|陈词滥调 (chéncí làndiào)|決まり文句 (kimarimonku)|الكليشيه
+közhely|cliché|das Klischee|el tópico|le cliché|il luogo comune|o cliché|клише|陈词滥调 (chéncí làndiào)|決まり文句 (kimarimonku)|الكليشيه
 szőrszálhasogatás|hair-splitting|die Haarspalterei|la quisquillosidad|l'ergotage|il cavillo|a picuinha|буквоедство|吹毛求疵 (chuīmáo qiúcī)|揚げ足取り (ageashitori)|التدقيق المفرط
 mérlegelés|deliberation|die Abwägung|la deliberación|la délibération|la deliberazione|a deliberação|обдумывание|深思熟虑 (shēnsī shúlǜ)|熟慮 (jukuryo)|التروي
 intuíció|intuition|die Intuition|la intuición|l'intuition|l'intuito|a intuição|интуиция|直觉 (zhíjué)|直感 (chokkan)|الحدس
@@ -81,7 +81,7 @@ elidőzni|to linger|verweilen|demorarse|s'attarder|indugiare|demorar-se|заде
 tűnődni|to ponder|grübeln|reflexionar|méditer|ponderare|ponderar|размышлять|沉思 (chénsī)|熟考する (jukkō suru)|يتأمل
 megbotlani|to stumble|stolpern|tropezar|trébucher|inciampare|tropeçar|спотыкаться|绊倒 (bàndǎo)|つまずく (tsumazuku)|يتعثر
 szidni|to scold|schimpfen|regañar|gronder|sgridare|repreender|ругать|责骂 (zémà)|叱る (shikaru)|يوبخ
-ugratni|to tease|necken|burlarse de|taquiner|prendere in giro|zoar|дразнить|取笑 (qǔxiào)|からかう (karakau)|يمازح
+ugratni|to tease|necken|burlarse de|taquiner|prendere in giro|arreliar|дразнить|取笑 (qǔxiào)|からかう (karakau)|يمازح
 hízelegni|to flatter|schmeicheln|halagar|flatter|adulare|bajular|льстить|奉承 (fèngcheng)|おだてる (odateru)|يتملق
 motyogni|to mumble|murmeln|murmurar|marmonner|borbottare|resmungar|бормотать|嘟囔 (dūnang)|つぶやく (tsubuyaku)|يتمتم
 dadogni|to stammer|stottern|tartamudear|bégayer|balbettare|gaguejar|заикаться|结巴 (jiēba)|どもる (domoru)|يتلعثم
@@ -111,7 +111,7 @@ polgári engedetlenség|civil disobedience|der zivile Ungehorsam|la desobedienci
 megszorítás|austerity|die Sparpolitik|la austeridad|l'austérité|l'austerità|a austeridade|жёсткая экономия|紧缩 (jǐnsuō)|緊縮 (kinshuku)|التقشف
 recesszió|recession|die Rezession|la recesión|la récession|la recessione|a recessão|рецессия|经济衰退 (jīngjì shuāituì)|景気後退 (keiki kōtai)|الركود
 monopólium|monopoly|das Monopol|el monopolio|le monopole|il monopolio|o monopólio|монополия|垄断 (lǒngduàn)|独占 (dokusen)|الاحتكار
-jövedelem|income|das Einkommen|el ingreso|le revenu|il reddito|a renda|доход|收入 (shōurù)|収入 (shūnyū)|الدخل
+jövedelem|income|das Einkommen|el ingreso|le revenu|il reddito|o rendimento|доход|收入 (shōurù)|収入 (shūnyū)|الدخل
 örökség (vagyon)|inheritance|das Erbe|la herencia|l'héritage|l'eredità|a herança|наследство|遗产 (yíchǎn)|遺産 (isan)|الميراث
 csőd|bankruptcy|der Bankrott|la bancarrota|la faillite|la bancarotta|a falência|банкротство|破产 (pòchǎn)|破産 (hasan)|الإفلاس
 irónia|irony|die Ironie|la ironía|l'ironie|l'ironia|a ironia|ирония|讽刺 (fěngcì)|皮肉 (hiniku)|السخرية

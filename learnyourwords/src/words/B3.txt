@@ -14,11 +14,11 @@ kedves|kind|nett|amable (bondadoso)|gentil|carino|gentil|добрый|善良 (sh
 udvarias|polite|höflich|educado|poli|educato|educado|вежливый|礼貌 (lǐmào)|丁寧 (teinei)|مهذب
 durva|rude|unhöflich|grosero|impoli|maleducato|grosseiro|грубый|粗鲁 (cūlǔ)|失礼 (shitsurei)|وقح
 bátor|brave|mutig|valiente|courageux|coraggioso|corajoso|храбрый|勇敢 (yǒnggǎn)|勇敢 (yūkan)|شجاع
-gyáva|cowardly|feige|cobarde|lâche|codardo|covarde|трусливый|胆小 (dǎnxiǎo)|臆病 (okubyō)|جبان
+gyáva|cowardly|feige|cobarde|lâche|codardo|cobarde|трусливый|胆小 (dǎnxiǎo)|臆病 (okubyō)|جبان
 nyugodt|calm|ruhig|tranquilo|calme|calmo|calmo|спокойный|平静 (píngjìng)|落ち着いた (ochitsuita)|هادئ
 ideges|nervous|nervös|nervioso|nerveux|nervoso|nervoso|нервный|紧张 (jǐnzhāng)|緊張した (kinchō shita)|عصبي
 izgalmas|exciting|spannend|emocionante|passionnant|emozionante|emocionante|захватывающий|激动人心 (jīdòng rénxīn)|わくわくする (wakuwaku suru)|مثير
-unalmas|boring|langweilig|aburrido|ennuyeux|noioso|chato|скучный|无聊的 (wúliáo de)|つまらない (tsumaranai)|ممل
+unalmas|boring|langweilig|aburrido|ennuyeux|noioso|aborrecido|скучный|无聊的 (wúliáo de)|つまらない (tsumaranai)|ممل
 érdekes|interesting|interessant|interesante|intéressant|interessante|interessante|интересный|有意思 (yǒu yìsi)|興味深い (kyōmibukai)|مثير للاهتمام
 híres|famous|berühmt|famoso|célèbre|famoso|famoso|знаменитый|著名 (zhùmíng)|有名 (yūmei)|مشهور
 furcsa|strange|seltsam|extraño|étrange|strano|estranho|странный|奇怪 (qíguài)|変 (hen)|غريب
@@ -91,11 +91,11 @@ energia|energy|die Energie|la energía|l'énergie|l'energia|a energia|энерг
 technológia|technology|die Technik|la tecnología|la technologie|la tecnologia|a tecnologia|технология|技术 (jìshù)|技術 (gijutsu)|تكنولوجيا
 internet|internet|das Internet|internet|l'internet|internet|a internet|интернет|互联网 (hùliánwǎng)|インターネット (intānetto)|إنترنت
 weboldal|website|die Webseite|el sitio web|le site web|il sito web|o site|сайт|网站 (wǎngzhàn)|ウェブサイト (webusaito)|موقع إلكتروني
-jelszó|password|das Passwort|la contraseña|le mot de passe|la password|a senha|пароль|密码 (mìmǎ)|パスワード (pasuwādo)|كلمة المرور
-képernyő|screen|der Bildschirm|la pantalla|l'écran|lo schermo|a tela|экран|屏幕 (píngmù)|画面 (gamen)|شاشة
+jelszó|password|das Passwort|la contraseña|le mot de passe|la password|a palavra-passe|пароль|密码 (mìmǎ)|パスワード (pasuwādo)|كلمة المرور
+képernyő|screen|der Bildschirm|la pantalla|l'écran|lo schermo|o ecrã|экран|屏幕 (píngmù)|画面 (gamen)|شاشة
 billentyűzet|keyboard|die Tastatur|el teclado|le clavier|la tastiera|o teclado|клавиатура|键盘 (jiànpán)|キーボード (kībōdo)|لوحة المفاتيح
-fájl|file|die Datei|el archivo|le fichier|il file|o arquivo|файл|文件 (wénjiàn)|ファイル (fairu)|ملف
-alkalmazás|app|die App|la aplicación|l'application|l'applicazione|o aplicativo|приложение|应用 (yìngyòng)|アプリ (apuri)|تطبيق
+fájl|file|die Datei|el archivo|le fichier|il file|o ficheiro|файл|文件 (wénjiàn)|ファイル (fairu)|ملف
+alkalmazás|app|die App|la aplicación|l'application|l'applicazione|a aplicação|приложение|应用 (yìngyòng)|アプリ (apuri)|تطبيق
 üzenet|message|die Nachricht|el mensaje|le message|il messaggio|a mensagem|сообщение|消息 (xiāoxi)|メッセージ (messēji)|رسالة نصية
 akkumulátor|battery|der Akku|la batería|la batterie|la batteria|a bateria|аккумулятор|电池 (diànchí)|電池 (denchi)|بطارية
 gép|machine|die Maschine|la máquina|la machine|la macchina (dispositivo)|a máquina|машина (механизм)|机器 (jīqì)|機械 (kikai)|آلة

@@ -64,7 +64,7 @@ megtéveszteni|to deceive|täuschen|engañar|tromper|ingannare|enganar|обма�
 eltúlozni|to exaggerate|übertreiben|exagerar|exagérer|esagerare|exagerar|преувеличивать|夸张 (kuāzhāng)|誇張する (kochō suru)|يبالغ
 elhanyagolni|to neglect|vernachlässigen|descuidar|négliger|trascurare|negligenciar|пренебрегать|忽视 (hūshì)|怠る (okotaru)|يهمل
 lebecsülni|to underestimate|unterschätzen|subestimar|sous-estimer|sottovalutare|subestimar|недооценивать|低估 (dīgū)|過小評価する (kashō hyōka suru)|يستخف
-túlbecsülni|to overestimate|überschätzen|sobrestimar|surestimer|sopravvalutare|superestimar|переоценивать|高估 (gāogū)|過大評価する (kadai hyōka suru)|يبالغ في التقدير
+túlbecsülni|to overestimate|überschätzen|sobrestimar|surestimer|sopravvalutare|sobrestimar|переоценивать|高估 (gāogū)|過大評価する (kadai hyōka suru)|يبالغ في التقدير
 tisztázni|to clarify|klären|aclarar|clarifier|chiarire|esclarecer|прояснять|澄清 (chéngqīng)|明確にする (meikaku ni suru)|يوضح
 összefoglalni|to summarise|zusammenfassen|resumir|résumer|riassumere|resumir|резюмировать|总结 (zǒngjié)|要約する (yōyaku suru)|يلخص
 idézni|to quote|zitieren|citar|citer|citare|citar|цитировать|引用 (yǐnyòng)|引用する (in'yō suru)|يقتبس

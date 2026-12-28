@@ -26,12 +26,12 @@ vásárolni|to buy|kaufen|comprar|acheter|comprare|comprar|покупать|买 
 eladni|to sell|verkaufen|vender|vendre|vendere|vender|продавать|卖 (mài)|売る (uru)|يبيع
 fizetni|to pay|bezahlen|pagar|payer|pagare|pagar|платить|付钱 (fùqián)|払う (harau)|يدفع
 adni|to give|geben|dar|donner|dare|dar|давать|给 (gěi)|あげる (ageru)|يعطي
-venni (elvenni)|to take|nehmen|tomar|prendre|prendere|pegar|брать|拿 (ná)|取る (toru)|يأخذ
+venni (elvenni)|to take|nehmen|tomar|prendre|prendere|tomar|брать|拿 (ná)|取る (toru)|يأخذ
 hozni|to bring|bringen|traer|apporter|portare|trazer|приносить|带来 (dàilái)|持ってくる (motte kuru)|يحضر
 kinyitni|to open|öffnen|abrir|ouvrir|aprire|abrir|открывать|打开 (dǎkāi)|開ける (akeru)|يفتح
 becsukni|to close|schließen|cerrar|fermer|chiudere|fechar|закрывать|关 (guān)|閉める (shimeru)|يغلق
 ülni|to sit|sitzen|sentarse|s'asseoir|sedersi|sentar-se|сидеть|坐 (zuò)|座る (suwaru)|يجلس
-állni|to stand|stehen|estar de pie|être debout|stare in piedi|ficar de pé|стоять|站 (zhàn)|立つ (tatsu)|يقف
+állni|to stand|stehen|estar de pie|être debout|stare in piedi|estar de pé|стоять|站 (zhàn)|立つ (tatsu)|يقف
 lakni|to live (reside)|wohnen|vivir|habiter|abitare|morar|жить|住 (zhù)|住む (sumu)|يسكن
 szeretni|to love|lieben|amar|aimer|amare|amar|любить|爱 (ài)|愛する (aisuru)|يحب
 akarni|to want|wollen|querer|vouloir|volere|querer|хотеть|想要 (xiǎngyào)|欲しい (hoshii)|يريد
@@ -50,7 +50,7 @@ nevetni|to laugh|lachen|reír|rire|ridere|rir|смеяться|笑 (xiào)|笑�
 sírni|to cry|weinen|llorar|pleurer|piangere|chorar|плакать|哭 (kū)|泣く (naku)|يبكي
 mosni|to wash|waschen|lavar|laver|lavare|lavar|мыть|洗 (xǐ)|洗う (arau)|يغسل
 takarítani|to clean|putzen|limpiar|nettoyer|pulire|limpar|убирать|打扫 (dǎsǎo)|掃除する (sōji suru)|ينظف
-vezetni (autót)|to drive|fahren|conducir|conduire|guidare|dirigir|водить|开车 (kāichē)|運転する (unten suru)|يقود
+vezetni (autót)|to drive|fahren|conducir|conduire|guidare|conduzir|водить|开车 (kāichē)|運転する (unten suru)|يقود
 utazni|to travel|reisen|viajar|voyager|viaggiare|viajar|путешествовать|去旅行 (qù lǚxíng)|旅行する (ryokō suru)|يسافر
 repülni|to fly|fliegen|volar|voler|volare|voar|летать|飞 (fēi)|飛ぶ (tobu)|يطير
 hívni (telefonon)|to call|anrufen|llamar|appeler|chiamare|ligar|звонить|打电话 (dǎ diànhuà)|電話する (denwa suru)|يتصل
@@ -76,7 +76,7 @@ szép|beautiful|schön|bonito|beau|bello|bonito|красивый|美丽 (měilì
 csúnya|ugly|hässlich|feo|laid|brutto|feio|некрасивый|丑 (chǒu)|醜い (minikui)|قبيح
 meleg|warm|warm|cálido|chaud|caldo|quente|тёплый|暖和 (nuǎnhuo)|暖かい (atatakai)|دافئ
 hideg|cold|kalt|frío|froid|freddo|frio|холодный|冷 (lěng)|寒い (samui)|بارد
-forró|hot|heiß|caliente|brûlant|bollente|fervendo|горячий|热 (rè)|熱い (atsui)|حار
+forró|hot|heiß|caliente|brûlant|bollente|a ferver|горячий|热 (rè)|熱い (atsui)|حار
 gyors|fast|schnell|rápido|rapide|veloce|rápido|быстрый|快 (kuài)|速い (hayai)|سريع
 lassú|slow|langsam|lento|lent|lento|lento|медленный|慢 (màn)|遅い (osoi)|بطيء
 könnyű (súly)|light (weight)|leicht|ligero|léger|leggero|leve|лёгкий|轻 (qīng)|軽い (karui)|خفيف
@@ -113,7 +113,7 @@ ki?|who|wer|quién|qui|chi|quem|кто|谁 (shéi)|誰 (dare)|من
 mi?|what|was|qué|quoi|che cosa|o que|что|什么 (shénme)|何 (nani)|ماذا
 hol?|where|wo|dónde|où|dove|onde|где|哪里 (nǎlǐ)|どこ (doko)|أين
 mikor?|when|wann|cuándo|quand|quando|quando|когда|什么时候 (shénme shíhou)|いつ (itsu)|متى
-miért?|why|warum|por qué|pourquoi|perché|por que|почему|为什么 (wèishénme)|なぜ (naze)|لماذا
+miért?|why|warum|por qué|pourquoi|perché|porquê|почему|为什么 (wèishénme)|なぜ (naze)|لماذا
 hogyan?|how|wie|cómo|comment|come|como|как|怎么 (zěnme)|どうやって (dōyatte)|كيف
 mennyi?|how much|wie viel|cuánto|combien|quanto|quanto|сколько|多少 (duōshao)|いくら (ikura)|كم
 sok|many|viele|muchos|beaucoup|molti|muitos|много|多 (duō)|多い (ōi)|كثير
@@ -138,16 +138,16 @@ munka|work|die Arbeit|el trabajo|le travail|il lavoro|o trabalho|работа||�
 orvos|doctor|der Arzt|el médico|le médecin|il medico|o médico|врач|医生 (yīshēng)|医者 (isha)|طبيب
 tanár|teacher|der Lehrer|el profesor|le professeur|l'insegnante|o professor|учитель|老师 (lǎoshī)|先生 (sensei)|معلم
 diák|student|der Schüler|el estudiante|l'élève|lo studente|o aluno|ученик|学生 (xuésheng)|学生 (gakusei)|طالب
-rendőr|police officer|der Polizist|el policía|le policier|il poliziotto|o policial|полицейский|警察 (jǐngchá)|警察官 (keisatsukan)|شرطي
+rendőr|police officer|der Polizist|el policía|le policier|il poliziotto|o polícia|полицейский|警察 (jǐngchá)|警察官 (keisatsukan)|شرطي
 szakács|cook|der Koch|el cocinero|le cuisinier|il cuoco|o cozinheiro|повар|厨师 (chúshī)|料理人 (ryōrinin)|طباخ
-pincér|waiter|der Kellner|el camarero|le serveur|il cameriere|o garçom|официант|服务员 (fúwùyuán)|ウェイター (weitā)|نادل
+pincér|waiter|der Kellner|el camarero|le serveur|il cameriere|o empregado de mesa|официант|服务员 (fúwùyuán)|ウェイター (weitā)|نادل
 eladó|shop assistant|der Verkäufer|el vendedor|le vendeur|il commesso|o vendedor|продавец|售货员 (shòuhuòyuán)|店員 (ten'in)|بائع
 sofőr|driver|der Fahrer|el conductor|le chauffeur|l'autista|o motorista|водитель|司机 (sījī)|運転手 (untenshu)|سائق
 zene|music|die Musik|la música|la musique|la musica|a música|музыка|音乐 (yīnyuè)|音楽 (ongaku)|موسيقى
 dal|song|das Lied|la canción|la chanson|la canzone|a canção|песня|歌 (gē)|歌 (uta)|أغنية
 film|film|der Film|la película|le film|il film|o filme|фильм|电影 (diànyǐng)|映画 (eiga)|فيلم
 játék (tevékenység)|game|das Spiel|el juego|le jeu|il gioco|o jogo|игра|游戏 (yóuxì)|ゲーム (gēmu)|لعبة (نشاط)
-sport|sport|der Sport|el deporte|le sport|lo sport|o esporte|спорт|运动 (yùndòng)|スポーツ (supōtsu)|رياضة
+sport|sport|der Sport|el deporte|le sport|lo sport|o desporto|спорт|运动 (yùndòng)|スポーツ (supōtsu)|رياضة
 nyelv (beszélt)|language|die Sprache|el idioma|la langue|la lingua|a língua|язык|语言 (yǔyán)|言語 (gengo)|لغة
 szó|word|das Wort|la palabra|le mot|la parola|a palavra|слово|词 (cí)|言葉 (kotoba)|كلمة
 mondat|sentence|der Satz|la frase|la phrase|la frase|a frase|предложение|句子 (jùzi)|文 (bun)|جملة

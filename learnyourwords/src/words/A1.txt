@@ -14,7 +14,7 @@ nagybácsi|uncle|der Onkel|el tío|l'oncle|lo zio|o tio|дядя|叔叔 (shūshu
 unokatestvér|cousin|der Cousin|el primo|le cousin|il cugino|o primo|двоюродный брат|表哥 (biǎogē)|いとこ (itoko)|ابن العم
 család|family|die Familie|la familia|la famille|la famiglia|a família|семья|家庭 (jiātíng)|家族 (kazoku)|عائلة
 gyerek|child|das Kind|el niño|l'enfant|il bambino|a criança|ребёнок|孩子 (háizi)|子供 (kodomo)|طفل
-baba (csecsemő)|baby|das Baby|el bebé|le bébé|il neonato|o bebê|младенец|婴儿 (yīng'ér)|赤ちゃん (akachan)|رضيع
+baba (csecsemő)|baby|das Baby|el bebé|le bébé|il neonato|o bebé|младенец|婴儿 (yīng'ér)|赤ちゃん (akachan)|رضيع
 férfi|man|der Mann|el hombre|l'homme|l'uomo|o homem|мужчина|男人 (nánrén)|男性 (dansei)|رجل
 nő|woman|die Frau|la mujer|la femme|la donna|a mulher|женщина|女人 (nǚrén)|女性 (josei)|امرأة
 fiú|boy|der Junge|el chico|le garçon|il ragazzo|o menino|мальчик|男孩 (nánhái)|男の子 (otoko no ko)|ولد
@@ -52,8 +52,8 @@ ház|house|das Haus|la casa|la maison|la casa|a casa|дом|房子 (fángzi)|家
 lakás|flat|die Wohnung|el piso|l'appartement|l'appartamento|o apartamento|квартира|公寓 (gōngyù)|アパート (apāto)|شقة
 szoba|room|das Zimmer|la habitación|la chambre|la camera|o quarto|комната|房间 (fángjiān)|部屋 (heya)|غرفة
 konyha|kitchen|die Küche|la cocina|la cuisine|la cucina|a cozinha|кухня|厨房 (chúfáng)|台所 (daidokoro)|مطبخ
-fürdőszoba|bathroom|das Badezimmer|el baño|la salle de bains|il bagno|o banheiro|ванная|浴室 (yùshì)|浴室 (yokushitsu)|حمام
-hálószoba|bedroom|das Schlafzimmer|el dormitorio|la chambre à coucher|la camera da letto|o dormitório|спальня|卧室 (wòshì)|寝室 (shinshitsu)|غرفة النوم
+fürdőszoba|bathroom|das Badezimmer|el baño|la salle de bains|il bagno|a casa de banho|ванная|浴室 (yùshì)|浴室 (yokushitsu)|حمام
+hálószoba|bedroom|das Schlafzimmer|el dormitorio|la chambre à coucher|la camera da letto|o quarto de dormir|спальня|卧室 (wòshì)|寝室 (shinshitsu)|غرفة النوم
 nappali|living room|das Wohnzimmer|la sala de estar|le salon|il soggiorno|a sala de estar|гостиная|客厅 (kètīng)|居間 (ima)|غرفة المعيشة
 kert|garden|der Garten|el jardín|le jardin|il giardino|o jardim|сад|花园 (huāyuán)|庭 (niwa)|حديقة
 ajtó|door|die Tür|la puerta|la porte|la porta|a porta|дверь|门 (mén)|ドア (doa)|باب
@@ -71,23 +71,23 @@ polc|shelf|das Regal|la estantería|l'étagère|lo scaffale|a prateleira|пол�
 lámpa|lamp|die Lampe|la lámpara|la lampe|la lampada|a lâmpada|лампа|灯 (dēng)|ランプ (ranpu)|مصباح
 tükör|mirror|der Spiegel|el espejo|le miroir|lo specchio|o espelho|зеркало|镜子 (jìngzi)|鏡 (kagami)|مرآة
 kulcs|key|der Schlüssel|la llave|la clé|la chiave|a chave|ключ|钥匙 (yàoshi)|鍵 (kagi)|مفتاح
-párna|pillow|das Kissen|la almohada|l'oreiller|il cuscino|o travesseiro|подушка|枕头 (zhěntou)|枕 (makura)|وسادة
+párna|pillow|das Kissen|la almohada|l'oreiller|il cuscino|a almofada|подушка|枕头 (zhěntou)|枕 (makura)|وسادة
 takaró|blanket|die Decke|la manta|la couverture|la coperta|o cobertor|одеяло|毯子 (tǎnzi)|毛布 (mōfu)|بطانية
 törölköző|towel|das Handtuch|la toalla|la serviette|l'asciugamano|a toalha|полотенце|毛巾 (máojīn)|タオル (taoru)|منشفة
 szappan|soap|die Seife|el jabón|le savon|il sapone|o sabão|мыло|肥皂 (féizào)|石鹸 (sekken)|صابون
 fogkefe|toothbrush|die Zahnbürste|el cepillo de dientes|la brosse à dents|lo spazzolino|a escova de dentes|зубная щётка|牙刷 (yáshuā)|歯ブラシ (haburashi)|فرشاة أسنان
-hűtő|fridge|der Kühlschrank|la nevera|le réfrigérateur|il frigorifero|a geladeira|холодильник|冰箱 (bīngxiāng)|冷蔵庫 (reizōko)|ثلاجة
+hűtő|fridge|der Kühlschrank|la nevera|le réfrigérateur|il frigorifero|o frigorífico|холодильник|冰箱 (bīngxiāng)|冷蔵庫 (reizōko)|ثلاجة
 tűzhely|cooker|der Herd|el fogón|la cuisinière|il fornello|o fogão|плита|炉灶 (lúzào)|コンロ (konro)|موقد
 kés|knife|das Messer|el cuchillo|le couteau|il coltello|a faca|нож|刀 (dāo)|ナイフ (naifu)|سكين
 villa (evőeszköz)|fork|die Gabel|el tenedor|la fourchette|la forchetta|o garfo|вилка|叉子 (chāzi)|フォーク (fōku)|شوكة
 kanál|spoon|der Löffel|la cuchara|la cuillère|il cucchiaio|a colher|ложка|勺子 (sháozi)|スプーン (supūn)|ملعقة
 tányér|plate|der Teller|el plato|l'assiette|il piatto|o prato|тарелка|盘子 (pánzi)|皿 (sara)|طبق
 pohár|glass|das Glas|el vaso|le verre|il bicchiere|o copo|стакан|杯子 (bēizi)|コップ (koppu)|كوب
-csésze|cup|die Tasse|la taza|la tasse|la tazza|a xícara|чашка|茶杯 (chábēi)|カップ (kappu)|فنجان
+csésze|cup|die Tasse|la taza|la tasse|la tazza|a chávena|чашка|茶杯 (chábēi)|カップ (kappu)|فنجان
 fazék|pot|der Topf|la olla|la casserole|la pentola|a panela|кастрюля|锅 (guō)|鍋 (nabe)|قدر
 üveg (palack)|bottle|die Flasche|la botella|la bouteille|la bottiglia|a garrafa|бутылка|瓶子 (píngzi)|瓶 (bin)|زجاجة
 doboz|box|die Schachtel|la caja|la boîte|la scatola|a caixa|коробка|盒子 (hézi)|箱 (hako)|صندوق
-táska|bag|die Tasche|la bolsa|le sac|la borsa|a bolsa|сумка|包 (bāo)|かばん (kaban)|حقيبة
+táska|bag|die Tasche|la bolsa|le sac|la borsa|o saco|сумка|包 (bāo)|かばん (kaban)|حقيبة
 telefon|phone|das Telefon|el teléfono|le téléphone|il telefono|o telefone|телефон|电话 (diànhuà)|電話 (denwa)|هاتف
 számítógép|computer|der Computer|el ordenador|l'ordinateur|il computer|o computador|компьютер|电脑 (diànnǎo)|パソコン (pasokon)|حاسوب
 televízió|television|der Fernseher|la televisión|la télévision|il televisore|a televisão|телевизор|电视 (diànshì)|テレビ (terebi)|تلفاز

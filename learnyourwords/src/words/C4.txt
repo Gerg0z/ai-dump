@@ -3,13 +3,13 @@
 szobrászat|sculpture|die Skulptur|la escultura|la sculpture|la scultura|a escultura|скульптура|雕塑 (diāosù)|彫刻 (chōkoku)|النحت
 mítosz|myth|der Mythos|el mito|le mythe|il mito|o mito|миф|神话 (shénhuà)|神話 (shinwa)|الميثولوجيا
 vallás|religion|die Religion|la religión|la religion|la religione|a religião|религия|宗教 (zōngjiào)|宗教 (shūkyō)|الدين
-szertartás|ceremony|die Zeremonie|la ceremonia|la cérémonie|la cerimonia|a cerimônia|церемония|仪式 (yíshì)|儀式 (gishiki)|المراسم
+szertartás|ceremony|die Zeremonie|la ceremonia|la cérémonie|la cerimonia|a cerimónia|церемония|仪式 (yíshì)|儀式 (gishiki)|المراسم
 remekmű|masterpiece|das Meisterwerk|la obra maestra|le chef-d'œuvre|il capolavoro|a obra-prima|шедевр|杰作 (jiézuò)|傑作 (kessaku)|التحفة
 kritikus|critic|der Kritiker|el crítico|le critique|il critico|o crítico|критик|评论家 (pínglùnjiā)|評論家 (hyōronka)|الناقد
-műfaj|genre|das Genre|el género|le genre|il genere|o gênero|жанр|体裁 (tǐcái)|ジャンル (janru)|النوع الأدبي
+műfaj|genre|das Genre|el género|le genre|il genere|o género|жанр|体裁 (tǐcái)|ジャンル (janru)|النوع الأدبي
 folklór|folklore|die Folklore|el folclore|le folklore|il folclore|o folclore|фольклор|民俗 (mínsú)|民俗 (minzoku)|الفولكلور
 zeneszerző|composer|der Komponist|el compositor|le compositeur|il compositore|o compositor|композитор|作曲家 (zuòqǔjiā)|作曲家 (sakkyokuka)|الملحن
-filmrendező|film director|der Regisseur|el director de cine|le réalisateur|il regista|o cineasta|режиссёр|导演 (dǎoyǎn)|監督 (kantoku)|المخرج
+filmrendező|film director|der Regisseur|el director de cine|le réalisateur|il regista|o realizador|режиссёр|导演 (dǎoyǎn)|監督 (kantoku)|المخرج
 közönség|audience|das Publikum|el público|le public|il pubblico|o público|публика|观众 (guānzhòng)|観客 (kankyaku)|الجمهور
 erkölcs|morality|die Moral|la moral|la morale|la morale|a moral|мораль|道德 (dàodé)|道徳 (dōtoku)|الأخلاق
 nemzedék|generation|die Generation|la generación|la génération|la generazione|a geração|поколение|世代 (shìdài)|世代 (sedai)|الجيل

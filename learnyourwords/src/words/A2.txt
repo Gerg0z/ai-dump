@@ -10,7 +10,7 @@ hús|meat|das Fleisch|la carne|la viande|la carne|a carne|мясо|肉 (ròu)|�
 csirke|chicken|das Hähnchen|el pollo|le poulet|il pollo|o frango|курица|鸡肉 (jīròu)|鶏肉 (toriniku)|دجاج
 hal|fish|der Fisch|el pescado|le poisson|il pesce|o peixe|рыба|鱼 (yú)|魚 (sakana)|سمك
 rizs|rice|der Reis|el arroz|le riz|il riso|o arroz|рис|米饭 (mǐfàn)|ご飯 (gohan)|أرز
-tészta|pasta|die Nudeln|la pasta|les pâtes|la pasta|o macarrão|макароны|面条 (miàntiáo)|麺 (men)|معكرونة
+tészta|pasta|die Nudeln|la pasta|les pâtes|la pasta|a massa|макароны|面条 (miàntiáo)|麺 (men)|معكرونة
 leves|soup|die Suppe|la sopa|la soupe|la zuppa|a sopa|суп|汤 (tāng)|スープ (sūpu)|حساء
 só|salt|das Salz|la sal|le sel|il sale|o sal|соль|盐 (yán)|塩 (shio)|ملح
 cukor|sugar|der Zucker|el azúcar|le sucre|lo zucchero|o açúcar|сахар|糖 (táng)|砂糖 (satō)|سكر
@@ -37,13 +37,13 @@ uborka|cucumber|die Gurke|el pepino|le concombre|il cetriolo|o pepino|огуре
 saláta|salad|der Salat|la ensalada|la salade|l'insalata|a salada|салат|沙拉 (shālā)|サラダ (sarada)|سلطة
 torta|cake|der Kuchen|el pastel|le gâteau|la torta|o bolo|торт|蛋糕 (dàngāo)|ケーキ (kēki)|كعكة
 csokoládé|chocolate|die Schokolade|el chocolate|le chocolat|il cioccolato|o chocolate|шоколад|巧克力 (qiǎokèlì)|チョコレート (chokorēto)|شوكولاتة
-fagylalt|ice cream|das Eis (Speiseeis)|el helado|la glace|il gelato|o sorvete|мороженое|冰淇淋 (bīngqílín)|アイスクリーム (aisukurīmu)|آيس كريم
+fagylalt|ice cream|das Eis (Speiseeis)|el helado|la glace|il gelato|o gelado|мороженое|冰淇淋 (bīngqílín)|アイスクリーム (aisukurīmu)|آيس كريم
 kávé|coffee|der Kaffee|el café|le café|il caffè|o café|кофе|咖啡 (kāfēi)|コーヒー (kōhī)|قهوة
 tea|tea|der Tee|el té|le thé|il tè|o chá|чай|茶 (chá)|お茶 (ocha)|شاي
-gyümölcslé|juice|der Saft|el zumo|le jus|il succo|o suco|сок|果汁 (guǒzhī)|ジュース (jūsu)|عصير
+gyümölcslé|juice|der Saft|el zumo|le jus|il succo|o sumo|сок|果汁 (guǒzhī)|ジュース (jūsu)|عصير
 sör|beer|das Bier|la cerveza|la bière|la birra|a cerveja|пиво|啤酒 (píjiǔ)|ビール (bīru)|بيرة
 bor|wine|der Wein|el vino|le vin|il vino|o vinho|вино|葡萄酒 (pútaojiǔ)|ワイン (wain)|نبيذ
-reggeli|breakfast|das Frühstück|el desayuno|le petit-déjeuner|la colazione|o café da manhã|завтрак|早饭 (zǎofàn)|朝ご飯 (asagohan)|فطور
+reggeli|breakfast|das Frühstück|el desayuno|le petit-déjeuner|la colazione|o pequeno-almoço|завтрак|早饭 (zǎofàn)|朝ご飯 (asagohan)|فطور
 ebéd|lunch|das Mittagessen|el almuerzo|le déjeuner|il pranzo|o almoço|обед|午饭 (wǔfàn)|昼ご飯 (hirugohan)|غداء
 vacsora|dinner|das Abendessen|la cena|le dîner|la cena|o jantar|ужин|晚饭 (wǎnfàn)|晩ご飯 (bangohan)|عشاء
 nap (égitest)|sun|die Sonne|el sol|le soleil|il sole|o sol|солнце|太阳 (tàiyáng)|太陽 (taiyō)|شمس
@@ -67,11 +67,11 @@ sziget|island|die Insel|la isla|l'île|l'isola|a ilha|остров|岛 (dǎo)|�
 strand|beach|der Strand|la playa|la plage|la spiaggia|a praia|пляж|海滩 (hǎitān)|浜辺 (hamabe)|شاطئ
 fa (növény)|tree|der Baum|el árbol|l'arbre|l'albero|a árvore|дерево|树 (shù)|木 (ki)|شجرة
 virág|flower|die Blume|la flor|la fleur|il fiore|a flor|цветок|花 (huā)|花 (hana)|زهرة
-fű|grass|das Gras|la hierba|l'herbe|l'erba|a grama|трава|草 (cǎo)|草 (kusa)|عشب
+fű|grass|das Gras|la hierba|l'herbe|l'erba|a relva|трава|草 (cǎo)|草 (kusa)|عشب
 levél (növényé)|leaf|das Blatt|la hoja|la feuille|la foglia|a folha|лист|叶子 (yèzi)|葉 (ha)|ورقة شجر
 kő|stone|der Stein|la piedra|la pierre|la pietra|a pedra|камень|石头 (shítou)|石 (ishi)|حجر
 állat|animal|das Tier|el animal|l'animal|l'animale|o animal|животное|动物 (dòngwù)|動物 (dōbutsu)|حيوان
-kutya|dog|der Hund|el perro|le chien|il cane|o cachorro|собака|狗 (gǒu)|犬 (inu)|كلب
+kutya|dog|der Hund|el perro|le chien|il cane|o cão|собака|狗 (gǒu)|犬 (inu)|كلب
 macska|cat|die Katze|el gato|le chat|il gatto|o gato|кошка|猫 (māo)|猫 (neko)|قطة
 ló|horse|das Pferd|el caballo|le cheval|il cavallo|o cavalo|лошадь|马 (mǎ)|馬 (uma)|حصان
 tehén|cow|die Kuh|la vaca|la vache|la mucca|a vaca|корова|奶牛 (nǎiniú)|牛 (ushi)|بقرة
@@ -115,5 +115,5 @@ mozi|cinema|das Kino|el cine|le cinéma|il cinema|o cinema|кинотеатр|�
 múzeum|museum|das Museum|el museo|le musée|il museo|o museu|музей|博物馆 (bówùguǎn)|博物館 (hakubutsukan)|متحف
 könyvtár|library|die Bibliothek|la biblioteca|la bibliothèque|la biblioteca|a biblioteca|библиотека|图书馆 (túshūguǎn)|図書館 (toshokan)|مكتبة
 gyógyszertár|pharmacy|die Apotheke|la farmacia|la pharmacie|la farmacia|a farmácia|аптека|药店 (yàodiàn)|薬局 (yakkyoku)|صيدلية
-vasútállomás|railway station|der Bahnhof|la estación de tren|la gare|la stazione|a estação de trem|вокзал|火车站 (huǒchēzhàn)|駅 (eki)|محطة القطار
+vasútállomás|railway station|der Bahnhof|la estación de tren|la gare|la stazione|a estação de comboios|вокзал|火车站 (huǒchēzhàn)|駅 (eki)|محطة القطار
 repülőtér|airport|der Flughafen|el aeropuerto|l'aéroport|l'aeroporto|o aeroporto|аэропорт|机场 (jīchǎng)|空港 (kūkō)|مطار
