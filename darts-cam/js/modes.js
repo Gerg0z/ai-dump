@@ -32,22 +32,24 @@ const SET = [], DBL = [];
   DBL.splice(10, 0, {l:'Bull', v:50, r:9.5});
 }
 const coMemo = {};
-function checkout(s, k) {
-  const key = s + '_' + k;
+// (dout: the last dart has to be a double; without it any dart may finish)
+function checkout(s, k, dout = true) {
+  const key = s + '_' + k + dout, last = dout ? DBL : SET, w = dout ? 2 : 0.5;
   if (key in coMemo) return coMemo[key];
   let best = null, bs = 1e9;
   const tryc = (sc, list) => { if (sc < bs) { bs = sc; best = list.map(d => d.l); } };
-  for (let c = 1; c <= k && !best; c++) for (const d of DBL) {
+  for (let c = 1; c <= k && !best; c++) for (const d of last) {
     const rest = s - d.v;
-    if (c === 1 && rest === 0) tryc(d.r*2, [d]);
-    if (c === 2) for (const a of SET) if (a.v === rest) tryc(a.r + d.r*2, [a, d]);
-    if (c === 3) for (const a of SET) { const r2 = rest - a.v; if (r2 <= 0) continue; for (const b of SET) if (b.v === r2) tryc(a.r + b.r + d.r*2, [a, b, d]); }
+    if (c === 1 && rest === 0) tryc(d.r*w, [d]);
+    if (c === 2) for (const a of SET) if (a.v === rest) tryc(a.r + d.r*w, [a, d]);
+    if (c === 3) for (const a of SET) { const r2 = rest - a.v; if (r2 <= 0) continue; for (const b of SET) if (b.v === r2) tryc(a.r + b.r + d.r*w, [a, b, d]); }
   }
   return coMemo[key] = best;
 }
-function coHint(left, dartsLeft) {
-  if (left > 170 || dartsLeft < 1) return '';
-  const c = checkout(left, dartsLeft);
+const topOut = dout => dout ? 170 : 180;
+function coHint(left, dartsLeft, dout = true) {
+  if (left > topOut(dout) || dartsLeft < 1) return '';
+  const c = checkout(left, dartsLeft, dout);
   return c ? 'Checkout: ' + c.join(' · ') : `No finish from ${left} with ${dartsLeft} dart${dartsLeft > 1 ? 's' : ''}`;
 }
 
@@ -56,11 +58,10 @@ function coHint(left, dartsLeft) {
 const VAL = l => l === 'Bull' ? 50 : l === '25' ? 25 : l[0] === 'T' ? 3 * +l.slice(1) : l[0] === 'D' ? 2 * +l.slice(1) : +l;
 function aimPlan(left, k, dout) {
   if (k < 1 || left < (dout ? 2 : 1)) return [];
-  let c = left <= 170 ? checkout(left, k) : null;
-  if (!c && !dout && left <= 60) c = SET.some(d => d.v === left) ? [SET.find(d => d.v === left).l] : null;
+  let c = left <= topOut(dout) ? checkout(left, k, dout) : null;
   if (!c && k > 1 && left <= 230) {
-    const d = SET.find(d => left - d.v >= 2 && checkout(left - d.v, k - 1));
-    if (d) c = [d.l, ...checkout(left - d.v, k - 1)];
+    const d = SET.find(d => left - d.v >= (dout ? 2 : 1) && checkout(left - d.v, k - 1, dout));
+    if (d) c = [d.l, ...checkout(left - d.v, k - 1, dout)];
   }
   // no finish this turn: score big, or set up a good double for the next one
   if (!c && left > 100) c = ['T20'];
@@ -75,7 +76,7 @@ function aimPlan(left, k, dout) {
 }
 
 // checkout route under a player's score, when it can be finished in three darts
-const route = left => { const c = left <= 170 && left > 1 ? checkout(left, 3) : null; return c ? `<span class="route">${c.map(x => `<i>${x}</i>`).join('')}</span>` : ''; };
+const route = (left, dout) => { const c = left <= topOut(dout) && left > 0 ? checkout(left, 3, dout) : null; return c ? `<span class="route">${c.map(x => `<i>${x}</i>`).join('')}</span>` : ''; };
 // one player card: colour avatar, name and details, big score on the right
 const PCOL = ['#dc2f40', '#1f6fd6', '#0d8052', '#b06400', '#a83fc4', '#0b7a8c', '#c22f7d', '#5a7013', '#8a5a2b', '#6a5be0', '#56657d', '#c2441a'];
 const MAXP = 12;
@@ -189,10 +190,10 @@ const MODES = {
       if (s.end) { s.ss = ((s.ss || 0) + 1) % G.names.length; G.cur = G.starter = s.ss; s.end = null; }
       s.p.forEach(p => { p.score = s.start; p.last = null; });
     },
-    next: G => { const l = G.st.p[G.cur].score; return l <= 170 && checkout(l, 3) ? `${G.names[G.cur]}, you require ${l}` : `${G.names[G.cur]} to throw`; },
+    next: G => { const l = G.st.p[G.cur].score; return l <= topOut(G.st.dout) && checkout(l, 3, G.st.dout) ? `${G.names[G.cur]}, you require ${l}` : `${G.names[G.cur]} to throw`; },
     board: (G, pv) => G.st.p.map((p, i) => card(G, i, i === G.cur && G.over == null ? pv.left : p.score,
-      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score), matchOf(G.st).by === 'sets' ? `Sets ${p.sets} · Legs ${p.legs}` : matchOf(G.st).n > 1 ? `Legs ${p.legs}` : '')).join(''),
-    hint: (G, pv) => !pv.done ? coHint(pv.left, 3 - G.turn.length) : '',
+      `Avg ${avg3(p.pts, p.thrown)}${p.last ? ' · last ' + p.last : ''}` + route(i === G.cur && G.over == null ? pv.left : p.score, G.st.dout), matchOf(G.st).by === 'sets' ? `Sets ${p.sets} · Legs ${p.legs}` : matchOf(G.st).n > 1 ? `Legs ${p.legs}` : '')).join(''),
+    hint: (G, pv) => !pv.done ? coHint(pv.left, 3 - G.turn.length, G.st.dout) : '',
     plan: (G, pv) => pv.done || pv.bust ? [] : aimPlan(pv.left, 3 - G.turn.length, G.st.dout),
     result(G) {
       const m = matchOf(G.st), who = i => i === G.bot ? BOT_NAME[botLevel(G.lvl) || 4] : G.names[i], k = m.by === 'sets' ? 'sets' : 'legs';
@@ -369,7 +370,7 @@ const MODES = {
     },
     commit(G, d) { const e = this.preview(G, d); G.st.p = e.ps; return e.win ? {winner:G.cur} : {say:e.ev.join('. ')}; },
     out: (G, i) => G.st.p[i].lives <= 0,
-    board: (G, pv) => pv.ps.map((p, i) => card(G, i, p.lives > 0 ? p.lives : 'Out', `${G.st.any ? 'Number ' : 'Double '}${p.n}${p.lives > 0 ? ' · lives left' : ''}`, p.k && p.lives > 0 ? 'Killer' : '')).join(''),
+    board: (G, pv) => pv.ps.map((p, i) => card(G, i, p.lives > 0 ? p.lives : 'Out', `${G.st.any ? 'Number ' : 'Double '}${p.n}${p.lives > 0 ? ' · lives left' : ''}`, (pv.ps.length > 4 && i !== G.cur && p.lives > 0 ? (G.st.any ? '' : 'D') + p.n + (p.k ? ' · ' : '') : '') + (p.k && p.lives > 0 ? 'Killer' : ''))).join(''),
     hint(G, pv) {
       const me = pv.ps[G.cur], a = n => (G.st.any ? '' : 'D') + n;
       return me.k ? 'Go for ' + pv.ps.filter((q, j) => j !== G.cur && q.lives > 0).map(q => a(q.n)).join(', ') : `Hit ${a(me.n)} to become a killer`;

@@ -501,6 +501,13 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 .sumw{overflow-x:auto}
 #round{text-align:right}
 @media (orientation:landscape) and (max-height:640px){#sb.many{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hoot .hint q+span{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* wide screen without the camera: the scores take its place, beside the turn */
+@media (min-width:861px),(orientation:landscape) and (max-height:640px){
+  .game:has(>#gamecam[hidden]){grid-template-columns:minmax(0,1fr)}
+  .game>#gamecam[hidden]+div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .game>#gamecam[hidden]+div .turn{margin-top:0}
+}
 
 /* account */
 #acctb{position:relative}

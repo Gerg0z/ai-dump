@@ -229,8 +229,8 @@ const SAY = {
   // "Anna, you require 141"; the route itself is only shown on the screen
   // only when the score can be finished this turn; otherwise just who throws next
   require(who, left, dout) {
-    const co = left <= 170 ? checkout(left, 3) : null;
-    if (!co && !(dout === false && left <= 180)) return who ? SAY.throws(who) : '';
+    const co = left <= topOut(dout !== false) ? checkout(left, 3, dout !== false) : null;
+    if (!co) return who ? SAY.throws(who) : '';
     return HU() ? `${who ? who + ', ' : ''}${left} kell` : `${who ? who + ', you' : 'You'} require ${left}`;
   },
   // the few lines the training and party modes return, in Hungarian
@@ -1723,7 +1723,7 @@ draw();
 { const j = friendCode(new URLSearchParams(location.search).get('friend')); if (j.length === 8) { try { sessionStorage.setItem('dcam-fr', j); } catch (e) {} if (!TEST) history.replaceState(null, '', location.pathname); openAcct('friends'); } }
 if (!TEST) { loop(); finder(); }
 
-if (TEST) window.__dc = {grid:(x, y) => ap(Hb2i, x, y), 
+if (TEST) window.__dc = {SAY, grid:(x, y) => ap(Hb2i, x, y), 
   use, show, findOnce, Cam, setZoom, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); findRings(); rebuild(); }, rings:v => { if (v !== undefined) rings = v; return rings; }, findRings,
   addDart, Cloud, Pals, mySums, arch:v => { arch = v; trimArch(); saveAll(); }, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,

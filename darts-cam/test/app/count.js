@@ -27,4 +27,4 @@ const r=await p.evaluate(()=>{const D=window.__dc,o=[];const ok=(n,a,b)=>o.push(
  // same name twice, odd names
  ng('x01',{start:'301',out:'double',n:'1'},['A ','a']);d(S,S,S);d(S,S,S);ok('no crash with twin names',D.state().names.length,2);
  D.show('stats');D.show('hist');D.show('home');return o});
-r.forEach(l=>console.log(l));console.log('errs',errs);await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,500))});
+r.forEach(l=>console.log(l));console.log('errs',errs);await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,500));process.exit(1)});
