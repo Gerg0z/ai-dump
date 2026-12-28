@@ -102,7 +102,7 @@ könyörögni|to beg|anflehen|suplicar|supplier|supplicare|suplicar|умолят
 vesztegetés|bribery|die Bestechung|el soborno|le pot-de-vin|la tangente|o suborno|взяточничество|贿赂 (huìlù)|賄賂 (wairo)|الرشوة
 nepotizmus|nepotism|die Vetternwirtschaft|el nepotismo|le népotisme|il nepotismo|o nepotismo|кумовство|裙带关系 (qúndài guānxì)|縁故主義 (enko shugi)|المحسوبية
 közvélemény|public opinion|die öffentliche Meinung|la opinión pública|l'opinion publique|l'opinione pubblica|a opinião pública|общественное мнение|舆论 (yúlùn)|世論 (yoron)|الرأي العام
-populizmus|populism|der Populismus|el populismo|le populisme|il populismo|o populismo|популизм|民粹主义 (mín cuì zhǔyì)|ポピュリズム (popyurizumu)|الشعبوية
+populizmus|populism|der Populismus|el populismo|le populisme|il populismo|o populismo|популизм|民粹主义 (míncuì zhǔyì)|ポピュリズム (popyurizumu)|الشعبوية
 propaganda|propaganda|die Propaganda|la propaganda|la propagande|la propaganda|a propaganda|пропаганда|宣传 (xuānchuán)|プロパガンダ (puropaganda)|الدعاية
 cenzúra|censorship|die Zensur|la censura|la censure|la censura|a censura|цензура|审查制度 (shěnchá zhìdù)|検閲 (ken'etsu)|الرقابة
 egyenlőtlenség|inequality|die Ungleichheit|la desigualdad|l'inégalité|la disuguaglianza|a desigualdade|неравенство|不平等 (bù píngděng)|不平等 (fubyōdō)|عدم المساواة

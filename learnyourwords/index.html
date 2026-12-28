@@ -471,7 +471,7 @@ function keepStreak(){   // missed days use up streak freezes (max 2 held); with
   const gap = Math.round((new Date(TODAY) - new Date(S.last)) / 864e5) - 1;
   if (S.streak && gap > 0 && gap <= S.frz) { S.frz -= gap; S.last = YEST; frzUsed = gap; for (let i = gap; i; i--) S.fdays.push(ago(i)); S.fdays = S.fdays.slice(-7); } else S.streak = 0;
 }
-const RENAMED = [["es|C|complaciente (satisfecho)","es|C|autocomplaciente"],["pt|C|complacente","pt|C|presunçoso"],["de|C|der Verdienst","de|C|das Verdienst"],["pt|A|o sapo","pt|A|a rã"],["de|B|kontrollieren","de|B|steuern"]];   // corrected words keep their progress
+const RENAMED = [["es|C|complaciente (satisfecho)","es|C|autocomplaciente"],["pt|C|complacente","pt|C|presunçoso"],["de|C|der Verdienst","de|C|das Verdienst"],["pt|A|o sapo","pt|A|a rã"],["de|B|kontrollieren","de|B|steuern"],["zh|B|雇用 (gùyōng)","zh|B|雇用 (gùyòng)"],["zh|C|义务的 (yìwù de)","zh|C|强制的 (qiángzhì de)"],["zh|D|民粹主义 (mín cuì zhǔyì)","zh|D|民粹主义 (míncuì zhǔyì)"],["ar|C|متهاون","ar|C|راض عن نفسه"]];   // corrected words keep their progress
 const norm = () => {                         // fill fields added after older saves
   S = JSON.parse(RENAMED.reduce((s, [a, b]) => s.replaceAll(`"${a}"`, `"${b}"`), JSON.stringify(S)));
   const f = fresh(); for (const k in f) if (S[k] === undefined || S[k] === null && k !== "daily" && k !== "last") S[k] = f[k];

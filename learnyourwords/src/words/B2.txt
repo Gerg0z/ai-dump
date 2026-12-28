@@ -25,7 +25,7 @@ megismételni|to repeat|wiederholen|repetir|répéter|ripetere|repetir|повт�
 gyakorolni|to practise|üben|practicar|pratiquer|esercitarsi|praticar|практиковаться|练习 (liànxí)|練習する (renshū suru)|يتمرن
 fordítani|to translate|übersetzen|traducir|traduire|tradurre|traduzir|переводить|翻译 (fānyì)|翻訳する (hon'yaku suru)|يترجم
 jelentkezni (állásra)|to apply|sich bewerben|solicitar|postuler|candidarsi|candidatar-se|подавать заявку|申请 (shēnqǐng)|応募する (ōbo suru)|يتقدم
-felvenni (munkára)|to hire|einstellen|contratar|embaucher|assumere|contratar|нанимать|雇用 (gùyōng)|雇う (yatou)|يوظف
+felvenni (munkára)|to hire|einstellen|contratar|embaucher|assumere|contratar|нанимать|雇用 (gùyòng)|雇う (yatou)|يوظف
 elbocsátani|to dismiss|entlassen|despedir|licencier|licenziare|demitir|увольнять|解雇 (jiěgù)|解雇する (kaiko suru)|يفصل
 nyugdíjba menni|to retire|in Rente gehen|jubilarse|prendre sa retraite|andare in pensione|aposentar-se|выходить на пенсию|退休 (tuìxiū)|退職する (taishoku suru)|يتقاعد
 elköltözni|to move house|umziehen|mudarse|déménager|traslocare|mudar-se|переезжать|搬家 (bānjiā)|引っ越す (hikkosu)|ينتقل
