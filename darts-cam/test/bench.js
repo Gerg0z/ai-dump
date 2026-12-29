@@ -9,7 +9,7 @@ const SEED=+(process.argv[2]||1), NS=+(process.argv[3]||6), DBL=/^d/.test(proces
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html')+'?test');await p.waitForTimeout(300);
-const out=await p.evaluate(async([SEED,NS,DBL,OFF,BULL])=>{if(OFF)measureRings=()=>null;window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
+const out=await p.evaluate(async([SEED,NS,DBL,OFF,BULL])=>{if(OFF)measureRings=measureGrid=()=>null;window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
   let seed=SEED*7919+13;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const rr=(a,b)=>a+(b-a)*rnd();
   const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});
   // board texture with number ring and logo-ish marks, 2 px/mm

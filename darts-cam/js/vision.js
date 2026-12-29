@@ -209,6 +209,109 @@ function measureRings(px, W, H) {
   const d = ring(166), t = ring(103);
   return d && t ? {d, t} : null;
 }
+/* The whole grid, wires too. The four points of the calibration leave the wires up to 2 mm off, and
+   in a double that is the difference between 32 and 16. So in a picture of the empty board the
+   middle of both rings and all twenty wires are found, a few hundred places, and one camera with
+   one lens is put through all of them. Several pictures together are more exact than one.
+   A model: {H: picture to board, q: twelve small numbers}: the lens (k1, k2, p1, p2) and what is
+   left to correct in H (a..h). */
+function gridAt(M, x, y) {
+  const q = M.q, u = x - .5, v = y - .5, r = u * u + v * v, f = 1 + q[0] * r + q[1] * r * r;
+  const [X, Y] = ap(M.H, .5 + u * f + 2 * q[2] * u * v + q[3] * (r + 2 * u * u), .5 + v * f + q[2] * (r + 2 * v * v) + 2 * q[3] * u * v);
+  const a = X / 170, b = Y / 170, w = 1 + q[10] * a + q[11] * b;
+  return [170 * (a + q[4] * a + q[5] * b + q[6]) / w, 170 * (b + q[7] * a + q[8] * b + q[9]) / w];
+}
+// the other way round: where a place on the board is in the picture
+function gridTo(M, Hb, x, y) {
+  let bx = x, by = y, p = ap(Hb, x, y);
+  for (let i = 0; i < 4; i++) { const g = gridAt(M, p[0], p[1]); bx += x - g[0]; by += y - g[1]; p = ap(Hb, bx, by); }
+  return p;
+}
+// what can be seen of the grid in one picture: [x, y, radius] for a ring, [x, y, 0, cos, sin] for a wire
+function gridSee(px, W, M, Hb) {
+  const out = [], pic = (r, a, c) => {
+    const [u, v] = gridTo(M, Hb, ...P(r, a)), x = u * W - .5, y = v * W - .5;
+    if (!(x >= 0 && y >= 0 && x < W - 1 && y < W - 1)) return NaN;
+    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, j = (y0 * W + x0) * 4, e = W * 4;
+    const m = c === 1 ? j => px[j+1] - (px[j] + px[j+2]) / 2 : c === 0 ? j => px[j] - (px[j+1] + px[j+2]) / 2 : c === 2 ? j => px[j] - px[j+1] : j => px[j] + px[j+1];
+    return (m(j) * (1 - fx) + m(j + 4) * fx) * (1 - fy) + (m(j + e) * (1 - fx) + m(j + e + 4) * fx) * fy;
+  };
+  for (const mid of [166, 103]) for (let k = 0; k < 20; k++) for (const da of [-6, -3, 0, 3, 6]) {
+    const v = []; for (let i = 0; i <= 44; i++) v.push(pic(mid - 11 + i / 2, k * 18 + da, k % 2));
+    if (v.some(Number.isNaN)) continue;
+    let c = -1, top = -1e9;
+    for (let i = 10; i <= 34; i++) { let t = 0; for (let j = -4; j <= 4; j++) t += v[i + j]; if (t > top) { top = t; c = i; } }
+    top /= 9;
+    const side = d => {
+      let lo = 1e9; for (let i = c + d * 6; i !== c + d * 16 && i >= 0 && i <= 44; i += d) lo = Math.min(lo, v[i]);
+      if (!(top - lo > 14)) return NaN;
+      const h = (top + lo) / 2; let i = c; while (i > 0 && i < 44 && v[i] > h) i += d;
+      return v[i] > h ? NaN : i - d * (h - v[i]) / ((v[i - d] - v[i]) || 1);
+    };
+    const a = side(-1), b = side(1), w = (b - a) / 2;
+    if (w > 4.5 && w < 13) out.push([...gridTo(M, Hb, ...P(mid + (a + b) / 4 - 11, k * 18 + da)), mid]);
+  }
+  // a wire: red turns to green there, or black to cream
+  for (let k = 0; k < 20; k++) for (const [r, c] of [[164.5, 2], [167.5, 2], [101.5, 2], [104.5, 2], [45, 3], [58, 3], [71, 3], [84, 3], [116, 3], [125, 3], [134, 3], [143, 3], [152, 3]]) {
+    const al = 9 + 18 * k, mm = 57.29578 / r, n = r < 60 ? 11 : 16, v = [];
+    for (let i = -n; i <= n; i++) v.push(pic(r, al + i / 2 * mm, c));
+    if (v.some(Number.isNaN)) continue;
+    let lo = 0, hi = 0; for (let i = 0; i < 5; i++) { lo += v[i] / 5; hi += v[2 * n - i] / 5; }
+    if (Math.abs(hi - lo) < 30) continue;
+    const h = (lo + hi) / 2, up = hi > lo ? 1 : -1; let at = null;
+    for (let i = 3; i < 2 * n - 3; i++) if ((v[i] - h) * up <= 0 && (v[i + 1] - h) * up > 0) { const q = i + (h - v[i]) / (v[i + 1] - v[i]) - n; if (at === null || Math.abs(q) < Math.abs(at)) at = q; }
+    if (at === null) continue;
+    out.push([...gridTo(M, Hb, ...P(r, al + at / 2 * mm)), 0, Math.cos(al / 57.29578), Math.sin(al / 57.29578)]);
+  }
+  return out;
+}
+const gridOff = (M, o) => { const [x, y] = gridAt(M, o[0], o[1]); return o[2] ? Math.hypot(x, y) - o[2] : x * o[3] + y * o[4]; };
+// LIM: how far each number may reasonably be from q0
+function gridFit(M, obs, LIM = [.15, .15, .03, .03, .05, .05, .05, .05, .05, .05, .05, .05], q0 = new Array(12).fill(0)) {
+  let q = M.q.slice();
+  for (let it = 0; it < 7; it++) {
+    const A = Array.from({length:12}, (_, i) => { const r = new Array(12).fill(0); r[i] = 1 / LIM[i] ** 2; return r; }), b = q.map((v, i) => (q0[i] - v) / LIM[i] ** 2);
+    const T = q.map((v, i) => { const t = q.slice(); t[i] += 1e-4; return {H:M.H, q:t}; }), N0 = {H:M.H, q};
+    for (const o of obs) {
+      const e = gridOff(N0, o), g = 6 / (1 + (e / (it < 2 ? 2 : 0.6)) ** 2), J = T.map(t => (gridOff(t, o) - e) / 1e-4);
+      for (let i = 0; i < 12; i++) { b[i] -= g * J[i] * e; for (let j = 0; j < 12; j++) A[i][j] += g * J[i] * J[j]; }
+    }
+    const d = solve(A, b); if (!d || !d.every(Number.isFinite)) return null;
+    q = q.map((v, i) => v + d[i]);
+  }
+  return {H:M.H, q};
+}
+/* Hb: board to picture, H: back. `past`: what was seen in earlier pictures (it is added to).
+   Null when the board can't be seen well enough: then the rings alone are measured. */
+function measureGrid(px, W, H, Hb, past) {
+  let M = {H, q:new Array(12).fill(0)}, see;
+  for (let i = 0; i < 2; i++) {
+    see = gridSee(px, W, M, Hb);
+    const part = (f, n) => see.filter(f).length >= n;
+    // enough of everything, and no big part of it missing
+    if (!part(o => o[2] === 166, 50) || !part(o => o[2] === 103, 50) || !part(o => !o[2], 90)) return null;
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) if (!part(o => { const g = gridAt(M, o[0], o[1]); return g[0] * a > 0 && g[1] * b > 0; }, 25)) return null;
+    M = gridFit(M, see); if (!M) return null;
+  }
+  const mid = (M, l) => { const e = l.map(o => Math.abs(gridOff(M, o))).sort((a, b) => a - b); return e[e.length >> 1]; };
+  // both rings and the wires, each on its own
+  if (![166, 103, 0].every(r => mid(M, see.filter(o => o[2] === r)) < 0.9)) return null;
+  // earlier pictures count too, as long as the camera hasn't moved since
+  const old = past.filter(l => mid(M, l) < Math.max(0.8, 1.6 * mid(M, see)));
+  past.splice(0, past.length, ...old.slice(-7), see);
+  M = gridFit(M, past.flat()); if (!M) return null;
+  // sane: nowhere on the board far from the calibration
+  for (let a = 0; a < 360; a += 30) { const [x, y] = P(170, a), g = gridAt(M, ...ap(Hb, x, y)); if (!(Math.hypot(g[0] - x, g[1] - y) < 9)) return null; }
+  return M;
+}
+/* The grid in one picture with darts in it: the same lens, but the phone may have moved a hair
+   since. What the darts cover doesn't fit and hardly counts. */
+function gridNow(px, W, M, Hb) {
+  const see = gridSee(px, W, M, Hb); if (see.length < 150) return M;
+  const N = gridFit(M, see, [1e-4, 1e-4, 1e-4, 1e-4, .01, .01, .01, .01, .01, .01, .01, .01], M.q); if (!N) return M;
+  const e = see.map(o => Math.abs(gridOff(N, o))).sort((a, b) => a - b);
+  return e[e.length >> 1] < 0.9 ? N : M;
+}
 // a place on the board, with the rings put where they were seen
 function unbend(x, y, rings) {
   const r = Math.hypot(x, y);
@@ -961,7 +1064,7 @@ function makeDetector(opt) {
     { const tf = opt.tail && opt.tail(), d = tf && tf((tip[0] + .5) / PW, (tip[1] + .5) / PH);
       if (d && d[2] * PW * 110 > 25) {
         const o = Math.hypot(A[0] - tip[0], A[1] - tip[1]) > Math.hypot(B[0] - tip[0], B[1] - tip[1]) ? A : B, vx = o[0] - tip[0], vy = o[1] - tip[1], n = Math.hypot(vx, vy) || 1;
-        dartish = (n > d[2] * PW * 20 && (vx * d[0] + vy * d[1]) / n > 0.3) || (!!seen && seen.conf > 0.88 && len > wide * 4);
+        dartish = (n > d[2] * PW * 20 && (vx * d[0] + vy * d[1]) / n > 0.3) || (!!seen && (seen.conf > 0.88 && len > wide * 4 || seen.conf > 0.75 && len > wide * 6));   // (a very thin one may lean oddly)
       } }
     if (!dartish) { lastBlob = null; return null; }
     lastBlob = {A, B, n:best.length, px:Int32Array.from(best), on:!!onBoard[ti]};
@@ -1223,5 +1326,5 @@ function makeDetector(opt) {
     if (count(g, ref) < MINPX / 2) { blend(ref); hiRef = hiGrab(); hiRefA = ID; }
     if (opt.boardEmpty() && count(g, empty) < MINPX / 2) blend(empty);
   }
-  return {size, buildMask, step, reset, still:() => stable > STABLE, waiting:() => hidden.length > 0, debug:() => ({bin:lastBin, PW, PH, blob:lastBlob})};
+  return {size, buildMask, step, reset, hi:() => hiRef, still:() => stable > STABLE, waiting:() => hidden.length > 0, debug:() => ({bin:lastBin, PW, PH, blob:lastBlob})};
 }

@@ -43,10 +43,12 @@ let cal = savedCal && savedCal.zoom === CFG.zoom && savedCal.v === 2 ? savedCal.
 let calOk = !!cal, Hb2i, Hi2b;
 // how far the rings are from where the grid says (the lens bends the picture)
 let rings = cal && savedCal.rings || null;
-const onBoardAt = (x, y) => unbend(...ap(Hi2b, x, y), rings);
+// the whole grid measured, wires too; when that worked, the rings alone aren't needed
+let grid = cal && savedCal.grid || null, seenGrids = [];
+const onBoardAt = (x, y) => grid ? gridAt(grid, x, y) : unbend(...ap(Hi2b, x, y), rings);
 function setH() { const c = cal || DEFAULT_CAL; Hb2i = homog(CAL_B, c); Hi2b = homog(c, CAL_B); }
 setH();
-const saveCal = () => { if (calOk) SV('cal', {pts:cal, zoom:CFG.zoom, v:2, rings}); };
+const saveCal = () => { if (calOk) SV('cal', {pts:cal, zoom:CFG.zoom, v:2, rings, grid}); };
 
 /* ---------- games ---------- */
 let games = LS('games') || [];
@@ -506,7 +508,10 @@ const D = makeDetector({
   // the camera moved a little: the calibration and the marks move along
   onMove(f) {
     if (!calOk) return;
-    cal = cal.map(p => f(p[0], p[1])); setH(); maskAt = centre(); saveCal();
+    cal = cal.map(p => f(p[0], p[1])); setH();
+    if (grid) grid = {H:Hi2b, q:grid.q};
+    seenGrids = seenGrids.map(l => l.map(o => [...f(o[0], o[1]), ...o.slice(2)]));
+    maskAt = centre(); saveCal();
     if (G) for (const d of G.turn) if (d.ix != null) [d.ix, d.iy] = f(d.ix, d.iy);
   },
   onGone() {
@@ -542,7 +547,7 @@ const D = makeDetector({
   },
   onDart(x, y, hid) {
     if (away()) return;
-    const [bx, by] = onBoardAt(x, y), [n, m] = scoreAt(bx, by);
+    const [bx, by] = seenAt(x, y), [n, m] = scoreAt(bx, by);
     status('Dart: ' + lab(n, m), 'ok');
     addDart(n, m, {ix:x, iy:y, x:Math.round(bx), y:Math.round(by), mm:Math.round(Math.hypot(bx, by) * 10) / 10, hid:!!hid});
   },
@@ -550,6 +555,13 @@ const D = makeDetector({
   boardEmpty: () => !G || !G.turn.length || away(),
   status,
 });
+// where a point is on the board, with the wires found in the very picture the dart is in
+function seenAt(x, y) {
+  const c = grid && D.hi(); if (!c) return onBoardAt(x, y);
+  // (that picture is as wide and as high as the detection's: the grid wants a square)
+  const w = c.width; if (w !== c.height) return onBoardAt(x, y);
+  return gridAt(gridNow(c.getContext('2d').getImageData(0, 0, w, w).data, w, grid, Hb2i), x, y);
+}
 const detecting = () => Cam.src && screen === 'game' && G && G.cam && calOk && $('pick').hidden;
 function loop() { if (detecting()) D.step(Cam.src, Cam.crop()); setTimeout(loop, D.waiting() ? 30 : 90); }
 
@@ -608,7 +620,9 @@ function findRings() {
   if (!Cam.src || !(w > 100)) return;
   fc2.width = fc2.height = w;
   fctx2.drawImage(Cam.src, cr[0], cr[1], cr[2], cr[3], 0, 0, w, w);
-  rings = measureRings(fctx2.getImageData(0, 0, w, w).data, w, Hb2i);
+  const px = fctx2.getImageData(0, 0, w, w).data;
+  grid = measureGrid(px, w, Hi2b, Hb2i, seenGrids);
+  rings = grid ? null : measureRings(px, w, Hb2i);
 }
 const centre = () => ap(Hb2i, 0, 0);
 function finder() {
@@ -1728,7 +1742,7 @@ if (!TEST) { loop(); finder(); }
 
 if (TEST) window.__dc = {SAY, grid:(x, y) => ap(Hb2i, x, y), 
   use, show, findOnce, Cam, setZoom, newGame: p => { newGame(p); show('game'); },
-  setCal(pts) { cal = pts; calOk = true; manual = true; setH(); findRings(); rebuild(); }, rings:v => { if (v !== undefined) rings = v; return rings; }, findRings,
+  setCal(pts) { cal = pts; calOk = true; manual = true; setH(); findRings(); rebuild(); }, gridOf:() => grid, rings:v => { if (v !== undefined) rings = v; return rings; }, findRings,
   addDart, Cloud, Pals, mySums, arch:v => { arch = v; trimArch(); saveAll(); }, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   save: saveG, state: () => G, cal: () => cal, calOk: () => calOk,
