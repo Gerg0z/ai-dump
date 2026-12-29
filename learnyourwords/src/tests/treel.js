@@ -55,5 +55,16 @@ async function setCourse(p, from, to){
           const cover = [...r.querySelectorAll('.side button')].some(s => [...r.querySelectorAll('.rq button,.rmean')].some(o => { const a = box(s), c = box(o); return a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom; })), pic = box(r.querySelector('.rpic')), tag = box(r.querySelector('.rtag')); return [cover && 'covered', pic.top < tag.bottom - 8 && 'picture under the title'].filter(Boolean).join(); }, done);
         if (hit) errs.push(`${w}x${h} ${done}: ${hit}`); } }
     await q.context().close(); }
+  // phone held sideways: nothing on any card is cut off or under the like and copy buttons, before and after a guess
+  await Promise.all([['pt',740,360],['ru',667,335],['de',844,390]].map(async ([to, width, height]) => { const q = await (await b.newContext({viewport:{width, height}, reducedMotion:'reduce'})).newPage(); q.on('pageerror', e => errs.push(e.message));
+    await q.addInitScript(to => { localStorage.tudtad2 = JSON.stringify({ui:'hu', pcv:1, courses:[{from:'hu',to}], course:0}); }, to);
+    await q.goto('http://localhost:8765/index.html'); await q.waitForTimeout(800); await q.click('nav button[data-t="feed"]'); await q.waitForTimeout(500);
+    const cut = await q.evaluate(() => { document.querySelectorAll('.rq').forEach(e => e.querySelector('button').click()); const seen = {}, out = [];
+      for (const r of document.querySelectorAll('.reel')) { const m = r.querySelector('.rmid'), c = m.getBoundingClientRect(), s = r.querySelector('.side').getBoundingClientRect(), kind = m.querySelector('.rq') ? 'guess' : m.querySelector('.rword') ? 'word' : 'fact'; seen[kind] = 1;
+        for (const e of m.querySelectorAll('.rword,.rmean,.rfact,.rq button,.rpic')) { const a = e.getBoundingClientRect(); if (!a.width) continue;
+          if (a.top < c.top - 1 || a.bottom > c.bottom + 1 || a.right > s.left && a.bottom > s.top) out.push(`${kind} ${e.className} ${e.textContent.slice(0,20)} ${Math.round(a.top - c.top)}..${Math.round(c.bottom - a.bottom)}`); } }
+      return [Object.keys(seen).length, [...new Set(out)].slice(0,6)]; });
+    await q.screenshot({path:`side-${to}.png`}); if (cut[0] < 3 || cut[1].length) errs.push(`sideways ${to}: ${JSON.stringify(cut)}`);
+    await q.context().close(); }));
   console.log('errors', errs); await b.close();
 })();
