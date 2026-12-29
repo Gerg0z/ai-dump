@@ -1076,6 +1076,7 @@ function renderWordsHome(keep){
       else { bub.style.bottom = (pr.bottom - br.top + 18) + "px"; bub.style.top = ""; }
     };
     place(); bub.querySelector(".wlist").addEventListener("toggle", place);
+    onTurn = () => { if (!bub.hidden && bub.isConnected && bub.offsetWidth) { btn.scrollIntoView({block:"center"}); place(); } };
     $("ugo").onclick = () => { wSel.lvl = u.lvl; wSel.top = u.top; startWords(); };
     $("umatch").onclick = () => { wSel.lvl = u.lvl; wSel.top = u.top; startMatch(); };
   };
@@ -1089,6 +1090,7 @@ function renderWordsHome(keep){
     const h = $("pbub").offsetHeight + 24, r = sel.getBoundingClientRect(), need = h - (document.querySelector("nav").getBoundingClientRect().top - r.bottom);
     if (!keep && need > 0 && h > r.top - document.querySelector("header").getBoundingClientRect().bottom) { $("v-words").scrollTop += need; openBub(pathSel, false); } }   // short phones: centred, the card fits on neither side, so make room below   // with reviews due, the card waits for a tap so it never covers them
 }
+let onTurn = () => {}; matchMedia("(orientation:landscape)").addEventListener("change", () => onTurn());   // turning the phone keeps the open topic and its card in view
 // spaced review: a right answer on a due (or new) word moves it up a box; a wrong one sends it back to box 1
 const BOX_DAYS = [1, 3, 7, 16, 35];
 const dueKeys = (L, lvls="ABCD") => [...new Set([...S.wmiss, ...Object.keys(S.wbox).filter(k => S.wbox[k][1] <= dayNo)])].filter(k => k.startsWith(L + "|") && lvls.includes(k.split("|")[1]) && B.vocab[L][k.split("|")[1]]);
