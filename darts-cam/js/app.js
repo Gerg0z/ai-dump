@@ -855,9 +855,9 @@ view.addEventListener('pointermove', e => {
   const [u, v] = pointerPos(e);
   cal[drag] = [Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v))];
   calOk = true;
-  setH();
+  setH(); grid = rings = null;   // what was measured belongs to where the points were
 });
-const endDrag = () => { if (drag >= 0) { drag = -1; calBanner(); } };
+const endDrag = () => { if (drag >= 0) { drag = -1; if (calOk) findRings(); calBanner(); } };
 view.addEventListener('pointerup', endDrag);
 view.addEventListener('pointercancel', endDrag);
 
@@ -1686,7 +1686,7 @@ $('zoom').addEventListener('input', () => {
 });
 $('zwide').addEventListener('click', () => { setZoom(CFG.zoom < 0.95 ? 1 : Cam.min()); if (!manual) { lastSeen = 0; look = null; } });
 $('calmode').addEventListener('click', () => { manual = !manual; if (!manual) { lastSeen = 0; findOnce(); } else if (!cal) { cal = DEFAULT_CAL.map(p => p.slice()); calOk = true; setH(); } calBanner(); });
-document.querySelectorAll('.flip').forEach(b => b.addEventListener('click', () => { Cam.facing = Cam.facing === 'environment' ? 'user' : 'environment'; CFG.cam = ''; saveCfg(); Cam.stop(); cal = null; calOk = false; setH(); Cam.start().then(() => { calBanner(); render(); }); }));
+document.querySelectorAll('.flip').forEach(b => b.addEventListener('click', () => { Cam.facing = Cam.facing === 'environment' ? 'user' : 'environment'; CFG.cam = ''; saveCfg(); Cam.stop(); cal = grid = rings = null; calOk = false; setH(); Cam.start().then(() => { calBanner(); render(); }); }));
 $('calplay').addEventListener('click', () => {
   rebuild();
   if (manual && calOk) findRings();
