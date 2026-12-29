@@ -65,6 +65,11 @@ async function setCourse(p, from, to){
           if (a.top < c.top - 1 || a.bottom > c.bottom + 1 || a.right > s.left && a.bottom > s.top) out.push(`${kind} ${e.className} ${e.textContent.slice(0,20)} ${Math.round(a.top - c.top)}..${Math.round(c.bottom - a.bottom)}`); } }
       return [Object.keys(seen).length, [...new Set(out)].slice(0,6)]; });
     await q.screenshot({path:`side-${to}.png`}); if (cut[0] < 3 || cut[1].length) errs.push(`sideways ${to}: ${JSON.stringify(cut)}`);
+    // a question fits too: all four options, then the Next button, without scrolling and without the options moving
+    await q.click('nav button[data-t="words"]'); if (!(await q.isVisible('#ugo'))) await q.$eval('.pbtn.cur', e => e.click()); await q.waitForSelector('#ugo'); await q.$eval('#ugo', e => e.click()); await q.waitForSelector('#v-words .opt');
+    for (let k = 0; k < 4 && await q.$('#v-words .opt'); k++) { const at = () => q.evaluate(() => { const nav = document.querySelector('nav').getBoundingClientRect().top, z = [...document.querySelectorAll('#v-words .opt, #wnext')].map(e => e.getBoundingClientRect()); return {top:Math.round(z[0].top), over:Math.round(Math.max(...z.map(r => r.bottom)) - nav), cut:[...document.querySelectorAll('#v-words .opt, .qcard')].some(e => e.scrollWidth > e.clientWidth + 1)}; });
+      const x = await at(); await q.click('#v-words .opt'); await q.waitForTimeout(450); const y = await at(); if (k === 0) await q.screenshot({path:`side-q-${to}.png`});
+      if (x.over > 0 || y.over > 0 || x.cut || y.cut || Math.abs(x.top - y.top) > 1) errs.push(`sideways question ${to}: ${JSON.stringify([x, y])}`); await q.click('#wnext'); }
     await q.context().close(); }));
   console.log('errors', errs); await b.close();
 })();
