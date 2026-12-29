@@ -52,6 +52,13 @@ console.log('rules',await B.evaluate(async()=>{const f=firebase.firestore(),me=f
  await t('extra field',()=>d.doc(me).set({j:'',t:1,s:st,x:1}));await t('huge',()=>d.doc(me).set({j:'x'.repeat(950000),t:1,s:st}));await t('bad id',()=>d.doc(me).collection('games').doc('A B').set({j:'',t:1,s:st}));return o}));
 // erase
 await C0.evaluate(()=>window.__dc.Cloud.erase());await login(C0,'greg','Greg Test');await saved(C0);ok('erase keeps this phone',(await all(C0)).a.length===1);
+// a guest with more games than are kept in full signs in: the totals of the old ones reach the account
+const F=await mk('F'),sums=p=>p.evaluate(()=>{const s=window.__dc.mySums();return [s.thrown,s.t180,s.games]});
+await F.evaluate(()=>{const D=window.__dc,L=[];D.CFG.me='Fred';D.CFG.mine=['Fred'];for(let i=0;i<430;i++)L.push({id:'fold'+String(i).padStart(5,'0'),t:Date.now()-1e9+i*1000,mode:'x01',dout:true,names:['Fred','Tom'],bot:-1,lvl:'',over:0,log:[{p:0,d:[[20,3],[20,3],[20,3]],s:301,r:180,c:3},{p:1,d:[[1,1],[1,1],[1,1]],s:301,r:3,c:3}]});D.arch(L)});
+const f0=await sums(F);ok('guest totals',f0[0]===1290&&f0[1]===430,f0);await login(F,'fred','Fred');ok('fred saved',await until(F,()=>{const C=window.__dc.Cloud;return C.user&&C.state==='ok'&&!C.dirty()&&!C.run})&&await saved(F));
+const H=await mk('H');await login(H,'fred','Fred');await saved(H);await H.evaluate(()=>{const D=window.__dc;D.CFG.me='Fred';D.CFG.mine=['Fred']});ok('old totals on the second phone',String(await sums(H))===String(f0),[f0,await sums(H)]);
+await F.evaluate(()=>window.__dc.Cloud.sync());ok('nothing counted twice',String(await sums(F))===String(f0),await sums(F));
+ok('fred signs out',await F.evaluate(()=>window.__dc.Cloud.signOut()));await login(F,'fred','Fred');await saved(F);await F.evaluate(()=>{const D=window.__dc;D.CFG.me='Fred';D.CFG.mine=['Fred']});ok('totals survive signing out',String(await sums(F))===String(f0),[f0,await sums(F)]);
 // no rules yet
 const E=await mk('E');await login(E,'eve','Eve');await saved(E);
 await E.evaluate(()=>{const C=window.__dc.Cloud;C.pass=()=>Promise.reject({code:'permission-denied'});return C.sync()});await E.click('#acctb');await E.waitForTimeout(200);console.log('msg:',await E.textContent('#acstate'));

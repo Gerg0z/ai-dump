@@ -506,6 +506,13 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 #sb.many .pc:not(.on) .nm span{white-space:normal;border-radius:0}
 @media (orientation:landscape) and (max-width:700px){#sb.many .pc:not(.on){gap:5px;padding:6px 8px 6px 6px}#sb.many .pc:not(.on) .sc{font-size:19px}#sb.many .pc:not(.on) .av{width:24px;height:24px}}
 .hoot .hint q+span{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* entering a dart with the phone on its side: every button on the screen */
+@media (orientation:landscape) and (max-height:640px){
+  #pick .card{width:min(760px,100%);gap:8px;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #pick h2{font-size:18px;margin:0}#pick .card::before{display:none}
+  #nums{grid-template-columns:repeat(10,minmax(0,1fr))}
+  #pick button{min-height:44px;padding-inline:4px}
+}
 /* wide screen without the camera: the scores take its place, beside the turn */
 @media (min-width:861px),(orientation:landscape) and (max-height:640px){
   .game:has(>#gamecam[hidden]){grid-template-columns:minmax(0,1fr)}

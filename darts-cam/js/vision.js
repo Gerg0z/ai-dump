@@ -592,7 +592,7 @@ function boardCal(f, w, h) {
    opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
 function makeDetector(opt) {
   const PW = 480, STABLE = 4, MINPX = 25;
-  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, emptyWas = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, onBoardDarts = [], hidden = [], hiEmpty = null, hiEmptyA = null, lens = [], warm = 0, warmNeed = 8, movedSince = false;
+  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, emptyWas = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, dartAge = 99, onBoardDarts = [], hidden = [], hiEmpty = null, hiEmptyA = null, lens = [], warm = 0, warmNeed = 8, movedSince = false;
 
   function size(w, h) {
     PH = Math.round(PW * h / w); N = PW * PH;
@@ -1077,9 +1077,9 @@ function makeDetector(opt) {
       return;
     }
     const mv = count(g, prev, null, true);
-    prev = g;
+    prev = g; dartAge++;
     if (hidden.length && movedSince) recheck(g);
-    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; lastDart = null; before = null; movedSince = true; opt.status('Movement…'); return; }
+    if (mv > Math.max(MINPX, maskN * 0.002)) { stable = 0; if (dartAge > 3) lastDart = null; before = null; movedSince = true; opt.status('Movement…'); return; }
     stable++;
     if (stable === STABLE) evaluate(g);
     // like a referee: look again a moment later. If the place looks as it did before the
@@ -1202,16 +1202,17 @@ function makeDetector(opt) {
     if (opt.boardEmpty() && !onBoardDarts.length) { hiEmpty = hiRef; hiEmptyA = hiRefA; }
     setRef(g, hiCur);
     // more of the same dart showing up while nothing moved (its shaft or flight, a shadow):
-    // a new dart flies in, and it isn't hidden along the last one's line
+    // a new dart flies in, and it isn't hidden along the last one's line. In the first second it
+    // can be a lot: a dart seen while it still quivers looks different once it is at rest
     if (t && lastDart && lastBlob) {
       const [a, b, pn] = lastDart, ux = b[0] - a[0], uy = b[1] - a[1], n = Math.hypot(ux, uy) || 1;
       const off = p => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux) / n;
       const along = p => ((p[0] - a[0]) * ux + (p[1] - a[1]) * uy) / (n * n);
       const inside = p => along(p) > -0.35 && along(p) < 1.35;
-      if (Math.max(off(lastBlob.A), off(lastBlob.B)) < 4 + n * 0.08 && inside(lastBlob.A) && inside(lastBlob.B) && lastBlob.n < pn * 0.6) { opt.status('Watching', 'ok'); return; }
+      if (Math.max(off(lastBlob.A), off(lastBlob.B)) < 4 + n * 0.08 && inside(lastBlob.A) && inside(lastBlob.B) && lastBlob.n < pn * (dartAge <= 10 ? 1.3 : 0.6)) { opt.status('Watching', 'ok'); return; }
     }
     if (hide) { t[0] = (hide.tip[0] + .5) / PW; t[1] = (hide.tip[1] + .5) / PH; hide.src = lastBlob.px; }
-    if (t) { opt.onDart(t[0], t[1], !!hide); if (hide && !opt.boardEmpty()) hidden.push(hide); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; if (lastBlob && (lastBlob.on || hide)) onBoardDarts.push(lastBlob.px); movedSince = false; before = lastBlob ? {was, px:lastBlob.px} : null; }
+    if (t) { opt.onDart(t[0], t[1], !!hide); if (hide && !opt.boardEmpty()) hidden.push(hide); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; if (lastBlob && (lastBlob.on || hide)) onBoardDarts.push(lastBlob.px); movedSince = false; dartAge = 0; before = lastBlob ? {was, px:lastBlob.px} : null; }
     else opt.status('Watching', 'ok');
   }
   function drift(g) {

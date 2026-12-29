@@ -21,4 +21,5 @@ await Promise.all(sizes.map(async([w,h])=>{const p=await b.newPage({viewport:{wi
  const N=['Maximilian','Bartholomew','Alexandra','Zoe','Christopher','Bence'];
  for(const[m,o,n]of[['x01',{start:'701',out:'double',n:'5',by:'sets',first:'best'},2],['x01',{start:'701',out:'double',n:'5',by:'sets'},6],['cricket',{rounds:'0'},4],['ckt',{range:'high'},1],['c121',{},1],['atw',{},3],['hiscore',{rounds:'10'},3],['shanghai',{rounds:'20'},4],['killer',{hit:'any',lives:'3'},6]]){await p.evaluate(([m,o,N])=>{const D=window.__dc;D.newGame({mode:m,opts:o,names:N,cam:false});D.addDart(20,3);D.addDart(25,2)},[m,o,N.slice(0,n)]);await chk('g_'+m+n);}
  await p.evaluate(()=>document.getElementById('add').click());await chk('pad');
+ const low=await p.evaluate(()=>[...document.querySelectorAll('#pick button')].filter(b=>b.offsetParent&&b.getBoundingClientRect().bottom>innerHeight+1).map(b=>b.textContent));if(low.length){bad++;console.log(`FAIL ${w}x${h}: below the edge when entering a dart: ${low}`)}
 }));console.log(bad?'FAIL':'ok  ',`${seen} screens, ${bad} flaws`);await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,400));process.exit(1)});

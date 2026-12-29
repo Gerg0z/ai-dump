@@ -1213,6 +1213,8 @@ $('suform').addEventListener('submit', e => {
 
 /* ---------- account ---------- */
 const inPlay = id => G && G.id === id && (screen === 'game' || screen === 'cal');
+// only the totals of an old game, see tiny() in stats.js
+const isTiny = g => !!g && g.tiny === 1 && typeof g.t === 'number' && Array.isArray(g.n) && g.n.every(n => typeof n === 'string') && Array.isArray(g.r) && g.r.length === g.n.length && g.r.every(r => !r || Array.isArray(r) && r.length === TINY.length && r.every(Number.isFinite));
 const isGame = g => g && typeof g === 'object' && Object.prototype.hasOwnProperty.call(MODES, g.mode) && Array.isArray(g.names) && g.names.length > 0 && g.names.every(n => typeof n === 'string') && Array.isArray(g.log);
 const saveAll = () => { arch.sort((a, b) => a.t - b.t); trimArch(); games = games.sort((a, b) => b.updated - a.updated).slice(0, 40); SV('stats', arch); SV('games', games); };
 const CloudApp = {
@@ -1225,25 +1227,26 @@ const CloudApp = {
   ids: () => [...new Set(games.map(g => g.id).concat(arch.map(a => a.id)))],
   // this phone joins an account; `other` holds the unsaved games when it belonged to a different one
   link(other) {
-    if (other) { games = games.filter(g => other[g.id] || inPlay(g.id)); arch = arch.filter(a => other[a.id]); keepOld(() => false); saveAll(); }
+    if (other) { games = games.filter(g => other[g.id] || inPlay(g.id)); arch = arch.filter(a => other[a.id]); keepOld(id => other[id]); saveAll(); }
     const first = ((Cloud.user.displayName || '').trim().split(/\s+/)[0] || '').slice(0, 20);
     if (first && !CFG.names[0]) { CFG.names[0] = first; CFG.ct = Date.now(); cfgSeen = mineCfg(); SV('cfg', CFG); }
-    return this.ids();
+    return [...new Set(this.ids().concat(Object.keys(old)))];
   },
   // one game the way it is sent: '' when it was thrown away, null when there is nothing to send
   game(id) {
     const g = games.find(g => g.id === id), a = arch.find(a => a.id === id);
     if (g) return g.over == null && (g.online || !g.log.length && !g.turn.length) ? null : {j:JSON.stringify(g), t:g.updated || g.created};
-    // (a game this phone only keeps the totals of was not thrown away)
-    return a ? {j:JSON.stringify(a), t:a.t} : old[id] ? null : {j:'', t:Date.now()};
+    // (an old game this phone only keeps the totals of: those are sent)
+    return a ? {j:JSON.stringify(a), t:a.t} : old[id] ? {j:JSON.stringify(Object.assign({id, tiny:1}, old[id])), t:old[id].t} : {j:'', t:Date.now()};
   },
   // games from the account; returns the ones that replaced what this phone had
   merge(news, clr, rst) {
     const took = [];
     news.forEach(({id, t, g, gone}) => {
-      const mine = games.find(x => x.id === id), old = arch.find(x => x.id === id), have = Math.max(mine ? mine.updated || 0 : 0, old ? old.t || 0 : 0);
-      if (inPlay(id) || have >= t || (!have && (Cloud.st.d || {})[id] >= t)) return;   // (the last: thrown away here, not sent yet)
+      const mine = games.find(x => x.id === id), kept = arch.find(x => x.id === id), have = Math.max(mine ? mine.updated || 0 : 0, kept ? kept.t || 0 : 0);
+      if (inPlay(id) || have >= t || (!have && !old[id] && (Cloud.st.d || {})[id] >= t)) return;   // (the last: thrown away here, not sent yet)
       if (gone) { games = games.filter(x => x.id !== id); arch = arch.filter(x => x.id !== id); keepOld(k => k !== id); took.push(id); return; }
+      if (isTiny(g)) { if (!have && t > rst) { old[id] = {t:g.t, n:g.n, r:g.r}; SV('old', old); took.push(id); } return; }
       if (!isGame(g) || g.id !== id) return;
       took.push(id);
       if (t <= rst) g.log = [];
