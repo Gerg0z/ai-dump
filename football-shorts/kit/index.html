@@ -1,0 +1,4 @@
+<!doctype html><body style="margin:0"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"/kit/node_modules/three/build/three.module.js","kit":"/kit/kit.js"}}</script>
+<script>const e=new URLSearchParams(location.search).get('ep');document.write(`<base href="/episodes/${e}/">`)</script>
+<script>import(`/episodes/${e}/scene.js`).catch(x=>{window.fail=String(x.stack||x)})</script>

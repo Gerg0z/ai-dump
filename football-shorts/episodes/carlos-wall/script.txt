@@ -1,0 +1,17 @@
+Could prime | *Roberto Carlos | have knocked down | *the Berlin Wall?
+Berlin. | *1989. ~whoosh
+The wall is | *155 kilometres long. ~ding@1
+Roberto Carlos | asks for it | to be moved back | *ten yards. ~whistle@2
+He takes | *a run-up. ~whoosh@1
+*He starts | in Portugal. ~ding@1 ~pause@0.3
+He hits it | with the outside | *of his left foot. ~kick@1 ~whoosh@1+0.1
+The ball goes | *to Poland. ~whoosh ~buzz@1
+Everyone laughs. ~laugh ~pause@0.4
+*The ball | comes back. ~hush ~whoosh@1
+The wall jumps. ~boing
+It's a wall. | *It shouldn't | have jumped. ~hush ~pause@0.2
+The ball goes | *underneath. ~whoosh@1
+The wall falls over | *from embarrassment. ~crash@1
+Germany | *is reunited. ~cheer
+Roberto Carlos | is booked | for taking it | *too quickly. ~whistle@1
+The ball | is still | *in therapy. ~pause@0.6

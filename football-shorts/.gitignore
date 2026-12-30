@@ -1,0 +1,5 @@
+kit/node_modules/
+kit/package-lock.json
+kit/venv/
+kit/voice/
+episodes/*/build/
