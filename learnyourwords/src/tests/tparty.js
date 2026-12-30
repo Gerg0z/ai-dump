@@ -25,6 +25,7 @@ const stub = () => { window.Peer = class { constructor(id) { this.id = id || 'p'
       if (r.s !== 1 || r.wide || r.rows.length !== 2 || !r.rows.every(t => t.includes('✓')) || !/Anna/.test(r.rows) || !/Bence/.test(r.rows)) errs.push(`${ui} ${n}: ${JSON.stringify(r)}`); }
     for (const t of await A.$$eval('#v-quiz .recap > div > span:nth-child(2)', a => a.map(e => [e.querySelector('i').textContent, e.querySelector('b').textContent]))) if (!t.some(w => own.has(w))) errs.push(`${kind}: meaning is not in the course's base language: ${t}`);
     await A.screenshot({path:`party-${ui}-${to}-done.png`});
+    await A.setViewportSize({width:667, height:335}); if (await A.evaluate(() => document.querySelector('#vs').getBoundingClientRect().top > document.querySelector('#v-quiz .recap').getBoundingClientRect().top)) errs.push(ui + ' sideways: the final standings are below the word list'); await A.setViewportSize({width:375, height:740});
     await A.click('#home'); await A.waitForSelector('#pstart'); await A.click('#pleave'); await B.click('#home'); await B.waitForSelector('#pleave'); await B.screenshot({path:`party-${ui}-gone.png`}); await B.click('#pleave'); await B.waitForTimeout(300); if (!(await B.isVisible('#path')) || await B.isVisible('.pcode')) errs.push(ui + ': could not leave');
   }));
   console.log('errors', errs); await b.close();
