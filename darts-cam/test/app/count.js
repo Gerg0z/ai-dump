@@ -26,5 +26,8 @@ const r=await p.evaluate(()=>{const D=window.__dc,o=[];const ok=(n,a,b)=>o.push(
  const n0=D.mySums().t180;ng('cricket',{rounds:'0'},['A','B']);d(T,T,T);ok('three T20 in cricket',D.mySums().t180-n0,1);
  // same name twice, odd names
  ng('x01',{start:'301',out:'double',n:'1'},['A ','a']);d(S,S,S);d(S,S,S);ok('no crash with twin names',D.state().names.length,2);
+ // the game to go on with is the one played last, not the one started last
+ ng('x01',{start:'301',out:'double',n:'1'},['Old','A']);const g1=D.state();ng('x01',{start:'301',out:'double',n:'1'},['New','A']);D.state().updated=Date.now()-864e5;g1.updated=Date.now()+1;D.show('home');ok('home offers the game played last',$('rwho').textContent,'Old vs A');
+ D.show('hist');ok('one day',document.querySelector('.hrow small').textContent,'1 day ago');
  D.show('stats');D.show('hist');D.show('home');return o});
 r.forEach(l=>console.log(l));console.log('errs',errs);await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,500));process.exit(1)});

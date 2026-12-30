@@ -886,12 +886,12 @@ function show(s) {
 
 const ago = t => {
   const m = Math.round((Date.now() - t) / 60000);
-  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2160 ? '1 day ago' : `${Math.round(m / 1440)} days ago`;
 };
 const gameTitle = g => MODES[g.mode].name + (g.mode === 'x01' ? ' · ' + g.st.start : '');
 
 function renderHome() {
-  const g = games.find(x => x.over == null);
+  const g = games.filter(x => x.over == null).sort((a, b) => b.updated - a.updated)[0];   // the one played last
   $('resume').hidden = !g;
   if (g) {
     $('resume').dataset.id = g.id;
