@@ -11,6 +11,9 @@ await Promise.all(sizes.map(async([w,h])=>{const p=await b.newPage({viewport:{wi
    if(own&&e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).display!=='inline'&&(getComputedStyle(e).textOverflow!=='ellipsis'||e.matches('.nm span')))o.push('text too wide: '+t+' '+e.scrollWidth+'>'+e.clientWidth);
    if(e.tagName==='BUTTON'&&own&&e.scrollHeight>e.clientHeight+3)o.push('text too tall: '+t);
    if(e.tagName==='BUTTON'&&(r.height<30||r.width<24))o.push('tiny button: '+t+' '+Math.round(r.width)+'x'+Math.round(r.height));}
+  const cx=document.createElement('canvas').getContext('2d');   // the chosen text of a list, next to its arrow (about 16 px)
+  for(const e of document.querySelectorAll('select')){if(!vis(e)||e.closest('[hidden]')||!e.selectedOptions[0])continue;const s=getComputedStyle(e);cx.font=s.font;const t=e.selectedOptions[0].text,n=cx.measureText(t).width+16,room=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);if(n>room)o.push('list text cut off: '+t+' '+Math.round(n)+'>'+Math.round(room))}
+  for(const e of document.querySelectorAll('svg text')){if(!vis(e)||e.closest('[hidden]'))continue;const r=e.getBoundingClientRect(),v=e.ownerSVGElement.getBoundingClientRect();if(r.right>v.right+1||r.left<v.left-1)o.push('drawing text cut off: '+e.textContent)}
   return [...new Set(o)].slice(0,8)});seen++;await p.screenshot({path:`${O}/w${w}_${k}.png`});r.forEach(l=>{bad++;console.log(`FAIL ${w}x${h} ${k}: ${l}`)});};
  await p.evaluate(()=>{const D=window.__dc;D.CFG.voice=false;D.CFG.me='Maximilian';D.CFG.mine=['Maximilian'];for(let g=0;g<3;g++){D.newGame({mode:'x01',opts:{start:'301',out:'double',n:'1'},names:['Maximilian','Bartholomew'],cam:false});for(const[n,m]of[[20,3],[20,3],[20,3],[20,1],[5,1],[1,1],[20,3],[11,3],[14,2]])D.addDart(n,m);}
   document.querySelectorAll('.ov,[role=dialog]').forEach(e=>{});});

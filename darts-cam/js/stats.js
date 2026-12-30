@@ -104,7 +104,7 @@ function boardHeat(S) {
   return `<svg viewBox="-198 -198 396 396" id="heat" role="img" aria-label="Where your darts land, darker to brighter blue for more hits">${s}</svg>`;
 }
 function trendLine(tr) {
-  const T = tr.slice(-20), W = 340, H = 130, L = 30, R = 34, top = 14, bot = 112;
+  const T = tr.slice(-20), W = 340, H = 130, L = 30, R = 44, top = 14, bot = 112;
   let lo = Math.min(...T.map(p => p.avg)), hi = Math.max(...T.map(p => p.avg));
   lo = Math.max(0, Math.floor((lo - 4) / 10) * 10); hi = Math.ceil((hi + 4) / 10) * 10;
   const X = i => L + (W - L - R) * i / (T.length - 1), Y = v => bot - (bot - top) * (v - lo) / (hi - lo);

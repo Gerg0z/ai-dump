@@ -323,6 +323,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 
 /* statistics */
 .stbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;margin-bottom:14px;align-items:end}
+@media(max-width:459px){.stbar{grid-template-columns:minmax(0,1fr)}}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;align-content:start}
 .tile span{color:var(--mute);font-size:13px}
@@ -730,7 +731,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
     <h3>Detection</h3>
     <label for="sens"><span>Sensitivity: <span id="sensv" style="color:var(--ink)"></span></span><input id="sens" type="range" min="1" max="10" step="1"></label>
     <label for="tip">Where is the dart tip in the picture?<select id="tip">
-      <option value="auto">Work it out (thin end of the dart)</option>
+      <option value="auto">Work it out (thin end)</option>
       <option value="low">Lowest end of the dart</option>
       <option value="high">Highest end of the dart</option>
       <option value="left">Left end of the dart</option>
