@@ -1591,7 +1591,12 @@ const acctHtml = x => `<h2 class="sec">${x.acct}</h2>${fbUser
   : `<button class="btn acc" id="gin">${x.gIn}</button><p class="note">${x.gNote}</p>`}`;
 
 // a home-screen app can stay open for days: coming back on a new day starts it again, so the streak, daily goal and due words are today's (never in the middle of a round)
+// open twice (browser and home screen, or two tabs): the copy left behind loads what the other one saved, or its next save would wipe it
+// shortcut: checked when a copy comes back into view; two windows side by side can still overwrite each other, merge per word if people do that
+let stale = false; addEventListener("storage", e => { if (e.key === LS && e.newValue) stale = true; });
+const behind = () => { try { return stale && JSON.parse(localStorage.getItem(LS)).xp > S.xp; } catch(_) { return false; } };
 document.addEventListener("visibilitychange", () => {
+  if (WEB && !document.hidden && !party && (behind() || stale && idle())) return location.reload();   // even in a round when the other copy earned more
   if (!WEB || !idle()) return;
   if (dkey(new Date()) !== TODAY) location.reload(); else if (fbUser) fbPush(true);
 });
