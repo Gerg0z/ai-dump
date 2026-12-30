@@ -9,6 +9,11 @@ const saved=p=>until(p,()=>{const C=window.__dc.Cloud;return C.user&&C.state==='
 const login=(p,sub,name)=>p.evaluate(async([sub,name])=>{const C=window.__dc.Cloud;await C.load();await C.withToken(JSON.stringify({sub,email:sub+'@example.com',email_verified:true,name}));},[sub+T,name]);
 const all=p=>p.evaluate(()=>{const a=window.__dc.all();return {g:a.games.map(g=>[g.id,g.over,g.log.length]),a:a.arch.map(g=>g.id)}});
 const play=(p,names,win=true)=>p.evaluate(([names,win])=>{const D=window.__dc;D.newGame({mode:'x01',opts:{start:'301',out:'double',n:'1'},names,cam:false});for(let i=0;i<6;i++)D.addDart(20,1);if(win){const G=D.state();G.st.p[G.cur].score=40;D.addDart(20,2);}else D.addDart(5,1);const id=D.state().id;D.show('home');return id},[names,win]);
+// no internet when the sheet opens: the button tries again once it is back
+{const N=await mk('N');await N.context().route('**/firebasejs/**',r=>r.abort());await N.click('#acctb');
+ok('no internet: Try again',await until(N,()=>!document.getElementById('acgo').disabled&&document.getElementById('acgo').textContent==='Try again'&&!document.getElementById('acmsg').hidden));
+await N.context().unroute('**/firebasejs/**');await N.context().route('**/firebasejs/**',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(O+'node_modules/firebase/'+r.request().url().split('/').pop())}));
+await N.click('#acgo');ok('back online: one tap and Google is ready',await until(N,()=>!document.getElementById('acgo').disabled&&document.getElementById('acgo').textContent==='Sign in with Google'&&document.getElementById('acmsg').hidden&&!!window.__dc.Cloud.ready));await N.close();}
 // a guest plays, then signs in
 const A=await mk('A');const g1=await play(A,['Player 1','Tom']);
 await A.click('#acctb');ok('button waits for Google, then works',await until(A,()=>!document.getElementById('acgo').disabled));await A.waitForTimeout(400);await A.screenshot({path:'c_in.png'});

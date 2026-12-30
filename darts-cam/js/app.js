@@ -1467,12 +1467,12 @@ function openAcct(tab) {
   ['acdel', 'acbye'].forEach(id => { delete $(id).dataset.sure; }); $('acdel').textContent = 'Delete my saved data'; $('acbye').textContent = 'Sign out';
   paintAcct();
   if (Cloud.user) { Cloud.sync(); if (Pals.state === 'ok') { if (acTab === 'friends') Pals.refresh(); } else if (Pals.state === 'rules') Pals.start(Cloud.user.uid); return; }
-  $('acgo').disabled = true;
-  Cloud.load().then(() => { $('acgo').disabled = false; }, () => { CloudApp.error('No connection. Check your internet and try again.'); });
+  const go = $('acgo'); go.disabled = true; go.lastChild.data = 'Sign in with Google';
+  Cloud.load().then(() => { go.disabled = false; }, () => { go.disabled = false; go.lastChild.data = 'Try again'; CloudApp.error('No connection. Check your internet and try again.'); });
 }
 document.querySelectorAll('[data-acct]').forEach(b => b.addEventListener('click', () => openAcct(b.dataset.acct)));
 document.querySelectorAll('[data-acx]').forEach(b => b.addEventListener('click', () => { $('acct').hidden = true; }));
-$('acgo').addEventListener('click', () => { $('acmsg').hidden = true; Cloud.signIn(); });
+$('acgo').addEventListener('click', () => { if (!Cloud.ready) { openAcct(acTab); return; } $('acmsg').hidden = true; Cloud.signIn(); });   // not loaded: that comes first
 $('acbye').addEventListener('click', async () => {
   const b = $('acbye'), sure = !!b.dataset.sure;
   b.disabled = true;
