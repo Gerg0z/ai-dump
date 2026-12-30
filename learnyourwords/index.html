@@ -49,7 +49,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 main{overflow:hidden;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;padding:4px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:4px 0 10px}
-.meta:has(.dots) span{white-space:nowrap}.dots{display:flex;gap:5px;min-width:0}
+.meta:has(.dots) span{white-space:nowrap}.meta:has(.dots)>span:first-child{flex:none}.dots{display:flex;gap:5px;min-width:0}
 @media (max-width:430px){.qn{display:none}}   /* phones: the dots already count, and the points must not wrap onto a new line after an answer */
 .dots i{width:16px;height:5px;border-radius:3px;background:var(--line)}
 .dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--acc)}

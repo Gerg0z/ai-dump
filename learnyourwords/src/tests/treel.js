@@ -26,10 +26,8 @@ async function setCourse(p, from, to){
   const ge = p.locator('.reel').nth(gi); await ge.scrollIntoViewIfNeeded(); await p.waitForTimeout(1500); await p.screenshot({path:'r_guess1.png'});
   await ge.locator('[data-g]').first().click(); await p.waitForTimeout(700); await p.screenshot({path:'r_guess2.png'});
   await shot('f','r_fact.png');
-  await p.locator('.reel.play [data-say]').first().click().catch(()=>{});
   await setCourse(p, 'hu', 'es'); await p.waitForTimeout(800);
   console.log('es reels:', await p.$$eval('.reel .rtag', t=>t.slice(0,6).map(x=>x.textContent)));
-  console.log('said', await p.evaluate(()=>window.__said));
   // courses based on English or German get picture cards too, with the meaning in the course's base language
   for (const [from, to, ui, cs] of [['en','es','en','light'],['de','it','de','dark']]) { const V = JSON.parse(require('fs').readFileSync('/home/user/tudtad2/bank.json')).vocab[to];
     const q = await (await b.newContext({viewport:{width:375,height:740}, colorScheme:cs})).newPage(); q.on('pageerror', e => errs.push(e.message));
@@ -59,6 +57,7 @@ async function setCourse(p, from, to){
   await Promise.all([['pt',740,360],['ru',667,335],['de',844,390]].map(async ([to, width, height]) => { const q = await (await b.newContext({viewport:{width, height}, reducedMotion:'reduce'})).newPage(); q.on('pageerror', e => errs.push(e.message));
     await q.addInitScript(to => { localStorage.tudtad2 = JSON.stringify({ui:'hu', pcv:1, courses:[{from:'hu',to}], course:0}); }, to);
     await q.goto('http://localhost:8765/index.html'); await q.waitForTimeout(800); await q.click('nav button[data-t="feed"]'); await q.waitForTimeout(500);
+    for (let k = 0; k < 4; k++) { await q.evaluate(() => [...document.querySelectorAll('.reel')].pop().scrollIntoView()); await q.waitForTimeout(150); }   // more cards load near the end, so every kind is there
     const cut = await q.evaluate(() => { document.querySelectorAll('.rq').forEach(e => e.querySelector('button').click()); const seen = {}, out = [];
       for (const r of document.querySelectorAll('.reel')) { const m = r.querySelector('.rmid'), c = m.getBoundingClientRect(), s = r.querySelector('.side').getBoundingClientRect(), kind = m.querySelector('.rq') ? 'guess' : m.querySelector('.rword') ? 'word' : 'fact'; seen[kind] = 1;
         for (const e of m.querySelectorAll('.rword,.rmean,.rfact,.rq button,.rpic')) { const a = e.getBoundingClientRect(); if (!a.width) continue;

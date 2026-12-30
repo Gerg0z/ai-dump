@@ -49,5 +49,9 @@ const { chromium } = require('playwright');
     await q.addInitScript(o => { if (!localStorage.tudtad2) localStorage.tudtad2 = JSON.stringify({pcv:1, xp:7, courses:[{from:'hu',to:'es'},{from:'hu',to:'de',p:{wok:[o[2]], wbox:{[o[2]]:[2,1]}, wmiss:[], wseen:[]}}], course:0, wok:[o[0]], wbox:{[o[0]]:[3,99999]}, wmiss:[o[0]]}); }, R.map(r => r[0]));
     await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('.pbtn'); const g = await q.evaluate(() => { const s = JSON.parse(localStorage.tudtad2); return [s.xp, s.wok, s.wbox, s.wmiss, s.courses[1].p.wok, s.courses[1].p.wbox]; }), want = [7, [R[0][1]], {[R[0][1]]:[3,99999]}, [R[0][1]], [R[2][1]], {[R[2][1]]:[2,1]}];
     if (JSON.stringify(g) !== JSON.stringify(want)) errs.push('renamed progress: ' + JSON.stringify(g)); }
+  // smallest phone, longest language names: the course name stays clear of the progress dots
+  { const q = await b.newPage({viewport:{width:320, height:568}}); await q.addInitScript(() => { localStorage.tudtad2 = JSON.stringify({ui:'de', pcv:1, snd:false, courses:[{from:'hu',to:'pt'}], course:0}); });
+    await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('.pbtn'); await q.evaluate(() => { if (!document.querySelector('#ugo')) document.querySelector('.pbtn').click(); document.querySelector('#ugo').click(); });
+    const gap = await q.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#v-words .meta span')); return document.querySelector('.dots i').getBoundingClientRect().left - r.getBoundingClientRect().right; }); if (gap < 5) errs.push('course name runs into the dots: ' + gap); await q.close(); }
   console.log(out.join('\n')); console.log('errors', errs); await b.close();
 })();
