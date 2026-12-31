@@ -11,6 +11,8 @@ from pics import PICS
 from topics import TOPICS, topic_of
 
 HERE = Path(__file__).parent
+# German "leicht"/"schwer" also mean easy/difficult, so as a meaning they say which one is asked
+def de_gloss(ws, hu): d = ws.get("de") or hu; return d + " (Gewicht)" if hu in ("könnyű (súly)", "nehéz (súly)") else d
 spec = importlib.util.spec_from_file_location("wc", HERE / "words" / "check.py"); wc = importlib.util.module_from_spec(spec); spec.loader.exec_module(wc)
 R = random.Random(42)
 
@@ -58,7 +60,7 @@ print("word classes:", Counter(r[3] for r in rows))
 vocab = {l: {"A": [], "B": [], "C": [], "D": []} for l in wc.LANGS}
 for lvl, hu, ws, pos, top in rows:
     for l, w in ws.items():
-        vocab[l][lvl].append([w, hu, pos, top, ws.get("en") or hu, ws.get("de") or hu])   # +en/de meaning for EN/DE-based courses
+        vocab[l][lvl].append([w, hu, pos, top, ws.get("en") or hu, de_gloss(ws, hu)])   # +en/de meaning for EN/DE-based courses
 print("topics per level:", {lvl: dict(Counter(r[4] for r in rows if r[0] == lvl)) for lvl in "ABCD"})
 for lang in vocab:
     for lvl, rs in vocab[lang].items():
@@ -66,7 +68,7 @@ for lang in vocab:
         assert len({r[0] for r in rs}) == len(rs), (lang, lvl, "duplicate word")
 
 def meaning(ws, hu):
-    return [hu, ws.get("en") or hu, ws.get("de") or hu]
+    return [hu, ws.get("en") or hu, de_gloss(ws, hu)]
 
 def distractors(lang, lvl, pos, hu):
     same = [r for r in rows if r[0] == lvl and r[3] == pos and r[1] != hu and lang in r[2]]
