@@ -1601,6 +1601,16 @@ document.addEventListener("visibilitychange", () => {
   if (dkey(new Date()) !== TODAY) location.reload(); else if (fbUser) fbPush(true);
 });
 
+// the phone's Back button steps back inside the app (quits a round, closes a panel, returns to the path); only from the path does it leave
+const inside = () => !$("crs").hidden ? $("crsBack") || $("crsX") : !$("v-quiz").hidden ? $("home") || true : $("v-words").hidden || $("wquit") || $("mquit") || $("whome") || $("mhome");
+if (WEB) {
+  document.addEventListener("click", () => setTimeout(() => { if (inside() && !history.state) history.pushState(1, ""); }), true);
+  addEventListener("popstate", e => { if (e.state) return;
+    const b = inside(); if (!b) return history.back();   // already on the path
+    if (b !== true) b.click(); else if (!(party || round) || $("v-quiz").hidden) tab("words");   // a shared game stays open: it has its own Leave button
+    if (inside()) history.forward(); });
+}
+
 // ---------- boot ----------
 applyLang();
 fetch("bank.json").then(r=>r.json()).then(b=>{
