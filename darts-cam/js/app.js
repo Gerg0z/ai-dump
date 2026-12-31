@@ -1573,7 +1573,7 @@ const joinLive = code => (joining = true, Net).open(code, onRoom, up => {
   else linkT = setTimeout(() => status('Connection lost: reconnecting…', 'warn'), 4000);
 }).catch(() => status('Connection lost: open the game again', 'warn'));
 
-function onRoom(d) {
+function onRoom(d, mine) {
   if (!d || !goodSeats(d.seats)) return;
   if (d.ph === 'closed') { if (lobby) { lobby = null; Net.close(); onPaint('start', netWhy(new Error('closed'))); } return; }
   if (d.ph === 'lobby') {
@@ -1585,6 +1585,7 @@ function onRoom(d) {
   const first = !G || !G.online || G.online.code !== Net.code;
   if (first && !lobby && !joining) return;
   joining = false;
+  if (mine && !first) { Net.push(gameRoom()); return; }                 // thrown while there was no connection
   const was = first ? null : G;
   g.cam = first ? CFG.last.cam !== false : G.cam;
   g.online = {code:Net.code, seats:d.seats.map(s => s.d)};

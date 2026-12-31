@@ -296,7 +296,7 @@ const MODES = {
       return {say:`${s.left} left`};
     },
     next: () => '',
-    board: (G, pv) => card(G, 0, pv.left, `Target ${G.st.t} · dart ${Math.min(9, G.st.used + G.turn.length)} of 9 · best ${G.st.top}`, `${G.st.ok} of ${G.st.att}`),
+    board: (G, pv) => card(G, 0, pv.left, `Target ${G.st.t} · dart ${Math.min(9, G.st.used + G.turn.length)}/9 · best ${G.st.top}`, `${G.st.ok} of ${G.st.att}`),
     hint: (G, pv) => pv.done ? '' : coHint(pv.left, Math.min(3 - G.turn.length, 9 - G.st.used - G.turn.length)),
     result: G => `Reached ${G.st.top}`,
   },

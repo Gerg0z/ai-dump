@@ -79,17 +79,26 @@ const Net = {
       if (s.exists && !s.metadata.hasPendingWrites && !s.metadata.fromCache) this.take(s.data());
     }, () => onLink(false));
   },
+  // the revision this phone last shared with the room, and whether it has played on since (un):
+  // darts thrown without a connection must survive the page being closed
+  // shortcut: one room at a time, keep one per code when people play several online games at once
+  note(r, un) { try { localStorage.setItem('dcam-net', JSON.stringify({c:this.code, r, un})); } catch (e) {} },
+  last() { try { const k = JSON.parse(localStorage.getItem('dcam-net')); if (k && k.c === this.code) return k; } catch (e) {} return {r:0}; },
   take(d, force) {
     if (!force && d.r <= this.rev) return;
     this.rev = d.r;
+    const k = this.last(), mine = !force && !!k.un && k.r === d.r;     // nobody else has played since
+    if (!mine) this.note(d.r, false);
     let data = null;
     try { data = cleanRoom(JSON.parse(d.j)); } catch (e) { return; }
-    this.onRoom(data);
+    this.onRoom(data, mine);
   },
   push(data) {
-    if (!this.code || !window.firebase || !this.rev) return;
-    const code = this.code;
-    this.doc(code).set(this.pack(++this.rev, data)).catch(() => {
+    if (!this.code) return;
+    this.note(this.last().r, true);
+    if (!window.firebase || !this.rev) return;
+    const code = this.code, r = ++this.rev;
+    this.doc(code).set(this.pack(r, data)).then(() => { if (this.code === code) this.note(r, r < this.rev); }, () => {
       // refused: another phone was faster. Take over what the room holds now
       clearTimeout(this.again);
       this.again = setTimeout(() => this.doc(code).get({source:'server'}).then(s => { if (this.code === code && s.exists) this.take(s.data(), true); }).catch(() => {}), 60);
