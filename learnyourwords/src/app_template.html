@@ -1432,6 +1432,7 @@ function watchBoard(){
 // ---------- tabs, language ----------
 function renderVisible(){ if (!$("v-quiz").hidden) renderHome(); if (!$("v-me").hidden) renderMe(); }
 function tab(w){
+  if (w==="words" && party) { if (!round) return renderHome(); w = "quiz"; }   // the running shared game lives here until it is left; there was no other way back to it
   ["quiz","words","feed","me"].forEach(x=>{ $("v-"+x).hidden = x!==w; });
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected", b.dataset.t===w));
   if (w==="me") renderMe();
