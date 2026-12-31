@@ -12,9 +12,13 @@ const stub = () => { window.Peer = class { constructor(id) { this.id = id || 'p'
     await ctx.addInitScript(({ui, from, to}) => { if (!localStorage.tudtad2) { localStorage.lyw_guest = '1'; localStorage.tudtad2 = JSON.stringify({ui, pcv:1, courses:[{from,to}], course:0}); } }, {ui, from, to}); const kind = `${ui} app, ${from}-${to}`, own = new Set(Object.values(V[to]).flat().map(w => w[{hu:1, en:4, de:5}[from]]));
     const open = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(ui + ': ' + e.message)); await p.goto('http://localhost:8777/'); await p.waitForSelector('.pbtn'); await p.$eval('details.more', e => { e.open = true; }); return p; };
     const A = await open(), B = await open();
-    await A.fill('#pnick', 'Anna'); await A.click('#pnew'); await A.waitForSelector('.pcode'); const code = await A.textContent('.pcode');
+    // the phone's Back button must not drop anyone out of a shared game
+    const back = async (p, w) => { await p.evaluate(() => { setTimeout(() => history.back(), 20); }); await p.waitForTimeout(400); if (await p.evaluate(() => document.querySelector('#v-quiz').hidden || !document.querySelector('.pcode, #v-quiz .opt'))) errs.push(`${ui}: Back left the shared game (${w})`); };
+    await A.fill('#pnick', 'Anna'); await A.click('#pnew'); await A.waitForSelector('.pcode'); const code = await A.textContent('.pcode'); await back(A, 'just opened');
     await B.fill('#pnick', 'Bence'); await B.fill('#pcode', code); await B.click('#pjoin'); await B.waitForSelector('.pcode'); await A.waitForFunction(() => document.querySelectorAll('.prow2').length === 2);
+    await back(B, 'guest in the lobby');
     await A.screenshot({path:`party-${ui}-lobby.png`}); await A.click('#pstart');
+    await B.waitForSelector('#v-quiz .opt'); await back(B, 'question');
     // first question with the phone held sideways: all answers, then the Next button in view, and nothing jumps
     { const at = () => B.evaluate(() => { const nav = document.querySelector('nav').getBoundingClientRect().top, z = [...document.querySelectorAll('#v-quiz .opt, #qnext')].map(e => e.getBoundingClientRect()); return [Math.round(z[0].top), Math.round(Math.max(...z.map(r => r.bottom)) - nav)]; });
       await B.setViewportSize({width:667, height:335}); await B.waitForSelector('#v-quiz .opt:not(:disabled)'); await B.waitForTimeout(200); const x = await at(); await B.screenshot({path:`party-${ui}-side.png`}); await B.click('#v-quiz .opt >> nth=0'); await B.waitForSelector('#qnext'); await B.waitForTimeout(450); const y = await at(); await B.screenshot({path:`party-${ui}-side2.png`});

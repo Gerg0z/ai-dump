@@ -1495,6 +1495,7 @@ function tab(w){
   if (w==="me") renderMe();
   if (w!=="words" && micOn) micOff();
   if (w==="words" && !wr) renderWordsHome();
+  if (w!=="words") guard();   // a shared game opens on its own, after the tap
 }
 function applyLang(){
   const x = tx(); document.documentElement.lang = S.ui;
@@ -1602,9 +1603,10 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // the phone's Back button steps back inside the app (quits a round, closes a panel, returns to the path); only from the path does it leave
-const inside = () => !$("crs").hidden ? $("crsBack") || $("crsX") : !$("v-quiz").hidden ? $("home") || true : $("v-words").hidden || $("wquit") || $("mquit") || $("whome") || $("mhome");
+function inside(){ return !$("crs").hidden ? $("crsBack") || $("crsX") : !$("v-quiz").hidden ? $("home") || true : $("v-words").hidden || $("wquit") || $("mquit") || $("whome") || $("mhome"); }
+function guard(){ if (WEB && inside() && !history.state) history.pushState(1, ""); }
 if (WEB) {
-  document.addEventListener("click", () => setTimeout(() => { if (inside() && !history.state) history.pushState(1, ""); }), true);
+  document.addEventListener("click", () => setTimeout(guard), true);
   addEventListener("popstate", e => { if (e.state) return;
     const b = inside(); if (!b) return history.back();   // already on the path
     if (b !== true) b.click(); else if (!(party || round) || $("v-quiz").hidden) tab("words");   // a shared game stays open: it has its own Leave button
