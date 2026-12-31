@@ -695,7 +695,7 @@ function boardCal(f, w, h) {
    opt: {thr(), tip(), H() -> image-to-board homography, onDart(x,y), onTakeout(), status(text, kind)} */
 function makeDetector(opt) {
   const PW = 480, STABLE = 4, MINPX = 25;
-  let onBoard = null, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, emptyWas = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, dartAge = 99, onBoardDarts = [], hidden = [], hiEmpty = null, hiEmptyA = null, lens = [], warm = 0, warmNeed = 8, movedSince = false;
+  let onBoard = null, again = false, PH = 270, N = PW * PH, pc, pctx, mask, maskN = 1, ref = null, empty = null, emptyWas = null, prev = null, bin, dil, nosh, shad, lab32, stable = 0, lastBlob = null, lastBin = null, lastDart = null, dartAge = 99, onBoardDarts = [], hidden = [], hiEmpty = null, hiEmptyA = null, lens = [], warm = 0, warmNeed = 8, movedSince = false;
 
   function size(w, h) {
     PH = Math.round(PW * h / w); N = PW * PH;
@@ -1201,7 +1201,11 @@ function makeDetector(opt) {
       opt.status('Watching', 'ok');
     }
     // a thin dart can land without enough change to count as movement: look again now and then
-    else if (stable > STABLE && stable % 8 === 0 && !blocked) evaluate(g, true);
+    // (once it is still: caught flying, it would count again where it lands)
+    else if (stable > STABLE && (stable % 8 === 0 || again) && !blocked) {
+      const n = count(g, ref, null, true); again = n >= MINPX * 1.5 && mv > n * 0.3;
+      if (!again) evaluate(g, true);
+    }
     else if (stable > STABLE && stable % 20 === 1) drift(g);
   }
   function pulled(g) {

@@ -38,7 +38,7 @@ const run=(name,file,args,max)=>new Promise(ok=>{const t=Date.now();let o='';con
   let note='';const t=/TOTAL (\d+)\/(\d+) exact.*?(\d+) missed, (\d+) false/.exec(r.o);
   if(t&&+t[2]){note=t[0];const min=r.name==='doubles'?.8:.86;if(t[1]/t[2]<min)why.push(`only ${t[1]} of ${t[2]} darts right (at least ${min*100}% expected)`);// (the boards of 'quiver' are the ones where a quivering dart was once counted twice)
    if(+t[4]>(r.name==='quiver'?0:1))why.push(t[4]+' darts that were not there')}
-  if(r.name==='behind'){const st=/ST (\{.*\})/.exec(r.o);if(st){const x=JSON.parse(st[1]);note=`hidden darts: ${x.fin} of ${x.hid} right in the end`;if(x.fin/x.hid<.75)why.push(note)}else why.push('no result')}
+  if(r.name==='behind'){const st=/ST (\{.*\})/.exec(r.o);if(st){const x=JSON.parse(st[1]);note=`hidden darts: ${x.fin} of ${x.hid} right in the end`;if(x.fin/x.hid<.75)why.push(note);if(x.twice)why.push(x.twice+' throws counted twice')}else why.push('no result')}
   if(/^fuzz/.test(r.name))note=(/seed.*/.exec(r.o)||[''])[0];
   console.log(why.length?'BROKEN':'fine  ',r.name.padEnd(12),(r.s+'s').padEnd(5),note);why.forEach(w=>console.log('        '+w));bad+=why.length?1:0}
  console.log(`\nseed ${SEED}: ${res.length-bad} of ${res.length} fine. Output and screenshots: ${OUT}`);process.exit(bad?1:0)

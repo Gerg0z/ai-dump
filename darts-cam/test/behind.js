@@ -72,7 +72,7 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
     for(let k=0;k<14;k++){frame([]);DC.step();}
     let sok=0,stot=0,sfalse=0;const bad=[];
 
-    const src=[[-260,-260],[260,-260],[260,260],[-260,260]],Hi=homog(src.map(q=>tf(...q)),src);window.__st=window.__st||{hid:0,first:0,fin:0,none:0,flag:0,worse:0,extra:0,a1:0,n1:0};const st=window.__st;
+    const src=[[-260,-260],[260,-260],[260,260],[-260,260]],Hi=homog(src.map(q=>tf(...q)),src);window.__st=window.__st||{hid:0,first:0,fin:0,none:0,flag:0,worse:0,extra:0,a1:0,n1:0,twice:0};const st=window.__st;
     for(let turn=0;turn<7;turn++){DC.state().turn.length=0;
       const mk=(X,Y,like)=>{const th=(like?like.th:rr(-0.3,0.3))+rr(-.06,.06),tilt=(like?like.tilt:rr(0.1,0.35))+rr(-.05,.05),v=[Math.sin(th)*.3,-tilt,1],vn=Math.hypot(...v);return{X,Y,th,tilt,dx:v[0]/vn,dy:v[1]/vn,dz:v[2]/vn,col:['#e23','#23e','#fd2','#2c4','#eee','#111'][Math.floor(rnd()*6)],fw:rr(.7,1.1)}};
       let d1,d2;for(let q=0;q<200;q++){d1=mk(...P(Math.sqrt(rnd())*165,rnd()*360));const z=rr(108,143),o=rr(-6,6),f=tf(d1.X+d1.dx*z+o,d1.Y+d1.dy*z+rr(-6,6),z*d1.dz),B=ap(Hi,...f);d2=mk(B[0],B[1],d1);if(Math.hypot(...B)<165)break;}
@@ -85,7 +85,7 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
       const c1=tf(d1.X+d1.dx*120,d1.Y+d1.dy*120,120*d1.dz),low=[rr(560,720),rr(600,680),70,0];
       see([d2,d1],2,{hand:[c1[0],c1[1]+30,60,.3]});see([d2],2,{hand:[c1[0],c1[1]+60,60,.3]});
       const now=()=>DC.state().turn[b4],TT=DC.state().turn.length;
-      see([d2],4,{hand:low});const g1=now(),l2=g1&&g1.l;if(l2===want)st.fin++;if(lf===want&&l2!==want)st.worse++;
+      see([d2],4,{hand:low});if(TT>b4+1)st.twice++;const g1=now(),l2=g1&&g1.l;if(l2===want)st.fin++;if(lf===want&&l2!==want)st.worse++;
       see([d2],12);const l3=now()&&now().l;if(DC.state().turn.length>TT)st.extra++;
       stot++;if(l2===want)sok++;bad.push(want+':'+lf+(g0&&g0.hid?'?':'')+'('+e0.toFixed(0)+'mm)>'+l2+'>'+l3);
       see([],3,{hand:low});see([],16);if(DC.state().turn.length)log.push('sc'+sc+' takeout not seen');
