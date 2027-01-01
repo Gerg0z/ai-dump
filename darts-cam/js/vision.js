@@ -942,7 +942,7 @@ function makeDetector(opt) {
     // take the biggest piece plus every piece close enough to belong to it
     lab32.fill(0);
     let id = 0;
-    const st = [], comps = [], taken = new Uint8Array(N);
+    const st = [], comps = [], beside = [], taken = new Uint8Array(N);
     for (const px of onBoardDarts) for (const j of px) for (const o of [0, -3, 3, -3 * PW, 3 * PW]) if (j + o >= 0 && j + o < N) taken[j + o] = 1;
     for (let i = 0; i < N; i++) {
       if (!dil[i] || lab32[i]) continue;
@@ -955,7 +955,7 @@ function makeDetector(opt) {
       }
       // a dart's point is in the board: pieces that never touch it are noise on the surround
       // (or they start at another dart: the rest is hidden behind it)
-      if (px.length < 6 || !(px.some(j => onBoard[j]) || (px.length > 40 && px.some(j => taken[j])))) continue;
+      if (px.length < 6 || !(px.some(j => onBoard[j]) || (px.length > 40 && px.some(j => taken[j])))) { if (px.length > 40) beside.push(px); continue; }
       // slivers left over where a shadow crosses a wire: small, with shadow all around
       if (shN && px.length < PW * 0.25) {
         let s = 0, own = 0;
@@ -970,6 +970,8 @@ function makeDetector(opt) {
     const near = (a, b) => { for (let i = 0; i < a.length; i += 3) for (let k = 0; k < b.length; k += 3) { const p = a[i], q = b[k]; if (Math.abs(p % PW - q % PW) < reach && Math.abs(((p / PW) | 0) - ((q / PW) | 0)) < reach) return true; } return false; };
     const keep = [comps[0]];
     for (const c of comps.slice(1, 12)) if (keep.some(k => near(k, c))) keep.push(c);
+    // a dart at the edge: its flight hangs beside the board, and what is left is too small alone
+    if (keep.flat().length < 60) for (const c of beside) if (keep.some(k => near(k, c))) keep.push(c);
     const best = keep.flat();
     if (best.length < 30) return null;
     let mx = 0, my = 0;
@@ -1298,14 +1300,16 @@ function makeDetector(opt) {
     // little (focus, a nudge), not a dart: a dart also covers flat areas
     let en = 0, hi = 0;
     for (let i = 0; i < N; i++) if (bin[i]) { en++; if (ref.edge[i] > 25) hi++; }
-    if (hi > en * 0.45) {
+    // (around the double ring all is near a wire: a dart whose point is surely seen counts)
+    hiCur = hiGrab();
+    const t = locate(bin, g, ref);
+    if (hi > en * 0.45 && !(t && seen && seen.conf > 0.88)) {
       setRef(g);
       if (opt.boardEmpty()) empty = g;
       opt.status('Camera settled', 'ok');
       return;
     }
-    hiCur = hiGrab();
-    const t = locate(bin, g, ref), was = ref, hide = t && behind(t);
+    const was = ref, hide = t && behind(t);
     if (opt.boardEmpty() && !onBoardDarts.length) { hiEmpty = hiRef; hiEmptyA = hiRefA; }
     setRef(g, hiCur);
     // more of the same dart showing up while nothing moved (its shaft or flight, a shadow):
@@ -1315,11 +1319,12 @@ function makeDetector(opt) {
       const [a, b, pn] = lastDart, ux = b[0] - a[0], uy = b[1] - a[1], n = Math.hypot(ux, uy) || 1;
       const off = p => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux) / n;
       const along = p => ((p[0] - a[0]) * ux + (p[1] - a[1]) * uy) / (n * n);
+      const apart = seen && seen.conf > 0.9 && Math.hypot(t[0] * PW - lastDart[3][0], t[1] * PH - lastDart[3][1]) > 10;   // surely another point
       const inside = p => along(p) > -0.35 && along(p) < 1.35;
-      if (Math.max(off(lastBlob.A), off(lastBlob.B)) < 4 + n * 0.08 && inside(lastBlob.A) && inside(lastBlob.B) && lastBlob.n < pn * (dartAge <= 10 ? 1.3 : 0.6)) { opt.status('Watching', 'ok'); return; }
+      if (!apart && Math.max(off(lastBlob.A), off(lastBlob.B)) < 4 + n * 0.08 && inside(lastBlob.A) && inside(lastBlob.B) && lastBlob.n < pn * (dartAge <= 10 ? 1.3 : 0.6)) { opt.status('Watching', 'ok'); return; }
     }
     if (hide) { t[0] = (hide.tip[0] + .5) / PW; t[1] = (hide.tip[1] + .5) / PH; hide.src = lastBlob.px; }
-    if (t) { opt.onDart(t[0], t[1], !!hide); if (hide && !opt.boardEmpty()) hidden.push(hide); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n] : null; if (lastBlob && (lastBlob.on || hide)) onBoardDarts.push(lastBlob.px); movedSince = false; dartAge = 0; before = lastBlob ? {was, px:lastBlob.px} : null; }
+    if (t) { opt.onDart(t[0], t[1], !!hide); if (hide && !opt.boardEmpty()) hidden.push(hide); lastDart = lastBlob ? [lastBlob.A, lastBlob.B, lastBlob.n, [t[0] * PW, t[1] * PH]] : null; if (lastBlob && (lastBlob.on || hide)) onBoardDarts.push(lastBlob.px); movedSince = false; dartAge = 0; before = lastBlob ? {was, px:lastBlob.px} : null; }
     else opt.status('Watching', 'ok');
   }
   function drift(g) {
