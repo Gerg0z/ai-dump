@@ -906,6 +906,7 @@ async function openParty(code, host){
   renderHome();
 }
 function leaveParty(){ cancelAnimationFrame(timerRaf); if (party) party.link.leave(); party = null; if (round && round.kind==="party") round = null; renderHome(); }
+addEventListener("pagehide", e => { if (party && !e.persisted) party.link.leave(); });   // closing the app tells the others, or they would see a player who is gone
 const partyHost = () => party && party.peers.find(x => pp(x.p).h === 1);
 function partyChanged(p, list){
   p.peers = list; if (party !== p) return;
