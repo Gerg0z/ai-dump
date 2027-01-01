@@ -29,6 +29,7 @@ for (const [w,hu] of B.vocab.es.A) m[hu] = w;
     const normW = new Function(src.slice(i, src.indexOf('\n// one slip', i)) + '\nreturn normW;')(); let n = 0;
     for (const l in V) for (const w of Object.values(V[l]).flat()) if (/'/.test(w[0])) { n++; for (const c of '’‘') if (normW(w[0].replace(/'/g, c)) !== normW(w[0])) errs.push(`curly apostrophe: ${l} ${w[0]}`); }
     const oe = Object.values(V.fr).flat().filter(w => /œ/.test(w[0])); if (!oe.length) errs.push('no word with œ'); oe.forEach(w => { if (normW(w[0].replace(/œ/g, 'oe')) !== normW(w[0])) errs.push('oe for œ: ' + w[0]); });   // sœur typed as soeur
+    for (const [a, w] of [['an apple','apple'],['ein Apfel','der Apfel'],['eine Tür','die Tür'],['uma maçã','a maçã'],["un'isola","l'isola"],['una casa','la casa']]) if (normW(a) !== normW(w)) errs.push(`indefinite article counts as a mistake: ${a}`);
     if (n < 300) errs.push('too few words with an apostrophe: ' + n); }
   { const W = ['C|sutil','D|matizado','A|la madre','A|el padre'].map(z => 'es|' + z), other = B.vocab.es.A.find(w => w[0] === 'la abuela'), got = {};   // a different real word: its meaning is shown; a second word with the same meaning counts
     const q = await (await b.newContext({viewport:{width:320,height:640}, colorScheme:'dark'})).newPage(); q.on('pageerror', e => errs.push(e.message));
