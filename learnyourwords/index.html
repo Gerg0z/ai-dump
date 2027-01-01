@@ -1474,7 +1474,7 @@ function renderMe(){
   $("v-me").querySelectorAll("[data-b]").forEach(z=>z.onclick=()=>{board=z.dataset.b;renderMe();});
   $("v-me").querySelectorAll("[data-fr]").forEach(z=>z.onclick=()=>{ const id=z.dataset.fr; S.friends = S.friends.includes(id) ? S.friends.filter(f=>f!==id) : [...S.friends,id]; save(); renderMe(); });
   $("goalsel").onchange = e => { S.goal = +e.target.value; save(); if (!wr) renderWordsHome(true); };
-  $("uisel").onchange = e => { S.ui = e.target.value; save(); applyLang(); renderHome(); renderWordsHome(); buildSlides(); renderFeed(); renderMe(); };
+  $("uisel").onchange = e => { S.ui = e.target.value; save(); applyLang(); renderHome(); wr && wr.items && (wr.shown || wr.ans.length < wr.items.length) ? renderWords() : renderWordsHome();   /* a round in progress goes on in the new language */ buildSlides(); renderFeed(); renderMe(); };
   $("v-me").querySelectorAll("[data-sw]").forEach(z=>z.onclick=()=>{ const k=z.dataset.sw; S[k]=!S[k]; save(); renderMe(); if (S[k]) sfx("ok"); });
 }
 function watchBoard(){

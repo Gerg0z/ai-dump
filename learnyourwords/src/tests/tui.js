@@ -46,5 +46,10 @@ const src = require('fs').readFileSync('/home/user/tudtad2/index.html', 'utf8');
       for (const t of all) { el.textContent = t; el.style.setProperty('--n', wordEm(t)); if (el.scrollWidth > el.clientWidth) out.push(t); } return [all.length, out.length, ...out.slice(0, 5)]; }, src.match(/const wordEm = (.*?);   \/\//)[1]);
     if (await p.evaluate(() => { const m = document.querySelector('#v-words .meta'); m.firstChild.textContent = 'Portugiesisch · C1'; return m.scrollWidth > m.clientWidth || m.offsetHeight > 26; })) errs.push('language and level do not fit next to the dots at ' + w);
     if (bad[0] < 1000 || bad[1]) errs.push(`words leave the card at ${w}: ${bad.join(' | ')}`); }
-  console.log(out.join('\n')); console.log('errors', errs); await b.close();
+  console.log(out.join('\n')); // changing the app's language in the middle of a round keeps the round
+  { const q = await b.newPage({viewport:{width:375, height:740}}); q.on('pageerror', e => errs.push(e.message)); await q.addInitScript(() => { localStorage.tudtad2 = JSON.stringify({ui:'en', pcv:1, snd:false, courses:[{from:'hu',to:'es'}], course:0}); });
+    await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('#ugo'); await q.click('#ugo'); for (let k = 0; k < 2; k++) { await q.evaluate(() => (document.querySelector('#tno') || document.querySelector('#v-words .opt:not(:disabled)')).click()); await q.click('#wnext'); }
+    const word = await q.textContent('#v-words .word'); await q.click('nav [data-t="me"]'); await q.selectOption('#uisel', 'de'); await q.click('nav [data-t="words"]');
+    if (!(await q.$('.dots')) || await q.$$eval('.dots .ok, .dots .bad', a => a.length) !== 2 || await q.textContent('#v-words .word') !== word || !/Spanisch/.test(await q.textContent('#v-words .meta'))) errs.push('changing the app language lost the round'); await q.close(); }
+  console.log('errors', errs); await b.close();
 })();
