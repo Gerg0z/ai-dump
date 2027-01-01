@@ -50,6 +50,8 @@ const src = require('fs').readFileSync('/home/user/tudtad2/index.html', 'utf8');
   { const q = await b.newPage({viewport:{width:375, height:740}}); q.on('pageerror', e => errs.push(e.message)); await q.addInitScript(() => { localStorage.tudtad2 = JSON.stringify({ui:'en', pcv:1, snd:false, courses:[{from:'hu',to:'es'}], course:0}); });
     await q.goto('http://localhost:8765/index.html'); await q.waitForSelector('#ugo'); await q.click('#ugo'); for (let k = 0; k < 2; k++) { await q.evaluate(() => (document.querySelector('#tno') || document.querySelector('#v-words .opt:not(:disabled)')).click()); await q.click('#wnext'); }
     const word = await q.textContent('#v-words .word'); await q.click('nav [data-t="me"]'); await q.selectOption('#uisel', 'de'); await q.click('nav [data-t="words"]');
-    if (!(await q.$('.dots')) || await q.$$eval('.dots .ok, .dots .bad', a => a.length) !== 2 || await q.textContent('#v-words .word') !== word || !/Spanisch/.test(await q.textContent('#v-words .meta'))) errs.push('changing the app language lost the round'); await q.close(); }
+    if (!(await q.$('.dots')) || await q.$$eval('.dots .ok, .dots .bad', a => a.length) !== 2 || await q.textContent('#v-words .word') !== word || !/Spanisch/.test(await q.textContent('#v-words .meta'))) errs.push('changing the app language lost the round');
+    await q.reload(); await q.waitForSelector('#ugo'); await q.evaluate(() => { const f = () => [...document.querySelectorAll('#v-words button')].find(x => x.id === 'umatch'); if (!f()) document.querySelector('.pbtn').click(); f().click(); }); const tiles = () => q.$$eval('.mt', a => a.map(x => x.textContent).sort().join()), was = await tiles();
+    await q.click('nav [data-t="me"]'); await q.selectOption('#uisel', 'hu'); await q.click('nav [data-t="words"]'); if (!was || await tiles() !== was) errs.push('changing the app language lost the pairs'); await q.close(); }
   console.log('errors', errs); await b.close();
 })();
