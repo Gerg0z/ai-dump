@@ -39,4 +39,7 @@ await p.evaluate(()=>{const D=window.__dc,G=D.state();G.turn=[];G.st.p[2].score=
 await p.evaluate(N=>{const D=window.__dc;D.newGame({mode:'cricket',opts:{rounds:'0'},names:N,cam:false});D.state().cur=7;D.addDart(20,3)},N);await p.waitForTimeout(400);await p.screenshot({path:'s_c12.png'});
 await p.evaluate(N=>{const D=window.__dc;D.newGame({mode:'x01',opts:{start:'301',out:'double',n:'1'},names:N,cam:false});for(let r=0;r<3;r++)for(let i=0;i<12;i++){for(let k=0;k<3;k++)D.addDart(20-((i+k)%5),1)}const G=D.state();G.st.p[G.cur].score=40;D.addDart(20,2)},N);await p.waitForTimeout(3200);await p.screenshot({path:'s_over.png'});
 await p.setViewportSize({width:844,height:390});await p.evaluate(N=>{const D=window.__dc;D.newGame({mode:'x01',opts:{start:'501',out:'double',n:'3',by:'sets'},names:N,cam:false});D.state().cam=true;D.addDart(20,3)},N);await p.waitForTimeout(400);await p.screenshot({path:'s_L.png'});
+{const cut=[];for(const [w,h] of [[667,375],[740,360],[844,390],[932,430]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(150);cut.push(...await p.evaluate(w=>[...document.querySelectorAll('#sb .pc .nm span')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>w+': '+e.textContent+' '+e.scrollWidth+'/'+e.clientWidth),w));}
+console.log(cut.length?'FAIL':'ok  ','sets and legs readable on its side',cut.length,cut.slice(0,3).join(' | '));await p.setViewportSize({width:844,height:390});}
+
 console.log('errs',errs);await b.close()})();

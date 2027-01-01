@@ -1,0 +1,22 @@
+// the camera after an interruption: another app, a call, the phone takes it away
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});const errs=[];
+const p=await (await b.newContext({viewport:{width:390,height:844},permissions:['camera']})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.__locks=[];Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{const l=new EventTarget();l.released=false;window.__locks.push(l);return l}}});
+ window.__st=[];const m=navigator.mediaDevices,g=m.getUserMedia.bind(m);m.getUserMedia=async c=>{const s=await g(c);window.__st.push(s);return s};
+ window.__hide=h=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>h?'hidden':'visible'});if(h)window.__locks.forEach(l=>{if(!l.released){l.released=true;l.dispatchEvent(new Event('release'))}});document.dispatchEvent(new Event('visibilitychange'))};
+ window.__live=()=>window.__st.filter(s=>s.getTracks().some(t=>t.readyState==='live')).length;window.__held=()=>window.__locks.filter(l=>!l.released).length;});
+await p.goto('file://'+require('path').resolve(__dirname,'../..')+'/index.html?test');
+const ok=(n,v,x)=>console.log(v?'ok  ':'FAIL',n,v?'':JSON.stringify(x)),until=f=>p.waitForFunction(f,null,{timeout:5000}).then(()=>1,()=>0),now=()=>p.evaluate(()=>({live:window.__live(),held:window.__held(),paused:document.getElementById('vid').paused,opened:window.__st.length}));
+const moving=()=>p.evaluate(async()=>{const v=document.getElementById('vid'),a=v.currentTime;await new Promise(r=>setTimeout(r,500));return v.currentTime>a});
+await p.evaluate(()=>{const D=window.__dc;D.CFG.voice=false;D.newGame({mode:'x01',opts:{start:'501',out:'double',n:'1'},names:['A','B'],cam:true});D.show('cal');D.show('game')});
+ok('camera runs',await until(()=>window.__live()>0&&!document.getElementById('vid').paused));await p.waitForTimeout(1200);
+ok('opened once, also when two screens ask at the same time',(await now()).live===1,await now());ok('screen kept on',(await now()).held>0,await now());
+await p.evaluate(()=>window.__hide(true));await p.evaluate(()=>{document.getElementById('vid').pause();window.__hide(false)});
+ok('back from another app: screen kept on again',await until(()=>window.__held()>0),await now());ok('back from another app: picture moves',await moving(),await now());
+await p.evaluate(()=>{window.__hide(true);window.__st.forEach(s=>s.getTracks().forEach(t=>t.stop()));window.__hide(false)});
+ok('camera taken away meanwhile: opened again',await until(()=>window.__live()===1)&&await moving(),await now());
+await p.evaluate(()=>{const t=window.__st.at(-1).getTracks()[0];t.stop();t.dispatchEvent(new Event('ended'))});
+ok('camera taken away in the game: opened again',await until(()=>window.__live()===1)&&await moving(),await now());
+await p.evaluate(()=>{window.__dc.show('cal');const f=document.querySelector('.flip');f.click();f.click();f.click()});await p.waitForTimeout(1500);
+ok('camera switched three times in a row: one is open',(await now()).live===1&&await moving(),await now());
+console.log('errs',errs);await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,400));process.exit(1)});

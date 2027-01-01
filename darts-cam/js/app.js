@@ -404,40 +404,62 @@ const Cam = {
   min() { return this.wide ? 0.5 : this.hw && this.hw.min < 0.95 ? Math.max(0.5, Math.ceil(this.hw.min * 10) / 10) : this.ultra && !CFG.cam && this.facing === 'environment' ? 0.5 : 1; },
   // the separate wide lens is needed for this zoom
   needWide() { return CFG.zoom < 0.95 && !!this.ultra && !CFG.cam && this.facing === 'environment' && (this.wide || !(this.hw && this.hw.min < 0.95)); },
-  async start() {
+  n:0, n0:0, going:null, lock:null,
+  // two screens may ask at the same time: open the camera once. Stopped while it was opening
+  // (another camera was picked): open again after that
+  start() {
+    const n = this.n0;
+    if (this.going) return this.going.then(v => this.n === n ? v : this.start());
+    this.n0 = this.n;
+    return this.going = this.open().finally(() => { this.going = null; });
+  },
+  // back from another app or a call: the phone may have paused the picture or taken the camera away
+  back() {
+    if (Cam.src !== vid || document.visibilityState !== 'visible') return;
+    if (Cam.track && Cam.track.readyState === 'live') { vid.play().catch(() => {}); Cam.awake(); return; }
+    Cam.stop(); paintCam();
+    if (screen === 'cal' || (screen === 'game' && G && G.cam)) Cam.start().then(calBanner);
+  },
+  async awake() { try { if (!this.lock || this.lock.released) this.lock = await navigator.wakeLock?.request('screen'); } catch (e) {} },
+  async open() {
     if (this.src) return true;
+    const n = this.n;
     document.querySelectorAll('.camerr').forEach(e => { e.textContent = ''; });
     try {
       const size = {width:{ideal:1920}, height:{ideal:1440}, aspectRatio:{ideal:4 / 3}, resizeMode:{ideal:'none'}};
       this.wide = this.needWide();
       const video = this.wide ? {deviceId:{exact:this.ultra}, ...size} : CFG.cam ? {deviceId:{exact:CFG.cam}, ...size} : {facingMode:{ideal:this.facing}, ...size};
       const st = await navigator.mediaDevices.getUserMedia({video, audio:false});
+      if (n !== this.n) { st.getTracks().forEach(t => t.stop()); return false; }
       vid.srcObject = st;
       await vid.play();
       this.track = st.getVideoTracks()[0];
+      this.track.onended = this.track.onunmute = this.back;
       let caps = {};
       try { caps = this.track.getCapabilities ? this.track.getCapabilities() : {}; } catch (e) {}
       this.hw = !this.wide && caps.zoom && caps.zoom.max > caps.zoom.min ? {min:caps.zoom.min, max:caps.zoom.max} : null;
       use(vid, vid.videoWidth, vid.videoHeight);
       applyZoom();
-      try { await navigator.wakeLock?.request('screen'); } catch (e) {}
+      await this.awake();
       await listCams();
-      if (this.needWide() !== this.wide) { this.stop(); return this.start(); }
+      if (this.needWide() !== this.wide) { this.stop(); return this.open(); }
       paintZoom();
       return true;
     } catch (e) {
+      if (n !== this.n) return false;
       // the wide lens can't be opened: carry on with the normal one
-      if (this.wide) { this.stop(); this.ultra = ''; this.noWide = true; this.wide = false; CFG.zoom = 1; saveCfg(); return this.start(); }
+      if (this.wide) { this.stop(); this.ultra = ''; this.noWide = true; this.wide = false; CFG.zoom = 1; saveCfg(); return this.open(); }
       document.querySelectorAll('.camerr').forEach(el => { el.textContent = 'Could not open the camera (' + (e.message || e.name) + '). Allow camera access for this site, and open it over https.'; });
       return false;
     }
   },
-  stop() { if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; this.src = null; this.track = null; },
+  stop() { this.n++; if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; this.src = null; this.track = null; },
   crop() {
     const z = this.hw ? 1 : this.wide ? Math.max(1, CFG.zoom * 2) : Math.max(1, CFG.zoom), side = Math.min(this.w, this.h) / z;
     return [(this.w - side) / 2, (this.h - side) / 2, side, side];
   },
 };
+document.addEventListener('visibilitychange', Cam.back);
 /* Turning the phone swaps the picture's width and height. Follow it: new crop,
    new empty-board reference, and find the board again once the picture settles. */
 let turnT = 0;
