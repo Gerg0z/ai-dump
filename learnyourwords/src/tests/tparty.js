@@ -34,5 +34,13 @@ const stub = () => { window.Peer = class { constructor(id) { this.id = id || 'p'
     await A.setViewportSize({width:667, height:335}); if (await A.evaluate(() => document.querySelector('#vs').getBoundingClientRect().top > document.querySelector('#v-quiz .recap').getBoundingClientRect().top)) errs.push(ui + ' sideways: the final standings are below the word list'); await A.setViewportSize({width:375, height:740});
     await A.click('#home'); await A.waitForSelector('#pstart'); await A.click('#pleave'); await B.click('#home'); await B.waitForSelector('#pleave'); await B.screenshot({path:`party-${ui}-gone.png`}); await B.click('#pleave'); await B.waitForTimeout(300); if (!(await B.isVisible('#path')) || await B.isVisible('.pcode')) errs.push(ui + ': could not leave');
   }));
+  // five players on a small phone: all answers, then the Next button in view
+  { const c = await b.newContext({viewport:{width:360, height:740}, serviceWorkers:'block'}); await c.addInitScript(stub); await c.addInitScript(() => { if (!localStorage.tudtad2) { localStorage.lyw_guest = '1'; localStorage.tudtad2 = JSON.stringify({ui:'de', pcv:1, snd:false, courses:[{from:'hu',to:'es'}], course:0}); } });
+    const P = await Promise.all([0,1,2,3,4].map(async () => { const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8777/'); await p.waitForSelector('.pbtn'); await p.$eval('details.more', e => { e.open = true; }); return p; }));
+    await P[0].fill('#pnick', 'P0'); await P[0].click('#pnew'); await P[0].waitForSelector('.pcode'); const code = await P[0].textContent('.pcode');
+    for (const p of P.slice(1)) { await p.fill('#pnick', 'P'); await p.fill('#pcode', code); await p.click('#pjoin'); await p.waitForSelector('.pcode'); } await P[0].waitForFunction(() => document.querySelectorAll('.prow2').length === 5); await P[0].click('#pstart');
+    const at = () => P[0].evaluate(() => { const nav = document.querySelector('nav').getBoundingClientRect().top, z = [...document.querySelectorAll('#v-quiz .opt, #qnext')].map(e => e.getBoundingClientRect()); return [Math.round(z[0].top), Math.round(Math.max(...z.map(r => r.bottom)) - nav)]; });
+    await P[0].waitForSelector('#v-quiz .opt'); await P[0].waitForTimeout(200); const x = await at(); await P[0].screenshot({path:'party-five.png'}); await P[0].click('#v-quiz .opt'); await P[0].waitForSelector('#qnext'); await P[0].waitForTimeout(500); const y = await at(); await P[0].screenshot({path:'party-five2.png'});
+    if (x[1] > 0 || y[1] > 0 || Math.abs(x[0] - y[0]) > 1) errs.push('five players: answers out of view or jumping ' + JSON.stringify([x, y])); await c.close(); }
   console.log('errors', errs); await b.close();
 })();
