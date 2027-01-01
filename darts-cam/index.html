@@ -501,6 +501,8 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 #sb.many .ctab tr>:first-child{position:sticky;left:0;background:#26235c;z-index:1;padding-left:14px;min-width:78px}
 .sumw{overflow-x:auto}
 #round{text-align:right}
+/* a low screen: the text that helps when the camera won't open must fit */
+@media (orientation:landscape) and (max-height:640px){.camoff{padding:8px 12px;overflow:auto;align-items:safe center}.camoff svg{display:none}.camoff div{gap:8px}.camoff p{font-size:12px;line-height:1.35}}
 @media (orientation:landscape) and (max-height:640px){#sb.many{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}.acts button{padding-inline:6px}}
 /* the sets and legs are never cut off: they go under the name when there is no room beside it */
 .nm{flex-wrap:wrap;row-gap:2px}
