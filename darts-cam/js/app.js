@@ -428,9 +428,9 @@ const vid = $('vid'), view = $('view'), vctx = view.getContext('2d');
 const Cam = {
   src:null, w:0, h:0, track:null, hw:null, facing:'environment',
   ultra:'', wide:false,
-  min() { return this.wide ? 0.5 : this.hw && this.hw.min < 0.95 ? Math.max(0.5, Math.ceil(this.hw.min * 10) / 10) : this.ultra && !CFG.cam && this.facing === 'environment' ? 0.5 : 1; },
+  min() { return CFG.phone ? 1 : this.wide ? 0.5 : this.hw && this.hw.min < 0.95 ? Math.max(0.5, Math.ceil(this.hw.min * 10) / 10) : this.ultra && !CFG.cam && this.facing === 'environment' ? 0.5 : 1; },
   // the separate wide lens is needed for this zoom
-  needWide() { return CFG.zoom < 0.95 && !!this.ultra && !CFG.cam && this.facing === 'environment' && (this.wide || !(this.hw && this.hw.min < 0.95)); },
+  needWide() { return !CFG.phone && CFG.zoom < 0.95 && !!this.ultra && !CFG.cam && this.facing === 'environment' && (this.wide || !(this.hw && this.hw.min < 0.95)); },
   n:0, n0:0, going:null, lock:null,
   // two screens may ask at the same time: open the camera once. Stopped while it was opening
   // (another camera was picked): open again after that
@@ -445,13 +445,14 @@ const Cam = {
     if (Cam.src !== vid || document.visibilityState !== 'visible') return;
     if (Cam.track && Cam.track.readyState === 'live') { vid.play().catch(() => {}); Cam.awake(); return; }
     Cam.stop(); paintCam();
-    if (screen === 'cal' || (screen === 'game' && G && G.cam)) Cam.start().then(calBanner);
+    if (screen === 'cal' || screen === 'lens' || (screen === 'game' && G && G.cam)) Cam.start().then(calBanner);
   },
   async awake() { try { if (!this.lock || this.lock.released) this.lock = await navigator.wakeLock?.request('screen'); } catch (e) {} },
   async open() {
     if (this.src) return true;
     const n = this.n;
     document.querySelectorAll('.camerr').forEach(e => { e.textContent = ''; });
+    if (CFG.phone) return this.remote(n);
     try {
       const size = {width:{ideal:1920}, height:{ideal:1440}, aspectRatio:{ideal:4 / 3}, resizeMode:{ideal:'none'}};
       this.wide = this.needWide();
@@ -471,6 +472,7 @@ const Cam = {
       await listCams();
       if (this.needWide() !== this.wide) { this.stop(); return this.open(); }
       paintZoom();
+      if (Link.role === 'cam') { Link.swap(st, this.seen()); $('lensv').srcObject = st; $('lensv').play().catch(() => {}); paintLens(); }
       return true;
     } catch (e) {
       if (n !== this.n) return false;
@@ -480,7 +482,22 @@ const Cam = {
       return false;
     }
   },
-  stop() { this.n++; if (vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; this.src = null; this.track = null; },
+  // the picture comes from a phone
+  async remote(n) {
+    if (Link.role !== 'host') Link.host(CFG.phone === 'new' ? '' : CFG.phone);
+    if (!Link.stream) { paintPhone(); return false; }
+    try {
+      vid.srcObject = Link.stream; await vid.play();
+      if (n !== this.n || !Link.stream || !vid.videoWidth) return false;
+      this.track = Link.stream.getVideoTracks()[0]; this.track.onended = this.track.onunmute = this.back;
+      this.hw = null; this.wide = false;
+      use(vid, vid.videoWidth, vid.videoHeight); paintZoom(); this.awake();
+      return true;
+    } catch (e) { return false; }
+  },
+  // the zoom a picture has before it is cropped here
+  seen() { return this.wide ? 0.5 : this.hw ? Math.max(this.hw.min, CFG.zoom) : 1; },
+  stop() { this.n++; if (vid.srcObject && !CFG.phone) vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; this.src = null; this.track = null; },
   crop() {
     const z = this.hw ? 1 : this.wide ? Math.max(1, CFG.zoom * 2) : Math.max(1, CFG.zoom), side = Math.min(this.w, this.h) / z;
     return [(this.w - side) / 2, (this.h - side) / 2, side, side];
@@ -543,7 +560,8 @@ async function listCams() {
 function paintCam() {
   document.querySelectorAll('.camoff').forEach(e => { e.hidden = !!Cam.src; });
   view.hidden = !Cam.src;
-  document.querySelectorAll('.flip').forEach(e => { e.hidden = !Cam.src; });
+  document.querySelectorAll('.flip').forEach(e => { e.hidden = !Cam.src || !!CFG.phone; });
+  paintPhone();
 }
 
 /* ---------- dart detector ---------- */
@@ -699,7 +717,7 @@ const HOW_BIG = 0.39;   // the double ring's radius, as part of the square, that
 // rough phone distance from the board, from how big the board looks: a typical main camera
 // sees about 55° across the short side, and the square is that side divided by the zoom
 // (a 16:9 picture shows only three quarters of that)
-const camDist = (r, z) => 16.3 * z * (Math.max(Cam.w, Cam.h) > 1.6 * Math.min(Cam.w, Cam.h) ? 1.33 : 1) / Math.max(r, 0.05);   // cm, to the board's face
+const camDist = (r, z) => 16.3 * z * (CFG.phone ? Link.z : 1) * (Math.max(Cam.w, Cam.h) > 1.6 * Math.min(Cam.w, Cam.h) ? 1.33 : 1) / Math.max(r, 0.05);   // cm, to the board's face
 const cm = v => Math.max(5, Math.round(v / 5) * 5);
 function guidance() {
   if (!Cam.src) return ['Start the camera so it can find your board.', ''];
@@ -912,9 +930,68 @@ const endDrag = () => { if (drag >= 0) { drag = -1; if (calOk) findRings(); calB
 view.addEventListener('pointerup', endDrag);
 view.addEventListener('pointercancel', endDrag);
 
+/* ---------- a phone as the camera ---------- */
+const PHONE_WHY = {error:'Could not connect. Check your internet and try again.', nocode:'No laptop is waiting with that code. Check the code on its screen.'};
+// here: the picture comes from a phone (CFG.phone is the code, kept so that it connects by itself next time)
+function usePhone(on) {
+  Cam.stop(); Link.close(); CFG.phone = on ? 'new' : ''; CFG.zoom = 1; saveCfg();
+  cal = grid = rings = null; calOk = false; look = null; lastSeen = 0; setH(); paintCam(); paintZoom();
+  Cam.start().then(calBanner); calBanner(); window.scrollTo(0, 0);
+}
+function paintPhone() {
+  const on = !!CFG.phone, box = $('phonebox');
+  $('calphone').textContent = on ? 'Use this device’s own camera' : 'Use my phone as the camera';
+  box.hidden = !on || !!Cam.src;
+  document.querySelectorAll('.camoff [data-act=startcam]').forEach(b => { b.hidden = on && Link.state !== 'error'; });
+  if (!on) return;
+  $('phonecode').textContent = Link.code || '······';
+  $('phonesay').textContent = Link.state === 'error' ? PHONE_WHY.error : 'Waiting for your phone. Keep both on the same Wi-Fi.';
+  if (!Cam.src) document.querySelectorAll('.camerr').forEach(e => { e.textContent = Link.state === 'error' ? PHONE_WHY.error : `Waiting for your phone. Code: ${Link.code || '…'}`; });
+}
+// there: this phone is the camera
+function openLens() {
+  Link.close();
+  if (CFG.phone) { Cam.stop(); CFG.phone = ''; saveCfg(); }
+  $('lensin').value = CFG.lens || ''; paintLens();
+}
+function closeLens() { Link.close(); Cam.stop(); $('lensv').srcObject = null; paintCam(); }
+function paintLens() {
+  const on = Link.role === 'cam', live = Link.state === 'live';
+  $('lensform').hidden = on; $('lenson').hidden = !on;
+  $('lensmsg').textContent = PHONE_WHY[Link.state] || ''; $('lensmsg').hidden = !PHONE_WHY[Link.state];
+  $('lenssay').textContent = live ? 'Your laptop sees this picture. Keep this page open.' : 'Connecting to your laptop… Keep both on the same Wi-Fi.';
+  $('lenssay').classList.toggle('ok', live);
+  $('lenswide').hidden = Cam.min() > 0.95; $('lenswide').textContent = CFG.zoom < 0.95 ? 'Normal lens' : 'Wide lens';
+}
+Link.onState = s => {
+  if (Link.role !== 'host' && !CFG.phone) { if (screen === 'lens') { if (!Link.role && Cam.src) Cam.stop(); paintLens(); } return; }
+  if (Link.code && CFG.phone && CFG.phone !== Link.code) { CFG.phone = Link.code; saveCfg(); }
+  if (s === 'live') {
+    Cam.stop();
+    if (screen === 'cal' || (screen === 'game' && G && G.cam)) Cam.start().then(v => { if (v && screen === 'game') { lastSeen = 0; D.reset(); refind(); } calBanner(); });
+  } else if (Cam.src) { Cam.stop(); if (screen === 'game') status('Phone disconnected', 'warn'); }
+  paintCam(); if (screen === 'cal') calBanner();
+};
+$('calphone').addEventListener('click', () => usePhone(!CFG.phone));
+$('lensform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = roomCode($('lensin').value);
+  if (code.length < 6) { $('lensmsg').textContent = 'The code has 6 letters or numbers.'; $('lensmsg').hidden = false; return; }
+  if (CFG.zoom > 1) CFG.zoom = 1;
+  CFG.lens = code; saveCfg(); $('lensgo').disabled = true;
+  const ok = await Cam.start(); $('lensgo').disabled = false;
+  if (!ok) { $('lensmsg').textContent = 'Could not open the camera. Allow camera access for this site.'; $('lensmsg').hidden = false; return; }
+  if (screen !== 'lens') { Cam.stop(); return; }
+  $('lensv').srcObject = vid.srcObject; $('lensv').play().catch(() => {});
+  Link.join(code, vid.srcObject, Cam.seen()); paintLens();
+});
+$('lenswide').addEventListener('click', () => { setZoom(CFG.zoom < 0.95 ? 1 : Cam.min()); Link.lens(Cam.seen()); paintLens(); });
+$('lensx').addEventListener('click', () => show('home'));
+$('lensback').addEventListener('click', () => show('home'));
+
 /* ---------- screens ---------- */
 let screen = 'home';
-const SCREENS = ['home', 'cal', 'game', 'hist', 'stats', 'set', 'guide'];
+const SCREENS = ['home', 'cal', 'game', 'hist', 'stats', 'set', 'guide', 'lens'];
 function show(s) {
   screen = s;
   $('overov').hidden = true;             // the end-of-game card belongs to the game screen only
@@ -925,6 +1002,7 @@ function show(s) {
   $('top').hidden = !tabbed;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === s));
   if (s === 'cal') { $('calview').appendChild(view); paintZoom(); Cam.start().then(calBanner); calBanner(); }
+  if (s === 'lens') openLens(); else if (Link.role === 'cam') closeLens();
   if (s === 'game') { $('gameview').appendChild(view); rebuild(); if (G && G.cam) Cam.start(); }
   paintInv();
   if (s === 'home') renderHome();
@@ -1802,7 +1880,7 @@ $('vpick').addEventListener('change', () => { CFG.voices = Object.assign({}, CFG
 $('sens').addEventListener('input', () => { CFG.sens = +$('sens').value; $('sensv').textContent = CFG.sens; saveCfg(); });
 $('tip').addEventListener('change', () => { CFG.tip = $('tip').value; saveCfg(); });
 $('dbg').addEventListener('change', () => { CFG.dbg = $('dbg').checked; saveCfg(); });
-$('cam').addEventListener('change', () => { CFG.cam = $('cam').value; saveCfg(); Cam.stop(); paintCam(); });
+$('cam').addEventListener('change', () => { if (CFG.phone) usePhone(false); CFG.cam = $('cam').value; saveCfg(); Cam.stop(); paintCam(); });
 $('setcal').addEventListener('click', () => { calReturn = 'set'; show('cal'); });
 
 document.addEventListener('keydown', e => {
@@ -1820,7 +1898,7 @@ if (!TEST) { loop(); finder(); }
 
 if (TEST) window.__dc = {SAY, grid:(x, y) => ap(Hb2i, x, y), 
   use, show, findOnce, Cam, setZoom, newGame: p => { newGame(p); show('game'); },
-  setCal(pts) { cal = pts; calOk = true; manual = true; setH(); findRings(); rebuild(); }, gridOf:() => grid, rings:v => { if (v !== undefined) rings = v; return rings; }, findRings,
+  setCal(pts) { cal = pts; calOk = true; manual = true; setH(); findRings(); rebuild(); }, gridOf:() => grid, Link, rings:v => { if (v !== undefined) rings = v; return rings; }, findRings,
   addDart, slim, Cloud, Pals, mySums, arch:v => { arch = v; trimArch(); saveAll(); }, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   save: saveG, state: () => G, cal: () => cal, calOk: () => calOk,

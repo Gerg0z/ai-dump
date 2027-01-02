@@ -20,7 +20,7 @@ await Promise.all(sizes.map(async([w,h])=>{const p=await b.newPage({viewport:{wi
  await p.evaluate(()=>{const D=window.__dc;D.CFG.voice=false;D.CFG.me='Maximilian';D.CFG.mine=['Maximilian'];for(let g=0;g<3;g++){D.newGame({mode:'x01',opts:{start:'301',out:'double',n:'1'},names:['Maximilian','Bartholomew'],cam:false});for(const[n,m]of[[20,3],[20,3],[20,3],[20,1],[5,1],[1,1],[20,3],[11,3],[14,2]])D.addDart(n,m);}
   document.querySelectorAll('.ov,[role=dialog]').forEach(e=>{});});
  await chk('over');
- for(const s of ['home','hist','stats','set','cal']){await p.evaluate(s=>{document.getElementById('overov').hidden=true;try{window.__dc.show(s)}catch(e){console.log(e)}},s);await chk(s);}
+ for(const s of ['home','hist','stats','set','cal','lens']){await p.evaluate(s=>{document.getElementById('overov').hidden=true;try{window.__dc.show(s)}catch(e){console.log(e)}},s);await chk(s);}
  await p.evaluate(()=>window.__dc.show('home'));
  for(const m of ['x01','cricket','training','party']){const ok=await p.evaluate(m=>{const e=document.querySelector(`#s-home [data-g="${m}"],#s-home [data-group="${m}"]`);if(e){e.click();return 1}},m);if(!ok){bad++;console.log('FAIL no button',m);continue}await chk('setup_'+m);await p.keyboard.press('Escape');await p.evaluate(()=>{const c=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Cancel'&&b.offsetParent);c&&c.click()});await p.waitForTimeout(400);}
  const N=['Maximilian','Bartholomew','Alexandra','Zoe','Christopher','Bence'];
