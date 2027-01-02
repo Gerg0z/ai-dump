@@ -318,7 +318,7 @@ input[type=text],select{font:500 16px Inter,sans-serif;min-height:48px;padding:0
 .lens ol{margin:0 0 16px;padding-left:22px;display:grid;gap:8px;color:var(--mute);line-height:1.45}.lens ol b{color:#fff}
 #lenson{display:grid;gap:14px}#lensv{width:100%;max-height:62vh;object-fit:contain;border-radius:var(--r);background:#110e30}
 #lenssay{margin:0 0 12px;text-align:center;color:var(--mute)}#lenssay.ok{color:#2fd47a}
-#lenson[hidden],#phonebox[hidden]{display:none}#phonebox{text-align:center;gap:4px}#calphone{margin-top:12px}
+#lenson[hidden],#phonebox[hidden]{display:none}#phonebox{text-align:center;gap:4px}#phoneqr{width:min(230px,60vw);background:#fff;border-radius:12px;margin:6px 0;shape-rendering:crispEdges}#calphone{margin-top:12px}
 @media (orientation:landscape) and (max-height:640px){.lens{max-width:900px}#lenson{grid-template-columns:3fr 2fr;align-items:center}#lensv{max-height:72vh}}
 .oncodeb{display:grid;justify-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .oncodeb span{color:var(--mute);font-size:13px}
@@ -653,7 +653,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   </div>
   <div class="calbody">
     <div class="banner warn" id="calbanner"><span id="calicon"></span><span id="calmsg">Board not found. Point the camera at the board and fill the square.</span></div>
-    <div class="oncodeb" id="phonebox" hidden><span>On your phone, open Darts cam, tap “Use as a camera” and enter</span><b id="phonecode"></b><span id="phonesay" role="status"></span></div>
+    <div class="oncodeb" id="phonebox" hidden><span>Scan this with your phone’s camera</span><svg id="phoneqr" viewBox="0 0 45 45" role="img" aria-label="QR code that opens Darts cam on your phone as the camera"><path d=""/></svg><span>Or open Darts cam on your phone, tap “Use as a camera” and enter</span><b id="phonecode"></b><span id="phonesay" role="status"></span></div>
     <div class="camwrap square" id="calview">
       <div class="camoff"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><p>The camera is off.</p><button type="button" class="pri" data-act="startcam">Start camera</button><p class="camerr"></p></div></div>
       <canvas id="view" width="1080" height="1080" hidden></canvas>
@@ -686,7 +686,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   <div class="lens">
     <p id="lensmsg" class="onmsg" role="status" hidden></p>
     <form id="lensform">
-      <ol><li>On the laptop, start a game with the camera and choose <b>Use my phone as the camera</b>.</li><li>Type the code from its screen here.</li><li>Put this phone to the left of the board. The laptop helps you aim.</li></ol>
+      <ol><li>On the laptop, start a game with the camera and choose <b>Use my phone as the camera</b>.</li><li>Scan the QR code on its screen with your phone’s own camera app, or type the code here.</li><li>Put this phone to the left of the board. The laptop helps you aim.</li></ol>
       <div class="onjoin"><input id="lensin" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Code from the laptop"><button type="submit" class="pri" id="lensgo">Connect</button></div>
     </form>
     <div id="lenson" hidden>
@@ -963,6 +963,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 <script src="js/modes.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/online.js"></script>
+<script src="js/qr.js"></script>
 <script src="js/link.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/friends.js"></script>

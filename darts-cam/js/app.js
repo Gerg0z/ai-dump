@@ -722,7 +722,7 @@ const HOW_BIG = 0.39;   // the double ring's radius, as part of the square, that
 const camDist = (r, z) => 16.3 * z * (CFG.phone ? Link.z : 1) * (Math.max(Cam.w, Cam.h) > 1.6 * Math.min(Cam.w, Cam.h) ? 1.33 : 1) / Math.max(r, 0.05);   // cm, to the board's face
 const cm = v => Math.max(5, Math.round(v / 5) * 5);
 function guidance() {
-  if (!Cam.src) return ['Start the camera so it can find your board.', ''];
+  if (!Cam.src) return [CFG.phone ? 'Scan the QR code with your phone to use it as the camera.' : 'Start the camera so it can find your board.', ''];
   if (manual) return ['Adjusting by hand: drag the four dots onto the outer edge of the double ring.', 'ok'];
   if (!look) return ['Board not found. Point the camera at the board and fill the square.', 'warn', '',
     ['Point the camera at the board', 'Fordítsd a kamerát a tábla felé']];
@@ -940,6 +940,7 @@ function usePhone(on) {
   cal = grid = rings = null; calOk = false; look = null; lastSeen = 0; setH(); paintCam(); paintZoom();
   Cam.start().then(calBanner); calBanner(); window.scrollTo(0, 0);
 }
+const camUrl = code => location.origin + location.pathname.replace(/index\.html$/, '') + '?cam=' + code;
 function paintPhone() {
   const on = !!CFG.phone, box = $('phonebox');
   $('calphone').textContent = on ? 'Use this device’s own camera' : 'Use my phone as the camera';
@@ -947,6 +948,7 @@ function paintPhone() {
   document.querySelectorAll('.camoff [data-act=startcam]').forEach(b => { b.hidden = on && Link.state !== 'error'; });
   if (!on) return;
   $('phonecode').textContent = Link.code || '······';
+  $('phoneqr').firstChild.setAttribute('d', Link.code ? qrPath(camUrl(Link.code)) : '');
   $('phonesay').textContent = Link.state === 'error' ? PHONE_WHY.error : 'Waiting for your phone. Keep both on the same Wi-Fi.';
   if (!Cam.src) document.querySelectorAll('.camerr').forEach(e => { e.textContent = Link.state === 'error' ? PHONE_WHY.error : `Waiting for your phone. Code: ${Link.code || '…'}`; });
 }
@@ -1915,6 +1917,8 @@ Cloud.start(CloudApp);
 paintAcct();
 draw();
 { const j = roomCode(new URLSearchParams(location.search).get('join')); if (j) { history.replaceState(null, '', location.pathname); openOnline(j); } }
+// the QR code on the laptop was scanned: this phone is its camera
+{ const j = roomCode(new URLSearchParams(location.search).get('cam')); if (j.length === 6) { if (!TEST) history.replaceState(null, '', location.pathname); show('lens'); $('lensin').value = j; $('lensform').requestSubmit(); } }
 { const j = friendCode(new URLSearchParams(location.search).get('friend')); if (j.length === 8) { try { sessionStorage.setItem('dcam-fr', j); } catch (e) {} if (!TEST) history.replaceState(null, '', location.pathname); openAcct('friends'); } }
 if (!TEST) { loop(); finder(); }
 

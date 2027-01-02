@@ -48,6 +48,7 @@ Locally: `npx serve .` in the repository and open `http://localhost:3000/darts-c
   and the dart detector (compare still frames, take the changed pixels as the new
   dart, find its thin end, map it onto the board).
 - `js/modes.js`: rules for each game.
+- `js/qr.js`: draws the QR code that opens the phone as the camera (`?cam=CODE`).
 - `js/link.js`: a phone as the camera of a laptop (WebRTC video over the Wi-Fi, found through a room code).
 - `js/app.js`: screens, camera, calibration and game flow. Data stays in the
   browser (localStorage).

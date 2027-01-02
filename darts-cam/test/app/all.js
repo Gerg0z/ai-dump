@@ -13,7 +13,7 @@ const up=port=>new Promise((ok,no)=>{const t=Date.now(),go=()=>{const s=net.conn
 const run=(name,file,args,max)=>new Promise(ok=>{const t=Date.now();let o='';const k=spawn('node',[path.join(HERE,file),...args],{cwd:OUT,env,detached:true});kids.push(k);const add=d=>{o+=d};k.stdout.on('data',add);k.stderr.on('data',add);
  const w=setTimeout(()=>{o+='\nTIMEOUT';try{process.kill(-k.pid)}catch(e){}},max*1000);k.on('close',c=>{clearTimeout(w);fs.writeFileSync(path.join(OUT,name+'.txt'),o);ok({name,o,code:c,s:Math.round((Date.now()-t)/1000)})})});
 (async()=>{
- if(!fs.existsSync(path.join(TMP,'node_modules/firebase'))||!fs.existsSync(path.join(TMP,'node_modules/firebase-tools'))){console.log('installing the Firebase tools…');fs.writeFileSync(path.join(TMP,'package.json'),'{"private":true}');execSync('npm install --no-audit --no-fund --silent firebase@10.12.2 firebase-tools@16',{cwd:TMP,stdio:'inherit'})}
+ if(!fs.existsSync(path.join(TMP,'node_modules/firebase'))||!fs.existsSync(path.join(TMP,'node_modules/firebase-tools'))||!fs.existsSync(path.join(TMP,'node_modules/jsqr'))){console.log('installing the Firebase tools…');fs.writeFileSync(path.join(TMP,'package.json'),'{"private":true}');execSync('npm install --no-audit --no-fund --silent firebase@10.12.2 firebase-tools@16 jsqr@1.4.0',{cwd:TMP,stdio:'inherit'})}
  const FB=path.join(TMP,'node_modules/firebase-tools/lib/bin/firebase.js'),JAR=path.join(TMP,'firestore.jar');
  // a version that runs on Java 21 (newer ones need Java 25)
  if(!fs.existsSync(JAR)){execSync(`curl -sSf -o ${JAR}.part https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar`,{stdio:'inherit'});fs.renameSync(JAR+'.part',JAR)}

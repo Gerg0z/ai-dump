@@ -15,6 +15,10 @@ await Promise.all([L.goto(url),H.goto(url)]);await L.evaluate(()=>{__dc.CFG.voic
 // both sides, by tapping
 await L.click('[data-group=x01]');await L.click('#suform .pri');await L.click('#calphone');
 ok('the laptop shows a code',await until(L,()=>/^[A-Z2-9]{6}$/.test(document.getElementById('phonecode').textContent)));const code=await L.textContent('#phonecode');ok('the code is in view',await L.evaluate(()=>document.getElementById('phonecode').getBoundingClientRect().top>60));await L.screenshot({path:'pc_wait.png'});
+// the QR code, read from the screen by an independent reader
+await L.addScriptTag({path:O+'node_modules/jsqr/dist/jsQR.js'});const shot=(await L.screenshot({path:'pc_qr.png'})).toString('base64');
+const read=await L.evaluate(async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);return r&&r.data},shot);
+ok('the QR code opens this app with the code',read===url.replace(/index.*/,'')+'?cam='+code,read);
 await H.click('[data-go=lens]');await H.fill('#lensin','ABC');await H.click('#lensgo');ok('a short code is refused',await H.isVisible('#lensmsg'));
 await H.fill('#lensin','ABCDEF');await H.click('#lensgo');ok('a wrong code is explained',await until(H,()=>/No laptop/.test(document.getElementById('lensmsg').textContent)),await H.textContent('#lensmsg'));await H.screenshot({path:'pc_phone0.png'});
 await H.fill('#lensin',code.toLowerCase());await H.click('#lensgo');
@@ -34,6 +38,8 @@ await throwAt(60,40,'#e23');await throwAt(135,300,'#23e');const two=await L.eval
 await H.evaluate(()=>{__dc.Link.drop();__dc.Link.set('wait');__dc.Link.t0=0});await until(L,()=>!__dc.Cam.src);ok('lost in the middle of a turn, and back',await until(L,()=>!!__dc.Cam.src,30000));await L.waitForTimeout(4000);
 ok('the darts in the board are still the same two',await L.evaluate(()=>__dc.state().turn.map(d=>d.l).join())===two&&two.split(',').length===2,[two,await L.evaluate(()=>__dc.state().turn.map(d=>d.l).join())]);
 await H.evaluate(()=>{window.__darts.length=0});ok('pulling them ends the turn',await until(L,()=>__dc.state().cur===0&&!__dc.state().turn.length,8000),await L.evaluate(()=>[__dc.state().cur,__dc.state().turn.map(d=>d.l).join()]));
+// the QR code is scanned: connected without typing or tapping
+await H.goto(url+'&cam='+code);ok('scanned: the phone connects by itself',await until(H,()=>__dc.Link.state==='live',30000)&&await until(L,()=>!!__dc.Cam.src));await H.screenshot({path:'pc_scan.png'});await H.goto(url);
 // the phone goes away and comes back
 await H.reload();ok('the laptop notices that the phone is gone',await until(L,()=>!__dc.Cam.src),0);await L.screenshot({path:'pc_lost.png'});
 await H.click('[data-go=lens]');ok('the phone still knows the code',await H.inputValue('#lensin')===code);await H.click('#lensgo');ok('the phone is back',await until(L,()=>!!__dc.Cam.src));
