@@ -643,7 +643,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   <div class="list">
     <button type="button" class="li" id="acli" data-acct><i><svg viewBox="0 0 24 24" fill="none" stroke="#35d07f" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></i><span><b>Sign in</b><small></small></span></button>
     <button type="button" class="li" data-acct="friends"><i><svg viewBox="0 0 24 24" fill="none" stroke="#4db1ff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5a3.500 3.500 0 0 1 0 6.500M18 14.800c2 .7 3.200 2.500 3.500 5.200"/></svg></i><span><b>Friends</b><small>Add your mates and invite them to a game</small></span><em id="frn" hidden></em></button>
-    <button type="button" class="li" data-go="lens"><i><svg viewBox="0 0 24 24" fill="none" stroke="#a37bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="10" rx="1.500"/><path d="M1 18h11"/><rect x="15" y="9" width="8" height="12" rx="2" fill="#1a1740"/><circle cx="19" cy="14" r="1.500"/></svg></i><span><b>Use as a camera</b><small>This phone scans, your laptop shows the game</small></span></button>
+    <button type="button" class="li" data-go="lens"><i><svg viewBox="0 0 24 24" fill="none" stroke="#a37bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="10" rx="1.500"/><path d="M1 18h11"/><rect x="15" y="9" width="8" height="12" rx="2" fill="#1a1740"/><circle cx="19" cy="14" r="1.500"/></svg></i><span><b id="lensb">Use as a camera</b><small id="lenst">Scan the QR code on your laptop with this phone</small></span></button>
     <button type="button" class="li" data-go="guide"><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffc53d" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3z"/><path d="M12 6v14"/></svg></i><span><b>How to set up</b><small>Phone on the left of the board, light, tips</small></span></button>
     <button type="button" class="li" data-go="set"><i><svg viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></i><span><b>Settings</b><small>Voice, camera and detection</small></span></button>
   </div>
@@ -658,7 +658,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   </div>
   <div class="calbody">
     <div class="banner warn" id="calbanner"><span id="calicon"></span><span id="calmsg">Board not found. Point the camera at the board and fill the square.</span></div>
-    <div class="oncodeb" id="phonebox" hidden><span>Scan this with your phone’s camera</span><svg id="phoneqr" viewBox="0 0 45 45" role="img" aria-label="QR code that opens Darts cam on your phone as the camera"><path d=""/></svg><span>Or open Darts cam on your phone, tap “Use as a camera” and enter</span><b id="phonecode"></b><span id="phonesay" role="status"></span></div>
+    <div class="oncodeb" id="phonebox" hidden><span>Scan this with your phone’s camera</span><svg id="phoneqr" viewBox="0 0 45 45" role="img" aria-label="QR code that opens Darts cam on your phone as the camera"><path d=""/></svg><span>Or open Darts cam on your phone, tap “Use as a camera” and scan it there. The code is</span><b id="phonecode"></b><span id="phonesay" role="status"></span></div>
     <div class="camwrap square" id="calview">
       <div class="camoff"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><p>The camera is off.</p><button type="button" class="pri" data-act="startcam">Start camera</button><p class="camerr"></p></div></div>
       <canvas id="view" width="1080" height="1080" hidden></canvas>
@@ -690,14 +690,15 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   </div>
   <div class="lens">
     <p id="lensmsg" class="onmsg" role="status" hidden></p>
-    <form id="lensform">
-      <ol><li>On the laptop, start a game with the camera and choose <b>Use my phone as the camera</b>.</li><li>Scan the QR code on its screen with your phone’s own camera app, or type the code here.</li><li>Put this phone to the left of the board. The laptop helps you aim.</li></ol>
-      <div class="onjoin"><input id="lensin" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Code from the laptop"><button type="submit" class="pri" id="lensgo">Connect</button></div>
-    </form>
     <div id="lenson" hidden>
       <video id="lensv" playsinline muted autoplay></video>
       <div><p id="lenssay" role="status"></p><div class="btns"><button type="button" id="lenswide" hidden>Wide lens</button><button type="button" id="lensx">Stop</button></div></div>
     </div>
+    <button type="button" class="pri" id="lensscan" hidden>Scan the QR code</button>
+    <form id="lensform">
+      <ol><li>On the laptop, open Darts cam and choose <b>Use my phone as the camera</b>. A QR code appears.</li><li>Point this phone at it. Or type the code here.</li><li>Then put this phone to the left of the board. The laptop helps you aim.</li></ol>
+      <div class="onjoin"><input id="lensin" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Code from the laptop"><button type="submit" class="pri" id="lensgo">Connect</button></div>
+    </form>
   </div>
 </section>
 
@@ -810,7 +811,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
     <li>The whole board, double ring included, should fill most of the square. Use the zoom slider if needed. If your phone has a wide lens, the 0.5× button fits the whole board from closer up.</li>
   </ul>
   <h3>Playing on a laptop</h3>
-  <p>Your phone can be the camera while the laptop shows and calls the game. On the laptop, start a game with the camera and choose <b>Use my phone as the camera</b>. On the phone, tap <b>Use as a camera</b> on the home screen and type the code. Keep both on the same Wi-Fi.</p>
+  <p>Your phone can be the camera while the laptop shows and calls the game. On the laptop, choose <b>Use my phone as the camera</b> on the home screen. On the phone, tap <b>Use as a camera</b> on the home screen and point it at the QR code. Keep both on the same Wi-Fi.</p>
   <h3>Light</h3>
   <ul>
     <li>Even light from above or a ring light works best. Avoid sunlight that moves across the board, and strong shadows of the darts.</li>

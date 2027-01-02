@@ -49,6 +49,7 @@ Locally: `npx serve .` in the repository and open `http://localhost:3000/darts-c
   dart, find its thin end, map it onto the board).
 - `js/modes.js`: rules for each game.
 - `js/qr.js`: draws the QR code that opens the phone as the camera (`?cam=CODE`).
+- `js/jsqr.js`: reads that QR code when the phone scans it inside the app (jsQR, Apache 2.0, loaded only then).
 - `js/link.js`: a phone as the camera of a laptop (WebRTC video over the Wi-Fi, found through a room code).
 - `js/app.js`: screens, camera, calibration and game flow. Data stays in the
   browser (localStorage).
@@ -145,7 +146,11 @@ one first). While the darts are pulled, `recheck()` looks at every picture, hand
 and measures the hidden dart again against the empty board as soon as it is free. If the score
 changes, the turn is corrected (`onFix` in `js/app.js`). A dart fixed by hand is left alone.
 
-`node test/behind.js [seed] [scenarios]` plays exactly this.
+Pulling one dart is enough, the others can stay in: each dart is judged by the part of the picture
+that only it covers (`mine()`), as the one behind fills its place. A dart that was never counted is
+found then too (`another()`).
+
+`node test/behind.js [seed] [scenarios]` plays exactly this, and with `3` at the end a third dart stays in.
 
 When the scanner starts again in the middle of a turn (a lost phone connection, leaving the game and
 coming back) it has no picture of the empty board: `isOut()` uses the turn's own darts to tell a

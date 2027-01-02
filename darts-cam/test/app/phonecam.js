@@ -13,13 +13,18 @@ await H.addInitScript(board=>{let seed=7;const rnd=()=>{seed=(seed*16807)%214748
  window.__opened=0;navigator.mediaDevices.getUserMedia=async()=>{window.__cv=window.__cv||start();window.__opened++;return window.__cv.captureStream(20)};},board);
 await Promise.all([L.goto(url),H.goto(url)]);await L.evaluate(()=>{__dc.CFG.voice=false});
 // both sides, by tapping
+// the home screen of a laptop shows the QR code straight away
+await L.click('[data-go=lens]');ok('home on a laptop: the QR code',await until(L,()=>document.getElementById('phoneqr').getBoundingClientRect().width>150&&document.querySelector('#phoneqr path').getAttribute('d').length>500));await L.screenshot({path:'pc_home.png'});await L.click('#calback');await L.evaluate(()=>{__dc.CFG.phone='';__dc.Link.close()});
 await L.click('[data-group=x01]');await L.click('#suform .pri');await L.click('#calphone');
 ok('the laptop shows a code',await until(L,()=>/^[A-Z2-9]{6}$/.test(document.getElementById('phonecode').textContent)));const code=await L.textContent('#phonecode');ok('the code is in view',await L.evaluate(()=>document.getElementById('phonecode').getBoundingClientRect().top>60));await L.screenshot({path:'pc_wait.png'});
 // the QR code, read from the screen by an independent reader
 await L.addScriptTag({path:O+'node_modules/jsqr/dist/jsQR.js'});const shot=(await L.screenshot({path:'pc_qr.png'})).toString('base64');
 const read=await L.evaluate(async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);return r&&r.data},shot);
 ok('the QR code opens this app with the code',read===url.replace(/index.*/,'')+'?cam='+code,read);
-await H.click('[data-go=lens]');await H.fill('#lensin','ABC');await H.click('#lensgo');ok('a short code is refused',await H.isVisible('#lensmsg'));
+// and a phone scans it: its camera sees the laptop's screen
+const M=await mk('scanner',{...devices['iPhone 13']});await M.addInitScript(s=>{navigator.mediaDevices.getUserMedia=async()=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=1280;c.height=960;const x=c.getContext('2d');setInterval(()=>{x.fillStyle='#333';x.fillRect(0,0,1280,960);x.setTransform(.7,.06,-.05,.68,180,120);x.drawImage(i,0,0);x.setTransform(1,0,0,1,0,0)},80);return c.captureStream(15)}},shot);
+await M.goto(url);await M.click('[data-go=lens]');ok('home on a phone: it scans the code and connects',await until(M,()=>__dc.Link.state==='live'));ok('the code came from the picture',await M.inputValue('#lensin')===code);await M.click('#lensx');ok('the camera is off again',await M.evaluate(()=>!__dc.Cam.src));await M.context().close();await until(L,()=>!__dc.Cam.src);
+await H.click('[data-go=lens]');ok('ready to scan',await until(H,()=>!!__dc.Cam.src&&!document.getElementById('lenson').hidden));await H.screenshot({path:'pc_ready.png'});await H.fill('#lensin','ABC');await H.click('#lensgo');ok('a short code is refused',await H.isVisible('#lensmsg'));
 await H.fill('#lensin','ABCDEF');await H.click('#lensgo');ok('a wrong code is explained',await until(H,()=>/No laptop/.test(document.getElementById('lensmsg').textContent)),await H.textContent('#lensmsg'));await H.screenshot({path:'pc_phone0.png'});
 await H.fill('#lensin',code.toLowerCase());await H.click('#lensgo');
 ok('connected',await until(H,()=>__dc.Link.state==='live')&&await until(L,()=>!!__dc.Cam.src),await L.evaluate(()=>[__dc.Link.state,__dc.Link.pc&&__dc.Link.pc.connectionState]));

@@ -621,6 +621,7 @@ const D = makeDetector({
   },
   onTakeout() { if (G && !away() && G.turn.length && G.over == null && G.leg == null) endTurn(); },
   more: () => G && !away() && G.over == null && G.leg == null && !G.bull && !pv().done,
+  full: () => !!G && !away() && pv().done,
   boardEmpty: () => !G || !G.turn.length || away(),
   // where this turn's darts are, in the picture
   tips: () => calOk ? G.turn.filter(d => d.ix != null && d.x != null).map(d => ap(Hb2i, d.x, d.y)) : [],
@@ -952,20 +953,47 @@ function paintPhone() {
   $('phonesay').textContent = Link.state === 'error' ? PHONE_WHY.error : 'Waiting for your phone. Keep both on the same Wi-Fi.';
   if (!Cam.src) document.querySelectorAll('.camerr').forEach(e => { e.textContent = Link.state === 'error' ? PHONE_WHY.error : `Waiting for your phone. Code: ${Link.code || '…'}`; });
 }
+// from the home screen: a laptop shows the QR code, a phone scans it
+const LAPTOP = matchMedia('(hover:hover) and (pointer:fine)').matches;
+if (LAPTOP) { $('lensb').textContent = 'Use my phone as the camera'; $('lenst').textContent = 'Scan a QR code with your phone'; }
+function askPhone() { calReturn = 'home'; if (!CFG.phone) usePhone(true); show('cal'); }
 // there: this phone is the camera
+let scanning = false;
+async function scanQR() {
+  scanning = true; $('lensmsg').hidden = true;
+  const ok = await Cam.start();
+  if (screen !== 'lens') { Cam.stop(); return; }
+  if (!scanning) return;
+  if (!ok) { scanning = false; paintLens(); lensSay('Could not open the camera. Allow camera access for this site, or scan the QR code with your phone’s own camera app.'); return; }
+  paintLens(); $('lensv').srcObject = vid.srcObject; $('lensv').play().catch(() => {});
+  if (!window.jsQR) await new Promise(done => { const s = document.createElement('script'); s.src = 'js/jsqr.js'; s.onload = s.onerror = done; document.head.append(s); });
+  if (!window.jsQR) { if (scanning) lensSay('The scanner did not load. Type the code instead.'); return; }
+  const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently:true});
+  while (scanning && screen === 'lens') {
+    if (Cam.src && vid.videoWidth) {
+      if ($('lensv').srcObject !== vid.srcObject) { $('lensv').srcObject = vid.srcObject; $('lensv').play().catch(() => {}); }
+      const k = Math.min(1, 800 / Math.max(vid.videoWidth, vid.videoHeight)); c.width = vid.videoWidth * k; c.height = vid.videoHeight * k;
+      x.drawImage(vid, 0, 0, c.width, c.height);
+      const q = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, {inversionAttempts:'dontInvert'}), m = q && /[?&]cam=([a-z0-9]{6})\b/i.exec(q.data);
+      if (m) { $('lensin').value = m[1]; $('lensform').requestSubmit(); return; }
+    }
+    await new Promise(done => setTimeout(done, 200));
+  }
+}
+const lensSay = t => { $('lensmsg').textContent = t; $('lensmsg').hidden = false; };
 function openLens() {
   Link.close();
   if (CFG.phone) { Cam.stop(); CFG.phone = ''; saveCfg(); }
-  $('lensin').value = CFG.lens || ''; paintLens();
+  $('lensin').value = CFG.lens || ''; paintLens(); scanQR();
 }
-function closeLens() { Link.close(); Cam.stop(); $('lensv').srcObject = null; paintCam(); }
+function closeLens() { scanning = false; Link.close(); Cam.stop(); $('lensv').srcObject = null; paintCam(); }
 function paintLens() {
   const on = Link.role === 'cam', live = Link.state === 'live';
-  $('lensform').hidden = on; $('lenson').hidden = !on;
+  $('lensform').hidden = on; $('lenson').hidden = !on && !scanning; $('lensscan').hidden = on || scanning;
   $('lensmsg').textContent = PHONE_WHY[Link.state] || ''; $('lensmsg').hidden = !PHONE_WHY[Link.state];
-  $('lenssay').textContent = live ? 'Your laptop sees this picture. Keep this page open.' : 'Connecting to your laptop… Keep both on the same Wi-Fi.';
+  $('lenssay').textContent = !on ? 'Point this phone at the QR code on your laptop.' : live ? 'Your laptop sees this picture. Keep this page open.' : 'Connecting to your laptop… Keep both on the same Wi-Fi.';
   $('lenssay').classList.toggle('ok', live);
-  $('lenswide').hidden = Cam.min() > 0.95; $('lenswide').textContent = CFG.zoom < 0.95 ? 'Normal lens' : 'Wide lens';
+  $('lenswide').hidden = !on || Cam.min() > 0.95; $('lenswide').textContent = CFG.zoom < 0.95 ? 'Normal lens' : 'Wide lens';
 }
 Link.onState = s => {
   if (Link.role !== 'host' && !CFG.phone) { if (screen === 'lens') { if (!Link.role && Cam.src) Cam.stop(); paintLens(); } return; }
@@ -980,16 +1008,18 @@ $('calphone').addEventListener('click', () => usePhone(!CFG.phone));
 $('lensform').addEventListener('submit', async e => {
   e.preventDefault();
   const code = roomCode($('lensin').value);
-  if (code.length < 6) { $('lensmsg').textContent = 'The code has 6 letters or numbers.'; $('lensmsg').hidden = false; return; }
+  if (code.length < 6) { lensSay('The code has 6 letters or numbers.'); return; }
+  scanning = false;
   if (CFG.zoom > 1) CFG.zoom = 1;
   CFG.lens = code; saveCfg(); $('lensgo').disabled = true;
   const ok = await Cam.start(); $('lensgo').disabled = false;
-  if (!ok) { $('lensmsg').textContent = 'Could not open the camera. Allow camera access for this site.'; $('lensmsg').hidden = false; return; }
+  if (!ok) { paintLens(); lensSay('Could not open the camera. Allow camera access for this site.'); return; }
   if (screen !== 'lens') { Cam.stop(); return; }
   $('lensv').srcObject = vid.srcObject; $('lensv').play().catch(() => {});
   Link.join(code, vid.srcObject, Cam.seen()); paintLens();
 });
 $('lenswide').addEventListener('click', () => { setZoom(CFG.zoom < 0.95 ? 1 : Cam.min()); Link.lens(Cam.seen()); paintLens(); });
+$('lensscan').addEventListener('click', scanQR);
 $('lensx').addEventListener('click', () => show('home'));
 $('lensback').addEventListener('click', () => show('home'));
 
@@ -997,6 +1027,7 @@ $('lensback').addEventListener('click', () => show('home'));
 let screen = 'home';
 const SCREENS = ['home', 'cal', 'game', 'hist', 'stats', 'set', 'guide', 'lens'];
 function show(s) {
+  if (screen === 'lens') closeLens();
   screen = s;
   $('overov').hidden = true;             // the end-of-game card belongs to the game screen only
   $('toast').className = '';
@@ -1005,8 +1036,8 @@ function show(s) {
   $('tabs').hidden = !tabbed;
   $('top').hidden = !tabbed;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === s));
-  if (s === 'cal') { $('calview').appendChild(view); paintZoom(); Cam.start().then(calBanner); calBanner(); }
-  if (s === 'lens') openLens(); else if (Link.role === 'cam') closeLens();
+  if (s === 'cal') { $('calplay').textContent = calReturn === 'home' || calReturn === 'set' ? 'Done' : 'Play ›'; $('calview').appendChild(view); paintZoom(); Cam.start().then(calBanner); calBanner(); }
+  if (s === 'lens') openLens();
   if (s === 'game') { $('gameview').appendChild(view); rebuild(); if (G && G.cam) Cam.start(); }
   paintInv();
   if (s === 'home') renderHome();
@@ -1793,7 +1824,7 @@ function callRemote(was) {
   if (G.over != null || G.leg != null) { speak(G.over < 0 ? SAY.draw() : (v.w && own('checkout', {name:who, score:v.r})) || (G.over != null ? SAY.win(G.names[G.over]) : G.st.end ? SAY.set(who) : SAY.leg(who))); return; }
   if (G.mode === 'x01') {
     if (v.r === 180) toast('180!', 'acc');
-    speak([v.b ? own('bust', {name:who, score:0}) || SAY.bust() : SAY.total(v.r), SAY.require(G.names[G.cur], G.st.p[G.cur].score, G.st.dout)].join('. '));
+    speak([v.b ? own('bust', {name:who, score:v.d.reduce((t, d) => t + d[0] * d[1], 0)}) || SAY.bust() : SAY.total(v.r), SAY.require(G.names[G.cur], G.st.p[G.cur].score, G.st.dout)].join('. '));
   } else speak([SAY.tr(G.msg.replace(/^[^:]*: /, '')), SAY.throws(G.names[G.cur])].filter(Boolean).join('. '));
 }
 function paintLobby() {
@@ -1839,7 +1870,7 @@ $('oninvite').addEventListener('click', async () => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-go],[data-group],[data-act]');
   if (!b) return;
-  if (b.dataset.go) show(b.dataset.go);
+  if (b.dataset.go === 'lens' && LAPTOP) askPhone(); else if (b.dataset.go) show(b.dataset.go);
   if (b.dataset.act === 'online') openOnline();
   if (b.dataset.group) openSetup(b.dataset.group);
   if (b.dataset.act === 'startcam') Cam.start().then(() => { calBanner(); render(); });

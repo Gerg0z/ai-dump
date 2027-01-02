@@ -1,13 +1,14 @@
 // Darts cam test: a dart behind another. The second dart goes in behind the flight of the
 // first, then the front one is pulled with a hand in view, then the other.
-// usage: node test/behind.js [seed] [scenarios]   (needs playwright)
+// usage: node test/behind.js [seed] [scenarios] [3]   (needs playwright; 3: a third dart is thrown first and stays in,
+// and in every second turn the point is close behind the other's barrel)
 // per dart: true:first call?(error)>after the front one is out>a second later
 const {chromium}=require('playwright');
-const SEED=+(process.argv[2]||1), NS=+(process.argv[3]||6);
+const SEED=+(process.argv[2]||1), NS=+(process.argv[3]||6), THIRD=process.argv[4]==='3';
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html')+'?test');await p.waitForTimeout(300);
-const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
+const out=await p.evaluate(async([SEED,NS,THIRD])=>{window.__cs=[];window.__ft=[];window.__gdbg=1;window.__athr=15;window.__shots=[];
   let seed=SEED*7919+13;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const rr=(a,b)=>a+(b-a)*rnd();
   const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});
   // board texture with number ring and logo-ish marks, 2 px/mm
@@ -75,9 +76,11 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
     const src=[[-260,-260],[260,-260],[260,260],[-260,260]],Hi=homog(src.map(q=>tf(...q)),src);window.__st=window.__st||{hid:0,first:0,fin:0,none:0,flag:0,worse:0,extra:0,a1:0,n1:0,twice:0};const st=window.__st;
     for(let turn=0;turn<7;turn++){DC.state().turn.length=0;
       const mk=(X,Y,like)=>{const th=(like?like.th:rr(-0.3,0.3))+rr(-.06,.06),tilt=(like?like.tilt:rr(0.1,0.35))+rr(-.05,.05),v=[Math.sin(th)*.3,-tilt,1],vn=Math.hypot(...v);return{X,Y,th,tilt,dx:v[0]/vn,dy:v[1]/vn,dz:v[2]/vn,col:['#e23','#23e','#fd2','#2c4','#eee','#111'][Math.floor(rnd()*6)],fw:rr(.7,1.1)}};
-      let d1,d2;for(let q=0;q<200;q++){d1=mk(...P(Math.sqrt(rnd())*165,rnd()*360));const z=rr(108,143),o=rr(-6,6),f=tf(d1.X+d1.dx*z+o,d1.Y+d1.dy*z+rr(-6,6),z*d1.dz),B=ap(Hi,...f);d2=mk(B[0],B[1],d1);if(Math.hypot(...B)<165)break;}
-      const see=(arr,n,o)=>{for(let s=0;s<n;s++){frame(arr,o||{});DC.step();}};
-            see([d1],1,{wob:3});see([d1],15);const l1=DC.state().turn.length;st.n1++;if(l1&&DC.state().turn[0].l===lab(...scoreAt(d1.X,d1.Y)))st.a1++;
+      let d1,d2;for(let q=0;q<200;q++){d1=mk(...P(Math.sqrt(rnd())*165,rnd()*360));const z=THIRD&&turn%2?rr(15,40):rr(108,143),o=rr(-6,6),f=tf(d1.X+d1.dx*z+o,d1.Y+d1.dy*z+rr(-6,6),z*d1.dz),B=ap(Hi,...f);d2=mk(B[0],B[1],d1);if(Math.hypot(...B)<165)break;}
+      let d0=null;if(THIRD)for(let q=0;q<200;q++){d0=mk(...P(Math.sqrt(rnd())*165,rnd()*360));if([d1,d2].every(d=>Math.hypot(d.X-d0.X,d.Y-d0.Y)>70))break;}
+      const see=(arr,n,o)=>{for(let s=0;s<n;s++){frame(d0?[d0,...arr]:arr,o||{});DC.step();}};
+      if(d0){see([],1,{hand:[700,700,20,0]});see([],15);}
+            see([d1],1,{wob:3});see([d1],15);const l1=DC.state().turn.length;st.n1++;if(l1&&DC.state().turn[l1-1].l===lab(...scoreAt(d1.X,d1.Y)))st.a1++;
       const b4=DC.state().turn.length;{const f={...d2,X:d2.X+25,Y:d2.Y+15};see([f,d1],1);}see([d2,d1],1,{wob:3});see([d2,d1],15);
       const want=lab(...scoreAt(d2.X,d2.Y)),t=DC.state().turn,g0=t.length>b4?t[t.length-1]:null,lf=g0&&g0.l;st.hid++;if(!g0)st.none++;if(g0&&g0.hid)st.flag++;if(lf===want)st.first++;
       const e0=g0?Math.hypot(...((p,q)=>[p[0]-q[0],p[1]-q[1]])(ap(homog(DC.cal(),CAL_B),g0.ix,g0.iy),[d2.X,d2.Y])):-1;
@@ -87,12 +90,12 @@ const out=await p.evaluate(async([SEED,NS])=>{window.__cs=[];window.__ft=[];wind
       const now=()=>DC.state().turn[b4],TT=DC.state().turn.length;
       see([d2],4,{hand:low});if(TT>b4+1)st.twice++;const g1=now(),l2=g1&&g1.l;if(l2===want)st.fin++;if(lf===want&&l2!==want)st.worse++;
       see([d2],12);const l3=now()&&now().l;if(DC.state().turn.length>TT)st.extra++;
-      stot++;if(l2===want)sok++;bad.push(want+':'+lf+(g0&&g0.hid?'?':'')+'('+e0.toFixed(0)+'mm)>'+l2+'>'+l3);
-      see([],3,{hand:low});see([],16);if(DC.state().turn.length)log.push('sc'+sc+' takeout not seen');
+      if(THIRD&&turn%2){st.close=(st.close||0)+1;if(l3===want)st.closeok=(st.closeok||0)+1;}stot++;if(l2===want)sok++;bad.push(want+':'+lf+(g0&&g0.hid?'?':'')+'('+e0.toFixed(0)+'mm)>'+l2+'>'+l3);
+      d0=null;see([],3,{hand:low});see([],16);if(DC.state().turn.length)log.push('sc'+sc+' takeout not seen');
     }
     res.push(`sc${sc} yaw ${(C.yaw*57.3).toFixed(0)} pitch ${(C.pitch*57.3).toFixed(0)} noise ${C.noise.toFixed(0)} jit ${C.jit.toFixed(1)} | cal ${calErr.toFixed(1)}px${calErr>10?window.__dbg:''} "${g.slice(0,34)}" | ${sok}/${stot} false ${sfalse} | ${bad.join(' ')}`);
     DC.show('home');
   }
   window.__S=window.__shots;return res.join('\n')+'\n'+log.join('\n')+'\nST '+JSON.stringify(window.__st)+`\nTOTAL ${ok}/${tot} exact (${(ok/tot*100).toFixed(0)}%), ${near} near-miss <8mm, ${missed} missed, ${falseD} false`;
-},[SEED,NS]);
+},[SEED,NS,THIRD]);
 console.log(out);const shots=await p.evaluate(()=>window.__S||[]);shots.forEach((u,i)=>require('fs').writeFileSync(require('path').join(require('os').tmpdir(),'dcam-shot'+i+'.jpg'),Buffer.from(u.split(',')[1],'base64')));console.log('errs',errs.slice(0,5));await b.close();})();
