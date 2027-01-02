@@ -1,0 +1,16 @@
+Could prime | *Roberto Baggio | have beaten Apollo 11 | *to the Moon?
+1969. | *The space race. ~whoosh
+America | has a rocket. ~ding@1
+Italy | *has a penalty. ~whistle ~pause@0.3
+He takes | a short run-up. ~whoosh@1
+He puts it | *over the bar. ~kick ~whoosh@0+0.1
+The goalkeeper | dives anyway. ~thud@1
+The ball | *keeps going. ~hush ~whoosh@1
+It overtakes | *Apollo 11. ~whoosh@1
+Houston, | *we have a goal kick. ~hush ~buzz@1 ~pause@0.3
+The ball lands | *on the Moon. ~boing@1
+An hour later, | Neil Armstrong arrives. ~whoosh@1
+He plants a flag. ~thud
+*It's a corner flag. ~hush ~ding ~pause@0.4
+Italy win | the space race. | *On penalties. ~cheer@1
+The Moon | *is keeping the ball. ~boing@1 ~pause@0.8
