@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Gyakorlás az érettségire korábbi feladatsorokból, tantárgy, év és nehézség szerint.">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Érettségi gyakorló</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111318);--ink:light-dark(#14161c,#f1f3f7);--mute:light-dark(#596070,#a0a7b5);--line:light-dark(#dfe3ea,#2d323c);--card:light-dark(#f4f6fa,#1b1f27);--acc:light-dark(#1d4ed8,#8ab0ff);--onacc:light-dark(#fff,#0d1526);--ok:light-dark(#14743d,#5fd68f);--okbg:light-dark(#e5f6ec,#153022);--bad:light-dark(#b42323,#ff9a94);--badbg:light-dark(#fdeaea,#3a1b1b)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+#app{max-width:600px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+h1{font-size:26px;line-height:1.2;margin:8px 0 4px}h1:focus{outline:0}
+h2{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}.mute{color:var(--mute);font-size:15px}
+a{color:var(--acc)}
+.back{display:inline-block;padding:8px 0;text-decoration:none;font-weight:600}
+.list{display:grid;gap:10px;margin:16px 0;padding:0;list-style:none}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit}
+.row:hover{border-color:var(--acc)}
+.row .ic{font-size:28px}.row b{display:block}.row small{color:var(--mute);font-size:14px}
+progress{grid-column:1/-1;width:100%;height:6px;accent-color:var(--acc)}
+button,.btn{font:inherit;font-weight:600;color:inherit;cursor:pointer;min-height:48px;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.btn{display:block;text-align:center;text-decoration:none}
+.main{width:100%;background:var(--acc);border-color:var(--acc);color:var(--onacc);margin-top:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0;border:0;padding:0}
+.seg button{padding:8px 4px;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag{font-size:14px;color:var(--mute);margin:12px 0 4px}
+.q{font-size:19px;white-space:pre-line;overflow-wrap:break-word}
+.fig{display:block;max-width:100%;margin:12px auto;background:#fff;border-radius:10px;padding:6px}
+.opts{display:grid;gap:8px;margin-top:14px}.opts button{text-align:left;font-weight:500}
+button:disabled{cursor:default}
+.ok{border-color:var(--ok)!important;background:var(--okbg)!important}.bad{border-color:var(--bad)!important;background:var(--badbg)!important}
+label{display:block;margin-top:14px}
+input{font:inherit;width:100%;padding:12px 14px;border:1px solid var(--mute);border-radius:12px;background:var(--bg);color:inherit}
+.res{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:14px;white-space:pre-line}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+</style>
+</head>
+<body>
+<main id="app"><p>Betöltés…</p></main>
+<script src="answer.js"></script>
+<script>
+// Routes: #/  ·  #/mat  ·  #/mat/2024  ·  #/mat/2024/go  ·  #/mat/2024/go/<task id>  ·  #/mat/mind/go (every year mixed)
+const app = document.getElementById("app"), KEY = "erettsegi-v1";
+let bank, st = {done: {}, d: 0};   // done: task id → 1 right, 0 wrong; d: 0 all, 1 easier, 2 harder
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.done) st = s; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const LV = ["Mind", "Egyszerűbb", "Nehezebb"];
+const tasks = (s, y) => bank.tasks.filter(t => t.s === s && (y === "mind" || t.y == y) && (!st.d || t.d === st.d));
+const right = l => l.filter(t => st.done[t.id] === 1).length;
+const bar = l => `<progress max="${l.length || 1}" value="${right(l)}" aria-label="Megoldva"></progress>`;
+const seg = () => `<div class="seg" role="group" aria-label="Nehézség">${LV.map((n, i) => `<button data-d="${i}" aria-pressed="${st.d === i}">${n}</button>`).join("")}</div>`;
+const show = html => { app.innerHTML = html; scrollTo(0, 0); const h = app.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); } };
+const bindSeg = () => app.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { st.d = +b.dataset.d; save(); route(); app.querySelector(`[data-d="${st.d}"]`).focus(); });
+
+function home() {
+  show(`<h1>Érettségi gyakorló</h1><p class="mute">Válassz tantárgyat.</p><div class="list">${bank.subjects.map(s => {
+    const l = bank.tasks.filter(t => t.s === s.id);
+    return `<a class="row" href="#/${s.id}"><span class="ic" aria-hidden="true">${s.icon}</span><span><b>${s.name}</b><small>${right(l)} / ${l.length} feladat megoldva</small></span><span aria-hidden="true">›</span>${bar(l)}</a>`; }).join("")}</div>
+    <p class="mute">A feladatok az Oktatási Hivatal nyilvános, középszintű, májusi érettségi feladatsorain alapulnak, néhol rövidítve vagy átalakítva. A magyarázatok nem hivatalosak, és ez nem hivatalos alkalmazás.</p>`);
+}
+function subject(s) {
+  const years = Object.keys(bank.papers[s.id]).sort((a, b) => b - a), all = tasks(s.id, "mind");
+  show(`<a class="back" href="#/">‹ Tantárgyak</a><h1>${s.name}</h1>${seg()}
+    ${all.length ? `<a class="btn main" href="#/${s.id}/mind/go">Vegyes gyakorlás minden évből</a>` : ""}<h2>Évek</h2><div class="list">${years.map(y => {
+    const l = tasks(s.id, y);
+    return `<a class="row" href="#/${s.id}/${y}"><b>${y}</b><small>${l.length ? `${right(l)} / ${l.length} megoldva` : bank.tasks.some(t => t.s === s.id && t.y == y) ? "Ezen a szinten nincs feladat" : "Csak az eredeti feladatsor (PDF)"}</small><span aria-hidden="true">›</span>${bar(l)}</a>`; }).join("")}</div>`);
+  bindSeg();
+}
+function year(s, y) {
+  const l = tasks(s.id, y), p = bank.papers[s.id][y];
+  show(`<a class="back" href="#/${s.id}">‹ ${s.name}</a><h1>${s.name}, ${y}</h1>${seg()}
+    ${l.length ? `<a class="btn main" href="#/${s.id}/${y}/go">Gyakorlás (${l.length} feladat)</a>` : `<p>${bank.tasks.some(t => t.s === s.id && t.y == y) ? "Ezen a szinten nincs feladat ebből az évből." : "Ebből az évből csak az eredeti feladatsor van meg, lent megnyithatod."}</p>`}
+    <ul class="list">${l.map(t => `<li><a class="row" href="#/${s.id}/${y}/go/${t.id}"><span>${st.done[t.id] === 1 ? `<span role="img" aria-label="Megoldva">✅</span>` : st.done[t.id] === 0 ? `<span role="img" aria-label="Elrontva">❌</span>` : `<span role="img" aria-label="Még nem próbáltad">⚪</span>`}</span><span><b>${t.topic}</b><small>${t.n} · ${LV[t.d]}</small></span><span aria-hidden="true">›</span></a></li>`).join("")}</ul>
+    <h2>Eredeti feladatsor (PDF)</h2><ul>${p.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>`);
+  bindSeg();
+}
+function practice(s, y, first) {   // first: the task tapped in the list opens first
+  const rank = t => st.done[t.id] === 1 ? 2 : st.done[t.id] === 0 ? 0 : 1;   // mistakes first, then new ones, solved ones last
+  let l = tasks(s.id, y);
+  if (y === "mind") l = l.map(t => [Math.random(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  l = l.sort((a, b) => (b.id === first) - (a.id === first) || rank(a) - rank(b)).slice(0, 10);
+  const up = y === "mind" ? `#/${s.id}` : `#/${s.id}/${y}`;
+  let i = 0, good = 0;
+  const end = () => show(`<h1>${good} / ${l.length} jó válasz</h1><p>${good === l.length ? "Hibátlan kör!" : "Amit elrontottál, a következő körben elöl lesz."}</p>
+    <button class="main" id="again">Új kör</button><a class="btn" style="margin-top:10px" href="${up}">Kész</a>`) || (app.querySelector("#again").onclick = () => practice(s, y));
+  const ask = () => {
+    const t = l[i];
+    if (!t) return end();
+    show(`<a class="back" href="${up}">‹ Kilépés</a><progress max="${l.length}" value="${i}" aria-label="Hol tartasz"></progress>
+      <h1 class="tag">${i + 1} / ${l.length} · ${t.y}. ${t.n} · ${LV[t.d]}</h1><div class="q">${t.q}</div>${t.img ? `<img class="fig" src="img/${t.img}" alt="${t.alt}">` : ""}<div id="a"></div><div id="r" role="status"></div>`);
+    const a = app.querySelector("#a"), r = app.querySelector("#r");
+    const finish = (ok, label) => {
+      st.done[t.id] = ok ? 1 : 0; save(); good += ok;
+      r.innerHTML = `<div class="res ${ok ? "ok" : "bad"}"><b>${label}</b>\n${t.sol}</div><button class="main">${i + 1 < l.length ? "Következő" : "Eredmény"}</button>`;
+      const n = r.querySelector("button"); n.onclick = () => { i++; ask(); }; n.focus();
+    };
+    if (t.opts) {
+      a.innerHTML = `<div class="opts">${t.opts.map(o => `<button>${o}</button>`).join("")}</div>`;
+      const b = [...a.querySelectorAll("button")];
+      b.forEach((x, k) => x.onclick = () => { b.forEach(z => z.disabled = true); b[t.a].classList.add("ok"); if (k !== t.a) x.classList.add("bad"); finish(k === t.a, k === t.a ? "Helyes!" : "Nem ez a jó válasz."); });
+    } else if (t.a) {
+      a.innerHTML = `<form><label>Válaszod${t.hint ? ` <span class="mute">(${t.hint})</span>` : ""}<input autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="main">Ellenőrzés</button></form>`;
+      const f = a.firstChild, inp = f.querySelector("input");
+      f.onsubmit = e => { e.preventDefault(); if (!inp.value.trim()) return inp.focus(); const ok = isRight(inp.value, t); inp.disabled = true; f.querySelector("button").remove(); inp.classList.add(ok ? "ok" : "bad"); finish(ok, ok ? "Helyes!" : `A helyes válasz: ${t.list ? t.a.map(x => x.split("/")[0]).join("; ") : t.a[0]}`); };
+    } else {   // long answers: the student compares with the official solution
+      a.innerHTML = `<p class="mute">Oldd meg papíron, aztán nézd meg a megoldást.</p><button class="main">Megoldás</button>`;
+      a.querySelector("button").onclick = () => {
+        a.innerHTML = `<div class="res">${t.sol}</div><div class="two"><button>Nem sikerült</button><button>Sikerült</button></div>`;
+        a.querySelectorAll(".two button").forEach((x, k) => x.onclick = () => { st.done[t.id] = k; save(); good += k; i++; ask(); });
+      };
+    }
+  };
+  ask();
+}
+function route() {
+  const [, sid, y, go, id] = decodeURIComponent(location.hash).split("/"), s = bank.subjects.find(x => x.id === sid);
+  if (!s) home(); else if (!y) subject(s); else if (go && tasks(s.id, y).length) practice(s, y, id); else if (y === "mind") subject(s); else if (bank.papers[s.id][y]) year(s, y); else subject(s);
+}
+fetch("bank.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(b => { bank = b; addEventListener("hashchange", route); route(); })
+  .catch(() => show(`<h1>Nem sikerült betölteni a feladatokat</h1><p>Nézd meg, van-e internet, aztán próbáld újra.</p><button class="main" onclick="location.reload()">Újra</button>`));
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
