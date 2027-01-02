@@ -4,7 +4,7 @@ A free web app that watches your dartboard through a phone camera and scores
 each dart automatically. No install: open it in the phone's browser.
 
 **Games**
-- **X01**: 301 / 501 / 701, double-out or any finish, first to / best of any number of legs or sets (a set is first to 3 legs), checkout suggestions, averages.
+- **X01**: 301 / 501 / 701, double-out or any finish, first to / best of any number of legs or sets (a set is first to 3 legs), teams of any size that share one score, checkout suggestions, averages.
 - **Cricket**: 15–20 and bull, with an optional round limit.
 - **Training**: checkout practice (random finishes), Around the World, 121 Checkout.
 - **Party**: Shanghai, Halve-It.

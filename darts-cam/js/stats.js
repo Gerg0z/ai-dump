@@ -6,6 +6,7 @@
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const oneDart = left => left === 50 || (left <= 40 && left > 1 && left % 2 === 0);
 
+const sideOf = (g, i) => g.team ? g.team[i] : i;   // in a team game "over" is the team that won
 // everything about one player over a list of games ({mode, names, bot, start, dout, over, log, t})
 function playerStats(name, list) {
   const S = {games:0, wins:0, versus:0, x01:0, pts:0, darts:0, f9p:0, f9d:0, att:0, hit:0, hi:0, legs:0, t180:0, t140:0, t100:0,
@@ -14,7 +15,7 @@ function playerStats(name, list) {
     const me = g.names.findIndex((n, i) => i !== g.bot && sameName(n, name));
     if (me < 0 || !(g.log || []).some(v => v.p === me)) continue;
     S.games++;
-    if (g.names.length > 1 && g.over != null) { S.versus++; if (g.over === me) S.wins++; }
+    if (g.names.length > 1 && g.over != null) { S.versus++; if (g.over === sideOf(g, me)) S.wins++; }
     let vis = 0, gp = 0, gd = 0;
     for (const v of g.log) {
       if (v.p === me) {
@@ -135,7 +136,7 @@ function statsHTML(S) {
 function gameSummary(g) {
   const ss = g.names.map((n, i) => playerStats(n, [Object.assign({}, g, {bot:-1, names:g.names.map((x, j) => j === i ? n : '\u0000' + j)})]));
   if (g.names.length > 3) return `<div class="sumw"><table class="sumtab"><thead><tr><th></th><th>Average</th><th>First 9</th><th>Finish</th><th>Best turn</th></tr></thead><tbody>` +
-    ss.map((s, i) => [s, i]).sort((a, b) => (b[1] === g.over) - (a[1] === g.over) || b[0].pts / (b[0].darts || 1) - a[0].pts / (a[0].darts || 1))
+    ss.map((s, i) => [s, i]).sort((a, b) => (sideOf(g, b[1]) === g.over) - (sideOf(g, a[1]) === g.over) || b[0].pts / (b[0].darts || 1) - a[0].pts / (a[0].darts || 1))
       .map(([s, i]) => `<tr><th>${esc(i === g.bot ? BOT_NAME[botLevel(g.lvl) || 4] : g.names[i])}</th><td>${avg3(s.pts, s.darts)}</td><td>${avg3(s.f9p, s.f9d)}</td><td>${s.hi || '–'}</td><td>${s.top}</td></tr>`).join('') + '</tbody></table></div>';
   const row = (l, f) => `<tr><th>${l}</th>${ss.map(s => `<td>${f(s)}</td>`).join('')}</tr>`;
   return `<table class="sumtab"><thead><tr><th></th>${g.names.map((n, i) => `<th>${esc(i === g.bot ? BOT_NAME[botLevel(g.lvl) || 4] : n)}</th>`).join('')}</tr></thead><tbody>` +

@@ -29,7 +29,7 @@ while(Date.now()-T<SECS*1000&&bad.size<8){
   for(let i=Math.floor(rnd()*rnd()*11);i>0;i--)if(await seen('#padd'))await tap('#padd');
   if(rnd()<.6&&await seen('#p1'))await p.fill('#p1',pick(['Al','Maximilian-Alexander','<b>x</b>','Zoë 🎯','O’Neil & "Co"']));
   await p.evaluate(()=>{const c=document.getElementById('sucam');if(c.checked)c.click()});await check();
-  await tap('#suform .pri','start');await p.waitForTimeout(60);if(!await p.evaluate(()=>!!window.__dc.state())){await fail('game did not start');break}
+  await tap('#suform .pri','start');if(await seen('#setup')){await tap('#padd','add: one team');await tap('#suform .pri','start again')}await p.waitForTimeout(60);if(!await p.evaluate(()=>!!window.__dc.state())){await fail('game did not start');break}
   games++;log.push(await p.evaluate(()=>{const G=window.__dc.state();return `[${G.mode} ${G.names.length}p bot${G.bot} ${JSON.stringify(G.opts)}]`}));
   // a short game, so that it can also end
   await p.evaluate(()=>{const G=window.__dc.state();if(G.mode==='x01'&&!G.bull){G.st.p.forEach(x=>{x.score=Math.min(x.score,90)});window.__dc.save()}});

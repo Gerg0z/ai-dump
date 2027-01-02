@@ -69,7 +69,14 @@ function saveG() {
 // finished games are kept apart in a small form for the statistics, so clearing the list
 // of games does not lose them
 let arch = LS('stats') || [];
-const slim = g => ({id:g.id, t:g.updated || g.created, mode:g.mode, dout:!!g.st.dout, names:g.names, bot:g.bot, lvl:g.lvl, over:g.over, log:g.log || []});
+// in a team game G.names are the teams, G.tm their players and G.th whose go it is in each team.
+// For the statistics everyone counts apart: team[i] is player i's team, and "over" stays the team
+const slim = g => {
+  const s = slim1(g); if (!Array.isArray(g.tm)) return s;
+  const at = g.tm.map((_, t) => g.tm.slice(0, t).flat().length);
+  return Object.assign(s, {names:g.tm.flat(), team:g.tm.flatMap((l, t) => l.map(() => t)), bot:g.bot < 0 ? -1 : at[g.bot], log:s.log.map(v => Object.assign({}, v, {p:at[v.p] + (v.m || 0)}))});
+};
+const slim1 = g => ({id:g.id, t:g.updated || g.created, mode:g.mode, dout:!!g.st.dout, names:g.names, bot:g.bot, lvl:g.lvl, over:g.over, log:g.log || []});
 function keepStats() {
   const i = arch.findIndex(a => a.id === G.id);
   if (G.over == null) { if (i < 0) return; arch.splice(i, 1); }   // the last dart was undone
@@ -96,6 +103,7 @@ function newGame(p) {
   if (!p.online) Net.close();
   G = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode:p.mode, opts:p.opts, names:p.names, cam:p.cam, bot:p.bot == null ? -1 : p.bot, lvl:p.lvl || '', online:p.online || null, log:[],
     st:MODES[p.mode].init(p.opts, p.names), cur:0, starter:0, round:1, turn:[], over:null, leg:null, msg:'', created:Date.now(), first:p.first || ''};
+  if (p.tm) { G.tm = p.tm; G.th = p.tm.map(() => 0); }
   if (G.first === 'bull' && G.names.length > 1 && !G.online) G.bull = {q:G.names.map((_, i) => i), i:0, mm:{}};
   U = [];
   D.reset();
@@ -118,9 +126,9 @@ function addDart(n, m, extra) {
   G.msg = e.bust ? 'Bust!' : '';
   // X01 is called like on TV: the total after the third dart, not every dart
   if (G.mode === 'x01') {
-    if (e.bust) { speak(own('bust', {name:G.names[G.cur], score:sumV(G.turn)}) || SAY.bust()); G.called = true; }
-    else if (e.done && !e.win) { const tt = sumV(G.turn); speak((tt === 180 && own('t180', {name:G.names[G.cur], score:180})) || SAY.total(tt)); G.called = true; }
-  } else speak(SAY.dart(lab(n, m)) + (e.bust ? '. ' + (own('bust', {name:G.names[G.cur], score:sumV(G.turn)}) || SAY.bust()) : ''));
+    if (e.bust) { speak(own('bust', {name:thrower(), score:sumV(G.turn)}) || SAY.bust()); G.called = true; }
+    else if (e.done && !e.win) { const tt = sumV(G.turn); speak((tt === 180 && own('t180', {name:thrower(), score:180})) || SAY.total(tt)); G.called = true; }
+  } else speak(SAY.dart(lab(n, m)) + (e.bust ? '. ' + (own('bust', {name:thrower(), score:sumV(G.turn)}) || SAY.bust()) : ''));
   if (extra && extra.ix != null) try { navigator.vibrate?.(35); } catch (er) {}
   const tot = sumV(G.turn);
   if (e.bust) toast('Bust', 'bad');
@@ -137,6 +145,7 @@ function logTurn() {
     v.s = G.st.p[G.cur].score; v.r = e.bust ? 0 : v.s - e.left; v.c = e.win ? e.at + 1 : Math.max(3, ds.length);
     if (e.win) v.w = 1; if (e.bust) v.b = 1;
   }
+  if (G.tm) v.m = G.th[G.cur]++ % G.tm[G.cur].length;
   (G.log = G.log || []).push(v);
 }
 // whose darts are they? with an online game, only one player throws at this phone
@@ -144,6 +153,9 @@ const remote = () => !!G && !!G.online && G.over == null && G.leg == null && G.o
 const away = () => isBot() || remote();
 const isBot = () => !!G && G.bot === G.cur && G.over == null && G.leg == null;
 
+// who stands at the line: in a team they take turns
+const thrower = (i = G.cur) => G.tm ? G.tm[i][G.th[i] % G.tm[i].length] : G.names[i];
+const winS = i => G.tm && G.tm[i].length === 2 ? 'win' : 'wins';
 const nameOf = i => i === G.bot ? botName() : G.names[i];
 // one dart for the bull is done: the next player, another go for those who are level, or the game starts
 function endBull() {
@@ -156,7 +168,7 @@ function endBull() {
     b.q = top; b.i = 0; for (const p of top) delete b.mm[p];
   }
   G.cur = b.q[b.i];
-  speak(SAY.throws(G.names[G.cur]));
+  speak(SAY.throws(thrower()));
   saveG(); render();
 }
 function startWith(i) {
@@ -168,14 +180,15 @@ function startWith(i) {
 }
 function endTurn() {
   if (G.bull) { endBull(); return; }
+  const who = thrower(), side = G.names[G.cur];
   logTurn();
-  const md = M(), who = G.names[G.cur], fs = sumV(G.turn), r = md.commit(G, G.turn) || {};
+  const md = M(), fs = sumV(G.turn), r = md.commit(G, G.turn) || {};
   G.turn = [];
   const called = G.called; G.called = false;
   const fin = own('checkout', {name:who, score:fs});
   if ((r.winner != null || r.leg != null) && (r.winner ?? r.leg) !== G.bot && !(r.winner < 0)) confetti(140);
   if (r.winner != null) { G.over = r.winner; G.msg = ''; speak(r.winner < 0 ? SAY.draw() : (r.winner === G.cur && fin) || SAY.win(G.names[r.winner])); }
-  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(fin || (r.set ? SAY.set(who) : SAY.leg(who))); }
+  else if (r.leg != null) { G.leg = r.leg; G.msg = ''; speak(fin || (r.set ? SAY.set(side) : SAY.leg(side))); }
   else {
     // on to the next player who is still in the game
     let left = G.names.length;
@@ -184,8 +197,8 @@ function endTurn() {
     if (w != null) { G.over = w; speak(w < 0 ? SAY.draw() : SAY.over(G.names[w])); }
     else {
       G.msg = r.say ? `${who}: ${r.say}` : '';
-      const nx = G.mode === 'x01' ? SAY.require(G.names.length > 1 ? G.names[G.cur] : '', G.st.p[G.cur].score, G.st.dout)
-        : md.next ? SAY.tr(md.next(G)) : (G.names.length > 1 ? SAY.throws(G.names[G.cur]) : '');
+      const nx = G.mode === 'x01' ? SAY.require(G.names.length > 1 ? thrower() : '', G.st.p[G.cur].score, G.st.dout)
+        : md.next ? SAY.tr(md.next(G)) : (G.names.length > 1 ? SAY.throws(thrower()) : '');
       speak([called ? '' : SAY.tr(r.say || ''), nx].filter(Boolean).join('. '));
     }
   }
@@ -198,7 +211,7 @@ function nextLeg() {
   G.cur = G.starter; G.round = 1; G.leg = null; G.turn = [];
   const set = !!G.st.end;
   M().newLeg(G);
-  G.msg = `New ${set ? 'set' : 'leg'}: ${G.cur === G.bot ? botName() : G.names[G.cur]} throws first`;
+  G.msg = `New ${set ? 'set' : 'leg'}: ${G.cur === G.bot ? botName() : thrower()} throws first`;
   D.reset();
   saveG(); render();
 }
@@ -1008,7 +1021,7 @@ function render() {
   // a big crowd: whoever throws gets the big card, the others wait in throwing order
   $('sb').classList.toggle('many', G.names.length > 4);
   { const t = $('sb').querySelector('.ctab'), on = t && t.querySelector('th.on'); if (on) t.scrollLeft = on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2; }
-  $('who').textContent = G.over != null ? 'Game over' : (G.names.length > 1 ? (G.cur === G.bot ? botName() : G.names[G.cur]) + ' to throw' : G.names[0]);
+  $('who').textContent = G.over != null ? 'Game over' : (G.names.length > 1 ? (G.cur === G.bot ? botName() : thrower()) + ' to throw' : G.names[0]);
   $('round').textContent = (G.mode === 'x01' && (matchOf(G.st).n > 1 || matchOf(G.st).by === 'sets') ? matchText(matchOf(G.st)) + ' · ' : '') + `Round ${G.round}`;
   if (bull) { $('round').textContent = 'Throw for the bull'; if (!G.cam) $('who').textContent = 'Who starts?'; }
   const plan = md.plan && G.over == null && G.leg == null ? md.plan(G, e) : [];
@@ -1044,14 +1057,14 @@ function render() {
   $('legov').hidden = G.leg == null;
   if (G.leg != null) {
     const set = G.st.end, sets = matchOf(G.st).by === 'sets', list = k => G.names.map((n, i) => `${won(i)} ${G.st.p[i][k]}`).join(', ');
-    $('lt').textContent = `${won(G.leg)} wins the ${set ? 'set' : 'leg'}!`;
+    $('lt').textContent = `${won(G.leg)} ${winS(G.leg)} the ${set ? 'set' : 'leg'}!`;
     $('nl').textContent = set ? 'Next set' : 'Next leg'; $('lnext').textContent = `Pull your darts, then start the next ${set ? 'set' : 'leg'}.`;
     $('lface').src = `art/${G.leg === G.bot ? 'l' + (botLevel(G.lvl) || 4) : 'hero'}.webp`;
     $('ls').textContent = `${matchText(matchOf(G.st))}. ` + (sets ? `Sets: ${list('sets')}` + (set ? '' : `. Legs: ${list('legs')}`) : `Legs: ${list('legs')}`);
   }
   $('overov').hidden = G.over == null;
   if (G.over != null) {
-    $('ot').textContent = G.over < 0 ? 'It’s a draw!' : G.names.length > 1 ? `${won(G.over)} wins!` : G.mode === 'bobs' && G.st.p[0].out ? 'Out!' : 'Well done!';
+    $('ot').textContent = G.over < 0 ? 'It’s a draw!' : G.names.length > 1 ? `${won(G.over)} ${winS(G.over)}!` : G.mode === 'bobs' && G.st.p[0].out ? 'Out!' : 'Well done!';
     $('os').textContent = md.result(G);
     $('oface').src = `art/${G.over >= 0 && G.over === G.bot ? 'l' + (botLevel(G.lvl) || 4) : G.over < 0 || G.mode === 'bobs' && G.names.length === 1 && G.st.p[0].out ? 'sad' : 'win'}.webp`;
     $('osum').innerHTML = G.mode === 'x01' ? gameSummary(slim(G)) : '';
@@ -1160,6 +1173,7 @@ function openSetup(group) {
   segify($('sumode'));
   $('sucam').checked = CFG.last.cam !== false;
   $('sufirst').value = CFG.last.first === 'bull' ? 'bull' : 'list'; segify($('sufirst'));
+  $('suteams').value = CFG.last.teams || ''; segify($('suteams'));
   paintSetup();
   $('setup').hidden = false;
 }
@@ -1222,43 +1236,65 @@ let suP = 2;
 const suMax = () => { const md = MODES[$('sumode').value]; return md.max - (md.bot && $('subot').value ? 1 : 0); };
 function showNames(focus) {
   const md = MODES[$('sumode').value], max = suMax(), bot = md.bot && $('subot').value ? 1 : 0;
+  const T = teamsN();
+  $('sutmw').hidden = md.group !== 'main'; $('tmsay').hidden = !T;
+  $('tmsay').textContent = T ? 'Tap a number to change that player’s team. Team mates share one score and take turns.' : '';
   $('npn').textContent = md.max > 1 ? `${suP + bot} / ${md.max}` : '';
-  $('names').innerHTML = Array.from({length:suP}, (_, i) => `<div class="pl" style="--pc:${PCOL[i]}"><i>${esc((CFG.names[i] || '').trim().charAt(0).toUpperCase() || String(i + 1))}</i><input id="p${i + 1}" type="text" maxlength="20" autocomplete="off" enterkeyhint="next" placeholder="Player ${i + 1}" aria-label="Name of player ${i + 1}" value="${esc(CFG.names[i] || '')}">${suP > md.min ? `<button type="button" data-x="${i}" aria-label="Remove player ${i + 1}">×</button>` : ''}</div>`).join('') +
+  $('names').innerHTML = Array.from({length:suP}, (_, i) => `<div class="pl" style="--pc:${PCOL[T ? teamOf(i) : i]}">${T ? `<button type="button" class="tmb" data-tm="${i}" aria-label="Team ${teamOf(i) + 1}. Tap to change">${teamOf(i) + 1}</button>` : `<i>${esc((CFG.names[i] || '').trim().charAt(0).toUpperCase() || String(i + 1))}</i>`}<input id="p${i + 1}" type="text" maxlength="20" autocomplete="off" enterkeyhint="next" placeholder="Player ${i + 1}" aria-label="Name of player ${i + 1}" value="${esc(CFG.names[i] || '')}">${suP > md.min ? `<button type="button" data-x="${i}" aria-label="Remove player ${i + 1}">×</button>` : ''}</div>`).join('') +
     (bot ? `<div class="pl bot"><i><img src="art/l${$('subot').value}.webp" alt=""></i><b>${BOT_NAME[$('subot').value]}</b></div>` : '');
   $('padd').hidden = suP >= max;
   $('sufirstw').hidden = suP + bot < 2;
   if (focus) $('p' + suP).focus();
 }
+// teams (X01 and cricket): how many, and who is in which; unless changed by hand they go 1, 2, 1, 2…
+const teamsN = () => MODES[$('sumode').value].group === 'main' ? +$('suteams').value : 0;
+const teamOf = i => { const t = (CFG.last.tm || [])[i], T = teamsN(); return t != null && t < T ? t : i % T; };
+const setTeam = (i, t) => { CFG.last.tm = Array.from({length:Math.max(suP, i + 1)}, (_, j) => teamOf(j)); CFG.last.tm[i] = t; };
+$('suteams').addEventListener('change', () => { CFG.last.tm = null; if (suP < teamsN() * 2 && suP < suMax()) setP(Math.min(suMax(), teamsN() * 2)); showNames(); });
 const setP = n => { suP = n; if (MODES[$('sumode').value].max > 1) CFG.players = n; };
 $('names').addEventListener('input', e => {
   const i = +e.target.id.slice(1) - 1; CFG.names[i] = e.target.value;
-  e.target.previousElementSibling.textContent = e.target.value.trim().charAt(0).toUpperCase() || String(i + 1);
+  if (!teamsN()) e.target.previousElementSibling.textContent = e.target.value.trim().charAt(0).toUpperCase() || String(i + 1);
 });
 $('names').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); const nx = $('p' + (+e.target.id.slice(1) + 1)); if (nx) nx.focus(); else e.target.blur(); });
 $('names').addEventListener('click', e => {
+  const t = e.target.closest('[data-tm]');
+  if (t) { const i = +t.dataset.tm; setTeam(i, (teamOf(i) + 1) % teamsN()); showNames(); $('names').querySelector(`[data-tm="${i}"]`).focus(); return; }
   const b = e.target.closest('[data-x]'); if (!b) return;
   while (CFG.names.length < suP) CFG.names.push('');
+  if (CFG.last.tm) { CFG.last.tm = Array.from({length:suP}, (_, i) => teamOf(i)); CFG.last.tm.splice(+b.dataset.x, 1); }
   const [n] = CFG.names.splice(+b.dataset.x, 1);
   if (n) CFG.names.splice(suP - 1, 0, n);      // back in this place if a player is added again
   setP(suP - 1); showNames();
 });
-$('padd').addEventListener('click', () => { if (suP < suMax()) { setP(suP + 1); showNames(true); } });
+$('padd').addEventListener('click', () => { if (suP < suMax()) {
+  // a new player joins the smallest team
+  const T = teamsN(), c = Array(T).fill(0); if (T) { for (let i = 0; i < suP; i++) c[teamOf(i)]++; setTeam(suP, c.indexOf(Math.min(...c))); }
+  setP(suP + 1); showNames(true); } });
 $('sumode').addEventListener('change', paintSetup);
-$('subot').addEventListener('change', () => { if ($('subot').value) CFG.players = 1; paintPlayers(); });
+$('subot').addEventListener('change', () => { if ($('subot').value && !teamsN()) CFG.players = 1; paintPlayers(); });
 $('sux').addEventListener('click', () => { $('setup').hidden = true; });
 $('suform').addEventListener('submit', e => {
   e.preventDefault();
   const mode = $('sumode').value, md = MODES[mode], n = suP, opts = readOpts(mode, 'o-');
-  const names = Array.from({length:n}, (_, i) => (CFG.names[i] = (CFG.names[i] || '').trim()) || 'Player ' + (i + 1));
+  let names = Array.from({length:n}, (_, i) => (CFG.names[i] = (CFG.names[i] || '').trim()) || 'Player ' + (i + 1));
   CFG.names = Array.from(CFG.names, x => x || '').slice(0, 24);
   CFG.last[suGroup] = mode; CFG.last.cam = $('sucam').checked; CFG.last.first = $('sufirst').value; CFG.players = Math.max(CFG.players, 1);
   if (md.max > 1) CFG.players = n;
   const lvl = md.bot ? $('subot').value : '';
   if (md.bot) CFG.last.bot = lvl;
+  CFG.last.teams = $('suteams').value;
+  let tm = null;
+  if (teamsN()) {
+    tm = Array.from({length:teamsN()}, (_, t) => names.filter((_, i) => teamOf(i) === t)).filter(l => l.length);
+    if (tm.length + (lvl ? 1 : 0) < 2) { $('tmsay').textContent = 'Everyone is in the same team. Add a player, or tap a number to change a team.'; $('tmsay').scrollIntoView({block:'center'}); return; }
+    names = tm.map((l, t) => l.length < 3 ? l.join(' & ') : 'Team ' + (t + 1));
+    if (lvl) tm.push(['Computer']);
+  }
   if (lvl) names.push('Computer');
   saveCfg();
   $('setup').hidden = true;
-  pending = {mode, opts, names, cam:$('sucam').checked, bot:lvl ? names.length - 1 : -1, lvl, first:$('sufirst').value};
+  pending = {mode, opts, names, tm, cam:$('sucam').checked, bot:lvl ? names.length - 1 : -1, lvl, first:$('sufirst').value};
   if (pending.cam) { calReturn = 'new'; show('cal'); }
   else { newGame(pending); pending = null; show('game'); }
 });
@@ -1746,7 +1782,7 @@ $('wu').addEventListener('click', undo);
 $('next').addEventListener('click', () => { if (G.over != null || G.leg != null || away()) return; push(); endTurn(); });
 $('nl').addEventListener('click', nextLeg);
 $('bullp').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && G && G.bull) { push(); startWith(+b.dataset.p); } });
-$('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, cam:G.cam, bot:G.bot, lvl:G.lvl, first:G.first, online:G.online}); render(); });
+$('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, tm:G.tm, cam:G.cam, bot:G.bot, lvl:G.lvl, first:G.first, online:G.online}); render(); });
 $('ostats').addEventListener('click', () => show('stats'));
 $('ohome').addEventListener('click', () => show('home'));
 // shown in the game, so that it can be seen when the calls are off; turning them on says something at once
@@ -1785,7 +1821,7 @@ if (!TEST) { loop(); finder(); }
 if (TEST) window.__dc = {SAY, grid:(x, y) => ap(Hb2i, x, y), 
   use, show, findOnce, Cam, setZoom, newGame: p => { newGame(p); show('game'); },
   setCal(pts) { cal = pts; calOk = true; manual = true; setH(); findRings(); rebuild(); }, gridOf:() => grid, rings:v => { if (v !== undefined) rings = v; return rings; }, findRings,
-  addDart, Cloud, Pals, mySums, arch:v => { arch = v; trimArch(); saveAll(); }, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
+  addDart, slim, Cloud, Pals, mySums, arch:v => { arch = v; trimArch(); saveAll(); }, all:() => ({games, arch}), Net, Clips, guidance, calBanner, look: () => look, SAY, speak, CFG, gameFind, shown: () => shown,
   step() { if (detecting()) D.step(Cam.src, Cam.crop()); },
   save: saveG, state: () => G, cal: () => cal, calOk: () => calOk,
 };
