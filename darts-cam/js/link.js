@@ -33,7 +33,7 @@ const Link = {
         if (d.h !== this.h) { this.h = d.h; this.tries = 0; this.offer(); }
         else if (d.a && d.a.id === this.id && this.pc && this.pc.signalingState === 'have-local-offer') this.pc.setRemoteDescription({type:'answer', sdp:d.a.sdp}).catch(() => {});
       });
-      this.tick = setInterval(() => { if (this.state !== 'live' && this.h && Date.now() - this.t0 > 12000 && this.tries < 6) this.offer(); }, 2000);
+      this.tick = setInterval(() => { if (this.state !== 'live' && this.h && Date.now() - this.t0 > (this.tries < 6 ? 12000 : 45000)) this.offer(); }, 2000);
     } catch (e) { if (this.code === code) { this.close(); this.set('error'); } }
   },
   watch(f) {
@@ -70,7 +70,8 @@ const Link = {
   },
   async answer(o) {
     if (typeof o.sdp !== 'string' || typeof o.id !== 'string') return;
-    const pc = this.peer(), h = this.h, id = this.id = o.id;
+    // (back so quickly that the old connection still seemed to work: its picture is over)
+    const pc = this.peer(), h = this.h, id = this.id = o.id; this.set('wait');
     pc.ondatachannel = e => { e.channel.onmessage = m => { const z = +m.data; if (z >= 0.3 && z <= 10) this.z = z; }; };
     pc.ontrack = e => {
       const st = e.streams[0] || new MediaStream([e.track]), live = () => { if (this.pc === pc && this.stream !== st) { this.stream = st; this.set('live'); this.tidy(); } };

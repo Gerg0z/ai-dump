@@ -723,10 +723,11 @@ function makeDetector(opt) {
     }
     reset();
   }
-  let blocked = false, before = null;
+  let blocked = false, before = null, known = null, clean = false;
   // quick: the camera was steady already (a re-align, or the player asked for it), so a
   // short wait is enough before taking the new reference
-  function reset(quick) { blocked = false; found = null; ref = empty = emptyWas = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; before = null; hiRef = null; onBoardDarts = []; hidden = []; hiEmpty = null; warm = 0; warmNeed = quick ? 2 : 8; }
+  // board: the player says that the board is empty, whatever the turn says
+  function reset(quick, board) { known = null; clean = !!board; blocked = false; found = null; ref = empty = emptyWas = prev = null; stable = 0; lastBin = null; lastBlob = null; lastDart = null; before = null; hiRef = null; onBoardDarts = []; hidden = []; hiEmpty = null; warm = 0; warmNeed = quick ? 2 : 8; }
   function grab(src, crop) {
     pctx.drawImage(src, crop[0], crop[1], crop[2], crop[3], 0, 0, PW, PH);
     const d = pctx.getImageData(0, 0, PW, PH).data;
@@ -842,6 +843,7 @@ function makeDetector(opt) {
     onBoardDarts = onBoardDarts.map(mv);
     if (hiEmpty) hiEmptyA = comp(hiEmptyA || ID, m);
     const pt = q => [back[0]*q[0] + back[1]*q[1] + back[2], back[3]*q[0] + back[4]*q[1] + back[5]];
+    if (known) known = known.map(pt);
     for (const h of hidden) { h.px = mv(h.px); h.tip = pt(h.tip); h.near = pt(h.near); h.far = pt(h.far); h.last = null; if (h.with) h.with = h.with.map(mv); }
     if (opt.onMove) opt.onMove((x, y) => { const X = x * PW - .5, Y = y * PH - .5; return [(back[0]*X + back[1]*Y + back[2] + .5) / PW, (back[3]*X + back[4]*Y + back[5] + .5) / PH]; });
   }
@@ -1199,7 +1201,7 @@ function makeDetector(opt) {
     if (!ref) {
       if (prev && count(g, prev, null, true) <= Math.max(MINPX, maskN * 0.002)) warm++; else warm = 0;
       prev = g;
-      if (warm >= warmNeed) { setRef(g); empty = g; stable = 0; opt.status('Watching', 'ok'); }
+      if (warm >= warmNeed) { setRef(g); empty = g; known = clean || !opt.tips || opt.boardEmpty() ? null : opt.tips().map(q => [q[0] * PW - .5, q[1] * PH - .5]); stable = 0; opt.status('Watching', 'ok'); }
       return;
     }
     const mv = count(g, prev, null, true);
@@ -1247,11 +1249,28 @@ function makeDetector(opt) {
     opt.onDart(t[0], t[1], false);
     return true;
   }
+  /* ---- started again in the middle of a turn ----
+     (the connection to the phone, a call, the phone turned.) There is no picture of the empty board
+     then, but the turn says where its darts are: one of those that disappears is not a new dart. */
+  function isOut(q, more) {
+    const tf = opt.tail && opt.tail(), d = tf && tf((q[0] + .5) / PW, (q[1] + .5) / PH); if (!d) return false;
+    const mm = d[2] * PW; let n = 0, c = 0;
+    for (let k = 4; k < 32; k += 2) { n++; const w = 2 + k * mm * 0.3; for (let s = -w; s <= w; s++) { const x = Math.round(q[0] + d[0]*k*mm - d[1]*s), y = Math.round(q[1] + d[1]*k*mm + d[0]*s); if (x >= 0 && y >= 0 && x < PW && y < PH && bin[y*PW + x]) { c++; break; } } }
+    if (c < 2 || more) return c > 1;
+    // where a point was, and where one is now: [how sure, mm from the known place]
+    const u = [-d[0], -d[1]], keep = [hiCur, hiRef, hiRefA], look = () => { const r = closeLook(q, u); return r ? [r.conf, Math.hypot(r.tip[0] - q[0], r.tip[1] - q[1]) / mm] : [0, 99]; };
+    const came = look(); [hiCur, hiRef, hiRefA] = [hiRef, hiCur, ID];
+    const went = look(); [hiCur, hiRef, hiRefA] = keep;
+    // (a dark dart on black changes little, then its point has to be seen; a new dart close by has its own point)
+    return c < n * 0.5 ? went[0] > 0.85 && went[1] < 3 : !(came[0] > 0.8 && came[1] > 6 && went[1] > 4);
+  }
   function pulled(g, clear) {
+    if (known && known.length) { onBoardDarts = []; hidden = []; before = null; setRef(g); opt.status('Dart pulled', 'ok'); return; }
     if (!clear && another(g)) return;
     found = null;
     // the hand may still be in this picture: remember what the empty board looked like before
     emptyWas = count(g, empty, null, true) > maskN * 0.01 ? {g:empty, hi:hiEmpty, A:hiEmptyA} : null;
+    if (known) emptyWas = known = null;     // (that picture had the darts in it)
     setRef(g); empty = g; onBoardDarts = []; hidden = []; before = null;
     opt.status('Darts pulled', 'ok'); opt.onTakeout();
   }
@@ -1303,6 +1322,17 @@ function makeDetector(opt) {
     const left = opt.boardEmpty() ? 0 : count(g, empty, null, true);
     if (!opt.boardEmpty() && left < Math.max(MINPX * 2, maskN * 0.001) && left < 0.4 * count(ref, empty, null, true)) return pulled(g, true);
     blocked = dRef > maskN * 0.12;
+    if (known && known.length && !blocked) {
+      hiCur = hiGrab();
+      // (one is out for certain: for the others a weaker sign will do)
+      let rest = known.filter(q => !isOut(q)); if (rest.length < known.length) rest = rest.filter(q => !isOut(q, true));
+      if (rest.length < known.length) {
+        if (dRef > maskN * 0.04) return;       // a hand is still there
+        known = rest; onBoardDarts = onBoardDarts.filter(px => { let c = 0; for (const j of px) if (bin[j]) c++; return c <= px.length * 0.3; });
+        if (!known.length && !onBoardDarts.length) return pulled(g, true);
+        setRef(g); opt.status('Dart pulled', 'ok'); return;
+      }
+    }
     // darts pulled, judged by the darts themselves: where each one was, the picture has changed
     // back (this works even when the empty-board picture is out of date, e.g. the camera moved)
     // (only darts in the board count, and a hand must have come by since the last one)

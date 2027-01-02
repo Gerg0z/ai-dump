@@ -145,3 +145,7 @@ and measures the hidden dart again against the empty board as soon as it is free
 changes, the turn is corrected (`onFix` in `js/app.js`). A dart fixed by hand is left alone.
 
 `node test/behind.js [seed] [scenarios]` plays exactly this.
+
+When the scanner starts again in the middle of a turn (a lost phone connection, leaving the game and
+coming back) it has no picture of the empty board: `isOut()` uses the turn's own darts to tell a
+pulled dart from a new one. `node test/restart.js [seed] [boards]` plays this.

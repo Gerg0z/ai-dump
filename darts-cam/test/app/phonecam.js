@@ -29,6 +29,11 @@ const P=(r,a)=>[r*Math.sin(a/57.3),-r*Math.cos(a/57.3)],throwAt=async(r,a,col)=>
 await throwAt(103,0,'#e23');await throwAt(135,90,'#23e');await throwAt(135,198,'#fd2');
 const t=await L.evaluate(()=>__dc.state().turn.map(d=>d.l));ok('darts scored through the phone',t.join()==='T20,6,19',t);await L.screenshot({path:'pc_game.png'});
 await H.evaluate(()=>{window.__darts.length=0});ok('pulled darts end the turn',await until(L,()=>__dc.state().cur===1&&!__dc.state().turn.length));
+// the connection is lost with two darts in the board, and comes back: they are not counted again, and pulling them ends the turn
+await throwAt(60,40,'#e23');await throwAt(135,300,'#23e');const two=await L.evaluate(()=>__dc.state().turn.map(d=>d.l).join());
+await H.evaluate(()=>{__dc.Link.drop();__dc.Link.set('wait');__dc.Link.t0=0});await until(L,()=>!__dc.Cam.src);ok('lost in the middle of a turn, and back',await until(L,()=>!!__dc.Cam.src,30000));await L.waitForTimeout(4000);
+ok('the darts in the board are still the same two',await L.evaluate(()=>__dc.state().turn.map(d=>d.l).join())===two&&two.split(',').length===2,[two,await L.evaluate(()=>__dc.state().turn.map(d=>d.l).join())]);
+await H.evaluate(()=>{window.__darts.length=0});ok('pulling them ends the turn',await until(L,()=>__dc.state().cur===0&&!__dc.state().turn.length,8000),await L.evaluate(()=>[__dc.state().cur,__dc.state().turn.map(d=>d.l).join()]));
 // the phone goes away and comes back
 await H.reload();ok('the laptop notices that the phone is gone',await until(L,()=>!__dc.Cam.src),0);await L.screenshot({path:'pc_lost.png'});
 await H.click('[data-go=lens]');ok('the phone still knows the code',await H.inputValue('#lensin')===code);await H.click('#lensgo');ok('the phone is back',await until(L,()=>!!__dc.Cam.src));

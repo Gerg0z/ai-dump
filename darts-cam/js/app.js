@@ -622,6 +622,8 @@ const D = makeDetector({
   onTakeout() { if (G && !away() && G.turn.length && G.over == null && G.leg == null) endTurn(); },
   more: () => G && !away() && G.over == null && G.leg == null && !G.bull && !pv().done,
   boardEmpty: () => !G || !G.turn.length || away(),
+  // where this turn's darts are, in the picture
+  tips: () => calOk ? G.turn.filter(d => d.ix != null && d.x != null).map(d => ap(Hb2i, d.x, d.y)) : [],
   status,
 });
 // where a point is on the board, with the wires found in the very picture the dart is in
@@ -1883,7 +1885,7 @@ $('ohome').addEventListener('click', () => show('home'));
 // shown in the game, so that it can be seen when the calls are off; turning them on says something at once
 function paintSound() { $('snd').classList.toggle('off', !CFG.voice); $('snd').setAttribute('aria-pressed', !!CFG.voice); }
 $('snd').addEventListener('click', () => { CFG.voice = !CFG.voice; saveCfg(); paintSound(); toast(CFG.voice ? 'Sound on' : 'Sound off', CFG.voice ? 'ok' : ''); if (CFG.voice) { Clips.unlock(); speak(SAY.total(100)); } });
-$('emptyb').addEventListener('click', () => { D.reset(true); status('Empty board captured', 'ok'); });
+$('emptyb').addEventListener('click', () => { D.reset(true, true); status('Empty board captured', 'ok'); });
 
 // settings
 document.querySelectorAll('input.line').forEach(i => i.addEventListener('input', () => { CFG.lines = Object.assign({}, CFG.lines, {[i.dataset.k]:i.value}); saveCfg(); }));
