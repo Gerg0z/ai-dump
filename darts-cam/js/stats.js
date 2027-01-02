@@ -116,7 +116,50 @@ function trendLine(tr) {
     T.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.avg)}" r="4" fill="#3d9bff" stroke="#14171c" stroke-width="2"/><rect data-i="${i}" x="${X(i) - (W - L - R) / (T.length - 1) / 2}" y="0" width="${(W - L - R) / (T.length - 1)}" height="${H}" fill="transparent"/>`).join('') +
     `<text x="${W - R + 7}" y="${Y(last.avg) + 4}" class="lastv">${last.avg.toFixed(1)}</text></svg>`;
 }
-function statsHTML(S) {
+// what the numbers say, in words; only when there are enough darts behind it
+const day = t => new Date(t).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+const rival = (g, i) => i === g.bot ? BOT_NAME[botLevel(g.lvl) || 4] : g.names[i];
+function insights(S, name, list) {
+  const out = [], add = (t, x) => out.push(`<li><b>${t}</b><span>${x}</span></li>`), tr = S.trend, mean = a => a.reduce((s, p) => s + p.avg, 0) / a.length;
+  if (tr.length >= 8) {
+    const now = mean(tr.slice(-5)), before = mean(tr.slice(0, -5)), d = now - before, x = `${now.toFixed(1)} a turn in your last 5 games, ${before.toFixed(1)} before that.`;
+    add(d > 1.5 ? 'You are getting better' : d < -1.5 ? 'A bit below your usual' : 'You are steady', x);
+  }
+  if (tr.length >= 3) { const b = tr.reduce((a, p) => p.avg > a.avg ? p : a); add('Your best game', `Average ${b.avg.toFixed(1)} on ${day(b.t)}.`); }
+  const D = Object.entries(S.dbl).filter(([, q]) => q.att >= 6).sort((a, b) => b[1].hit / b[1].att - a[1].hit / a[1].att), best = D[0], weak = D[D.length - 1];
+  const say = ([k, q]) => `${k}: ${q.hit} of ${q.att} darts`;
+  if (best && best[1].hit) add('Your best double', say(best) + '. Leave it when you can.');
+  if (D.length > 1 && weak[1].hit / weak[1].att < best[1].hit / best[1].att) add('Practise this double', say(weak) + '.');
+  const bed = n => (S.seg[n] || 0) + (S.seg['D' + n] || 0) + (S.seg['T' + n] || 0), c = bed(20), l = bed(5), r = bed(1);
+  if (c >= 30) add('Your treble 20', `${pct(S.seg.T20 || 0, c)} of your darts in the 20 hit the treble.`);
+  if (c >= 30 && l + r >= 15 && Math.max(l, r) >= 1.5 * Math.min(l, r)) add(`You miss the 20 to the ${l > r ? 'left' : 'right'}`, `${l} darts in the 5, ${r} in the 1. Aim a touch more to the ${l > r ? 'right' : 'left'}.`);
+  const vs = {};
+  list.forEach(g => {
+    const me = g.names.findIndex((n, i) => i !== g.bot && sameName(n, name));
+    if (me < 0 || g.team || g.over == null || g.names.length !== 2) return;
+    const n = rival(g, 1 - me), q = vs[n.trim().toLowerCase()] = vs[n.trim().toLowerCase()] || {n, k:0, w:0};
+    q.k++; if (g.over === me) q.w++;
+  });
+  const top = Object.values(vs).sort((a, b) => b.k - a.k)[0];
+  if (top && top.k >= 3) add(`You against ${esc(top.n)}`, `Won ${top.w} of ${top.k} games.`);
+  return out.length ? `<div class="panel"><h3>Insights</h3><ul class="ins">${out.join('')}</ul></div>` : '';
+}
+// the games behind the numbers, newest first; a game opens when it is tapped
+function matchRows(name, list, title) {
+  return list.slice().reverse().map(g => {
+    const me = g.names.findIndex((n, i) => i !== g.bot && sameName(n, name)), s = playerStats(name, [g]);
+    const res = g.over == null ? 'In progress' : g.names.length < 2 ? 'Finished' : g.over < 0 ? 'Draw' : g.over === sideOf(g, me) ? 'Won' : 'Lost';
+    const others = g.names.map((_, i) => i).filter(i => i !== me).map(i => (g.team && g.team[i] === g.team[me] ? 'with ' : 'vs ') + rival(g, i)).join(', ');
+    return `<details class="match" data-id="${esc(g.id)}"><summary><span><b>${esc(title(g))}</b><small>${esc(others || 'Alone')}</small><small>${esc(day(g.t))}</small></span><span class="mres ${res === 'Won' ? 'won' : ''}">${res}<small>${s.darts ? 'avg ' + avg3(s.pts, s.darts) : s.thrown + ' darts'}</small></span></summary></details>`;
+  });
+}
+function matchHTML(g) {
+  const most = (i, n) => { const s = playerStats(n, [Object.assign({}, g, {bot:-1, names:g.names.map((_, j) => j === i ? n : '\u0000' + j)})]), t = Object.entries(s.seg).filter(([k]) => k !== 'Miss').sort((a, b) => b[1] - a[1])[0];
+    return `<tr><th>${esc(rival(g, i))}</th><td>${s.thrown}</td><td>${t ? `${t[0]} (${t[1]}×)` : '–'}</td></tr>`; };
+  return (g.mode === 'x01' ? gameSummary(g) : `<table class="sumtab"><thead><tr><th></th><th>Darts</th><th>Hit most</th></tr></thead><tbody>${g.names.map((n, i) => most(i, n)).join('')}</tbody></table>`) +
+    '<button type="button" class="mdel">Delete this match</button>';
+}
+function statsHTML(S, more = '', rows = '') {
   if (!S.games) return '<p class="empty">Nothing here for this period yet. Finish a game and your numbers show up.</p>';
   const tile = (l, v, sub) => `<div class="tile"><span>${l}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
   let h = '<div class="tiles">';
@@ -124,13 +167,13 @@ function statsHTML(S) {
     tile('Checkout', pct(S.hit, S.att), `${S.hit} of ${S.att} darts at a double`) + tile('Best finish', S.hi || '–', `${S.legs} leg${S.legs === 1 ? '' : 's'} won`);
   h += tile('Games won', S.versus ? pct(S.wins, S.versus) : '–', `${S.wins} of ${S.versus}`) + tile('Darts thrown', S.thrown);
   if (S.x01) h += tile('Best turn', S.top) + tile('180 · 140+ · 100+', `${S.t180} · ${S.t140} · ${S.t100}`);
-  h += '</div>';
+  h += '</div>' + more;
   if (S.trend.length > 1) h += `<div class="panel"><h3>Average per game</h3>${trendLine(S.trend)}<p class="read" id="trendread">Tap a point to see the game. Oldest on the left.</p></div>`;
   h += `<div class="panel"><h3>Where your darts land</h3>${boardHeat(S)}<p class="read" id="heatread">Brighter means more hits${S.xy.length ? '; the dots are darts seen by the camera' : ''}. Tap a bed for its count.</p></div>`;
   const D = Object.entries(S.dbl).sort((a, b) => b[1].att - a[1].att);
   if (D.length) h += `<div class="panel"><h3>Your doubles</h3><table class="dtab"><thead><tr><th>Double</th><th>Hit</th><th>Darts</th><th>Rate</th><th></th></tr></thead><tbody>` +
     D.map(([k, q]) => `<tr><th>${k}</th><td>${q.hit}</td><td>${q.att}</td><td>${pct(q.hit, q.att)}</td><td class="bar1"><i style="width:${q.hit / q.att * 100}%"></i></td></tr>`).join('') + '</tbody></table></div>';
-  return h;
+  return h + rows;
 }
 // the table shown when a game ends
 function gameSummary(g) {

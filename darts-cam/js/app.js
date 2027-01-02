@@ -1017,7 +1017,7 @@ const ago = t => {
   const m = Math.round((Date.now() - t) / 60000);
   return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2160 ? '1 day ago' : `${Math.round(m / 1440)} days ago`;
 };
-const gameTitle = g => MODES[g.mode].name + (g.mode === 'x01' ? ' · ' + g.st.start : '');
+const gameTitle = g => MODES[g.mode].name + (g.mode === 'x01' ? ' · ' + (g.st ? g.st.start : (g.log.find(v => v.s != null) || {s:''}).s) : '');
 
 function renderHome() {
   const g = games.filter(x => x.over == null).sort((a, b) => b.updated - a.updated)[0];   // the one played last
@@ -1053,9 +1053,20 @@ function renderStats() {
   $('stwho').value = cur;
   $('stper').value = CFG.stPer || 'all'; segify($('stper'));
   const mine = all.filter(g => g.names.some((n, i) => i !== g.bot && sameName(n, cur))), per = $('stper').value;
-  const S = playerStats(cur, per === 'all' ? mine : per === '10' ? mine.slice(-10) : mine.filter(g => Date.now() - g.t < 30 * 864e5));
+  const list = per === 'all' ? mine : per === '10' ? mine.slice(-10) : mine.filter(g => Date.now() - g.t < 30 * 864e5), S = playerStats(cur, list);
+  const rows = matchRows(cur, list.filter(g => g.log.length), gameTitle);
   trendNow = S.trend.slice(-20);
-  $('stbody').innerHTML = statsHTML(S);
+  $('stbody').innerHTML = statsHTML(S, insights(S, cur, list), `<div class="panel"><h3>Matches</h3><p class="read">Tap a match to see its numbers or delete it.</p><div id="stgames">${rows.slice(0, 10).join('')}</div>${rows.length > 10 ? `<button type="button" id="stmore">Show all ${rows.length}</button>` : ''}</div>`);
+  const sg = $('stgames'), open = d => { const g = d.open && !d.querySelector('.mbody') && allGames().find(g => g.id === d.dataset.id); if (g) d.insertAdjacentHTML('beforeend', `<div class="mbody">${matchHTML(g)}</div>`); };
+  if (sg) {
+    sg.addEventListener('toggle', e => open(e.target), true);
+    sg.addEventListener('click', e => {
+      const b = e.target.closest('.mdel'); if (!b) return;
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again: deletes it for every player'; return; }
+      dropGame(b.closest('.match').dataset.id); renderStats(); toast('Match deleted', 'ok');
+    });
+  }
+  if ($('stmore')) $('stmore').addEventListener('click', () => { sg.insertAdjacentHTML('beforeend', rows.slice(10).join('')); $('stmore').remove(); });
   const heat = $('heat');
   if (heat) heat.addEventListener('click', e => {
     const c = e.target.closest('[data-k]'); if (!c) return;
@@ -1068,6 +1079,12 @@ function renderStats() {
     const q = trendNow[e.target.dataset && e.target.dataset.i]; if (!q) return;
     $('trendread').textContent = `${new Date(q.t).toLocaleDateString()}: average ${q.avg.toFixed(1)}`;
   }));
+}
+// one match leaves the list of games, the statistics, the profile's totals and the account
+function dropGame(id) {
+  games = games.filter(g => g.id !== id); arch = arch.filter(a => a.id !== id); keepOld(k => k !== id);
+  if (G && G.id === id) { if (G.online) Net.close(); G = null; U = []; }
+  SV('games', games); SV('stats', arch); Cloud.touch(id, true);
 }
 $('stwho').addEventListener('change', () => { CFG.stWho = $('stwho').value; saveCfg(); renderStats(); });
 $('stper').addEventListener('change', () => { CFG.stPer = $('stper').value; saveCfg(); renderStats(); });
@@ -1819,7 +1836,7 @@ function resumeGame(g) {
   if (G.online) joinLive(G.online.code); else Net.close();
 }
 $('rgo').addEventListener('click', () => resumeGame(games.find(g => g.id === $('resume').dataset.id)));
-$('rdrop').addEventListener('click', () => { Cloud.touch($('resume').dataset.id, true); games = games.filter(g => g.id !== $('resume').dataset.id); SV('games', games); renderHome(); });
+$('rdrop').addEventListener('click', () => { dropGame($('resume').dataset.id); renderHome(); });
 $('histlist').addEventListener('click', e => {
   const b = e.target.closest('.hrow');
   if (!b) return;

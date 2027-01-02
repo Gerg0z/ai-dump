@@ -46,6 +46,8 @@ const C0=await mk('C0');await login(C0,'greg','Greg Test');await saved(C0);s=awa
 // somebody else signs in on B after signing out
 ok('sign out',await B.evaluate(()=>window.__dc.Cloud.signOut()));s=await all(B);ok('B is empty',!s.g.length&&!s.a.length&&!await B.evaluate(()=>window.__dc.CFG.names.length),s);
 const g5=await play(B,['Guest','Y']);await login(B,'anna','Anna Other');await saved(B);s=await all(B);ok('Anna has only the guest game',s.a.length===1&&s.a[0]===g5,s);
+// one match deleted in the statistics
+await A.evaluate(()=>window.__dc.show('stats'));const del=await A.getAttribute('.match','data-id');await A.click('.match summary');await A.click('.match .mdel');await A.click('.match .mdel');await saved(A);await C0.evaluate(()=>window.__dc.Cloud.sync());s=await all(C0);ok('a deleted match leaves the other phone',s.a.length===2&&!s.a.includes(del),s);
 // reset statistics
 await A.evaluate(()=>window.__dc.show('stats'));await A.click('#streset');await A.click('#streset');await saved(A);await C0.evaluate(()=>window.__dc.Cloud.sync());s=await all(C0);ok('reset reaches the other phone',s.a.length===0,s);
 const n=await A.evaluate(async()=>{const C=window.__dc.Cloud;return (await firebase.firestore().collection('dartsave').doc(C.user.uid).collection('games').get()).size});ok('and the account',n===0,n);
