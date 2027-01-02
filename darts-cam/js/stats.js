@@ -70,12 +70,12 @@ function playerStats(name, list) {
 }
 /* One player's numbers in one game, small enough to keep for every game ever played: the full
    games are only kept for a while, but "darts thrown" must never go down. */
-const SUMS = ['games', 'wins', 'versus', 'x01', 'pts', 'darts', 'f9p', 'f9d', 'att', 'hit', 'hi', 'legs', 't180', 't140', 't100', 'top', 'thrown', 'lp', 'ld'];
+const SUMS = ['games', 'wins', 'versus', 'x01', 'pts', 'darts', 'f9p', 'f9d', 'att', 'hit', 'hi', 'legs', 't180', 't140', 't100', 'top', 'thrown', 'cm', 'ct', 'lp', 'ld'];
 const TINY = SUMS.slice(0, -2);
 const tiny = g => ({t:g.t, n:g.names.map((n, i) => i === g.bot ? '' : n), r:g.names.map((n, i) => {
   if (i === g.bot) return 0;
   const S = playerStats('me', [Object.assign({}, g, {bot:-1, names:g.names.map((_, j) => j === i ? 'me' : '\u0000' + j)})]);
-  return TINY.map(k => S[k]);
+  return (S.ct ? TINY : TINY.slice(0, -2)).map(k => S[k]);   // (the cricket marks came later: totals saved before have no room for them)
 })});
 // a profile: everything played under any of these names; lp and ld are the last ten X01 games
 function profileSums(names, list) {
@@ -85,7 +85,7 @@ function profileSums(names, list) {
     let me = -1;
     for (const k of is) { me = g.n.findIndex(n => n && n.trim().toLowerCase() === k); if (me >= 0) break; }
     const r = me < 0 ? null : g.r[me]; if (!r) continue;
-    TINY.forEach((k, i) => { T[k] = k === 'hi' || k === 'top' ? Math.max(T[k], r[i]) : T[k] + r[i]; });
+    TINY.forEach((k, i) => { T[k] = k === 'hi' || k === 'top' ? Math.max(T[k], r[i]) : T[k] + (r[i] || 0); });
     if (r[5]) last.push(r);
   }
   last.slice(-10).forEach(r => { T.lp += r[4]; T.ld += r[5]; });
@@ -97,7 +97,7 @@ function profileHTML(T) {
   return '<div class="tiles">' + tile('Darts thrown', num(T.thrown), `${num(T.games)} game${T.games === 1 ? '' : 's'}`, 'big') + tile('180s', num(T.t180), `${num(T.t140)} × 140+ · ${num(T.t100)} × 100+`, 'big') +
     tile('3-dart average', avg3(T.pts, T.darts), 'all X01 games') + tile('Last 10 games', avg3(T.lp, T.ld), 'X01 average') +
     tile('First 9 average', avg3(T.f9p, T.f9d)) + tile('Checkout', pct(T.hit, T.att), T.hi ? `best finish ${T.hi}` : '') +
-    tile('Games won', T.versus ? pct(T.wins, T.versus) : '–', `${num(T.wins)} of ${num(T.versus)}`) + tile('Legs won', num(T.legs)) + '</div>';
+    tile('Games won', T.versus ? pct(T.wins, T.versus) : '–', `${num(T.wins)} of ${num(T.versus)}`) + tile('Legs won', num(T.legs)) + (T.ct ? tile('Marks a turn', perRound(T.cm, T.ct), 'Cricket') : '') + '</div>';
 }
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
 

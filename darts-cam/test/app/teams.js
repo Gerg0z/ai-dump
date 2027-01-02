@@ -27,4 +27,7 @@ ok('against the computer',await st(()=>{const s=__dc.slim(__dc.state());return [
 const big=mode=>p.evaluate(mode=>{__dc.newGame({mode,opts:{start:'301',out:'single',n:'1'},names:['Team 1','Team 2'],tm:[['Ann','Ben','Cat'],['Dan','Eve','Fay']],cam:false,bot:-1});__dc.show('game')},mode),list=()=>p.$$eval('#tml p',l=>l.map(x=>x.textContent));
 await big('x01');await dart([20,1],[20,1],[20,1]);ok('a big team shows its players, the next one first',await list(),['Team 1 Ben, Cat, Ann','Team 2 Dan, Eve, Fay']);await p.click('#undo');ok('and after undo',await list(),['Team 1 Ann, Ben, Cat','Team 2 Dan, Eve, Fay']);
 await big('cricket');ok('in cricket too',await list(),['Team 1 Ann, Ben, Cat','Team 2 Dan, Eve, Fay']);
+await p.click('#gback');await p.click('[data-group=x01]');await p.click('#sutmw button[data-v="2"]');await p.fill('[data-tn="0"]','  The <b>Owls</b> ');await p.click('#suform .pri');G=await st(()=>__dc.state());
+ok('a team with its own name, the other as before',G.names,['The <b>Owls</b>',G.tm[1].join(' & ')]);ok('its players are listed, the name is harmless',[(await list())[0],await p.$$eval('#sb .nm b',l=>l.length)],['The <b>Owls</b> '+G.tm[0].join(', '),0]);
+await p.click('#gback');await p.click('[data-group=x01]');ok('remembered',await p.inputValue('[data-tn="0"]'),'  The <b>Owls</b> ');
 console.log(bad?'FAIL':'all fine');await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,500));process.exit(1)});

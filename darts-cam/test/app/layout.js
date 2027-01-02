@@ -11,6 +11,9 @@ await Promise.all(sizes.map(async([w,h])=>{const p=await b.newPage({viewport:{wi
    if(own&&e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).display!=='inline'&&(getComputedStyle(e).textOverflow!=='ellipsis'||e.matches('.nm span')))o.push('text too wide: '+t+' '+e.scrollWidth+'>'+e.clientWidth);
    if(e.tagName==='BUTTON'&&own&&e.scrollHeight>e.clientHeight+3)o.push('text too tall: '+t);
    if(e.tagName==='BUTTON'&&(r.height<30||r.width<24))o.push('tiny button: '+t+' '+Math.round(r.width)+'x'+Math.round(r.height));}
+  // the buttons under the darts: room on both sides of the text
+  for(const e of document.querySelectorAll('.acts button')){if(!vis(e)||e.closest('[hidden]'))continue;const g=document.createRange();g.selectNodeContents(e);const t=g.getBoundingClientRect(),q=e.getBoundingClientRect();if(t.left-q.left<4||q.right-t.right<4)o.push('button text at the edge: '+e.textContent+' '+Math.round(t.width)+' in '+Math.round(q.width))}
+  for(const e of document.querySelectorAll('#sb:not(.many) .ctab'))if(vis(e)&&!e.closest('[hidden]')&&e.scrollWidth>e.clientWidth+1)o.push('cricket: not every player in view '+e.scrollWidth+'>'+e.clientWidth);
   const cx=document.createElement('canvas').getContext('2d');   // the chosen text of a list, next to its arrow (about 16 px)
   for(const e of document.querySelectorAll('select')){if(!vis(e)||e.closest('[hidden]')||!e.selectedOptions[0])continue;const s=getComputedStyle(e);cx.font=s.font;const t=e.selectedOptions[0].text,n=cx.measureText(t).width+16,room=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);if(n>room)o.push('list text cut off: '+t+' '+Math.round(n)+'>'+Math.round(room))}
   for(const e of document.querySelectorAll('svg text')){if(!vis(e)||e.closest('[hidden]'))continue;const r=e.getBoundingClientRect(),v=e.ownerSVGElement.getBoundingClientRect();if(r.right>v.right+1||r.left<v.left-1)o.push('drawing text cut off: '+e.textContent)}

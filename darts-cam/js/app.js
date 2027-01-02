@@ -1116,10 +1116,10 @@ function render() {
   $('s-game').classList.toggle('bulling', bull); $('s-game').classList.toggle('byhand', bull && !G.cam);
   const won = i => i === G.bot ? botName() : G.names[i];
   $('gtitle').textContent = gameTitle(G); paintSound();
-  // a big team is only called "Team 1": say who is in it, whoever throws next first
+  // a big team is only called "Team 1", or it has a name of its own: say who is in it, whoever throws next first
   const line = t => G.tm[t].map((_, k, l) => esc(l[(G.th[t] + k) % l.length])).join(', ');
   $('sb').innerHTML = md.board(G, e);
-  $('tml').innerHTML = G.tm && G.over == null && G.tm.some(l => l.length > 2) ? `${G.tm.map((_, t) => t === G.bot ? '' : `<p><b style="--pc:${PCOL[t]}">${esc(G.names[t])}</b> ${line(t)}</p>`).join('')}<small>In throwing order, the next one first.</small>` : '';
+  $('tml').innerHTML = G.tm && G.over == null && G.tm.some((l, t) => t !== G.bot && G.names[t] !== l.join(' & ')) ? `${G.tm.map((_, t) => t === G.bot ? '' : `<p><b style="--pc:${PCOL[t]}">${esc(G.names[t])}</b> ${line(t)}</p>`).join('')}<small>In throwing order, the next one first.</small>` : '';
   // a big crowd: whoever throws gets the big card, the others wait in throwing order
   $('sb').classList.toggle('many', G.names.length > 4);
   { const t = $('sb').querySelector('.ctab'), on = t && t.querySelector('th.on'); if (on) t.scrollLeft = on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2; }
@@ -1344,12 +1344,17 @@ function showNames(focus) {
   $('npn').textContent = md.max > 1 ? `${suP + bot} / ${md.max}` : '';
   $('names').innerHTML = Array.from({length:suP}, (_, i) => `<div class="pl" style="--pc:${PCOL[T ? teamOf(i) : i]}">${T ? `<button type="button" class="tmb" data-tm="${i}" aria-label="Team ${teamOf(i) + 1}. Tap to change">${teamOf(i) + 1}</button>` : `<i>${esc((CFG.names[i] || '').trim().charAt(0).toUpperCase() || String(i + 1))}</i>`}<input id="p${i + 1}" type="text" maxlength="20" autocomplete="off" enterkeyhint="next" placeholder="Player ${i + 1}" aria-label="Name of player ${i + 1}" value="${esc(CFG.names[i] || '')}">${suP > md.min ? `<button type="button" data-x="${i}" aria-label="Remove player ${i + 1}">×</button>` : ''}</div>`).join('') +
     (bot ? `<div class="pl bot"><i><img src="art/l${$('subot').value}.webp" alt=""></i><b>${BOT_NAME[$('subot').value]}</b></div>` : '');
+  // names for the teams, if they want them
+  $('tmn').innerHTML = (T ? '<div class="plh" style="grid-column:1/-1"><span>Team names, if you like</span></div>' : '') + Array.from({length:T}, (_, t) => `<div class="pl" style="--pc:${PCOL[t]}"><i>${t + 1}</i><input type="text" data-tn="${t}" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Team name" aria-label="Name of team ${t + 1}, if you like" value="${esc(teamName(t))}"></div>`).join('');
   $('padd').hidden = suP >= max;
   $('sufirstw').hidden = suP + bot < 2;
   if (focus) $('p' + suP).focus();
 }
 // teams (X01 and cricket): how many, and who is in which; unless changed by hand they go 1, 2, 1, 2…
 const teamsN = () => MODES[$('sumode').value].group === 'main' ? +$('suteams').value : 0;
+const teamName = t => String((CFG.last.tn || [])[t] || '').slice(0, 20);
+$('tmn').addEventListener('input', e => { CFG.last.tn = Array.from({length:4}, (_, t) => teamName(t)); CFG.last.tn[+e.target.dataset.tn] = e.target.value; });
+$('tmn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 const teamOf = i => { const t = (CFG.last.tm || [])[i], T = teamsN(); return t != null && t < T ? t : i % T; };
 const setTeam = (i, t) => { CFG.last.tm = Array.from({length:Math.max(suP, i + 1)}, (_, j) => teamOf(j)); CFG.last.tm[i] = t; };
 $('suteams').addEventListener('change', () => { CFG.last.tm = null; if (suP < teamsN() * 2 && suP < suMax()) setP(Math.min(suMax(), teamsN() * 2)); showNames(); });
@@ -1388,9 +1393,10 @@ $('suform').addEventListener('submit', e => {
   CFG.last.teams = $('suteams').value;
   let tm = null;
   if (teamsN()) {
-    tm = Array.from({length:teamsN()}, (_, t) => names.filter((_, i) => teamOf(i) === t)).filter(l => l.length);
+    tm = Array.from({length:teamsN()}, (_, t) => names.filter((_, i) => teamOf(i) === t));
+    const tn = tm.map((_, t) => teamName(t).trim()).filter((_, t) => tm[t].length); tm = tm.filter(l => l.length);
     if (tm.length + (lvl ? 1 : 0) < 2) { $('tmsay').textContent = 'Everyone is in the same team. Add a player, or tap a number to change a team.'; $('tmsay').scrollIntoView({block:'center'}); return; }
-    names = tm.map((l, t) => l.length < 3 ? l.join(' & ') : 'Team ' + (t + 1));
+    names = tm.map((l, t) => tn[t] || (l.length < 3 ? l.join(' & ') : 'Team ' + (t + 1)));
     if (lvl) tm.push(['Computer']);
   }
   if (lvl) names.push('Computer');
@@ -1404,7 +1410,7 @@ $('suform').addEventListener('submit', e => {
 /* ---------- account ---------- */
 const inPlay = id => G && G.id === id && (screen === 'game' || screen === 'cal');
 // only the totals of an old game, see tiny() in stats.js
-const isTiny = g => !!g && g.tiny === 1 && typeof g.t === 'number' && Array.isArray(g.n) && g.n.every(n => typeof n === 'string') && Array.isArray(g.r) && g.r.length === g.n.length && g.r.every(r => !r || Array.isArray(r) && r.length === TINY.length && r.every(Number.isFinite));
+const isTiny = g => !!g && g.tiny === 1 && typeof g.t === 'number' && Array.isArray(g.n) && g.n.every(n => typeof n === 'string') && Array.isArray(g.r) && g.r.length === g.n.length && g.r.every(r => !r || Array.isArray(r) && (r.length === TINY.length || r.length === TINY.length - 2) && r.every(Number.isFinite));
 const isGame = g => g && typeof g === 'object' && Object.prototype.hasOwnProperty.call(MODES, g.mode) && Array.isArray(g.names) && g.names.length > 0 && g.names.every(n => typeof n === 'string') && Array.isArray(g.log);
 const saveAll = () => { arch.sort((a, b) => a.t - b.t); trimArch(); games = games.sort((a, b) => b.updated - a.updated).slice(0, 40); SV('stats', arch); SV('games', games); };
 const CloudApp = {
