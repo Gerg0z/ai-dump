@@ -24,4 +24,5 @@ Needs node, Playwright with Chromium, python3, ffmpeg and the Inter font.
 - Real players only as obvious cartoons, affectionate jokes about their football. No club badges, sponsors, cloned voices, or jokes about private life, looks, race, religion, injuries or crimes.
 - No events where the joke lands on victims: no wars' atrocities, terror attacks, or recent disasters.
 - New world, new player and new kind of ending each time. Check `episodes.csv` first.
+- Names George says wrong go in `SAY` at the top of the voice part of `kit/audio.py`.
 - Check the preview for cropped faces, hidden signs, and things passing through each other.

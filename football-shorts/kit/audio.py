@@ -26,15 +26,30 @@ for ch,fx in rows:
     for n,a,_ in fx:
         assert n in FX or n in('hush','pause'),f'unknown sound {n}'
         assert n not in FX or int(a or 0)<len(ch),f'{n}@{a}: no such caption in {ch}'
+# spoken spelling for names George gets wrong; captions keep the real one. Check new names with K.tokenizer.phonemize(name,'en-gb')
+SAY={'Baggio':'Badjo'}
+def flow(a,r,stops):
+    """Kokoro stops for breath mid-sentence. Keep the longest `stops` silences (real punctuation, max 0.18 s) and close the rest to 0.03 s."""
+    w=r//100;q=np.array([np.abs(a[i:i+w]).max() for i in range(0,len(a)-w+1,w)])<.012
+    e=np.flatnonzero(np.diff(np.r_[0,q,0]));h=[(i*w,j*w) for i,j in zip(e[::2],e[1::2]) if j-i>=6 and i>0 and j<len(q)]
+    keep=sorted(h,key=lambda x:x[0]-x[1])[:stops];f=np.linspace(0,1,r//200);out=[];at=0
+    for i,j in h:
+        n=min(j-i,int(r*(.18 if (i,j) in keep else .03)))//2;x=a[at:i+n].copy();y=a[j-n:j]
+        x[-len(f):]*=f[::-1];a[j-n:j-n+len(f)]*=f;out.append(x);at=j-n
+    a=np.concatenate([*out,a[at:]]);a[:len(f)]*=f;a[-len(f):]*=f[::-1];return a
+_t=np.r_[np.ones(4800),np.zeros(7200),np.ones(4800),np.zeros(7200),np.ones(4800)];assert abs(len(flow(_t,24000,1))-(14400+4320+720))<500
+def resample(a,r):n=int(len(a)*R/r);return np.fft.irfft(np.r_[np.fft.rfft(a),np.zeros(n//2+1-len(a)//2-1)],n)*n/len(a)
 from kokoro_onnx import Kokoro
-K=Kokoro(str(here/'voice/kokoro-v1.0.int8.onnx'),str(here/'voice/voices-v1.0.bin'))
+K=Kokoro(str(here/'voice/kokoro-v1.0.onnx'),str(here/'voice/voices-v1.0.bin'))
 t=0;lines=[];vo=[];sf_=[];hush=[]
 for ch,fx in rows:
-    a,r=K.create(' '.join(c.lstrip('*') for c in ch),voice='bm_george',speed=1.0,lang='en-gb')
-    on=np.nonzero(np.abs(a)>.012)[0];a=a[max(0,on[0]-400):on[-1]+900];a=np.interp(np.arange(int(len(a)*R/r))*r/R,np.arange(len(a)),a);d=len(a)/R
+    say=' '.join(c.lstrip('*') for c in ch)
+    for k,x in SAY.items():say=say.replace(k,x)
+    a,r=K.create(say,voice='bm_george',speed=1.06,lang='en-gb')
+    on=np.nonzero(np.abs(a)>.012)[0];a=a[max(0,on[0]-400):on[-1]+900];a=resample(flow(a.astype(float),r,len(re.findall(r'[.,?!;:](?=\s)',say))),r);d=len(a)/R
     # shortcut: caption times follow letter counts inside a line, use word timestamps if captions ever drift
     w=np.array([len(re.sub(r'\W','',c))+2*c.count(' ')+3*len(re.findall(r'[.,?!]',c[:-1])) for c in ch],float);e=np.cumsum(w)/w.sum()*d
-    gap=.3+sum(float(x or .5) for n,x,_ in fx if n=='pause');s=[t,*(t+e[:-1])]
+    gap=.2+sum(float(x or .5) for n,x,_ in fx if n=='pause');s=[t,*(t+e[:-1])]
     lines.append(dict(a=t,b=t+d+gap,chunks=[dict(a=x,b=y,s=c.lstrip('*').upper(),y=c[0]=='*') for c,x,y in zip(ch,s,[*s[1:],t+d+min(gap,.3)])]))
     vo.append((t,a));sf_+=[(s[int(x or 0)]+o,FX[n]()) for n,x,o in fx if n in FX]
     if any(n=='hush' for n,*_ in fx):hush.append((t,t+d+gap))
