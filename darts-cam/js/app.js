@@ -271,7 +271,7 @@ if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener?.('
 /* the recorded announcer (English): short clips, joined into whole calls. A line it has no
    recording for, such as your own lines, is said by the phone's voice instead. */
 const Clips = {
-  idx:null, bytes:null, ctx:null, buf:{}, q:Promise.resolve(), end:0, asked:false,
+  idx:null, bytes:null, ctx:null, buf:{}, dead:false, born:0, primed:false, q:Promise.resolve(), end:0, asked:false,
   on: () => !HU() && !(CFG.voices || {}).en,
   load() {
     if (Clips.asked || !/^http/.test(location.protocol)) return;
@@ -279,15 +279,22 @@ const Clips = {
     Promise.all([fetch('voice/en.json').then(r => r.ok ? r.json() : Promise.reject()), fetch('voice/en.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject())])
       .then(([i, b]) => { Clips.idx = i; Clips.bytes = b; }).catch(() => { Clips.asked = false; });
   },
+  // a fresh sound output: after a call, the lock screen or another app, a phone can leave the old one dead for good
+  make() {
+    try { if (Clips.ctx) Clips.ctx.close().catch(() => {}); } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // also with the ringer off
+    Clips.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    Clips.end = 0; Clips.dead = false; Clips.born = Date.now(); Clips.buf = {};
+  },
   // phones only let a page make sound after a tap
-  unlock() {
-    if (!CFG.voice || !Clips.on()) return;
+  unlock(e) {
+    if (!CFG.voice) return;
+    // the phone's voice needs that tap too, or it stays silent when it has to step in
+    if (e && e.type === 'click' && !Clips.primed && window.speechSynthesis) try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); Clips.primed = true; } catch (e) {}
+    if (!Clips.on()) return;
     Clips.load();
     try {
-      if (!Clips.ctx) {
-        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // also with the ringer off
-        Clips.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+      if (!Clips.ctx || Clips.dead || (Clips.ctx.state !== 'running' && Date.now() - Clips.born > 1000)) Clips.make();
       if (Clips.ctx.state !== 'running') Clips.ctx.resume().catch(() => {});
     } catch (e) {}
   },
@@ -325,16 +332,22 @@ const Clips = {
     const [o, n] = Clips.idx[k];
     return Clips.buf[k] || (Clips.buf[k] = new Promise((ok, no) => Clips.ctx.decodeAudioData(Clips.bytes.slice(o, o + n), ok, no)));
   },
+  async play(keys) {
+    const c = Clips.ctx, by = (p, ms) => Promise.race([p, new Promise((ok, no) => setTimeout(no, ms))]);
+    if (c.state !== 'running') await by(c.resume(), 800);
+    const bufs = await by(Promise.all(keys.map(Clips.get)), 4000), t0 = c.currentTime;
+    let at = Math.max(t0 + 0.02, Clips.end);
+    bufs.forEach((b, i) => {
+      const n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(at);
+      at += b.duration + (keys[i] === 'req' || keys[i] === 'treble' || keys[i] === 'double' ? 0 : 0.08);
+    });
+    Clips.end = at + 0.12;
+    // it can say it is running while its clock stands still, and then nothing is heard
+    for (let i = 0; c.currentTime <= t0; i++) { if (i > 7) throw 0; await new Promise(ok => setTimeout(ok, 100)); }
+  },
   say(keys, line) {
-    Clips.q = Clips.q.then(() => Promise.all(keys.map(Clips.get))).then(bufs => {
-      const c = Clips.ctx;
-      let at = Math.max(c.currentTime + 0.02, Clips.end);
-      bufs.forEach((b, i) => {
-        const n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(at);
-        at += b.duration + (keys[i] === 'req' || keys[i] === 'treble' || keys[i] === 'double' ? 0 : 0.08);
-      });
-      Clips.end = at + 0.12;
-    }).catch(() => phoneSay(line));
+    Clips.q = Clips.q.then(() => Clips.dead ? Promise.reject() : Clips.play(keys).catch(() => { Clips.make(); return Clips.play(keys); }))
+      .catch(() => { Clips.dead = true; phoneSay(line); });
   },
 };
 for (const ev of ['pointerup', 'touchend', 'click']) document.addEventListener(ev, Clips.unlock, {capture:true, passive:true});
@@ -343,7 +356,7 @@ function speak(t) {
   t = t.replace(/!\. /g, '! ');
   const c = Clips.ctx;
   if (Clips.on() && Clips.bytes && c) {
-    const keys = c.state === 'running' ? Clips.plan(t) : null;
+    const keys = Clips.plan(t);
     if (keys) { Clips.say(keys, t); return; }
     // let a recorded call finish before the phone's voice starts
     const wait = Clips.end - c.currentTime;
@@ -354,6 +367,7 @@ function speak(t) {
 function phoneSay(t) {
   if (!window.speechSynthesis) return;
   try {
+    speechSynthesis.resume?.();
     const u = new SpeechSynthesisUtterance(t), lang = HU() ? 'hu' : 'en';
     u.lang = HU() ? 'hu-HU' : 'en-GB';
     const list = voicesFor(lang), v = list.find(v => v.voiceURI === (CFG.voices || {})[lang]) || list[0];
@@ -552,12 +566,13 @@ const D = makeDetector({
     };
   },
   // the darts in front are out, and a hidden one can be seen now
-  onFix(was, now) {
+  onFix(was, now, sure) {
     if (!G || away() || G.over != null || G.leg != null) return;
     let i = -1, bd = 0.02;
-    G.turn.forEach((d, k) => { if (d.ix == null || !d.hid) return; const q = Math.hypot(d.ix - was[0], d.iy - was[1]); if (q < bd) { bd = q; i = k; } });
+    G.turn.forEach((d, k) => { if (d.ix == null || d.man || !(d.hid || sure)) return; const q = Math.hypot(d.ix - was[0], d.iy - was[1]); if (q < bd) { bd = q; i = k; } });
     if (i < 0) return;
     const d = G.turn[i], old = d.l, b0 = pv(), [bx, by] = onBoardAt(now[0], now[1]), [n, m] = scoreAt(bx, by), l = lab(n, m);
+    if (sure && l === old) return;
     if (l !== old) push();
     Object.assign(d, {n, m, v:n * m, l, ix:now[0], iy:now[1], x:Math.round(bx), y:Math.round(by), mm:Math.round(Math.hypot(bx, by) * 10) / 10, hid:false, chk:true});
     if (l === old) { status(`Dart ${i + 1} checked: ${l}`, 'ok'); saveG(); render(); return; }
@@ -574,6 +589,7 @@ const D = makeDetector({
     addDart(n, m, {ix:x, iy:y, x:Math.round(bx), y:Math.round(by), mm:Math.round(Math.hypot(bx, by) * 10) / 10, hid:!!hid});
   },
   onTakeout() { if (G && !away() && G.turn.length && G.over == null && G.leg == null) endTurn(); },
+  more: () => G && !away() && G.over == null && G.leg == null && !G.bull && !pv().done,
   boardEmpty: () => !G || !G.turn.length || away(),
   status,
 });
@@ -987,7 +1003,7 @@ function render() {
   const md = M(), e = pv(), bull = !!G.bull;
   $('s-game').classList.toggle('bulling', bull); $('s-game').classList.toggle('byhand', bull && !G.cam);
   const won = i => i === G.bot ? botName() : G.names[i];
-  $('gtitle').textContent = gameTitle(G);
+  $('gtitle').textContent = gameTitle(G); paintSound();
   $('sb').innerHTML = md.board(G, e);
   // a big crowd: whoever throws gets the big card, the others wait in throwing order
   $('sb').classList.toggle('many', G.names.length > 4);
@@ -1125,7 +1141,7 @@ $('pick').addEventListener('click', e => {
     push();
     const old = G.turn[pickIdx];
     if (old.n !== n || old.m !== m) old.x = old.y = null;    // the place was wrong too
-    Object.assign(old, {n, m, v:n * m, l:lab(n, m), hid:false, chk:false});
+    Object.assign(old, {n, m, v:n * m, l:lab(n, m), hid:false, chk:false, man:true});   // by hand: the camera leaves it alone
     const e2 = pv();
     G.msg = e2.bust ? 'Bust!' : '';
     if (e2.win) { G.turn = G.turn.slice(0, e2.at + 1); endTurn(); } else { saveG(); render(); }
@@ -1733,6 +1749,9 @@ $('bullp').addEventListener('click', e => { const b = e.target.closest('[data-p]
 $('rematch').addEventListener('click', () => { newGame({mode:G.mode, opts:G.opts, names:G.names, cam:G.cam, bot:G.bot, lvl:G.lvl, first:G.first, online:G.online}); render(); });
 $('ostats').addEventListener('click', () => show('stats'));
 $('ohome').addEventListener('click', () => show('home'));
+// shown in the game, so that it can be seen when the calls are off; turning them on says something at once
+function paintSound() { $('snd').classList.toggle('off', !CFG.voice); $('snd').setAttribute('aria-pressed', !!CFG.voice); }
+$('snd').addEventListener('click', () => { CFG.voice = !CFG.voice; saveCfg(); paintSound(); toast(CFG.voice ? 'Sound on' : 'Sound off', CFG.voice ? 'ok' : ''); if (CFG.voice) { Clips.unlock(); speak(SAY.total(100)); } });
 $('emptyb').addEventListener('click', () => { D.reset(true); status('Empty board captured', 'ok'); });
 
 // settings

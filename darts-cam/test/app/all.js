@@ -27,7 +27,7 @@ const run=(name,file,args,max)=>new Promise(ok=>{const t=Date.now();let o='';con
  serve('web','python3',['-m','http.server','8123','--bind','127.0.0.1','--directory',path.resolve(APP,'..')]);
  await Promise.all([8099,8098,9198,8123].map(up));
  const S=+SEED,B='../bench.js',jobs=[['pals','pals.js',[],150],['bench','../bench.js',[SEED,'4'],280],['fuzz1','fuzz.js',[S,60],150],['acct','acct.js',[],150],['online','online.js',[],150],['fuzz2','fuzz.js',[S+1,60],150],['online_sets','online_s.js',[],150],
-  ['doubles',B,[SEED,'3','d'],280],['behind','../behind.js',[SEED,'4'],280],['fuzz3','fuzz.js',[S+2,60],150],['quiver',B,['19885','2','d'],200],['edge',B,['854','3','d'],200],['bullcam',B,[SEED,'4','b'],150],['norules','norules.js',[],90],...['app','camback','byhand','sets','bull','call','lines','botcam','up','clips','full','count','modes','layout'].map(f=>[f,f+'.js',[],120]),['match','../match.js',[],90]];
+  ['doubles',B,[SEED,'3','d'],280],['behind','../behind.js',[SEED,'4'],280],['missed','../behind.js',['842','1'],120],['fuzz3','fuzz.js',[S+2,60],150],['quiver',B,['19885','2','d'],200],['edge',B,['854','3','d'],200],['bullcam',B,[SEED,'4','b'],150],['norules','norules.js',[],90],...['app','camback','byhand','sets','bull','call','lines','botcam','up','clips','sound','full','count','modes','layout'].map(f=>[f,f+'.js',[],120]),['match','../match.js',[],90]];
  const res=[],n=Math.max(2,Math.min(3,os.cpus().length-1));let i=0;
  await Promise.all(Array.from({length:n},async()=>{while(i<jobs.length){const j=jobs[i++];res.push(await run(...j))}}));
  let bad=0;for(const r of res){const why=[];
@@ -39,6 +39,8 @@ const run=(name,file,args,max)=>new Promise(ok=>{const t=Date.now();let o='';con
   if(t&&+t[2]){note=t[0];const min=r.name==='doubles'?.8:r.name==='edge'?.9:.86;if(t[1]/t[2]<min)why.push(`only ${t[1]} of ${t[2]} darts right (at least ${min*100}% expected)`);// (on the boards of 'edge' darts in the double ring were missed, 83% right; those of 'quiver' are the ones where a quivering dart was once counted twice)
    if(+t[4]>(r.name==='quiver'?0:1))why.push(t[4]+' darts that were not there')}
   if(r.name==='behind'){const st=/ST (\{.*\})/.exec(r.o);if(st){const x=JSON.parse(st[1]);note=`hidden darts: ${x.fin} of ${x.hid} right in the end`;if(x.fin/x.hid<.75)why.push(note);if(x.twice)why.push(x.twice+' throws counted twice')}else why.push('no result')}
+  // on this board a dart goes unseen behind the first: it must be found once that one is out
+  if(r.name==='missed'&&!/"extra":[1-9]/.test(r.o))why.push('the unseen dart was not found');
   if(/^fuzz/.test(r.name))note=(/seed.*/.exec(r.o)||[''])[0];
   console.log(why.length?'BROKEN':'fine  ',r.name.padEnd(12),(r.s+'s').padEnd(5),note);why.forEach(w=>console.log('        '+w));bad+=why.length?1:0}
  console.log(`\nseed ${SEED}: ${res.length-bad} of ${res.length} fine. Output and screenshots: ${OUT}`);process.exit(bad?1:0)

@@ -153,6 +153,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 /* game */
 .game{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;max-width:1200px;margin:0 auto;padding:14px 14px 40px}
 @media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
+#snd .x,#snd.off .w{display:none}#snd.off .x{display:inline}#snd.off{color:var(--mute)}
 .camrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
 .camrow button{min-height:38px;font-size:13px;border-radius:99px;background:var(--card)}
 .warnline{color:var(--warn);font-size:14px;margin:10px 0 0;text-align:center}
@@ -657,6 +658,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
   <div class="bar">
     <button type="button" class="icon" id="gback" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5 8 12l7 7"/></svg></button>
     <h2 id="gtitle">Game</h2>
+    <button type="button" class="icon" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
     <span class="status pill">Ready</span>
   </div>
   <div class="game">
