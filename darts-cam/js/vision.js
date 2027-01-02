@@ -923,6 +923,17 @@ function makeDetector(opt) {
     // on cream with more than one lamp the shadow of one is tinted warm by the other
     return r[i] > 140 && r.c[i] > 34 && dc > -tc && dc < 70 && dm > -16 && dm < 24;
   }
+  const middle = px => { let x = 0, y = 0; for (const j of px) { x += j % PW; y += (j / PW) | 0; } return [x / px.length, y / px.length]; };
+  function aimsAt(c, main) {
+    const p = middle(c), q = middle(main), tf = opt.tail && opt.tail(), d = tf && tf((p[0] + .5) / PW, (p[1] + .5) / PH);
+    if (!d) return false;
+    const vx = q[0] - p[0], vy = q[1] - p[1], n = Math.hypot(vx, vy), mm = n / (d[2] * PW);
+    if (!(mm > 30 && mm < 160) || (vx * d[0] + vy * d[1]) / n < 0.85) return false;
+    // spread of the piece along that line and across it
+    let al = 0, ac = 0;
+    for (const j of c) { const x = j % PW - p[0], y = ((j / PW) | 0) - p[1]; al += (x * vx + y * vy) ** 2; ac += (x * vy - y * vx) ** 2; }
+    return al > ac * 9;
+  }
   let seen = null, at = null;
   function locate(b, g, r) {
     seen = at = null;
@@ -970,6 +981,9 @@ function makeDetector(opt) {
     const near = (a, b) => { for (let i = 0; i < a.length; i += 3) for (let k = 0; k < b.length; k += 3) { const p = a[i], q = b[k]; if (Math.abs(p % PW - q % PW) < reach && Math.abs(((p / PW) | 0) - ((q / PW) | 0)) < reach) return true; } return false; };
     const keep = [comps[0]];
     for (const c of comps.slice(1, 12)) if (keep.some(k => near(k, c))) keep.push(c);
+    // a dark barrel over the black surround can't be seen: the point is a loose piece, further from
+    // the flight, but it is thin and aims straight at it, the way darts lean from here
+    for (const c of comps.slice(1, 12)) if (!keep.includes(c) && c.length >= 20 && aimsAt(c, comps[0])) keep.push(c);
     // a dart at the edge: its flight hangs beside the board, and what is left is too small alone
     if (keep.flat().length < 60) for (const c of beside) if (keep.some(k => near(k, c))) keep.push(c);
     const best = keep.flat();
