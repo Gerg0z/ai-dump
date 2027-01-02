@@ -24,4 +24,7 @@ await p.click('#rematch');ok('play again keeps the teams',[await st(()=>__dc.sta
 await p.click('#gback');await p.click('[data-group=cricket]');await p.click('#suform .pri');await dart([20,3],[1,1],[1,1]);await dart([1,1],[1,1],[1,1]);await dart([20,1],[1,1],[1,1]);ok('cricket: shared marks and points',await st(()=>{const q=__dc.state().st.p[0];return [q.marks[20],q.pts]}),[3,20]);
 await st(()=>__dc.newGame({mode:'x01',opts:{start:'501',out:'double',n:'1'},names:['Ann & Ben','Computer'],tm:[['Ann','Ben'],['Computer']],cam:false,bot:1,lvl:'3'}));await dart([20,1],[20,1],[20,1]);
 ok('against the computer',await st(()=>{const s=__dc.slim(__dc.state());return [s.names,s.bot,s.team]}),[['Ann','Ben','Computer'],2,[0,0,1]]);
+const big=mode=>p.evaluate(mode=>{__dc.newGame({mode,opts:{start:'301',out:'single',n:'1'},names:['Team 1','Team 2'],tm:[['Ann','Ben','Cat'],['Dan','Eve','Fay']],cam:false,bot:-1});__dc.show('game')},mode),list=()=>p.$$eval('#tml p',l=>l.map(x=>x.textContent));
+await big('x01');await dart([20,1],[20,1],[20,1]);ok('a big team shows its players, the next one first',await list(),['Team 1 Ben, Cat, Ann','Team 2 Dan, Eve, Fay']);await p.click('#undo');ok('and after undo',await list(),['Team 1 Ann, Ben, Cat','Team 2 Dan, Eve, Fay']);
+await big('cricket');ok('in cricket too',await list(),['Team 1 Ann, Ben, Cat','Team 2 Dan, Eve, Fay']);
 console.log(bad?'FAIL':'all fine');await b.close()})().catch(e=>{console.log('CRASH',e.message.slice(0,500));process.exit(1)});

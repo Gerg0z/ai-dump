@@ -1114,7 +1114,10 @@ function render() {
   $('s-game').classList.toggle('bulling', bull); $('s-game').classList.toggle('byhand', bull && !G.cam);
   const won = i => i === G.bot ? botName() : G.names[i];
   $('gtitle').textContent = gameTitle(G); paintSound();
+  // a big team is only called "Team 1": say who is in it, whoever throws next first
+  const line = t => G.tm[t].map((_, k, l) => esc(l[(G.th[t] + k) % l.length])).join(', ');
   $('sb').innerHTML = md.board(G, e);
+  $('tml').innerHTML = G.tm && G.over == null && G.tm.some(l => l.length > 2) ? `${G.tm.map((_, t) => t === G.bot ? '' : `<p><b style="--pc:${PCOL[t]}">${esc(G.names[t])}</b> ${line(t)}</p>`).join('')}<small>In throwing order, the next one first.</small>` : '';
   // a big crowd: whoever throws gets the big card, the others wait in throwing order
   $('sb').classList.toggle('many', G.names.length > 4);
   { const t = $('sb').querySelector('.ctab'), on = t && t.querySelector('th.on'); if (on) t.scrollLeft = on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2; }

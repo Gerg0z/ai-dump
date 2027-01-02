@@ -422,6 +422,12 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
 /* game: whoever throws owns the colour */
 .pc{border:0;border-radius:24px}
 .pc .av{border-radius:50%;font-size:21px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
+#tml:empty{display:none}
+#tml{grid-column:1/-1;padding:10px 6px 4px;font-size:14px;line-height:1.5;color:var(--mute)}
+#tml small{font-size:12px}
+#tml p{margin:0;overflow-wrap:anywhere}
+#tml b{color:var(--ink)}
+#tml b::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);margin-right:6px}
 .pc .av.bot{background:#ffe9b8;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
 .pc.on{background:var(--pc);box-shadow:0 5px 0 color-mix(in srgb,var(--pc) 60%,#000)}
 .pc.on::before{display:none}
@@ -724,6 +730,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--warn)}
           <button id="next" type="button" class="pri">Next player</button>
         </div>
       </div>
+      <div id="tml"></div>
     </div>
   </div>
 </section>
