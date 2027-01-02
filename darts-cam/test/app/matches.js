@@ -13,6 +13,9 @@ ok('ten matches first',await n()===10);await p.click('#stmore');ok('then all',aw
 ok('team game',/with Cat, vs Dan, vs Eve/.test(await txt('.match'))&&/Lost/.test(await txt('.match')),await txt('.match'));await p.click('.match summary');await p.waitForSelector('.match .sumtab');
 ok('the numbers of a cricket game',/Ann3/.test(await txt('.match .sumtab')),await txt('.match .sumtab'));
 await p.click('.match:nth-of-type(2) summary');await p.waitForSelector('.match:nth-of-type(2) .sumtab');ok('nothing sticks out at 320 px',await p.evaluate(()=>document.documentElement.scrollWidth<=320));await p.screenshot({path:'matches.png',fullPage:true});
+ok('cricket: only marks that count',await p.evaluate(()=>{const P=(p,...d)=>({p,d}),g=l=>({mode:'cricket',names:['A','B'],bot:-1,over:0,log:l});
+ return JSON.stringify([cricketMarks(g([P(0,[20,3],[20,1],[5,1]),P(1,[20,3],[25,2],[0,0]),P(0,[20,3],[1,1],[19,2])])),cricketMarks(Object.assign(g([P(0,[20,2],[1,1],[1,1]),P(2,[18,3],[1,1],[1,1]),P(1,[20,2],[1,1],[1,1])]),{names:['A','B','C'],team:[0,0,1]}))])})==='[[[6,2],[5,1]],[[2,1],[2,1],[3,1]]]');
+ok('marks in the overview, the list and the match',/Marks a turn5\.0/.test(await txt('#stbody .tiles'))&&/5\.0 marks a turn/.test(await txt('.match'))&&/Ann35\.0/.test(await txt('.match .sumtab')),[await txt('#stbody .tiles'),await txt('.match')]);
 const was=+await thrown();await p.click('.match .mdel');ok('asks first',await n()===15&&/again/.test(await txt('.match .mdel')));await p.click('.match .mdel');
 ok('gone, with its darts',+await thrown()===was-3&&!(await p.evaluate(()=>__dc.all().arch.some(g=>g.id==='cricket1')||/cricket1/.test(localStorage['dcam-stats']))),[was,await thrown()]);
 // a game played now: it is in My games too, and the finished game can't come back by itself

@@ -1169,7 +1169,7 @@ function render() {
     $('ot').textContent = G.over < 0 ? 'It’s a draw!' : G.names.length > 1 ? `${won(G.over)} ${winS(G.over)}!` : G.mode === 'bobs' && G.st.p[0].out ? 'Out!' : 'Well done!';
     $('os').textContent = md.result(G);
     $('oface').src = `art/${G.over >= 0 && G.over === G.bot ? 'l' + (botLevel(G.lvl) || 4) : G.over < 0 || G.mode === 'bobs' && G.names.length === 1 && G.st.p[0].out ? 'sad' : 'win'}.webp`;
-    $('osum').innerHTML = G.mode === 'x01' ? gameSummary(slim(G)) : '';
+    $('osum').innerHTML = G.mode === 'x01' ? gameSummary(slim(G)) : G.mode === 'cricket' ? hitTable(slim(G)) : '';
   }
   botTick();
 }

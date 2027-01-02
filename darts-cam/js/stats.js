@@ -7,15 +7,31 @@ const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const oneDart = left => left === 50 || (left <= 40 && left > 1 && left % 2 === 0);
 
 const sideOf = (g, i) => g.team ? g.team[i] : i;   // in a team game "over" is the team that won
+// cricket: [marks that counted, turns] of every player, by playing the game again
+function cricketMarks(g) {
+  let p = MODES.cricket.init({}, [...new Set(g.names.map((_, i) => sideOf(g, i)))]).p;
+  const out = g.names.map(() => [0, 0]);
+  for (const v of g.log || []) {
+    const s = sideOf(g, v.p); out[v.p][1]++;
+    for (const [n, m] of v.d) {
+      const q = cricketRun({st:{p}, cur:s}, [{n, m}]).ps;
+      if (n) out[v.p][0] += (q[s].marks[n] || 0) - (p[s].marks[n] || 0) + (q[s].pts - p[s].pts) / n;
+      p = q;
+    }
+  }
+  return out;
+}
+const perRound = (m, r) => r ? (m / r).toFixed(1) : '–';
 // everything about one player over a list of games ({mode, names, bot, start, dout, over, log, t})
 function playerStats(name, list) {
   const S = {games:0, wins:0, versus:0, x01:0, pts:0, darts:0, f9p:0, f9d:0, att:0, hit:0, hi:0, legs:0, t180:0, t140:0, t100:0,
-    top:0, dbl:{}, seg:{}, xy:[], thrown:0, trend:[]};
+    top:0, dbl:{}, seg:{}, xy:[], thrown:0, trend:[], cr:0, cm:0, ct:0};
   for (const g of list) {
     const me = g.names.findIndex((n, i) => i !== g.bot && sameName(n, name));
     if (me < 0 || !(g.log || []).some(v => v.p === me)) continue;
     S.games++;
     if (g.names.length > 1 && g.over != null) { S.versus++; if (g.over === sideOf(g, me)) S.wins++; }
+    if (g.mode === 'cricket') { const [m, t] = cricketMarks(g)[me]; S.cr++; S.cm += m; S.ct += t; }
     let vis = 0, gp = 0, gd = 0;
     for (const v of g.log) {
       if (v.p === me) {
@@ -150,14 +166,17 @@ function matchRows(name, list, title) {
     const me = g.names.findIndex((n, i) => i !== g.bot && sameName(n, name)), s = playerStats(name, [g]);
     const res = g.over == null ? 'In progress' : g.names.length < 2 ? 'Finished' : g.over < 0 ? 'Draw' : g.over === sideOf(g, me) ? 'Won' : 'Lost';
     const others = g.names.map((_, i) => i).filter(i => i !== me).map(i => (g.team && g.team[i] === g.team[me] ? 'with ' : 'vs ') + rival(g, i)).join(', ');
-    return `<details class="match" data-id="${esc(g.id)}"><summary><span><b>${esc(title(g))}</b><small>${esc(others || 'Alone')}</small><small>${esc(day(g.t))}</small></span><span class="mres ${res === 'Won' ? 'won' : ''}">${res}<small>${s.darts ? 'avg ' + avg3(s.pts, s.darts) : s.thrown + ' darts'}</small></span></summary></details>`;
+    return `<details class="match" data-id="${esc(g.id)}"><summary><span><b>${esc(title(g))}</b><small>${esc(others || 'Alone')}</small><small>${esc(day(g.t))}</small></span><span class="mres ${res === 'Won' ? 'won' : ''}">${res}<small>${s.darts ? 'avg ' + avg3(s.pts, s.darts) : s.cr ? perRound(s.cm, s.ct) + ' marks a turn' : s.thrown + ' darts'}</small></span></summary></details>`;
   });
 }
 function matchHTML(g) {
+  return (g.mode === 'x01' ? gameSummary(g) : hitTable(g)) + '<button type="button" class="mdel">Delete this match</button>';
+}
+function hitTable(g) {
+  const cr = g.mode === 'cricket';
   const most = (i, n) => { const s = playerStats(n, [Object.assign({}, g, {bot:-1, names:g.names.map((_, j) => j === i ? n : '\u0000' + j)})]), t = Object.entries(s.seg).filter(([k]) => k !== 'Miss').sort((a, b) => b[1] - a[1])[0];
-    return `<tr><th>${esc(rival(g, i))}</th><td>${s.thrown}</td><td>${t ? `${t[0]} (${t[1]}×)` : '–'}</td></tr>`; };
-  return (g.mode === 'x01' ? gameSummary(g) : `<table class="sumtab"><thead><tr><th></th><th>Darts</th><th>Hit most</th></tr></thead><tbody>${g.names.map((n, i) => most(i, n)).join('')}</tbody></table>`) +
-    '<button type="button" class="mdel">Delete this match</button>';
+    return `<tr><th>${esc(rival(g, i))}</th><td>${s.thrown}</td>${cr ? `<td>${perRound(s.cm, s.ct)}</td>` : ''}<td>${t ? `${t[0]} (${t[1]}×)` : '–'}</td></tr>`; };
+  return `<table class="sumtab"><thead><tr><th></th><th>Darts</th>${cr ? '<th>Marks a turn</th>' : ''}<th>Hit most</th></tr></thead><tbody>${g.names.map((n, i) => most(i, n)).join('')}</tbody></table>`;
 }
 function statsHTML(S, more = '', rows = '') {
   if (!S.games) return '<p class="empty">Nothing here for this period yet. Finish a game and your numbers show up.</p>';
@@ -167,6 +186,7 @@ function statsHTML(S, more = '', rows = '') {
     tile('Checkout', pct(S.hit, S.att), `${S.hit} of ${S.att} darts at a double`) + tile('Best finish', S.hi || '–', `${S.legs} leg${S.legs === 1 ? '' : 's'} won`);
   h += tile('Games won', S.versus ? pct(S.wins, S.versus) : '–', `${S.wins} of ${S.versus}`) + tile('Darts thrown', S.thrown);
   if (S.x01) h += tile('Best turn', S.top) + tile('180 · 140+ · 100+', `${S.t180} · ${S.t140} · ${S.t100}`);
+  if (S.cr) h += tile('Marks a turn', perRound(S.cm, S.ct), `${S.cr} Cricket game${S.cr > 1 ? 's' : ''}`);
   h += '</div>' + more;
   if (S.trend.length > 1) h += `<div class="panel"><h3>Average per game</h3>${trendLine(S.trend)}<p class="read" id="trendread">Tap a point to see the game. Oldest on the left.</p></div>`;
   h += `<div class="panel"><h3>Where your darts land</h3>${boardHeat(S)}<p class="read" id="heatread">Brighter means more hits${S.xy.length ? '; the dots are darts seen by the camera' : ''}. Tap a bed for its count.</p></div>`;
