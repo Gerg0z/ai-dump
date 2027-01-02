@@ -48,7 +48,7 @@ shutil.copy(HERE / "bank.json", OUT / "bank.json")
 (OUT / "sw.js").write_text(f"""const C = "urgeneralquiz-v{v}";
 const FILES = ["./", "index.html", "bank.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
-self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("urgeneralquiz") && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {{
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;   // Google sign-in traffic goes straight to the network
   const net = fetch(e.request).then(r => {{ if (r.ok) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }});
