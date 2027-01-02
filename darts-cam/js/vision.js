@@ -1164,7 +1164,11 @@ function makeDetector(opt) {
       [lastBlob, hiRef, hiRefA, hiCur] = keep;
       if (!t || conf < 0.4) { h.last = null; continue; }
       const q = [t[0] * PW, t[1] * PH], a = (q[0] - h.near[0]) * h.u[0] + (q[1] - h.near[1]) * h.u[1], l = Math.abs((q[0] - h.near[0]) * h.u[1] - (q[1] - h.near[1]) * h.u[0]);
-      if (a < -12 || a > h.len || l > 10) { h.last = null; continue; }
+      // a little beside where it was expected (that is a guess from the part in view): only when it is
+      // seen clearly in the same place three times
+      const off = a > h.len || l > 10;
+      if (a < -12 || a > h.len + 18 || l > 16 || (off && conf < 0.85)) { h.last = null; continue; }
+      if (off) { h.n = h.last && Math.hypot(h.last[0] - q[0], h.last[1] - q[1]) < 3 ? h.n + 1 : 1; if (h.n < 3) { h.last = q; continue; } }
       // sure at once, or twice the same
       if ((conf > 0.9 && !h.with) || ((conf > 0.9 || !h.with) && h.last && Math.hypot(h.last[0] - q[0], h.last[1] - q[1]) < 3)) {
         hidden.splice(hidden.indexOf(h), 1);
